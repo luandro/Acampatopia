@@ -34,7 +34,13 @@ export function getDb() {
 export function saveDb() {
   if (!db) return;
   const data = db.export();
-  const base64 = btoa(String.fromCharCode(...data));
+  // Serializar em chunks pra não estourar call stack com spread
+  const chunks = [];
+  const chunkSize = 8192;
+  for (let i = 0; i < data.length; i += chunkSize) {
+    chunks.push(String.fromCharCode.apply(null, data.subarray(i, i + chunkSize)));
+  }
+  const base64 = btoa(chunks.join(''));
   localStorage.setItem(DB_KEY, base64);
 }
 

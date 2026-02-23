@@ -1,0 +1,38 @@
+import { useLocation, useNavigate } from 'react-router-dom';
+import Icon from '../ui/Icon.jsx';
+import s from './Nav.module.css';
+
+const tabs = [
+  { path: '/rodas', icon: 'hash', label: 'Rodas' },
+  { path: '/registros', icon: 'board', label: 'Registros' },
+  { path: '/agenda', icon: 'calendar', label: 'Agenda' },
+  { path: '/gente', icon: 'people', label: 'Gente' },
+  { path: '/mapa', icon: 'map', label: 'Mapa' },
+];
+
+export default function Nav() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isActive = (path) => location.pathname.startsWith(path);
+
+  return (
+    <nav className={s.nav}>
+      {tabs.map(t => {
+        const on = isActive(t.path);
+        return (
+          <button
+            key={t.path}
+            className={`${s.tab} ${on ? s.active : ''}`}
+            onClick={() => navigate(t.path)}
+          >
+            <span className={s.icon}>
+              <Icon name={t.icon} size={22} color={on ? 'var(--soil)' : 'var(--ink)'} />
+            </span>
+            <span className={s.label}>{t.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}

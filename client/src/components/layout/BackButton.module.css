@@ -1,0 +1,12 @@
+.back {
+  padding: 8px 20px 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-muted);
+}

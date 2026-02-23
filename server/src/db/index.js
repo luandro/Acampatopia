@@ -20,13 +20,31 @@ export function getDb() {
 }
 
 function runMigrations(database) {
+  // Criar tabela de controle de migrations
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      filename TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL
+    )
+  `);
+
+  const applied = new Set(
+    database.prepare('SELECT filename FROM schema_migrations').all().map(r => r.filename)
+  );
+
   const files = fs.readdirSync(MIGRATIONS_DIR)
     .filter(f => f.endsWith('.sql'))
     .sort();
 
   for (const file of files) {
+    if (applied.has(file)) continue;
+
     const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf-8');
-    database.exec(sql);
+    database.transaction(() => {
+      database.exec(sql);
+      database.prepare('INSERT INTO schema_migrations (filename, applied_at) VALUES (?, ?)')
+        .run(file, new Date().toISOString());
+    })();
   }
 }
 

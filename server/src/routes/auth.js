@@ -11,27 +11,16 @@ function normalize(word) {
 export default async function authRoutes(app) {
   const db = app.db;
 
-  app.post('/api/auth/login', async (request, reply) => {
-    const { word1, word2 } = request.body || {};
-
-    if (!word1 || !word2) {
-      return reply.status(400).send({ error: 'Duas palavras são necessárias.' });
-    }
-
-    const w1 = normalize(word1);
-    const w2 = normalize(word2);
-
-    // Tentar busca exata primeiro, depois normalizada
+  // Transação atômica para primeiro login
+  const firstLoginTxn = db.transaction((w1, w2, originalWord1, originalWord2) => {
+    // Busca exata primeiro, depois normalizada
     let row = db.prepare('SELECT word1, word2, person_id FROM passphrases WHERE word1 = ? AND word2 = ?').get(w1, w2);
     if (!row) {
-      // Fallback: buscar todas e comparar normalizado (pra aceitar input sem acento)
       row = db.prepare('SELECT word1, word2, person_id FROM passphrases').all()
         .find(r => normalize(r.word1) === w1 && normalize(r.word2) === w2);
     }
 
-    if (!row) {
-      return reply.status(401).send({ error: 'Combinação não encontrada.' });
-    }
+    if (!row) return { error: 'Combinação não encontrada.', status: 401 };
 
     // Já vinculada — retornar person existente
     if (row.person_id) {
@@ -43,7 +32,7 @@ export default async function authRoutes(app) {
       };
     }
 
-    // Primeiro uso — criar person
+    // Primeiro uso — criar person atomicamente
     const personId = crypto.randomUUID();
     const now = new Date().toISOString();
     const content = { name: '', bio: '', photo_uri: null, contacts: { email: '', phone: '', links: [] }, interests: [] };
@@ -53,9 +42,27 @@ export default async function authRoutes(app) {
       VALUES (?, 'person', ?, ?, ?, ?)
     `).run(personId, personId, JSON.stringify(content), now, now);
 
-    db.prepare(`
-      UPDATE passphrases SET person_id = ? WHERE word1 = ? AND word2 = ?
+    // UPDATE condicional: só vincula se person_id ainda é NULL
+    const result = db.prepare(`
+      UPDATE passphrases SET person_id = ? WHERE word1 = ? AND word2 = ? AND person_id IS NULL
     `).run(personId, row.word1, row.word2);
+
+    if (result.changes !== 1) {
+      // Outro device vinculou entre a leitura e o update — ler o person_id real
+      const updated = db.prepare('SELECT person_id FROM passphrases WHERE word1 = ? AND word2 = ?').get(row.word1, row.word2);
+      // Limpar o person órfão que acabamos de criar
+      db.prepare('DELETE FROM items WHERE id = ?').run(personId);
+
+      if (updated?.person_id) {
+        const person = db.prepare('SELECT * FROM items WHERE id = ?').get(updated.person_id);
+        return {
+          token: updated.person_id,
+          person: person ? { id: person.id, ...JSON.parse(person.content) } : null,
+          isNew: false,
+        };
+      }
+      return { error: 'Erro ao vincular passphrase.', status: 500 };
+    }
 
     return {
       token: personId,
@@ -64,7 +71,29 @@ export default async function authRoutes(app) {
     };
   });
 
+  app.post('/api/auth/login', async (request, reply) => {
+    const { word1, word2 } = request.body || {};
+
+    if (!word1 || !word2) {
+      return reply.status(400).send({ error: 'Duas palavras são necessárias.' });
+    }
+
+    const w1 = normalize(word1);
+    const w2 = normalize(word2);
+
+    const result = firstLoginTxn(w1, w2, word1, word2);
+
+    if (result.error) {
+      return reply.status(result.status).send({ error: result.error });
+    }
+
+    return result;
+  });
+
   // Atualizar perfil
+  // Faz shallow merge: { ...currentContent, ...body }
+  // Campos de primeiro nível são substituídos inteiros (ex: contacts, interests).
+  // Para atualizar só contacts.email, o client deve enviar contacts completo.
   app.put('/api/auth/profile', async (request, reply) => {
     const token = request.headers['x-token'];
     if (!token) return reply.status(401).send({ error: 'Token necessário.' });

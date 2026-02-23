@@ -1,0 +1,34 @@
+.wrap {
+  margin-bottom: 18px;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.input {
+  width: 100%;
+  padding: 13px 16px;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--sand);
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input::placeholder {
+  color: var(--ink-light);
+}
+
+.input:focus {
+  border-color: var(--soil);
+}

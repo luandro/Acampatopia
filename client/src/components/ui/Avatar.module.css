@@ -1,0 +1,13 @@
+.avatar {
+  border-radius: 50%;
+  background: var(--leaf-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1.5px solid var(--sand);
+}
+
+.ring {
+  border: 2.5px solid var(--leaf);
+}

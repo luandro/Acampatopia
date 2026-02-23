@@ -78,8 +78,9 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 - [ ] Componente `TopBar` (header reutilizável com título + subtítulo)
 - [ ] Componente `Back` (voltar com seta)
 - [ ] Sistema de rotas (React Router ou state machine simples)
-  - Rotas: `/agenda`, `/registros`, `/rodas`, `/gente`, `/mapa`
-  - Sub-rotas: `/atividade/:id`, `/thread/:id`, `/pessoa/:id`, etc.
+  - Rotas: `/agenda` (default), `/registros`, `/rodas`, `/gente`, `/mapa`
+  - `/` redireciona para `/agenda`
+  - Sub-rotas nas etapas seguintes: `/atividade/:id`, `/thread/:id`, `/pessoa/:id`, etc.
 - [ ] Componente `AppShell` que envolve todas as páginas (Nav + área de conteúdo)
 - [ ] CSS base: tokens como variáveis CSS, reset, tipografia
 
@@ -275,11 +276,11 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 ## Resumo visual
 
 ```
-Etapa 0   Boilerplate + pastas          ← estamos aqui
-Etapa 1   Banco de dados + modelo
-Etapa 2   Autenticação (2 palavras)
-Etapa 3   Layout shell + navegação
-Etapa 4   Agenda
+Etapa 0   Boilerplate + pastas          ✓
+Etapa 1   Banco de dados + modelo       ✓
+Etapa 2   Autenticação (2 palavras)     ✓
+Etapa 3   Layout shell + navegação      ✓
+Etapa 4   Agenda                        ← próxima
 Etapa 5   Registros (mural)
 Etapa 6   Gente + Chat
 Etapa 7   Mapa
