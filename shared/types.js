@@ -16,7 +16,48 @@ export const PostType = {
   ANNOUNCE: 'announce',
 };
 
-export const Days = ['sex', 'sab', 'dom', 'seg', 'ter', 'qua', 'qui'];
+// 7 dias consecutivos: 3 antes de hoje, hoje, 3 depois.
+const ALL_ABBRS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+const FULL_NAMES = {
+  dom: 'Domingo', seg: 'Segunda-feira', ter: 'Terça-feira',
+  qua: 'Quarta-feira', qui: 'Quinta-feira', sex: 'Sexta-feira', sab: 'Sábado',
+};
+const SHORT_NAMES = {
+  dom: 'Dom', seg: 'Seg', ter: 'Ter', qua: 'Qua', qui: 'Qui', sex: 'Sex', sab: 'Sáb',
+};
+const MONTHS = [
+  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+];
+
+function computeWeek() {
+  const today = new Date();
+  const start = new Date(today);
+  start.setDate(today.getDate() - 3);
+
+  const days = [];
+  const labels = {};
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const abbr = ALL_ABBRS[d.getDay()];
+    days.push(abbr);
+    labels[abbr] = {
+      short: SHORT_NAMES[abbr],
+      num: d.getDate(),
+      full: `${FULL_NAMES[abbr]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`,
+    };
+  }
+
+  return { days, labels, todayAbbr: ALL_ABBRS[today.getDay()] };
+}
+
+const _week = computeWeek();
+
+export const Days = _week.days;
+export const DayLabels = _week.labels;
+export const TodayKey = _week.todayAbbr;
 
 export const NodeAccess = {
   OPEN: 'open',

@@ -182,6 +182,53 @@ Review externa identificou 6 issues (2 P1, 2 P2, 2 P3). Todas corrigidas:
 
 ---
 
+### Etapa 4 — Agenda
+
+**O que foi feito:**
+
+**Estratégia de seed (pré-sync):**
+- `GET /api/bootstrap` — endpoint que retorna todos items + edges do servidor. Client chama uma vez quando banco local está vazio, insere tudo no sql.js e salva.
+- `scripts/seed-activities.js` — insere 27 atividades distribuídas em 7 dias, 5 espaços (Gramado, Cozinha, Galpão, Entrada, Área do fogo), edges `located_at`, e edges `interested_in` pro user de teste.
+- `server/src/routes/items.js` — rota registrada no server index.
+
+**Database helpers (client):**
+- `client/src/db/helpers.js` — `queryAll(sql, params)`, `queryOne(sql, params)`, `execute(sql, params)` — abstração sobre API sql.js que converte `{columns, values}` em array de objetos.
+
+**Types compartilhados:**
+- `DayLabels` adicionado a `shared/types.js` — mapeia dia (`sex`, `sab`, etc.) para `{short, num, full}` (ex: `{short: 'Sáb', num: 15, full: 'Sábado, 15 de março'}`).
+
+**Hooks:**
+- `useSeedLoader` — verifica se banco local tem atividades; se não, busca `/api/bootstrap` e insere. Retorna `{loading, error}`.
+- `useAgenda` — hook central com state (`selectedDay`, `onlyMine`, `spaceFilter`), queries SQL por dia, contagem de interessados, lista de espaços, cálculo de status (`past`|`now`|`future`), filtragem, `nextUp` (próxima atividade), `toggleInterest` (insere/remove edge).
+- `useAtividade(id)` — detalhe de uma atividade com participantes, rodas relacionadas, toggle interesse.
+
+**Componentes agenda:**
+- `DayPills` — pills horizontais scrolláveis, 7 dias, ativo em `--soil`
+- `ActivityCard` — timeline com hora, dot colorido (verde=meu, vermelho=agora), card com título/local/contagem/badge
+- `NextUpCard` — countdown (minutos/horas) + título + local da próxima atividade
+- `FilterRow` — pill "Minha agenda" + dropdown de espaço com backdrop, contagem filtrada
+- `InterestToggle` — botão grande com estrela, switch iOS-style, estados ativo/inativo
+
+**Páginas:**
+- `Agenda.jsx` — reescrita completa do placeholder. TopBar + NextUpCard + FilterRow + DayPills + Timeline com ActivityCard. Empty state quando filtros não retornam nada.
+- `Atividade.jsx` — detalhe da atividade: BackButton, título serif, card info (data+horário / local+mapa), descrição, InterestToggle, lista de participantes com avatares, placeholder de anotações, rodas relacionadas.
+
+**Integração:**
+- `App.jsx` — rota `/atividade/:id` adicionada. `useSeedLoader` integrado em `AuthenticatedApp` com loading state.
+- `Nav.jsx` — `/atividade` mapeia pra tab Agenda ativa.
+- `Icon.jsx` — prop `fill` adicionada (default `'none'`) pra estrela preenchida.
+
+**Demo time:**
+- Status das atividades usa hora fixa 10:45 (sáb): "Yoga" e "Café" aparecem como `past`, "Oficina de compostagem" como `now`, resto como `future`. Para produção, trocar por hora real.
+
+**Testado:**
+- Build client limpo (0 erros, 90 módulos, 814ms)
+- Seed: 27 atividades, 5 espaços, 35 edges inseridos
+- Bootstrap endpoint: retorna 33 items + 35 edges corretamente
+- Re-run do seed limpa dados anteriores (idempotente)
+
+---
+
 ## Progresso geral
 
 ```
@@ -189,16 +236,55 @@ Review externa identificou 6 issues (2 P1, 2 P2, 2 P3). Todas corrigidas:
 [✓] Etapa 1   Banco de dados + modelo
 [✓] Etapa 2   Autenticação (2 palavras)
 [✓] Etapa 3   Design system + Layout shell + navegação
-[ ] Etapa 4   Agenda
-[ ] Etapa 5   Registros (mural)
-[ ] Etapa 6   Gente + Chat
-[ ] Etapa 7   Mapa
-[ ] Etapa 8   PWA + Service Worker
-[ ] Etapa 9   Sync (LWW + push/pull + permissões)
+[✓] Etapa 4   Agenda
+[ ] Etapa 5   Sync (push/pull + bootstrap → sync real)
+[ ] Etapa 6   Registros (mural)
+[ ] Etapa 7   Gente + Chat
+[ ] Etapa 8   Mapa
+[ ] Etapa 9   PWA + Service Worker
 [ ] Etapa 10  Rodas (grid + detalhe, sem notas)
 [ ] Etapa 11  Caderno pessoal
-[ ] Etapa 12  Scroll behavior + polish
-[ ] Etapa 13  Filtros + busca
-[ ] Etapa 14  Seed completo + testes
-[ ] Etapa 15  (v2) Notas wiki + features avançadas
 ```
+
+---
+
+### Bug fixes pós Etapa 4
+
+**[P1] sql.js `db.run(sql, params)` não executa INSERT em loop:**
+- `db.run()` com segundo argumento usa `prepare/bind/step/free` internamente, mas em loop sequencial os INSERTs eram silenciosamente ignorados (0 rows affected, sem erro).
+- Fix: usar `prepare()` uma vez, depois `bind()/step()/reset()` em loop, e `free()` no final. Aplicado no `useSeedLoader` e no `db/helpers.js` (`execute()`).
+- Esse é um gotcha do sql.js — `db.run(sql)` sem params usa `sqlite3_exec` (funciona), mas `db.run(sql, params)` usa prepare/step que não persiste em loop.
+
+**Seed melhorado com pessoas de teste:**
+- Seed agora cria 6 pessoas de teste com passphrases conhecidas, perfis preenchidos (nome, bio, interesses), e interesses variados em atividades (~6-10 por pessoa).
+- Contas: `ipê·tucano` (Marina), `aroeira·sabiá` (João), `buriti·capivara` (Ana), `jatobá·quati` (Carlos), `mandacaru·arara` (Gabi), `pequi·coruja` (Dani).
+- Re-run é idempotente (limpa e recria).
+
+**Datas e horários dinâmicos:**
+- `shared/types.js` agora computa `Days`, `DayLabels` e `TodayKey` dinamicamente: 3 dias antes de hoje, hoje, 3 dias depois. Labels com dia da semana, número e mês reais.
+- `useAgenda.js` usa `getNowMinutes()` (hora real do dispositivo) em vez de hora fixa de demo. Status past/now/future calculado em relação ao dia atual (`TodayKey`).
+- `scripts/seed-activities.js` usa `Days[0]` a `Days[6]` em vez de dias hardcoded. Atividades sempre distribuídas na semana corrente.
+
+**[P2] nextUp mostrava atividade errada:**
+- A query SQL do `nextUp` usava `ORDER BY json_extract(content, '$.day')` que ordena alfabeticamente (`dom` < `qua` < `qui`...), não cronologicamente.
+- Fix: removido ORDER BY do SQL, ordenação feita em JS usando `dayOrder` (posição real de cada dia no array `Days`). Garante que a atividade mais próxima no tempo seja retornada.
+
+### Review de código — fixes aplicados (Etapa 4)
+
+**[P1] Seed destrutivo no DB principal:**
+- Script `seed-activities.js` apagava globalmente edges de `located_at` e `interested_in`, podendo destruir dados reais.
+- Fix: flag `--force` obrigatória (sem ela, mostra aviso e sai). DELETEs agora filtram por `creator_id = 'seed'`. INSERTs de espaços, atividades e edges usam `creator_id = 'seed'` como marcador.
+
+**[P2] Erro silencioso no bootstrap:**
+- `useSeedLoader` retornava `{ loading, error }` mas `AuthenticatedApp` só checava `loading`. Se bootstrap falhasse, agenda vazia sem feedback.
+- Fix: `useSeedLoader` agora expõe `retry`. `App.jsx` checa `error` e mostra tela com mensagem + botão "Tentar de novo".
+
+**[P3] Acessibilidade — `<div onClick>` em controles interativos:**
+- `ActivityCard`, `NextUpCard`, `InterestToggle` e "Ver no mapa" usavam `<div onClick>` sem suporte a teclado/screen reader.
+- Fix: trocados por `<button>` com CSS reset (border: none, background: none, text-align: left). `InterestToggle` ganhou `role="switch"` e `aria-checked`.
+
+**[P1 bootstrap] Não corrigido — adiado:**
+- `/api/bootstrap` expõe todo o banco sem filtro de privacidade. Será eliminado na Etapa 5 (Sync), que substitui o bootstrap pelo `/api/sync/pull` com filtragem server-side.
+
+**Decisão: Sync antecipado (nova Etapa 5):**
+- Sync era Etapa 9. Movido pra Etapa 5 porque o bootstrap é um workaround frágil que esconde problemas reais. Melhor garantir que push/pull funciona cedo, antes de construir mais telas em cima do workaround.

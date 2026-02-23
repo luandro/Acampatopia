@@ -1,10 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { DbProvider } from './hooks/useDb.jsx';
 import { AuthProvider, useAuth } from './hooks/useAuth.jsx';
+import { useSeedLoader } from './hooks/useSeedLoader.js';
 import AppShell from './components/layout/AppShell.jsx';
 import Onboard from './pages/Onboard.jsx';
 import Profile from './pages/Profile.jsx';
 import Agenda from './pages/Agenda.jsx';
+import Atividade from './pages/Atividade.jsx';
 import Registros from './pages/Registros.jsx';
 import Rodas from './pages/Rodas.jsx';
 import Gente from './pages/Gente.jsx';
@@ -16,11 +18,36 @@ function AppRoutes() {
   if (!token) return <Onboard />;
   if (isNew || !person?.name) return <Profile onDone={() => {}} />;
 
+  return <AuthenticatedApp />;
+}
+
+function AuthenticatedApp() {
+  const { loading, error, retry } = useSeedLoader();
+
+  if (loading) {
+    return (
+      <div className="flex-1 flex-center" style={{ minHeight: '100vh' }}>
+        <p className="color-ink-muted text-base">Carregando dados...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex-1 flex-center flex-col gap-md" style={{ minHeight: '100vh' }}>
+        <p className="color-ink-muted text-base">Não foi possível carregar os dados.</p>
+        <p className="color-ink-light text-sm">{error.message}</p>
+        <button className="btn-retry" onClick={retry}>Tentar de novo</button>
+      </div>
+    );
+  }
+
   return (
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/agenda" element={<Agenda />} />
+          <Route path="/atividade/:id" element={<Atividade />} />
           <Route path="/registros" element={<Registros />} />
           <Route path="/rodas" element={<Rodas />} />
           <Route path="/gente" element={<Gente />} />

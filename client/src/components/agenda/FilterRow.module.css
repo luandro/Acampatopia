@@ -1,0 +1,109 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 8px;
+  flex-shrink: 0;
+}
+
+.pill {
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 1.5px solid var(--sand-mid);
+  transition: all 0.15s;
+}
+
+.pillActive {
+  background: var(--leaf-bg);
+  border-color: var(--leaf);
+}
+
+.pillSpace {
+  background: var(--clay-light);
+  border-color: var(--clay);
+}
+
+.pillLabel {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.pillActive .pillLabel {
+  color: var(--leaf);
+  font-weight: 600;
+}
+
+.pillSpace .pillLabel {
+  color: var(--clay);
+  font-weight: 600;
+}
+
+.clear {
+  margin-left: 2px;
+  cursor: pointer;
+  display: flex;
+}
+
+.spaceWrap {
+  position: relative;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  border: 1.5px solid var(--sand);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  z-index: 10;
+  min-width: 180px;
+}
+
+.option {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: left;
+}
+
+.option:hover {
+  background: var(--bg);
+}
+
+.optionActive {
+  background: var(--leaf-bg);
+  color: var(--leaf);
+  font-weight: 600;
+}
+
+.count {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-light);
+  margin-left: auto;
+}

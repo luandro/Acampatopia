@@ -1,0 +1,91 @@
+.toggle {
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  background: var(--white);
+  border: 2px solid var(--sand-mid);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  transition: all 0.2s;
+  user-select: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.active {
+  background: var(--leaf-bg);
+  border-color: var(--leaf);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.circleActive {
+  background: var(--leaf);
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.active .label {
+  color: var(--leaf);
+}
+
+.sub {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-light);
+  margin-top: 1px;
+}
+
+.active .sub {
+  color: var(--leaf-soft);
+}
+
+.switch {
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--sand-mid);
+  padding: 3px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.switchActive {
+  background: var(--leaf);
+  justify-content: flex-end;
+}
+
+.knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  transition: all 0.2s;
+}

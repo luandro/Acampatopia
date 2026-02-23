@@ -14,7 +14,12 @@ export default function Nav() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isActive = (path) => location.pathname.startsWith(path);
+  const isActive = (tabPath) => {
+    if (tabPath === '/agenda') {
+      return location.pathname.startsWith('/agenda') || location.pathname.startsWith('/atividade');
+    }
+    return location.pathname.startsWith(tabPath);
+  };
 
   return (
     <nav className={s.nav}>

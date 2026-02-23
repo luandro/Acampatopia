@@ -1,0 +1,83 @@
+.card {
+  margin: 0 20px 10px;
+  cursor: pointer;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 11px 16px;
+  border: 1.5px solid var(--sand);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: border-color 0.15s;
+  width: calc(100% - 40px);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.card:active {
+  border-color: var(--sand-mid);
+}
+
+.countdown {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--gold-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.number {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.unit {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--clay);
+  letter-spacing: 0.5px;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 2px;
+}
+
+.title {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--soil);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.location {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.chevron {
+  font-size: 18px;
+  color: var(--sand-mid);
+  flex-shrink: 0;
+}

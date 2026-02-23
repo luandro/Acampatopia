@@ -106,7 +106,29 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 5 — Registros (mural)
+## Etapa 5 — Sync básico (push/pull)
+> **Resultado**: operações offline enfileiradas como `ops`, sincronizadas com pull ao abrir + botão manual. Bootstrap substituído pelo sync real.
+
+- [ ] **Client**: toda escrita gera uma `op` no banco local
+  - `{ type, table_name, item_id, data, author_id, device_id, timestamp, synced: 0 }`
+  - Aplica a op localmente (optimistic update)
+- [ ] **Server**: rota `POST /api/sync/push` — recebe array de ops
+  - Atribui `seq` incremental a cada op
+  - Para creates: insere no banco
+  - Para updates: compara timestamp (LWW) — se mais recente, aplica. Senão, descarta
+  - Valida permissões (`validatePermission`) antes de aplicar cada op
+  - Retorna `{ accepted: [...], rejected: [{ op_id, reason }] }`
+- [ ] **Server**: rota `GET /api/sync/pull?since=:last_seq&me=:person_id`
+  - Retorna ops com seq > last_seq
+  - Filtra privacidade: exclui posts privados de outros, mensagens de conversas alheias, conteúdo de rodas restritas
+- [ ] **Client**: sync ao abrir o app + botão manual de sync (v1)
+  - Envia pendentes (push), recebe novas (pull), guarda `last_seq`
+- [ ] **Eliminar bootstrap**: `useSeedLoader` → `useSync`. Primeiro sync = pull completo (since=0). Bootstrap endpoint removido.
+- [ ] Indicador visual de sync na interface (ícone giratório)
+
+---
+
+## Etapa 6 — Registros (mural)
 > **Resultado**: feed coletivo com posts agrupados por dia. Compositor inline para criar posts.
 
 - [ ] Página `Registros`:
@@ -122,7 +144,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 6 — Gente e Chat
+## Etapa 7 — Gente e Chat
 > **Resultado**: lista de pessoas com busca por nome/interesse, perfil individual, chat 1:1.
 
 - [ ] Página `Gente`:
@@ -140,7 +162,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 7 — Mapa
+## Etapa 8 — Mapa
 > **Resultado**: tela com imagem estática do acampamento, labels nos espaços.
 
 - [ ] Página `Mapa`:
@@ -151,7 +173,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 8 — PWA e Service Worker
+## Etapa 9 — PWA e Service Worker
 > **Resultado**: app instalável, funciona offline, cacheia assets e dados.
 
 - [ ] Configurar `vite-plugin-pwa` (ou Workbox manual)
@@ -160,27 +182,6 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 - [ ] `manifest.json` com nome, ícones, cores, orientação
 - [ ] Banner de instalação customizado
 - [ ] Ícone discreto de status de sync (sincronizado / pendente / offline)
-
----
-
-## Etapa 9 — Sync básico (event sourcing)
-> **Resultado**: operações offline enfileiradas como `ops`, sincronizadas com pull ao abrir + botão manual.
-
-- [ ] **Client**: toda escrita gera uma `op` no banco local
-  - `{ type, table_name, item_id, data, author_id, device_id, timestamp, synced: 0 }`
-  - Aplica a op localmente (optimistic update)
-- [ ] **Server**: rota `POST /api/sync/push` — recebe array de ops
-  - Atribui `seq` incremental a cada op
-  - Para creates: insere no banco
-  - Para updates: compara timestamp (LWW) — se mais recente, aplica. Senão, descarta
-  - Valida permissões (`validatePermission`) antes de aplicar cada op
-  - Retorna `{ accepted: [...], rejected: [{ op_id, reason }] }`
-- [ ] **Server**: rota `GET /api/sync/pull?since=:last_seq&me=:person_id`
-  - Retorna ops com seq > last_seq
-  - Filtra privacidade: exclui posts privados de outros, mensagens de conversas alheias, conteúdo de rodas restritas
-- [ ] **Client**: sync ao abrir o app + botão manual de sync (v1)
-  - Envia pendentes (push), recebe novas (pull), guarda `last_seq`
-- [ ] Indicador visual de sync na interface (ícone giratório)
 
 ---
 
@@ -280,12 +281,12 @@ Etapa 0   Boilerplate + pastas          ✓
 Etapa 1   Banco de dados + modelo       ✓
 Etapa 2   Autenticação (2 palavras)     ✓
 Etapa 3   Layout shell + navegação      ✓
-Etapa 4   Agenda                        ← próxima
-Etapa 5   Registros (mural)
-Etapa 6   Gente + Chat
-Etapa 7   Mapa
-Etapa 8   PWA + Service Worker
-Etapa 9   Sync (LWW + push/pull + permissões)
+Etapa 4   Agenda                        ✓
+Etapa 5   Sync (push/pull)              ← próxima
+Etapa 6   Registros (mural)
+Etapa 7   Gente + Chat
+Etapa 8   Mapa
+Etapa 9   PWA + Service Worker
 Etapa 10  Rodas (grid + detalhe, sem notas)
 Etapa 11  Caderno pessoal
 Etapa 12  Scroll behavior + polish

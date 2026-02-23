@@ -27,7 +27,7 @@ const paths = {
   hash: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 16a4 4 0 100-8 4 4 0 000 8z",
 };
 
-export default function Icon({ name, size = 22, color = 'currentColor', strokeWidth = 2 }) {
+export default function Icon({ name, size = 22, color = 'currentColor', strokeWidth = 2, fill = 'none' }) {
   const d = paths[name];
   if (!d) return null;
   return (
@@ -35,7 +35,7 @@ export default function Icon({ name, size = 22, color = 'currentColor', strokeWi
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={fill}
       stroke={color}
       strokeWidth={strokeWidth}
       strokeLinecap="round"

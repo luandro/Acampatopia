@@ -1,0 +1,82 @@
+import { useState } from 'react';
+import Icon from '../ui/Icon.jsx';
+import s from './FilterRow.module.css';
+
+export default function FilterRow({
+  onlyMine, setOnlyMine,
+  spaceFilter, setSpaceFilter,
+  spaces, filteredCount, totalCount,
+}) {
+  const [showSpaces, setShowSpaces] = useState(false);
+
+  const hasFilters = onlyMine || spaceFilter;
+
+  // Resolve space name for display
+  const activeSpaceName = spaceFilter
+    ? (() => {
+        const space = spaces.find(sp => {
+          const c = typeof sp.content === 'string' ? JSON.parse(sp.content) : sp.content;
+          return sp.id === spaceFilter;
+        });
+        if (!space) return 'Espaço';
+        const c = typeof space.content === 'string' ? JSON.parse(space.content) : space.content;
+        return c.name;
+      })()
+    : null;
+
+  return (
+    <div className={s.row}>
+      <button
+        className={`${s.pill} ${onlyMine ? s.pillActive : ''}`}
+        onClick={() => setOnlyMine(!onlyMine)}
+      >
+        {onlyMine && <Icon name="check" size={14} color="var(--leaf)" />}
+        <span className={s.pillLabel}>Minha agenda</span>
+      </button>
+
+      <div className={s.spaceWrap}>
+        <button
+          className={`${s.pill} ${spaceFilter ? s.pillSpace : ''}`}
+          onClick={() => setShowSpaces(!showSpaces)}
+        >
+          <Icon name="pin" size={14} color={spaceFilter ? 'var(--clay)' : 'var(--ink-light)'} />
+          <span className={s.pillLabel}>{activeSpaceName || 'Espaço'}</span>
+          {spaceFilter && (
+            <span
+              className={s.clear}
+              onClick={(e) => { e.stopPropagation(); setSpaceFilter(null); setShowSpaces(false); }}
+            >
+              <Icon name="x" size={12} color="var(--clay)" />
+            </span>
+          )}
+        </button>
+
+        {showSpaces && (
+          <>
+            <div className={s.backdrop} onClick={() => setShowSpaces(false)} />
+            <div className={s.dropdown}>
+              {spaces.map(sp => {
+                const c = typeof sp.content === 'string' ? JSON.parse(sp.content) : sp.content;
+                const isSelected = spaceFilter === sp.id;
+                return (
+                  <button
+                    key={sp.id}
+                    className={`${s.option} ${isSelected ? s.optionActive : ''}`}
+                    onClick={() => { setSpaceFilter(sp.id); setShowSpaces(false); }}
+                  >
+                    <Icon name="pin" size={14} color={isSelected ? 'var(--leaf)' : 'var(--ink-light)'} />
+                    <span>{c.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+
+      {hasFilters && (
+        <span className={s.count}>{filteredCount}</span>
+      )}
+    </div>
+  );
+}

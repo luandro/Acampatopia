@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { getDb, closeDb } from './db/index.js';
 import authRoutes from './routes/auth.js';
+import itemsRoutes from './routes/items.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -26,6 +27,7 @@ await app.register(fastifyStatic, {
 
 // Rotas
 await app.register(authRoutes);
+await app.register(itemsRoutes);
 
 // Health check
 app.get('/api/health', async () => {

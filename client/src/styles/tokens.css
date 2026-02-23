@@ -120,3 +120,16 @@ img {
 .color-ink-light { color: var(--ink-light); }
 .color-red { color: var(--red); }
 .color-gold { color: var(--gold); }
+
+/* ── Botões utilitários ── */
+.btn-retry {
+  padding: 10px 24px;
+  background: var(--soil);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,2 +1,2 @@
-export { ItemType, PostType, Days, NodeAccess } from './types.js';
+export { ItemType, PostType, Days, DayLabels, TodayKey, NodeAccess } from './types.js';
 export { Relation } from './relations.js';
