@@ -3,10 +3,17 @@ import cors from '@fastify/cors';
 import fastifyStatic from '@fastify/static';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { getDb, closeDb } from './db/index.js';
+import authRoutes from './routes/auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = Fastify({ logger: true });
+
+// Inicializar banco (roda migrations)
+const db = getDb();
+app.decorate('db', db);
+app.addHook('onClose', () => closeDb());
 
 await app.register(cors, { origin: true });
 
@@ -17,9 +24,14 @@ await app.register(fastifyStatic, {
   decorateReply: false,
 });
 
+// Rotas
+await app.register(authRoutes);
+
 // Health check
 app.get('/api/health', async () => {
-  return { ok: true, timestamp: new Date().toISOString() };
+  const itemCount = db.prepare('SELECT COUNT(*) as n FROM items').get().n;
+  const edgeCount = db.prepare('SELECT COUNT(*) as n FROM edges').get().n;
+  return { ok: true, items: itemCount, edges: edgeCount, timestamp: new Date().toISOString() };
 });
 
 // Start
