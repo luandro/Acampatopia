@@ -1,0 +1,62 @@
+:root {
+  /* Cores */
+  --bg: #F8F5F0;
+  --white: #FFFFFF;
+  --soil: #3D2E1F;
+  --soil-mid: #5C4A37;
+  --leaf: #4A7C59;
+  --leaf-soft: #6B9E78;
+  --leaf-bg: #ECF3E8;
+  --clay: #C67D4A;
+  --clay-light: #F5E6D8;
+  --sand: #EAE4DA;
+  --sand-mid: #D8D0C4;
+  --ink: #2A2520;
+  --ink-soft: #5A5248;
+  --ink-muted: #8A8278;
+  --ink-light: #BAB4AA;
+  --gold: #C89B2A;
+  --gold-bg: #FDF8EA;
+  --red: #BF4E3A;
+  --red-bg: #FEF0EC;
+
+  /* Fontes */
+  --font-mono: 'SF Mono', 'Cascadia Code', 'Courier New', monospace;
+  --font-serif: 'Georgia', 'Palatino', serif;
+  --font-body: -apple-system, 'Segoe UI', system-ui, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+input, textarea, button {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
