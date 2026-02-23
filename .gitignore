@@ -8,3 +8,5 @@ dist/
 .DS_Store
 *.log
 passphrases.csv
+playwright-report/
+test-results/
