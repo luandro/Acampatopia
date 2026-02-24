@@ -171,11 +171,12 @@ const linkPassphrase = db.prepare(`
 `);
 
 const seed = db.transaction(() => {
-  // Limpar seed anterior (para re-runs) — só dados criados pelo seed
-  db.prepare(`DELETE FROM items WHERE type = 'space' AND creator_id = ?`).run(SEED_CREATOR);
-  db.prepare(`DELETE FROM items WHERE type = 'activity' AND creator_id = ?`).run(SEED_CREATOR);
-  db.prepare(`DELETE FROM edges WHERE relation = 'located_at' AND creator_id = ?`).run(SEED_CREATOR);
-  db.prepare(`DELETE FROM edges WHERE relation = 'interested_in' AND creator_id = ?`).run(SEED_CREATOR);
+  // Limpar seed anterior (para re-runs) — limpa TODOS os dados desses tipos
+  // (inclui items antigos com creator_id != 'seed' que sobreviviam ao cleanup seletivo)
+  db.prepare(`DELETE FROM edges WHERE relation = 'located_at'`).run();
+  db.prepare(`DELETE FROM edges WHERE relation = 'interested_in'`).run();
+  db.prepare(`DELETE FROM items WHERE type = 'activity'`).run();
+  db.prepare(`DELETE FROM items WHERE type = 'space'`).run();
 
   // Limpar pessoas de teste anteriores (só as do seed, não as reais)
   for (const tp of testPeople) {

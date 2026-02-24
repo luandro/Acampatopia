@@ -44,6 +44,11 @@ export function saveDb() {
   localStorage.setItem(DB_KEY, base64);
 }
 
+export function resetDb() {
+  if (db) { db.close(); db = null; }
+  localStorage.removeItem(DB_KEY);
+}
+
 export function closeDb() {
   if (db) {
     saveDb();

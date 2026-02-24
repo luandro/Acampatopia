@@ -25,9 +25,11 @@ const paths = {
   tag: "M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82zM7 7h.01",
   megaphone: "M3 11l18-5v12L3 13v-2zM11 17.5V22h2v-4.5M21 11.5a4 4 0 010 1",
   hash: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 16a4 4 0 100-8 4 4 0 000 8z",
+  'cloud-ok': "M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10zM9 16l2 2 4-4",
+  'cloud-off': "M22.61 16.95A5 5 0 0018 10h-1.26a8 8 0 00-7.05-6M2 2l20 20M6.34 6.34A8 8 0 009 20h9a5 5 0 002.38-.6",
 };
 
-export default function Icon({ name, size = 22, color = 'currentColor', strokeWidth = 2, fill = 'none' }) {
+export default function Icon({ name, size = 22, color = 'currentColor', strokeWidth = 2, fill = 'none', className }) {
   const d = paths[name];
   if (!d) return null;
   return (
@@ -40,6 +42,7 @@ export default function Icon({ name, size = 22, color = 'currentColor', strokeWi
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
+      className={className}
     >
       <path d={d} />
     </svg>

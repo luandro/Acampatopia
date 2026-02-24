@@ -1,0 +1,239 @@
+.wrapper {
+  position: relative;
+}
+
+/* ── Botão base ── */
+.btn {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.btn:active {
+  background: var(--sand);
+}
+
+/* ── Anel em volta do dot ── */
+.dotRing {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 9px;
+  height: 9px;
+}
+
+.dotRing::before,
+.dotRing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--leaf-soft);
+  pointer-events: none;
+}
+
+.dotRing::after {
+  animation: rippleFast 9s ease-out infinite;
+}
+
+.dotRing::before {
+  animation: rippleSlow 14s ease-out 3s infinite;
+}
+
+@keyframes rippleFast {
+  0% { transform: scale(1); opacity: 0.18; }
+  35% { transform: scale(3.5); opacity: 0; }
+  100% { transform: scale(3.5); opacity: 0; }
+}
+
+@keyframes rippleSlow {
+  0% { transform: scale(1); opacity: 0.25; }
+  35% { transform: scale(3.5); opacity: 0; }
+  100% { transform: scale(3.5); opacity: 0; }
+}
+
+/* ── Dot luminoso ── */
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.dotOk {
+  background: #5a9e6a;
+  box-shadow: 0 0 5px 1.5px rgba(90, 158, 106, 0.4);
+}
+
+/* ── Ripple mais forte quando tem ops pendentes ── */
+.dotRingPending::before,
+.dotRingPending::after {
+  border-color: #5a9e6a;
+}
+
+.dotRingPending::after {
+  animation: ripplePending 2.5s ease-out infinite;
+}
+
+.dotRingPending::before {
+  animation: ripplePending 2.5s ease-out 1s infinite;
+}
+
+@keyframes ripplePending {
+  0% { transform: scale(1); opacity: 0.45; }
+  80% { transform: scale(3.5); opacity: 0; }
+  100% { transform: scale(3.5); opacity: 0; }
+}
+
+/* ── Spinning sync (à esquerda do dot, absoluto) ── */
+.spinWrap {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+}
+
+.spinning {
+  animation: spin 1.2s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── Badge offline ── */
+.offlineBadge {
+  background: var(--sand);
+  border-radius: 999px;
+  padding: 5px 12px 5px 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ── Badge erro ── */
+.errorBadge {
+  background: var(--red-bg);
+  border-radius: 999px;
+  padding: 5px 12px 5px 8px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* ── Backdrop ── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+}
+
+/* ── Painel ── */
+.panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 100;
+  width: 240px;
+  max-height: 300px;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sand);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.panelClose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0;
+}
+
+.panelClose:active {
+  background: var(--sand);
+}
+
+.pendingBar {
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--clay);
+  background: var(--clay-light);
+  border-bottom: 1px solid var(--sand);
+}
+
+.panelBody {
+  overflow-y: auto;
+  padding: 4px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── Log ── */
+.logRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.logTime {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  min-width: 42px;
+  flex-shrink: 0;
+}
+
+.logArrow {
+  font-weight: 700;
+  font-size: 14px;
+  width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.logRowError {
+  color: var(--red);
+}
+
+.logEmpty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}

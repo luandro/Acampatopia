@@ -1,11 +1,13 @@
 .page {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .content {
-  padding: 10px 24px 28px;
+  padding: 10px 24px 32px;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
 }
 
 .title {

@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { DbProvider } from './hooks/useDb.jsx';
 import { AuthProvider, useAuth } from './hooks/useAuth.jsx';
-import { useSeedLoader } from './hooks/useSeedLoader.js';
+import { SyncProvider, useSyncContext } from './contexts/SyncContext.jsx';
 import AppShell from './components/layout/AppShell.jsx';
 import Onboard from './pages/Onboard.jsx';
 import Profile from './pages/Profile.jsx';
@@ -18,13 +18,17 @@ function AppRoutes() {
   if (!token) return <Onboard />;
   if (isNew || !person?.name) return <Profile onDone={() => {}} />;
 
-  return <AuthenticatedApp />;
+  return (
+    <SyncProvider>
+      <AuthenticatedApp />
+    </SyncProvider>
+  );
 }
 
 function AuthenticatedApp() {
-  const { loading, error, retry } = useSeedLoader();
+  const { initialLoading, error, retry } = useSyncContext();
 
-  if (loading) {
+  if (initialLoading) {
     return (
       <div className="flex-1 flex-center" style={{ minHeight: '100vh' }}>
         <p className="color-ink-muted text-base">Carregando dados...</p>

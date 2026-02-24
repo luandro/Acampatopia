@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { createServerOp } from '../sync/apply.js';
 
 function normalize(word) {
   return word
@@ -42,6 +43,15 @@ export default async function authRoutes(app) {
       VALUES (?, 'person', ?, ?, ?, ?)
     `).run(personId, personId, JSON.stringify(content), now, now);
 
+    // Criar op server-side para sync
+    createServerOp(db, {
+      type: 'create',
+      table: 'items',
+      itemId: personId,
+      data: { id: personId, type: 'person', creator_id: personId, content, created_at: now, updated_at: now, deleted_at: null },
+      authorId: personId,
+    });
+
     // UPDATE condicional: só vincula se person_id ainda é NULL
     const result = db.prepare(`
       UPDATE passphrases SET person_id = ? WHERE word1 = ? AND word2 = ? AND person_id IS NULL
@@ -50,8 +60,9 @@ export default async function authRoutes(app) {
     if (result.changes !== 1) {
       // Outro device vinculou entre a leitura e o update — ler o person_id real
       const updated = db.prepare('SELECT person_id FROM passphrases WHERE word1 = ? AND word2 = ?').get(row.word1, row.word2);
-      // Limpar o person órfão que acabamos de criar
+      // Limpar o person e a op órfãos que acabamos de criar
       db.prepare('DELETE FROM items WHERE id = ?').run(personId);
+      db.prepare('DELETE FROM ops WHERE item_id = ? AND author_id = ?').run(personId, personId);
 
       if (updated?.person_id) {
         const person = db.prepare('SELECT * FROM items WHERE id = ?').get(updated.person_id);
@@ -106,8 +117,20 @@ export default async function authRoutes(app) {
     const merged = { ...current, ...updates };
     const now = new Date().toISOString();
 
-    db.prepare('UPDATE items SET content = ?, updated_at = ? WHERE id = ?')
-      .run(JSON.stringify(merged), now, token);
+    const updateProfileTxn = db.transaction(() => {
+      db.prepare('UPDATE items SET content = ?, updated_at = ? WHERE id = ?')
+        .run(JSON.stringify(merged), now, token);
+
+      createServerOp(db, {
+        type: 'update',
+        table: 'items',
+        itemId: token,
+        data: { id: token, type: 'person', creator_id: token, content: merged, created_at: person.created_at, updated_at: now, deleted_at: null },
+        authorId: token,
+      });
+    });
+
+    updateProfileTxn();
 
     return { ok: true, person: { id: token, ...merged } };
   });

@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useAuth } from './useAuth.jsx';
-import { queryAll, queryOne, execute } from '../db/helpers.js';
+import { queryAll, queryOne } from '../db/helpers.js';
+import { mutate } from '../db/mutate.js';
 import { Days, DayLabels, TodayKey } from 'shared/types.js';
 import { Relation } from 'shared/relations.js';
 
@@ -45,10 +46,12 @@ export function useAgenda() {
 
   // Todas atividades do dia selecionado
   const dayActivities = useMemo(() => {
-    return queryAll(
+    const rows = queryAll(
       `SELECT * FROM items WHERE type = 'activity' AND json_extract(content, '$.day') = ? AND deleted_at IS NULL ORDER BY json_extract(content, '$.time_start')`,
       [selectedDay]
     );
+    console.log("activiteis rows", rows)
+    return rows;
   }, [selectedDay, version]);
 
   // IDs das atividades que o user tem interesse
@@ -58,6 +61,7 @@ export function useAgenda() {
       `SELECT target_id FROM edges WHERE source_id = ? AND relation = ?`,
       [personId, Relation.INTERESTED_IN]
     );
+    console.log("interests rows", rows)
     return new Set(rows.map(r => r.target_id));
   }, [personId, version]);
 
@@ -70,6 +74,7 @@ export function useAgenda() {
         [act.id, Relation.INTERESTED_IN]
       );
       counts[act.id] = row?.n || 0;
+      console.log("interest count for activity", act.id, ":", counts[act.id]);
     }
     return counts;
   }, [dayActivities, version]);
@@ -197,14 +202,31 @@ export function useAgenda() {
     );
 
     if (existing) {
-      execute(`DELETE FROM edges WHERE id = ?`, [existing.id]);
+      mutate({
+        opType: 'delete',
+        table: 'edges',
+        itemId: existing.id,
+        data: {},
+        authorId: personId,
+      });
     } else {
       const id = crypto.randomUUID();
       const now = new Date().toISOString();
-      execute(
-        `INSERT INTO edges (id, source_id, target_id, relation, creator_id, position, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)`,
-        [id, personId, activityId, Relation.INTERESTED_IN, personId, now]
-      );
+      mutate({
+        opType: 'create',
+        table: 'edges',
+        itemId: id,
+        data: {
+          id,
+          source_id: personId,
+          target_id: activityId,
+          relation: Relation.INTERESTED_IN,
+          creator_id: personId,
+          position: 0,
+          created_at: now,
+        },
+        authorId: personId,
+      });
     }
 
     setVersion(v => v + 1);
@@ -310,14 +332,31 @@ export function useAtividade(activityId) {
     );
 
     if (existing) {
-      execute(`DELETE FROM edges WHERE id = ?`, [existing.id]);
+      mutate({
+        opType: 'delete',
+        table: 'edges',
+        itemId: existing.id,
+        data: {},
+        authorId: personId,
+      });
     } else {
       const id = crypto.randomUUID();
       const now = new Date().toISOString();
-      execute(
-        `INSERT INTO edges (id, source_id, target_id, relation, creator_id, position, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)`,
-        [id, personId, activityId, Relation.INTERESTED_IN, personId, now]
-      );
+      mutate({
+        opType: 'create',
+        table: 'edges',
+        itemId: id,
+        data: {
+          id,
+          source_id: personId,
+          target_id: activityId,
+          relation: Relation.INTERESTED_IN,
+          creator_id: personId,
+          position: 0,
+          created_at: now,
+        },
+        authorId: personId,
+      });
     }
 
     setVersion(v => v + 1);

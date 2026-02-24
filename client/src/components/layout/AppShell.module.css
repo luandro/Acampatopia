@@ -6,9 +6,20 @@
   background: var(--bg);
 }
 
+.syncBar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 10;
+}
+
 .content {
   flex: 1;
-  overflow-y: auto;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }

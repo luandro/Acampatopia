@@ -4,6 +4,227 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-02-24 — Etapa 5: finalização, UI do SyncIndicator, review fixes
+
+### Finalização PWA
+
+- Restaurado `basicSsl` no `vite.config.js` (removido acidentalmente numa iteração anterior)
+- Removido `InstallBanner` (componente + CSS): desnecessário, banner de instalação nativo do browser é suficiente
+- Gerados ícones PWA placeholder (`client/public/icon-192.png`, `icon-512.png`): círculo marrom com "LL"
+- Build limpo verificado
+
+### Redesign do SyncIndicator
+
+O indicador original (ícones cloud-ok/cloud-off com texto) era ilegível em mobile e destoava do tema do app. Redesenhado do zero com foco em sutileza e linguagem visual orgânica:
+
+**Dot luminoso** — Um ponto verde (`#5a9e6a`) com glow (`box-shadow`) é o indicador principal. Sempre verde quando online. Sem mudança de cor por estado — a cor fixa transmite calma.
+
+**Ripple orgânico** — Dois pseudo-elementos (`::before`, `::after`) animam ondas concêntricas a partir do dot com durações co-primas (9s e 14s, padrão repete a cada 126s). O resultado é um pulso que parece vivo e não-mecânico. Animações usam apenas `transform` e `opacity` (GPU-accelerated).
+
+**Estado pending** — Quando tem ops não sincronizadas, o ripple fica mais forte e rápido (2.5s, opacidade 0.45, borda verde). Comunica urgência visual sem alarmar.
+
+**Spinner de sync** — Ícone `sync` girando aparece à esquerda do dot durante push/pull. Posicionado com `position: absolute` para não deslocar o dot (evita "agonia" visual).
+
+**Badge offline** — Pill com ícone `cloud-off` + "Sem rede". Fundo sand, texto soil. Proeminente mas integrado ao tema.
+
+**Badge erro** — Pill com `cloud-off` + "Erro". Fundo vermelho claro. Na prática, erros de servidor (Pi reiniciando) são tratados como "offline" — o estado de erro é para falhas reais.
+
+**Painel de histórico** — Tap no indicador abre dropdown com:
+- Header "Histórico" (sem tecnicismos)
+- Barra de pendentes (count, fundo clay-light) quando aplicável
+- Log das últimas 30 ações: ↑ enviados, ↓ recebidos, "Sem rede", "Falhou" com timestamp
+
+**Arquivos:**
+- `client/src/components/ui/SyncIndicator.jsx` — redesenhado (135 linhas)
+- `client/src/components/ui/SyncIndicator.module.css` — redesenhado (240 linhas)
+
+### Sync log e melhorias no useSync
+
+- `syncLog` state (max 30 entries) com `addLog()` callback
+- `pendingCount` state (número, não só boolean) exposto no context
+- Push loga apenas quando accepted+rejected > 0
+- Pull filtra ops do próprio device (`op.device_id !== myDevice`) para não contar ecos
+- Pull só loga quando `fromOthers > 0`
+- `schedulePush()` chama `updatePendingCount()` imediatamente (antes do debounce)
+- Minimum 1.2s de syncing state visível (evita flash)
+- Erros de rede/servidor tratados como "offline" (não "error") — Pi pode reiniciar
+
+### Review de código — fixes aplicados
+
+**[P1] Reassignment de const no pull (sync.js:63-91):**
+- `for (const op of allOps)` seguido de `op = { ...op }` crasharia em strict mode
+- Fix: criadas variáveis `sanitizedData` e spread `{ ...op, data: ... }` sem reatribuir `op`
+
+**[P1] UNIQUE index em edges (deduplicação multi-device):**
+- Dois devices podiam criar edges duplicadas (mesmo source+target+relation)
+- Fix: `CREATE UNIQUE INDEX IF NOT EXISTS idx_edges_semantic ON edges(source_id, target_id, relation)` — server migration `003_edges_unique.sql` + client `schema.sql`. INSERT OR IGNORE cuida do resto.
+
+**[P1] Op órfã no race condition do login (auth.js):**
+- Se dois devices criavam person para a mesma passphrase simultaneamente, o perdedor limpava o person mas não a op
+- Fix: `DELETE FROM ops WHERE item_id = ? AND author_id = ?` junto com o DELETE do person
+
+**[P2] Profile update sem transação (auth.js):**
+- UPDATE items e createServerOp rodavam fora de transação — crash entre os dois deixaria inconsistência
+- Fix: envolvido em `db.transaction()`
+
+**[P3] Console.logs de debug (useAgenda.js):**
+- 3 `console.log` de debug removidos
+
+**[P3] ORDER BY no push (useSync.js):**
+- Query de ops pendentes agora usa `ORDER BY rowid ASC` para enviar na ordem de criação
+
+---
+
+## 2026-02-23/24 — Etapa 5: Sync + PWA
+
+Sync era originalmente Etapa 9. Antecipada para Etapa 5 porque o bootstrap-only era um workaround frágil (sem push, sem privacidade, sem multi-device). Melhor garantir que sync funciona antes de construir mais features em cima.
+
+Plano detalhado em `plano-sync.md`. Decisões de design relevantes documentadas lá (bootstrap vs pull(since=0), contrato de op.data, cursor do pull, ops rejeitadas, etc.).
+
+### Fase 1 — Write path: mutate() + device identity
+
+**Arquivos criados:**
+- `client/src/db/device.js` — `getDeviceId()` gera UUID na primeira chamada, persiste no localStorage (`lablab-device-id`). Identifica o dispositivo nos ops.
+- `client/src/db/mutate.js` — `mutate({ opType, table, itemId, data, authorId })`: escrita atômica com transação SQLite explícita (BEGIN → mutação → insert op → COMMIT → saveDb()). Não usa `execute()` para evitar double-saveDb. Em caso de erro: ROLLBACK → nunca persiste mutação sem op ou vice-versa. Suporta create/update/delete para items e edges.
+
+**Migração de call sites:**
+- 4 chamadas `execute()` em `useAgenda.js` (2 no toggleInterest de useAgenda, 2 no toggleInterest de useAtividade) substituídas por `mutate()` com contrato de op.data completo (snapshot da row).
+
+### Fase 2 — Server sync infra
+
+**Migration:**
+- `server/src/db/migrations/002_sync_meta.sql` — tabela `sync_meta` com `next_seq=1` inicial
+
+**Sync core (`server/src/sync/`):**
+- `apply.js`:
+  - `getNextSeq(db)` — lê e incrementa atomicamente (deve rodar dentro de transação)
+  - `applyOp(op, db)` — fluxo completo: duplicata check (retorna seq existente sem consumir novo) → atribui seq → insere op → aplica no items/edges. LWW para updates/deletes (compara `op.timestamp` contra `MAX(updated_at, COALESCE(deleted_at, ''))`). Delete atualiza `updated_at` junto com `deleted_at` para evitar que update antigo "reviva" item deletado.
+  - `createServerOp(db, {...})` — cria op com `device_id='server'`. Usada pelo auth.js em login e profile update.
+- `permissions.js`:
+  - `validatePermission(op, tokenPersonId, db)` — v1 mínima: author_id = token, source_id check para interested_in/following, creator_id check para update/delete de items.
+
+**Endpoints (`server/src/routes/sync.js`):**
+- `POST /api/sync/push` — auth via X-Token. Transação `db.transaction()` que para cada op: validatePermission → applyOp. Retorna `{ accepted: [{op_id, seq}], rejected: [{op_id, reason}] }`.
+- `GET /api/sync/pull?since=N` — auth via X-Token. `me` derivado do token (sem query param — vetor de spoofing). Query base `SELECT * FROM ops WHERE seq > ? ORDER BY seq ASC`. `latest_seq` capturado da query base ANTES de filtrar (cursor avança mesmo com ops invisíveis). Filtros: exclui posts privados de outros, strip contacts de persons de outros. Retorna `{ ops, latest_seq }`.
+
+**Modificações em rotas existentes:**
+- `server/src/routes/auth.js` — `createServerOp` chamada em `firstLoginTxn` (create person) e `PUT /api/auth/profile` (update person). Garante que ações do auth entram no fluxo de ops.
+- `server/src/routes/items.js` — Bootstrap agora requer X-Token, filtra private posts de outros, strip contacts de persons de outros, exclui messages, retorna `latest_seq`.
+- `server/src/index.js` — Rota sync registrada.
+
+### Fase 3 — Client sync engine
+
+**`client/src/hooks/useSync.js`** — substitui `useSeedLoader`. Hook central:
+- **Initial load**: se `last_seq` não existe no localStorage → bootstrap via `GET /api/bootstrap` → insere items/edges no SQLite local → guarda `latest_seq`. Se já existe → pula direto pro sync.
+- **doSync()**: push (envia ops com `synced=0` → marca accepted como `synced=1`, rejected como `synced=-1` com envelope JSON `{original_data, reject_reason}`) + pull (recebe ops → aplica idempotentemente via INSERT OR REPLACE/IGNORE → atualiza cursor).
+- **Detecção de rede**: `navigator.onLine` + listeners `online`/`offline`. Sync automático ao reconectar.
+- **Estados**: `initialLoading`, `syncState` (idle|syncing|error|offline), `hasPendingOps`, `error`, `retry`.
+
+**`client/src/contexts/SyncContext.jsx`** — Context que roda useSync e expõe tudo. SyncProvider envolve AuthenticatedApp.
+
+**`client/src/App.jsx`** — useSeedLoader removido. SyncProvider envolve AuthenticatedApp. AuthenticatedApp consome useSyncContext para loading/error/retry.
+
+### Fase 4 — SyncIndicator UI
+
+- `client/src/components/ui/SyncIndicator.jsx` + `.module.css` — botão no canto superior direito do AppShell. Estados visuais:
+  - idle + sem pending → cloud-ok cinza claro (discreto)
+  - syncing → ícone sync girando (animação CSS `spin 1s linear infinite`)
+  - idle + pending → cloud-ok + dot laranja (ops não sincronizadas)
+  - offline → cloud-off cinza
+  - error → cloud-off vermelho
+  - Tap dispara `doSync()`
+- `Icon.jsx` — ícones `cloud-ok`, `cloud-off`, `sync` adicionados. Props `className` e `fill` suportadas.
+- `AppShell.jsx` + `.module.css` — SyncIndicator posicionado no header.
+
+### Fase 5 — PWA caching
+
+- `vite.config.js` — Workbox expandido:
+  - `globPatterns: ['**/*.{js,css,html,wasm,png,svg,ico}']` — inclui `sql-wasm.wasm`
+  - `navigateFallback: '/index.html'` — SPA routing offline
+  - `navigateFallbackAllowlist: [/^(?!\/(api|uploads))/]` — API e uploads não redirecionam
+  - `runtimeCaching` para `/uploads/` com CacheFirst (fotos futuras)
+  - `start_url: '/'` no manifest
+
+### Fase 6 — Sync reativo: auto-sync + UI refresh após pull
+
+**Problema**: sync funcionava mas era "invisível". Duas causas:
+1. `mutate()` salvava no SQLite local e criava op com `synced=0`, mas nunca disparava push automaticamente. Push só no bootstrap ou clicando o indicador.
+2. `pull()` inseria dados novos no SQLite, mas os hooks (`useAgenda`, `useAtividade`) dependiam de `version` local que só bumpava em mutações locais. Dados de outros devices entravam no banco mas a UI não sabia.
+
+**Solução em 3 partes:**
+
+**a) `syncVersion` counter no SyncContext:**
+- `SyncContext.jsx` agora mantém um `syncVersion` state. Incrementado toda vez que `pull()` aplica ops (via callback `onPullApplied` passada ao useSync).
+- Exposto no context junto com `schedulePush`.
+
+**b) `schedulePush` + polling no useSync:**
+- `schedulePush()` — debounce de 1s antes de disparar `doSync()`. Chamado após cada `mutate()` pelo código que fez a mutação (ex: toggleInterest). Evita múltiplos syncs em sequência rápida.
+- **Polling 30s** — `setInterval` que chama `doSync()` a cada 30s quando online e não syncing. Custo mínimo: pull é um GET com `?since=N` que retorna array vazio se nada mudou. Sem websockets.
+- `useSync` agora aceita opção `{ onPullApplied }` e retorna `schedulePush`.
+
+**c) Hooks reagem ao syncVersion:**
+- `useAgenda` e `useAtividade` importam `useSyncContext`, extraem `syncVersion` e `schedulePush`.
+- Todos os `useMemo` que lêem do SQLite adicionam `syncVersion` como dependência. Quando pull traz dados novos → syncVersion bumpa → useMemos re-executam → UI atualiza.
+- `toggleInterest` chama `schedulePush()` logo após `mutate()` + `setVersion()`.
+
+**Resultado**: Conta A marca interesse → push automático em ~1s → Conta B recebe no próximo polling (~30s max) → UI atualiza sozinha. Sem ação manual.
+
+**Arquivos modificados:**
+| Arquivo | Mudança |
+|---------|---------|
+| `client/src/hooks/useSync.js` | `onPullApplied` callback, `schedulePush` (debounce 1s), polling 30s, cleanup do timer |
+| `client/src/contexts/SyncContext.jsx` | `syncVersion` state + `bumpSyncVersion` callback, passados ao useSync, expostos no context |
+| `client/src/hooks/useAgenda.js` | `useSyncContext` importado, `syncVersion` como dep em 7 useMemos, `schedulePush()` após toggleInterest em ambos hooks |
+
+### Testes
+
+- Build limpo (95 modules, 7 precache entries)
+- Seed funciona
+- Server modules carregam corretamente
+- createServerOp, applyOp, duplicata detection passam
+- Rotas push/pull funcionam via inject (auth, empty, no-auth 401)
+- Bootstrap filtra contacts e requer token
+- Auth cria ops server-side em login e profile update
+- Pull retorna ops corretamente
+- Toggle interesse → op com synced=0 no banco local → push automático em ~1s
+- Sync reativo: pull com ops novas bumpa syncVersion → useMemos re-executam → UI atualiza
+
+### Arquivos da Etapa 5 — resumo completo
+
+**Criados (10):**
+| Arquivo | Descrição |
+|---------|-----------|
+| `client/src/db/device.js` | getDeviceId() — UUID persistido no localStorage |
+| `client/src/db/mutate.js` | mutate() — escrita atômica (transação SQLite) + op creation |
+| `client/src/hooks/useSync.js` | Engine de sync: bootstrap, push/pull, schedulePush, polling 30s |
+| `client/src/contexts/SyncContext.jsx` | Context: syncState, syncVersion, schedulePush, doSync |
+| `client/src/components/ui/SyncIndicator.jsx` | Indicador visual de sync |
+| `client/src/components/ui/SyncIndicator.module.css` | Estilos do indicador (spinning, pendingDot) |
+| `server/src/db/migrations/002_sync_meta.sql` | Tabela sync_meta (next_seq) |
+| `server/src/routes/sync.js` | Endpoints push/pull |
+| `server/src/sync/apply.js` | applyOp, createServerOp, getNextSeq (LWW, idempotente) |
+| `server/src/sync/permissions.js` | Validação de permissões v1 |
+
+**Modificados (8):**
+| Arquivo | Mudança |
+|---------|---------|
+| `client/src/hooks/useAgenda.js` | execute()→mutate(), syncVersion como dep, schedulePush após toggle |
+| `client/src/App.jsx` | SyncProvider substitui useSeedLoader |
+| `client/src/components/ui/Icon.jsx` | Ícones cloud-ok, cloud-off, sync + props className/fill |
+| `client/src/components/layout/AppShell.jsx` | SyncIndicator no header |
+| `client/src/components/layout/AppShell.module.css` | Estilos do header com indicador |
+| `client/vite.config.js` | Workbox config: wasm, navigateFallback, runtimeCaching uploads |
+| `server/src/routes/auth.js` | createServerOp em login + profile update |
+| `server/src/routes/items.js` | Bootstrap com filtro privacidade + latest_seq |
+| `server/src/index.js` | Rota sync registrada |
+
+**Deprecado (1):**
+| Arquivo | |
+|---------|---|
+| `client/src/hooks/useSeedLoader.js` | Substituído por useSync.js (não deletado ainda) |
+
+---
+
 ## 2026-02-23
 
 ### Etapa 0 — Boilerplate e estrutura de pastas
@@ -237,13 +458,12 @@ Review externa identificou 6 issues (2 P1, 2 P2, 2 P3). Todas corrigidas:
 [✓] Etapa 2   Autenticação (2 palavras)
 [✓] Etapa 3   Design system + Layout shell + navegação
 [✓] Etapa 4   Agenda
-[ ] Etapa 5   Sync (push/pull + bootstrap → sync real)
+[✓] Etapa 5   Sync + PWA (push/pull, bootstrap filtrado, sync reativo, PWA caching)
 [ ] Etapa 6   Registros (mural)
 [ ] Etapa 7   Gente + Chat
 [ ] Etapa 8   Mapa
-[ ] Etapa 9   PWA + Service Worker
-[ ] Etapa 10  Rodas (grid + detalhe, sem notas)
-[ ] Etapa 11  Caderno pessoal
+[ ] Etapa 9   Rodas (grid + detalhe, sem notas)
+[ ] Etapa 10  Caderno pessoal
 ```
 
 ---

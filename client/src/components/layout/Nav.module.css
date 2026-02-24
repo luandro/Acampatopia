@@ -1,11 +1,12 @@
 .nav {
-  height: 72px;
+  min-height: 72px;
   background: var(--white);
   border-top: 1px solid var(--sand);
   display: flex;
   align-items: flex-start;
   justify-content: space-around;
   padding-top: 10px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   flex-shrink: 0;
 }
 

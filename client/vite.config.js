@@ -1,16 +1,32 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
 
 export default defineConfig({
   plugins: [
     react(),
+    basicSsl(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,wasm,png,svg,ico}'],
+        navigateFallback: '/index.html',
+        navigateFallbackAllowlist: [/^(?!\/(api|uploads))/],
+        runtimeCaching: [{
+          urlPattern: /^\/uploads\//,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'uploads',
+            expiration: { maxEntries: 200 },
+          },
+        }],
+      },
       manifest: {
         name: 'LabLab',
         short_name: 'LabLab',
+        start_url: '/',
         description: 'Acampamento — tecnologia · agroecologia · cultura hacker',
         theme_color: '#3D2E1F',
         background_color: '#F8F5F0',
@@ -29,7 +45,16 @@ export default defineConfig({
     },
   },
   server: {
+    host: '0.0.0.0',
     port: 5173,
+    proxy: {
+      '/api': 'http://localhost:3000',
+      '/uploads': 'http://localhost:3000',
+    },
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 4173,
     proxy: {
       '/api': 'http://localhost:3000',
       '/uploads': 'http://localhost:3000',

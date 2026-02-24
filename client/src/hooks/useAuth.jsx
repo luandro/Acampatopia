@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext, createContext, useCallback } from 'react';
+import { resetDb } from '../db/init.js';
 
 const AuthContext = createContext(null);
 
@@ -57,6 +58,8 @@ export function AuthProvider({ children }) {
     setIsNew(false);
     localStorage.removeItem('lablab-token');
     localStorage.removeItem('lablab-person');
+    localStorage.removeItem('lablab-last-seq');
+    resetDb();
   }, []);
 
   const value = { token, person, isNew, login, updateProfile, logout };
