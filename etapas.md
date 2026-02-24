@@ -106,25 +106,28 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 5 — Sync básico (push/pull)
-> **Resultado**: operações offline enfileiradas como `ops`, sincronizadas com pull ao abrir + botão manual. Bootstrap substituído pelo sync real.
+## Etapa 5 — Sync + PWA (offline-first real)
+> **Resultado**: toda escrita gera ops, sync push/pull entre devices, app funciona 100% offline após primeiro carregamento, PWA instalável com cache real.
+>
+> **Plano detalhado**: [plano-sync.md](./plano-sync.md)
 
-- [ ] **Client**: toda escrita gera uma `op` no banco local
-  - `{ type, table_name, item_id, data, author_id, device_id, timestamp, synced: 0 }`
-  - Aplica a op localmente (optimistic update)
+- [ ] **Client**: `mutate()` — toda escrita gera uma `op` atômica no banco local
+  - Aplica mutação + insere op numa única operação, `saveDb()` uma vez
+  - Migrar call sites existentes (`useAgenda.js` toggleInterest)
 - [ ] **Server**: rota `POST /api/sync/push` — recebe array de ops
-  - Atribui `seq` incremental a cada op
-  - Para creates: insere no banco
-  - Para updates: compara timestamp (LWW) — se mais recente, aplica. Senão, descarta
-  - Valida permissões (`validatePermission`) antes de aplicar cada op
+  - Atribui `seq` incremental, LWW para updates, valida permissões
+  - Ops duplicadas: idempotente (retorna seq existente)
   - Retorna `{ accepted: [...], rejected: [{ op_id, reason }] }`
-- [ ] **Server**: rota `GET /api/sync/pull?since=:last_seq&me=:person_id`
-  - Retorna ops com seq > last_seq
-  - Filtra privacidade: exclui posts privados de outros, mensagens de conversas alheias, conteúdo de rodas restritas
-- [ ] **Client**: sync ao abrir o app + botão manual de sync (v1)
-  - Envia pendentes (push), recebe novas (pull), guarda `last_seq`
-- [ ] **Eliminar bootstrap**: `useSeedLoader` → `useSync`. Primeiro sync = pull completo (since=0). Bootstrap endpoint removido.
-- [ ] Indicador visual de sync na interface (ícone giratório)
+- [ ] **Server**: rota `GET /api/sync/pull?since=:last_seq`
+  - `me` derivado do header `X-Token` (sem query param)
+  - Filtra privacidade: posts privados, contacts de outras pessoas
+- [ ] **Client**: `useSync` substitui `useSeedLoader`
+  - Primeiro acesso: bootstrap filtrado → guarda `latest_seq`
+  - Sync incremental: push pendentes + pull novas ops
+  - Detecção de rede: `navigator.onLine` + listeners
+- [ ] **Server**: bootstrap (`/api/bootstrap`) com filtro de privacidade + `latest_seq`
+- [ ] Indicador visual de sync (idle / syncing / pending / offline / error)
+- [ ] **PWA**: workbox config expandida — precache assets + WASM, navigateFallback, uploads CacheFirst
 
 ---
 
@@ -173,19 +176,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 9 — PWA e Service Worker
-> **Resultado**: app instalável, funciona offline, cacheia assets e dados.
-
-- [ ] Configurar `vite-plugin-pwa` (ou Workbox manual)
-  - Precache de assets estáticos (JS, CSS, fontes, imagens)
-  - Runtime cache de dados da API
-- [ ] `manifest.json` com nome, ícones, cores, orientação
-- [ ] Banner de instalação customizado
-- [ ] Ícone discreto de status de sync (sincronizado / pendente / offline)
-
----
-
-## Etapa 10 — Rodas (grid + detalhe)
+## Etapa 9 — Rodas (grid + detalhe)
 > **Resultado**: listagem de rodas, criação de roda, e tela de detalhe com tabs (sem notas wiki).
 
 - [ ] Página `Rodas` (grid):
@@ -211,7 +202,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 11 — Caderno pessoal
+## Etapa 10 — Caderno pessoal
 > **Resultado**: notas privadas acessíveis pela aba Registros.
 
 - [ ] Página `Caderno`:
@@ -223,7 +214,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 12 — Scroll behavior e polish
+## Etapa 11 — Scroll behavior e polish
 > **Resultado**: navbar esconde ao scrollar, header colapsa, composer vira FAB.
 
 - [ ] Hook `useScrollBehavior()` — detecta direção do scroll
@@ -235,7 +226,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 13 — Filtros e busca avançada
+## Etapa 12 — Filtros e busca avançada
 > **Resultado**: filtros completos em Registros + busca global.
 
 - [ ] Filtros em Registros: por atividade, por tipo, por espaço
@@ -244,7 +235,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 14 — Dados seed completos e testes
+## Etapa 13 — Dados seed completos e testes
 > **Resultado**: app populado com dados realistas para demo e teste.
 
 - [ ] Script `scripts/seed.js` com dados completos:
@@ -259,7 +250,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 15 (v2) — Notas wiki e features avançadas
+## Etapa 14 (v2) — Notas wiki e features avançadas
 > **Resultado**: editor de notas, sub-notas, rodas restritas com fluxo de aprovação.
 
 - [ ] Tab **Notas** na roda: lista wiki com sub-notas aninhadas
@@ -282,19 +273,18 @@ Etapa 1   Banco de dados + modelo       ✓
 Etapa 2   Autenticação (2 palavras)     ✓
 Etapa 3   Layout shell + navegação      ✓
 Etapa 4   Agenda                        ✓
-Etapa 5   Sync (push/pull)              ← próxima
+Etapa 5   Sync + PWA (offline-first)    ← próxima
 Etapa 6   Registros (mural)
 Etapa 7   Gente + Chat
 Etapa 8   Mapa
-Etapa 9   PWA + Service Worker
-Etapa 10  Rodas (grid + detalhe, sem notas)
-Etapa 11  Caderno pessoal
-Etapa 12  Scroll behavior + polish
-Etapa 13  Filtros + busca
-Etapa 14  Seed completo + testes
-Etapa 15  (v2) Notas wiki + features avançadas
+Etapa 9   Rodas (grid + detalhe, sem notas)
+Etapa 10  Caderno pessoal
+Etapa 11  Scroll behavior + polish
+Etapa 12  Filtros + busca
+Etapa 13  Seed completo + testes
+Etapa 14  (v2) Notas wiki + features avançadas
 ```
 
-Etapas 0–9 = **app funcional pro evento** (semana 1)
-Etapas 10–14 = **rodas, caderno, polish** (semana 2)
-Etapa 15 = **v2 se der tempo**
+Etapas 0–8 = **app funcional pro evento** (semana 1)
+Etapas 9–13 = **rodas, caderno, polish** (semana 2)
+Etapa 14 = **v2 se der tempo**
