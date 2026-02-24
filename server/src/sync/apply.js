@@ -71,7 +71,14 @@ export function applyOp(op, db) {
           .run(data.deleted_at || op.timestamp, op.timestamp, op.item_id);
       }
     } else if (op.table_name === 'edges') {
-      db.prepare('DELETE FROM edges WHERE id = ?').run(op.item_id);
+      // Delete semântico: se data tem source_id/target_id/relation, deletar por tripla
+      // (resolve ghost interest multi-device — UUIDs diferentes para mesma relação lógica)
+      if (data.source_id && data.target_id && data.relation) {
+        db.prepare('DELETE FROM edges WHERE source_id = ? AND target_id = ? AND relation = ?')
+          .run(data.source_id, data.target_id, data.relation);
+      } else {
+        db.prepare('DELETE FROM edges WHERE id = ?').run(op.item_id);
+      }
     }
   }
 

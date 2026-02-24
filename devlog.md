@@ -4,6 +4,22 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-02-24 — Etapa 5: segunda rodada de fixes (review)
+
+5 correções da segunda review:
+
+1. **Workbox uploads cache regex** (`vite.config.js`): `urlPattern: /^\/uploads\//` nunca dava match porque Workbox compara contra URL absoluta. Trocado por função `({url}) => url.pathname.startsWith('/uploads/')`.
+
+2. **Ghost interest multi-device**: Delete de edge por UUID falhava cross-device (cada device gera UUID diferente). Implementado **delete semântico** — quando a op inclui `source_id + target_id + relation`, deleta pela tripla em vez do ID. Aplicado em `server/src/sync/apply.js`, `client/src/hooks/useSync.js` (pull), e `useAgenda.js` (ambos toggleInterest passam dados semânticos no delete). Fallback por ID mantido para backward compat.
+
+3. **Filtro de privacidade de edges**: Pull e bootstrap enviavam todas as edges, incluindo `authored` (chat 1:1). Adicionado filtro que exclui edges com `relation = 'authored'` onde o token não é source nem target. Aplicado em `server/src/routes/sync.js` (pull) e `server/src/routes/items.js` (bootstrap).
+
+4. **Regressão sync reativo na Agenda**: `useSyncContext` não era importado, `syncVersion` não estava nos deps dos useMemos, `schedulePush()` não era chamado após toggleInterest. Restaurado tudo: import, extração de `{ syncVersion, schedulePush }` em ambos hooks, `syncVersion` como dep em 7 useMemos (useAgenda) + 1 (useAtividade), `schedulePush()` após cada toggleInterest.
+
+5. **Console.logs de debug**: 3 `console.log` em useAgenda.js (linhas 53, 64, 77) removidos.
+
+---
+
 ## 2026-02-24 — Etapa 5: finalização, UI do SyncIndicator, review fixes
 
 ### Finalização PWA

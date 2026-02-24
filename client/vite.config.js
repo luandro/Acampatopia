@@ -15,7 +15,7 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackAllowlist: [/^(?!\/(api|uploads))/],
         runtimeCaching: [{
-          urlPattern: /^\/uploads\//,
+          urlPattern: ({url}) => url.pathname.startsWith('/uploads/'),
           handler: 'CacheFirst',
           options: {
             cacheName: 'uploads',

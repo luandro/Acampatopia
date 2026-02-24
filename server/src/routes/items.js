@@ -35,7 +35,17 @@ export default async function itemsRoutes(app) {
       items.push(item);
     }
 
-    const edges = db.prepare('SELECT * FROM edges').all();
+    // Filtrar edges sensíveis
+    // TODO: quando rodas restritas (access:"approval") forem implementadas,
+    // filtrar edges (posted_in, child_of, connected_to) cujo target seja
+    // item dentro de roda restrita onde o user não tem member_of/admin_of.
+    const allEdges = db.prepare('SELECT * FROM edges').all();
+    const edges = allEdges.filter(e => {
+      if (e.relation === 'authored') {
+        return e.source_id === token || e.target_id === token;
+      }
+      return true;
+    });
 
     // latest_seq para o client guardar como ponto de partida do pull incremental
     const seqRow = db.prepare('SELECT COALESCE(MAX(seq), 0) AS latest_seq FROM ops').get();

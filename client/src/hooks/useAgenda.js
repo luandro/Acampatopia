@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useAuth } from './useAuth.jsx';
+import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
 import { mutate } from '../db/mutate.js';
 import { Days, DayLabels, TodayKey } from 'shared/types.js';
@@ -38,6 +39,7 @@ function getActivityStatus(activity, selectedDay) {
 export function useAgenda() {
   const { person } = useAuth();
   const personId = person?.id;
+  const { syncVersion, schedulePush } = useSyncContext();
 
   const [selectedDay, setSelectedDay] = useState(TodayKey);
   const [onlyMine, setOnlyMine] = useState(false);
@@ -50,9 +52,8 @@ export function useAgenda() {
       `SELECT * FROM items WHERE type = 'activity' AND json_extract(content, '$.day') = ? AND deleted_at IS NULL ORDER BY json_extract(content, '$.time_start')`,
       [selectedDay]
     );
-    console.log("activiteis rows", rows)
     return rows;
-  }, [selectedDay, version]);
+  }, [selectedDay, version, syncVersion]);
 
   // IDs das atividades que o user tem interesse
   const myInterestIds = useMemo(() => {
@@ -61,9 +62,8 @@ export function useAgenda() {
       `SELECT target_id FROM edges WHERE source_id = ? AND relation = ?`,
       [personId, Relation.INTERESTED_IN]
     );
-    console.log("interests rows", rows)
     return new Set(rows.map(r => r.target_id));
-  }, [personId, version]);
+  }, [personId, version, syncVersion]);
 
   // Contagem de interessados por atividade
   const interestCounts = useMemo(() => {
@@ -74,15 +74,14 @@ export function useAgenda() {
         [act.id, Relation.INTERESTED_IN]
       );
       counts[act.id] = row?.n || 0;
-      console.log("interest count for activity", act.id, ":", counts[act.id]);
     }
     return counts;
-  }, [dayActivities, version]);
+  }, [dayActivities, version, syncVersion]);
 
   // Lista de espaços (para dropdown do filtro)
   const spaces = useMemo(() => {
     return queryAll(`SELECT * FROM items WHERE type = 'space' AND deleted_at IS NULL`);
-  }, [version]);
+  }, [version, syncVersion]);
 
   // Atividades processadas com status, interesse, etc.
   const activities = useMemo(() => {
@@ -190,7 +189,7 @@ export function useAgenda() {
       };
     }
     return null;
-  }, [personId, selectedDay, version]);
+  }, [personId, selectedDay, version, syncVersion]);
 
   // Toggle interesse
   const toggleInterest = useCallback((activityId) => {
@@ -206,7 +205,7 @@ export function useAgenda() {
         opType: 'delete',
         table: 'edges',
         itemId: existing.id,
-        data: {},
+        data: { source_id: personId, target_id: activityId, relation: Relation.INTERESTED_IN },
         authorId: personId,
       });
     } else {
@@ -230,7 +229,8 @@ export function useAgenda() {
     }
 
     setVersion(v => v + 1);
-  }, [personId]);
+    schedulePush();
+  }, [personId, schedulePush]);
 
   return {
     // State
@@ -257,6 +257,7 @@ export function useAgenda() {
 export function useAtividade(activityId) {
   const { person } = useAuth();
   const personId = person?.id;
+  const { syncVersion, schedulePush } = useSyncContext();
   const [version, setVersion] = useState(0);
 
   const activity = useMemo(() => {
@@ -321,7 +322,7 @@ export function useAtividade(activityId) {
       interestCount: participants.length,
       relatedNodes,
     };
-  }, [activityId, personId, version]);
+  }, [activityId, personId, version, syncVersion]);
 
   const toggleInterest = useCallback(() => {
     if (!personId || !activityId) return;
@@ -336,7 +337,7 @@ export function useAtividade(activityId) {
         opType: 'delete',
         table: 'edges',
         itemId: existing.id,
-        data: {},
+        data: { source_id: personId, target_id: activityId, relation: Relation.INTERESTED_IN },
         authorId: personId,
       });
     } else {
@@ -360,7 +361,8 @@ export function useAtividade(activityId) {
     }
 
     setVersion(v => v + 1);
-  }, [personId, activityId]);
+    schedulePush();
+  }, [personId, activityId, schedulePush]);
 
   return { activity, toggleInterest };
 }

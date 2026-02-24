@@ -61,6 +61,26 @@ export default async function syncRoutes(app) {
     // Filtrar por privacidade
     const filtered = [];
     for (const op of allOps) {
+      // Filtrar edges sensíveis
+      // TODO: quando rodas restritas (access:"approval") forem implementadas,
+      // filtrar edges (posted_in, child_of, connected_to) cujo target seja
+      // item dentro de roda restrita onde o user não tem member_of/admin_of.
+      if (op.table_name === 'edges') {
+        let edgeData;
+        try {
+          edgeData = typeof op.data === 'string' ? JSON.parse(op.data) : op.data;
+        } catch {
+          edgeData = {};
+        }
+        if (edgeData.relation === 'authored') {
+          if (edgeData.source_id !== token && edgeData.target_id !== token) {
+            continue;
+          }
+        }
+        filtered.push(op);
+        continue;
+      }
+
       if (op.table_name !== 'items') {
         filtered.push(op);
         continue;

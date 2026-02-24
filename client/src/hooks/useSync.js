@@ -137,10 +137,18 @@ export function useSync(token, personId, { onPullApplied } = {}) {
             stmt.step();
             stmt.free();
           } else if (op.type === 'delete') {
-            const stmt = db.prepare('DELETE FROM edges WHERE id = ?');
-            stmt.bind([op.item_id]);
-            stmt.step();
-            stmt.free();
+            // Delete semântico: se data tem source_id/target_id/relation, deletar por tripla
+            if (data.source_id && data.target_id && data.relation) {
+              const stmt = db.prepare('DELETE FROM edges WHERE source_id = ? AND target_id = ? AND relation = ?');
+              stmt.bind([data.source_id, data.target_id, data.relation]);
+              stmt.step();
+              stmt.free();
+            } else {
+              const stmt = db.prepare('DELETE FROM edges WHERE id = ?');
+              stmt.bind([op.item_id]);
+              stmt.step();
+              stmt.free();
+            }
           }
         }
       }
