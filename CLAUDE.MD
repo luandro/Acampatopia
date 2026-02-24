@@ -238,6 +238,8 @@ Fluxo especial: **Onboarding → Perfil → Agenda**
 
 ## Modelo de dados (Fractopia)
 
+> **Documentação completa**: [modelo-dados.md](./modelo-dados.md) — tipos, relações, arquitetura SQL↔RDF, caminho Fractopia.
+
 Tudo é um nó num grafo. Links tipados conectam tudo.
 
 ### Item (entidade universal)
@@ -293,7 +295,7 @@ connected_to  →  Node↔Activity, Node↔Node, Note↔Note, Note↔Activity
 child_of      →  Sub-nota filha de nota raiz; Link/Note pertence a Node
 located_at    →  Activity acontece em Space
 tagged_with       →  Post vinculado a Activity
-authored          →  Message pertence a conversa entre 2 Persons
+sent_to           →  Message direcionada a Person (creator_id = remetente)
 pending_member_of →  Person pediu pra entrar numa roda restrita, aguardando aprovação
 admin_of          →  Person pode aprovar membros (criador da roda + quem ele promover)
 ```

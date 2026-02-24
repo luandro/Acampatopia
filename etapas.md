@@ -131,24 +131,10 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 6 — Registros (mural)
-> **Resultado**: feed coletivo com posts agrupados por dia. Compositor inline para criar posts.
-
-- [ ] Página `Registros`:
-  - Banner "Caderno pessoal" (link)
-  - Compositor inline com tipos (nota, foto, ideia, anúncio)
-  - Opção de vincular atividade ao post
-  - Feed agrupado por dia
-  - Cards de post: avatar, nome, tempo, badge tipo, texto, foto, atividade vinculada, nº respostas
-- [ ] Componente `PostCard` (reutilizável — aparece em Registros e em Rodas)
-- [ ] Componente `Composer` (inline + overlay)
-- [ ] Página `Thread` (post + respostas em lista)
-- [ ] Dados seed: ~10 posts de exemplo
-
----
-
-## Etapa 7 — Gente e Chat
+## Etapa 6 — Gente e Chat
 > **Resultado**: lista de pessoas com busca por nome/interesse, perfil individual, chat 1:1.
+>
+> **Plano detalhado**: [plano-gente.md](./plano-gente.md)
 
 - [ ] Página `Gente`:
   - Busca unificada nome + interesse
@@ -162,6 +148,22 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
   - Input na parte inferior
   - Mensagens salvas como Item(message) + Edge(authored)
 - [ ] Sub-tabs "Pessoas" / "Conversas" na tela Gente (conforme wireframe)
+
+---
+
+## Etapa 7 — Registros (mural)
+> **Resultado**: feed coletivo com posts agrupados por dia. Compositor inline para criar posts.
+
+- [ ] Página `Registros`:
+  - Banner "Caderno pessoal" (link)
+  - Compositor inline com tipos (nota, foto, ideia, anúncio)
+  - Opção de vincular atividade ao post
+  - Feed agrupado por dia
+  - Cards de post: avatar, nome, tempo, badge tipo, texto, foto, atividade vinculada, nº respostas
+- [ ] Componente `PostCard` (reutilizável — aparece em Registros e em Rodas)
+- [ ] Componente `Composer` (inline + overlay)
+- [ ] Página `Thread` (post + respostas em lista)
+- [ ] Dados seed: ~10 posts de exemplo
 
 ---
 
@@ -273,9 +275,9 @@ Etapa 1   Banco de dados + modelo       ✓
 Etapa 2   Autenticação (2 palavras)     ✓
 Etapa 3   Layout shell + navegação      ✓
 Etapa 4   Agenda                        ✓
-Etapa 5   Sync + PWA (offline-first)    ← próxima
-Etapa 6   Registros (mural)
-Etapa 7   Gente + Chat
+Etapa 5   Sync + PWA (offline-first)    ✓
+Etapa 6   Gente + Chat                  ← próxima
+Etapa 7   Registros (mural)
 Etapa 8   Mapa
 Etapa 9   Rodas (grid + detalhe, sem notas)
 Etapa 10  Caderno pessoal
