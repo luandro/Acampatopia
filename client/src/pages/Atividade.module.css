@@ -105,6 +105,12 @@
   background: var(--white);
   border-radius: 22px;
   border: 1.5px solid var(--sand);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.participant:active {
+  border-color: var(--sand-mid);
 }
 
 .participantName {

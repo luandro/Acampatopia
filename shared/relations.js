@@ -8,7 +8,8 @@ export const Relation = {
   CHILD_OF: 'child_of',
   LOCATED_AT: 'located_at',
   TAGGED_WITH: 'tagged_with',
-  AUTHORED: 'authored',
+  SENT_TO: 'sent_to',
   PENDING_MEMBER_OF: 'pending_member_of',
   ADMIN_OF: 'admin_of',
+  RELATES_TO: 'relates_to',
 };

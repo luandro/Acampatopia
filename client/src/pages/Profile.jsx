@@ -1,21 +1,40 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { useTags } from '../hooks/useTags.js';
+import { normalizeTag } from 'shared/normalize.js';
+import BackButton from '../components/layout/BackButton.jsx';
 import Input from '../components/ui/Input.jsx';
 import Button from '../components/ui/Button.jsx';
 import Tag from '../components/ui/Tag.jsx';
 import s from './Profile.module.css';
 
-export default function Profile({ onDone }) {
+export default function Profile({ onDone, edit }) {
+  const navigate = useNavigate();
   const { person, updateProfile } = useAuth();
+  const { allTags, myTags, addTag, removeTag } = useTags();
   const [name, setName] = useState(person?.name || '');
   const [bio, setBio] = useState(person?.bio || '');
   const [email, setEmail] = useState(person?.contacts?.email || '');
   const [phone, setPhone] = useState(person?.contacts?.phone || '');
   const [links, setLinks] = useState(person?.contacts?.links || []);
-  const [interests, setInterests] = useState(person?.interests || []);
-  const [newInterest, setNewInterest] = useState('');
   const [newLinkLabel, setNewLinkLabel] = useState('');
+  const [tagInput, setTagInput] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [saving, setSaving] = useState(false);
+  const suggestionsRef = useRef(null);
+  const inputRef = useRef(null);
+
+  // Fechar dropdown ao clicar fora
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (suggestionsRef.current && !suggestionsRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const addLink = () => {
     if (!newLinkLabel.trim()) return;
@@ -23,11 +42,37 @@ export default function Profile({ onDone }) {
     setNewLinkLabel('');
   };
 
-  const addInterest = () => {
-    const tag = newInterest.trim().toLowerCase();
-    if (!tag || interests.includes(tag)) return;
-    setInterests([...interests, tag]);
-    setNewInterest('');
+  // Filtrar sugestões: tags que não são minhas + match parcial normalizado
+  const myTagIds = new Set(myTags.map(t => t.id));
+  const query = normalizeTag(tagInput);
+  const suggestions = allTags
+    .filter(t => !myTagIds.has(t.id) && (!query || normalizeTag(t.name).includes(query)))
+    .slice(0, 8);
+  const exactMatch = query && allTags.some(t => normalizeTag(t.name) === query);
+
+  const handleSelectTag = (name) => {
+    addTag(name);
+    setTagInput('');
+    setShowSuggestions(false);
+  };
+
+  const handleCreateTag = () => {
+    const trimmed = tagInput.trim().toLowerCase();
+    if (!trimmed) return;
+    addTag(trimmed);
+    setTagInput('');
+    setShowSuggestions(false);
+  };
+
+  const handleTagKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (suggestions.length > 0 && exactMatch) {
+        handleSelectTag(suggestions[0].name);
+      } else if (tagInput.trim()) {
+        handleCreateTag();
+      }
+    }
   };
 
   const handleSave = async () => {
@@ -38,9 +83,8 @@ export default function Profile({ onDone }) {
         name: name.trim(),
         bio: bio.trim(),
         contacts: { email: email.trim(), phone: phone.trim(), links },
-        interests,
       });
-      onDone?.();
+      handleDone();
     } catch (err) {
       console.error('Erro ao salvar perfil:', err);
     } finally {
@@ -48,11 +92,20 @@ export default function Profile({ onDone }) {
     }
   };
 
+  const handleDone = () => {
+    if (edit) {
+      navigate('/gente');
+    } else {
+      onDone?.();
+    }
+  };
+
   return (
     <div className={s.page}>
+      {edit && <BackButton to="/gente" label="Gente" />}
       <div className={s.header}>
-        <h1 className={s.title}>Seu perfil</h1>
-        <p className={s.subtitle}>Preencha o que quiser.</p>
+        <h1 className={s.title}>{edit ? 'Editar perfil' : 'Seu perfil'}</h1>
+        {!edit && <p className={s.subtitle}>Preencha o que quiser.</p>}
       </div>
 
       <div className={s.photoSection}>
@@ -95,26 +148,52 @@ export default function Profile({ onDone }) {
       </div>
 
       {/* Interesses */}
-      <div className={s.section}>
+      <div className={s.tagsSection} ref={suggestionsRef}>
         <span className={s.sectionLabel}>Interesses</span>
         <div className={s.tagsBox}>
-          {interests.map(tag => (
-            <Tag key={tag} onRemove={() => setInterests(interests.filter(t => t !== tag))}>
-              {tag}
+          {myTags.map(tag => (
+            <Tag key={tag.id} onRemove={() => removeTag(tag.id)}>
+              {tag.name}
             </Tag>
           ))}
           <input
+            ref={inputRef}
             className={s.tagInput}
-            value={newInterest}
-            onChange={e => setNewInterest(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && addInterest()}
+            value={tagInput}
+            onChange={e => {
+              setTagInput(e.target.value);
+              setShowSuggestions(true);
+            }}
+            onFocus={() => setShowSuggestions(true)}
+            onKeyDown={handleTagKeyDown}
             placeholder="adicionar..."
           />
         </div>
+        {showSuggestions && (suggestions.length > 0 || (tagInput.trim() && !exactMatch)) && (
+          <div className={s.suggestions}>
+            {suggestions.map(t => (
+              <button
+                key={t.id}
+                className={s.suggestion}
+                onClick={() => handleSelectTag(t.name)}
+              >
+                + {t.name}
+              </button>
+            ))}
+            {!exactMatch && tagInput.trim() && (
+              <button
+                className={`${s.suggestion} ${s.suggestionCreate}`}
+                onClick={handleCreateTag}
+              >
+                + Criar &ldquo;{tagInput.trim().toLowerCase()}&rdquo;
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <Button full onClick={handleSave} disabled={!name.trim() || saving}>
-        {saving ? 'Salvando...' : 'Continuar'}
+        {saving ? 'Salvando...' : edit ? 'Salvar' : 'Continuar'}
       </Button>
     </div>
   );

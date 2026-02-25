@@ -36,7 +36,7 @@ export default async function authRoutes(app) {
     // Primeiro uso — criar person atomicamente
     const personId = crypto.randomUUID();
     const now = new Date().toISOString();
-    const content = { name: '', bio: '', photo_uri: null, contacts: { email: '', phone: '', links: [] }, interests: [] };
+    const content = { name: '', bio: '', photo_uri: null, contacts: { email: '', phone: '', links: [] } };
 
     db.prepare(`
       INSERT INTO items (id, type, creator_id, content, created_at, updated_at)

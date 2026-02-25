@@ -71,10 +71,10 @@ export default function Atividade() {
         <div className={s.label}>{interestCount} interessados</div>
         <div className={s.participants}>
           {visibleParticipants.map(p => (
-            <div key={p.id} className={s.participant}>
+            <button key={p.id} className={s.participant} onClick={() => navigate(`/gente/${p.id}`)}>
               <Avatar size={24} />
               <span className={s.participantName}>{p.name}</span>
-            </div>
+            </button>
           ))}
           {overflow > 0 && (
             <div className={s.overflow}>+{overflow}</div>

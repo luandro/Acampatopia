@@ -4,6 +4,72 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-02-25 — Tags e relações com tags
+
+### Decisões de design: relações pessoa↔tag e item↔tag
+
+Tags são items no grafo (`type: 'tag'`, content: `{ label }`). Duas relações distintas conectam coisas a tags:
+
+- **`interested_in`** (person→tag): interesse pessoal. Reutiliza a relação já existente (person→activity). source_id deve ser o próprio usuário (validação em permissions.js).
+- **`relates_to`** (item→tag): associar qualquer item (post, roda, atividade) a um tópico/tag. Criada por qualquer pessoa autenticada (validação genérica de creator_id).
+
+**Alternativas descartadas:**
+- `HAS_TAG` — proposta inicialmente como relação dedicada pessoa→tag, descartada em favor de reusar `interested_in` (mesma semântica: "tenho interesse nesse tópico").
+- `tagged_with` — originalmente no CLAUDE.md para posts→activities, substituída por `references` (implementação paralela, semântica mais clara para post↔atividade).
+
+**Adicionado `RELATES_TO: 'relates_to'`** em `shared/relations.js`. Sem regra adicional em permissions.js — a validação genérica (creator_id = token) já cobre.
+
+---
+
+## 2026-02-24 — Etapa 6: Gente + Chat
+
+### Server: remoção de filtros de privacidade (v1 — acampamento de confiança)
+
+- **Removido strip de contacts** no bootstrap (`items.js`) e pull (`sync.js`). Contacts agora são visíveis a todos — a pessoa decide o que preencher no perfil.
+- **Removida exclusão de messages** no bootstrap. Necessário para chat 1:1.
+- **Removido filtro de edges `authored`** no bootstrap e pull. Substituído por relação `sent_to`.
+
+### Relação `sent_to` (substitui `authored` para mensagens)
+
+- Adicionado `SENT_TO: 'sent_to'` em `shared/relations.js`, removido `AUTHORED`.
+- Mensagem = `Item(type: 'message')` + `Edge(relation: 'sent_to', source_id: message.id, target_id: destinatário.id)`.
+- Conversa entre A e B = todas mensagens cujas edges `sent_to` apontam pra B (criadas por A) + apontam pra A (criadas por B).
+
+### Hooks criados
+
+- `useGente.js` — lista de pessoas, busca por nome, filtro por tags de interesse, allTags para autocomplete
+- `usePessoa.js` — dados completos de uma pessoa (contacts, interests, rodas que participa)
+- `useChat.js` — mensagens 1:1 entre two persons, sendMessage cria item + edge + schedulePush
+- `useConversas.js` — lista de conversas agrupadas por "outra pessoa", última mensagem, ordenada por recente
+
+### Componentes
+
+- `PersonCard.jsx` — card de pessoa na lista (avatar 44px, nome, interesses em dot-separated)
+- `ConversationRow.jsx` — row de conversa (avatar 46px, nome+time na mesma linha, lastMessage)
+
+### Páginas
+
+- `Gente.jsx` — reescrita com sub-tabs pill segmentada (Pessoas | Conversas), busca com dropdown de tags autocomplete, lista de pessoas/conversas
+- `Pessoa.jsx` — perfil com avatar 88px ring, nome serif soil, tags leaf-bg, botão "Enviar mensagem" com ícone, contatos com emoji icons, rodas como cards
+- `Chat.jsx` — bolhas com borderRadius 18 e canto cortado (5px), timestamps mono 10px, input bar com send button circular 44px
+
+### Rotas e navegação
+
+- Adicionadas rotas `/gente/:personId` (Pessoa) e `/chat/:personId` (Chat) no `App.jsx`
+- Nav.jsx: `/chat` paths reconhecidos como parte da tab Gente
+
+### Visual alinhado com wireframes
+
+Ajustes feitos após primeira implementação para alinhar com wireframe-v21.jsx:
+- SubTabs pill segmentada (sand bg, white active) em vez de underline tabs
+- Busca com search box visual (não input puro), dropdown com shadow e border-radius 12
+- Tags de filtro como chips leaf-bg dentro do search box
+- Avatar sizes: 44px (lista), 46px (conversas), 88px+ring (perfil), 34px (chat header)
+- Pessoa: contacts com emoji icons, rodas como cards com borda, nome em soil
+- Chat: bubbles com corner cut, send button 44px, input rounded 24px
+
+---
+
 ## 2026-02-24 — Etapa 5: segunda rodada de fixes (review)
 
 5 correções da segunda review:
@@ -475,8 +541,8 @@ Review externa identificou 6 issues (2 P1, 2 P2, 2 P3). Todas corrigidas:
 [✓] Etapa 3   Design system + Layout shell + navegação
 [✓] Etapa 4   Agenda
 [✓] Etapa 5   Sync + PWA (push/pull, bootstrap filtrado, sync reativo, PWA caching)
-[ ] Etapa 6   Registros (mural)
-[ ] Etapa 7   Gente + Chat
+[✓] Etapa 6   Gente + Chat
+[ ] Etapa 7   Registros (mural)
 [ ] Etapa 8   Mapa
 [ ] Etapa 9   Rodas (grid + detalhe, sem notas)
 [ ] Etapa 10  Caderno pessoal

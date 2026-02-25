@@ -15,14 +15,27 @@ export function SyncProvider({ children }) {
   const sync = useSync(token, person?.id, { onPullApplied: bumpSyncVersion });
 
   return (
-    <SyncContext.Provider value={{ ...sync, syncVersion }}>
+    <SyncContext.Provider value={{ ...sync, syncVersion, bumpSyncVersion }}>
       {children}
     </SyncContext.Provider>
   );
 }
 
+const NOOP_CTX = {
+  syncVersion: 0,
+  bumpSyncVersion: () => {},
+  schedulePush: () => {},
+  doSync: () => {},
+  syncState: 'idle',
+  hasPendingOps: false,
+  pendingCount: 0,
+  syncLog: [],
+  initialLoading: false,
+  error: null,
+  retry: () => {},
+};
+
 export function useSyncContext() {
   const ctx = useContext(SyncContext);
-  if (!ctx) throw new Error('useSyncContext must be used within SyncProvider');
-  return ctx;
+  return ctx || NOOP_CTX;
 }

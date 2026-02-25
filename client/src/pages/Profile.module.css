@@ -133,6 +133,10 @@
   line-height: 1;
 }
 
+.tagsSection {
+  margin-bottom: 24px;
+}
+
 .tagsBox {
   padding: 10px 14px;
   background: var(--white);
@@ -153,8 +157,43 @@
   color: var(--ink);
   background: transparent;
   min-width: 80px;
+  flex: 1;
 }
 
 .tagInput::placeholder {
   color: var(--ink-light);
+}
+
+.suggestions {
+  margin-top: 6px;
+  background: var(--white);
+  border-radius: 12px;
+  padding: 6px;
+  border: 1.5px solid var(--sand);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.suggestion {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: none;
+  transition: background 0.1s;
+}
+
+.suggestion:active {
+  background: var(--sand);
+}
+
+.suggestionCreate {
+  color: var(--leaf);
+  font-weight: 500;
 }

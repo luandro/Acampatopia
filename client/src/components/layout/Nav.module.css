@@ -23,6 +23,7 @@
 }
 
 .icon {
+  position: relative;
   opacity: 0.32;
   transition: opacity 0.2s;
   display: flex;
@@ -33,6 +34,16 @@
 
 .active .icon {
   opacity: 1;
+}
+
+.dot {
+  position: absolute;
+  top: -1px;
+  right: -5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--leaf);
 }
 
 .label {

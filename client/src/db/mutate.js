@@ -71,8 +71,13 @@ function applyMutation(db, opType, table, itemId, data) {
     stmt = db.prepare(`UPDATE items SET deleted_at = ?, updated_at = ? WHERE id = ?`);
     stmt.bind([data.deleted_at, data.deleted_at, itemId]);
   } else if (opType === 'delete' && table === 'edges') {
-    stmt = db.prepare(`DELETE FROM edges WHERE id = ?`);
-    stmt.bind([itemId]);
+    if (data.source_id && data.target_id && data.relation) {
+      stmt = db.prepare(`DELETE FROM edges WHERE source_id = ? AND target_id = ? AND relation = ?`);
+      stmt.bind([data.source_id, data.target_id, data.relation]);
+    } else {
+      stmt = db.prepare(`DELETE FROM edges WHERE id = ?`);
+      stmt.bind([itemId]);
+    }
   } else {
     throw new Error(`mutate: unknown opType=${opType} table=${table}`);
   }

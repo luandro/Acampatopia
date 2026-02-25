@@ -10,6 +10,8 @@ import Atividade from './pages/Atividade.jsx';
 import Registros from './pages/Registros.jsx';
 import Rodas from './pages/Rodas.jsx';
 import Gente from './pages/Gente.jsx';
+import Pessoa from './pages/Pessoa.jsx';
+import Chat from './pages/Chat.jsx';
 import Mapa from './pages/Mapa.jsx';
 
 function AppRoutes() {
@@ -55,6 +57,9 @@ function AuthenticatedApp() {
           <Route path="/registros" element={<Registros />} />
           <Route path="/rodas" element={<Rodas />} />
           <Route path="/gente" element={<Gente />} />
+          <Route path="/gente/:personId" element={<Pessoa />} />
+          <Route path="/perfil" element={<Profile edit />} />
+          <Route path="/chat/:personId" element={<Chat />} />
           <Route path="/mapa" element={<Mapa />} />
           <Route path="/" element={<Navigate to="/agenda" replace />} />
           <Route path="*" element={<Navigate to="/agenda" replace />} />

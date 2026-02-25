@@ -61,26 +61,6 @@ export default async function syncRoutes(app) {
     // Filtrar por privacidade
     const filtered = [];
     for (const op of allOps) {
-      // Filtrar edges sensíveis
-      // TODO: quando rodas restritas (access:"approval") forem implementadas,
-      // filtrar edges (posted_in, child_of, connected_to) cujo target seja
-      // item dentro de roda restrita onde o user não tem member_of/admin_of.
-      if (op.table_name === 'edges') {
-        let edgeData;
-        try {
-          edgeData = typeof op.data === 'string' ? JSON.parse(op.data) : op.data;
-        } catch {
-          edgeData = {};
-        }
-        if (edgeData.relation === 'authored') {
-          if (edgeData.source_id !== token && edgeData.target_id !== token) {
-            continue;
-          }
-        }
-        filtered.push(op);
-        continue;
-      }
-
       if (op.table_name !== 'items') {
         filtered.push(op);
         continue;
@@ -102,15 +82,9 @@ export default async function syncRoutes(app) {
         }
       }
 
-      // Strip contacts de persons que não são o próprio
-      if (data.type === 'person' && op.author_id !== token) {
-        const content = typeof data.content === 'string' ? JSON.parse(data.content) : data.content;
-        if (content?.contacts) {
-          const sanitized = { ...content, contacts: {} };
-          const sanitizedData = { ...data, content: JSON.stringify(sanitized) };
-          filtered.push({ ...op, data: JSON.stringify(sanitizedData) });
-          continue;
-        }
+      // Excluir chat_seen de outros (privacidade)
+      if (data.type === 'chat_seen' && op.author_id !== token) {
+        continue;
       }
 
       filtered.push(op);

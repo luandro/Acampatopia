@@ -1,0 +1,221 @@
+.tabs {
+  display: flex;
+  margin: 0 24px 14px;
+  background: var(--sand);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.tab {
+  flex: 1;
+  padding: 9px 0;
+  text-align: center;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tabActive {
+  background: var(--white);
+  color: var(--soil);
+  font-weight: 600;
+}
+
+.tabBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  margin-left: 8px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--leaf);
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.tabBadgeHidden {
+  visibility: hidden;
+}
+
+.searchWrap {
+  position: relative;
+  padding: 0 20px 10px;
+  flex-shrink: 0;
+}
+
+.searchBox {
+  padding: 12px 16px;
+  background: var(--white);
+  border-radius: 12px;
+  border: 1.5px solid var(--sand);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink-light);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: text;
+}
+
+.searchInput {
+  flex: 1;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  padding: 0;
+  min-width: 0;
+}
+
+.searchInput::placeholder {
+  color: var(--ink-light);
+}
+
+.filterTag {
+  padding: 3px 10px;
+  background: var(--leaf-bg);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--leaf);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filterTagRemove {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 20px;
+  right: 20px;
+  background: var(--white);
+  border-radius: 12px;
+  padding: 6px;
+  z-index: 10;
+  border: 1.5px solid var(--sand);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.suggestionsLabel {
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-light);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.suggestion {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: none;
+  transition: background 0.1s;
+}
+
+.suggestion:active {
+  background: var(--sand);
+}
+
+.selectedTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: 0 20px 10px;
+}
+
+.myProfile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  background: var(--leaf-bg);
+  border: 1.5px solid var(--sand);
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.myProfileInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.myProfileName {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--soil);
+}
+
+.myProfileSub {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 1px;
+}
+
+.myProfileYou {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.myProfilePill {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  background: rgba(74, 124, 89, 0.12);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--leaf);
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 20px 16px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl);
+  color: var(--ink-muted);
+  font-size: 14px;
+}

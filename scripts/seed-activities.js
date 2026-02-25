@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { Days, DayLabels } from '../shared/types.js';
+import { normalizeTag } from '../shared/normalize.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = path.join(__dirname, '..', 'server', 'lablab.db');
@@ -29,8 +30,8 @@ const testPeople = [
       bio: 'Agrônoma e entusiasta de permacultura. Cultivo agroflorestal há 8 anos.',
       photo_uri: null,
       contacts: { email: 'marina@teste.com', phone: '', links: [] },
-      interests: ['agroecologia', 'permacultura', 'sementes', 'fermentação'],
     },
+    tags: ['agroecologia', 'permacultura', 'sementes', 'fermentação'],
   },
   {
     passphrase: ['aroeira', 'sabiá'],
@@ -39,8 +40,8 @@ const testPeople = [
       bio: 'Dev backend, curioso por hardware e IoT. Primeira vez num acampamento assim.',
       photo_uri: null,
       contacts: { email: '', phone: '', links: [{ url: 'https://github.com/joaopedro', label: 'GitHub' }] },
-      interests: ['programação', 'arduino', 'sensores', 'dados abertos'],
     },
+    tags: ['programação', 'arduino', 'sensores', 'dados abertos'],
   },
   {
     passphrase: ['buriti', 'capivara'],
@@ -49,8 +50,8 @@ const testPeople = [
       bio: 'Artista, cozinheira, faz tudo com as mãos. Planto código e colho feijão.',
       photo_uri: null,
       contacts: { email: '', phone: '', links: [] },
-      interests: ['fermentação', 'bioconstrução', 'culinária', 'música'],
     },
+    tags: ['fermentação', 'bioconstrução', 'culinária', 'música'],
   },
   {
     passphrase: ['jatobá', 'quati'],
@@ -59,8 +60,8 @@ const testPeople = [
       bio: 'Professor de biologia. Apaixonado por compostagem e cogumelos.',
       photo_uri: null,
       contacts: { email: 'carlos@teste.com', phone: '', links: [] },
-      interests: ['compostagem', 'agroecologia', 'educação', 'cogumelos'],
     },
+    tags: ['compostagem', 'agroecologia', 'educação', 'cogumelos'],
   },
   {
     passphrase: ['mandacaru', 'arara'],
@@ -69,8 +70,8 @@ const testPeople = [
       bio: 'Marceneira e bioconstrutora. Se tem martelo, eu tô dentro.',
       photo_uri: null,
       contacts: { email: '', phone: '', links: [] },
-      interests: ['bioconstrução', 'marcenaria', 'permacultura'],
     },
+    tags: ['bioconstrução', 'marcenaria', 'permacultura'],
   },
   {
     passphrase: ['pequi', 'coruja'],
@@ -79,8 +80,8 @@ const testPeople = [
       bio: 'Cartógrafa e ativista por dados abertos. Mapeia tudo.',
       photo_uri: null,
       contacts: { email: '', phone: '', links: [{ url: 'https://openstreetmap.org', label: 'OSM' }] },
-      interests: ['dados abertos', 'cartografia', 'programação', 'território'],
     },
+    tags: ['dados abertos', 'cartografia', 'programação', 'território'],
   },
 ];
 
@@ -171,17 +172,19 @@ const linkPassphrase = db.prepare(`
 `);
 
 const seed = db.transaction(() => {
-  // Limpar seed anterior (para re-runs) — limpa TODOS os dados desses tipos
-  // (inclui items antigos com creator_id != 'seed' que sobreviviam ao cleanup seletivo)
-  db.prepare(`DELETE FROM edges WHERE relation = 'located_at'`).run();
-  db.prepare(`DELETE FROM edges WHERE relation = 'interested_in'`).run();
-  db.prepare(`DELETE FROM items WHERE type = 'activity'`).run();
-  db.prepare(`DELETE FROM items WHERE type = 'space'`).run();
+  // Limpar seed anterior (para re-runs) — só dados criados pelo seed
+  db.prepare(`DELETE FROM edges WHERE relation = 'located_at' AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM edges WHERE relation = 'interested_in' AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM items WHERE type = 'activity' AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM items WHERE type = 'space' AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM items WHERE type = 'tag' AND creator_id = 'seed'`).run();
 
   // Limpar pessoas de teste anteriores (só as do seed, não as reais)
   for (const tp of testPeople) {
     const row = db.prepare(`SELECT person_id FROM passphrases WHERE word1 = ? AND word2 = ?`).get(tp.passphrase[0], tp.passphrase[1]);
     if (row?.person_id) {
+      // Limpar edges interested_in dessa pessoa de teste
+      db.prepare(`DELETE FROM edges WHERE source_id = ? AND relation = 'interested_in'`).run(row.person_id);
       db.prepare(`DELETE FROM items WHERE id = ?`).run(row.person_id);
       db.prepare(`UPDATE passphrases SET person_id = NULL WHERE word1 = ? AND word2 = ?`).run(tp.passphrase[0], tp.passphrase[1]);
     }
@@ -196,6 +199,30 @@ const seed = db.transaction(() => {
     linkPassphrase.run(personId, tp.passphrase[0], tp.passphrase[1]);
   }
   console.log(`  ${testPeople.length} pessoas de teste criadas`);
+
+  // ── Criar tag items ──
+  const allTagNames = new Set();
+  for (const tp of testPeople) {
+    for (const t of tp.tags) {
+      allTagNames.add(t);
+    }
+  }
+  for (const tagName of allTagNames) {
+    const tagId = `tag-${normalizeTag(tagName)}`;
+    insertItem.run(tagId, 'tag', SEED_CREATOR, JSON.stringify({ name: tagName }), now, now);
+  }
+  console.log(`  ${allTagNames.size} tags criadas`);
+
+  // ── Criar edges interested_in ──
+  let tagEdgeCount = 0;
+  for (let p = 0; p < testPeople.length; p++) {
+    for (const tagName of testPeople[p].tags) {
+      const tagId = `tag-${normalizeTag(tagName)}`;
+      insertEdge.run(uuid(), personIds[p], tagId, 'interested_in', SEED_CREATOR, now);
+      tagEdgeCount++;
+    }
+  }
+  console.log(`  ${tagEdgeCount} edges interested_in criadas`);
 
   // ── Inserir espaços ──
   const spaceMap = {};

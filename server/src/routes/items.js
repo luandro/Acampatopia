@@ -21,16 +21,8 @@ export default async function itemsRoutes(app) {
         if (content.is_private && item.creator_id !== token) continue;
       }
 
-      // Excluir messages (chat não implementado ainda)
-      if (item.type === 'message') continue;
-
-      // Strip contacts de persons que não são o próprio
-      if (item.type === 'person' && item.id !== token) {
-        const content = JSON.parse(item.content);
-        const sanitized = { ...content, contacts: {} };
-        items.push({ ...item, content: JSON.stringify(sanitized) });
-        continue;
-      }
+      // Excluir chat_seen de outros (privacidade)
+      if (item.type === 'chat_seen' && item.creator_id !== token) continue;
 
       items.push(item);
     }
@@ -39,13 +31,7 @@ export default async function itemsRoutes(app) {
     // TODO: quando rodas restritas (access:"approval") forem implementadas,
     // filtrar edges (posted_in, child_of, connected_to) cujo target seja
     // item dentro de roda restrita onde o user não tem member_of/admin_of.
-    const allEdges = db.prepare('SELECT * FROM edges').all();
-    const edges = allEdges.filter(e => {
-      if (e.relation === 'authored') {
-        return e.source_id === token || e.target_id === token;
-      }
-      return true;
-    });
+    const edges = db.prepare('SELECT * FROM edges').all();
 
     // latest_seq para o client guardar como ponto de partida do pull incremental
     const seqRow = db.prepare('SELECT COALESCE(MAX(seq), 0) AS latest_seq FROM ops').get();

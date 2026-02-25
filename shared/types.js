@@ -7,6 +7,8 @@ export const ItemType = {
   LINK: 'link',
   MESSAGE: 'message',
   SPACE: 'space',
+  CHAT_SEEN: 'chat_seen',
+  TAG: 'tag',
 };
 
 export const PostType = {

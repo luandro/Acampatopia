@@ -6,7 +6,7 @@ Etapas 0–5 concluídas (boilerplate, banco, auth, navegação, agenda, sync+PW
 
 ## Decisões v1
 
-- **Mensagens e contatos visíveis a todos.** O acampamento é de ~200 pessoas em contexto de confiança. Contacts são opcionais (a pessoa decide o que preencher). Sem filtro de privacidade em mensagens — qualquer participante pode ver edges `authored` no sync. Privacidade de mensagens fica pro v2 se necessário.
+- **Mensagens e contatos visíveis a todos.** O acampamento é de ~200 pessoas em contexto de confiança. Contacts são opcionais (a pessoa decide o que preencher). Sem filtro de privacidade em mensagens — qualquer participante pode ver edges `sent_to` no sync. Privacidade de mensagens fica pro v2 se necessário.
 - **Bootstrap inclui messages.** Remover o `if (item.type === 'message') continue` do bootstrap. Device novo recebe histórico completo de conversas.
 - **Dois `mutate()` para sendMessage (item + edge).** Risco teórico: crash entre as duas chamadas deixa item órfão. Na prática: improvável, item órfão não aparece em nenhuma query (todas fazem JOIN com edge), não corrompe dados. Aceito como tradeoff v1.
 
@@ -71,15 +71,15 @@ Lógica:
 ```
 useChat(otherPersonId) retorna:
   messages     — lista de mensagens ordenadas por created_at
-  sendMessage  — fn(text) → cria Item(message) + Edge(authored)
+  sendMessage  — fn(text) → cria Item(message) + Edge(sent_to)
   otherPerson  — dados da outra pessoa (name, emoji)
 ```
 
 Lógica de mensagens:
 - Mensagem = `Item { type: 'message', content: { text }, creator_id: me }`
-- Edge `authored`: `source_id = mensagem.id, target_id = outra_pessoa.id`
-- **Conversa não é um item separado.** Identificar conversa pelas edges: "mensagens entre A e B" = mensagens cujas edges `authored` apontam pra B (criadas por A) + edges `authored` que apontam pra A (criadas por B).
-- Query: `SELECT i.* FROM items i JOIN edges e ON e.source_id = i.id WHERE i.type='message' AND e.relation='authored' AND ((i.creator_id = :me AND e.target_id = :other) OR (i.creator_id = :other AND e.target_id = :me)) ORDER BY i.created_at`
+- Edge `sent_to`: `source_id = mensagem.id, target_id = outra_pessoa.id`
+- **Conversa não é um item separado.** Identificar conversa pelas edges: "mensagens entre A e B" = mensagens cujas edges `sent_to` apontam pra B (criadas por A) + edges `sent_to` que apontam pra A (criadas por B).
+- Query: `SELECT i.* FROM items i JOIN edges e ON e.source_id = i.id WHERE i.type='message' AND e.relation='sent_to' AND ((i.creator_id = :me AND e.target_id = :other) OR (i.creator_id = :other AND e.target_id = :me)) ORDER BY i.created_at`
 - `sendMessage`: mutate create item + mutate create edge + `setVersion(v => v + 1)` + schedulePush (ver tradeoff em "Decisões v1")
 
 **Reatividade local:** Mesmo padrão da Agenda — `version` local (state) + `syncVersion` (context) como deps dos useMemos. `sendMessage` faz `setVersion(v => v + 1)` para que a mensagem apareça instantaneamente na UI, mesmo offline. `schedulePush()` envia ao server quando houver rede.
@@ -93,7 +93,7 @@ useConversas() retorna:
   conversations — [{personId, name, lastMessage, lastTime}]
 ```
 
-Lógica (sempre via JOIN edges `authored` — nunca query mensagens sem edge):
+Lógica (sempre via JOIN edges `sent_to` — nunca query mensagens sem edge):
 - Query: `SELECT i.*, e.target_id FROM items i JOIN edges e ON e.source_id = i.id AND e.relation = 'authored' WHERE i.type = 'message' AND (i.creator_id = :me OR e.target_id = :me)`
 - Para cada mensagem, derivar o interlocutor:
   - Se `creator_id = me` → interlocutor = `edge.target_id`
@@ -101,7 +101,7 @@ Lógica (sempre via JOIN edges `authored` — nunca query mensagens sem edge):
 - Agrupar por interlocutor, pegar última mensagem (MAX created_at) e timestamp
 - Resolver nome do interlocutor (query person item)
 - Ordenar por mais recente primeiro
-- Sem unreadCount na v1 (não temos marcação de "lido")
+- Unread implementado via Item(chat_seen) com ID determinístico `{personId}-chatseen-{otherPersonId}` e content `{ timestamp }`. Badge na tab Conversas e dot na navbar.
 
 **Reatividade:** `version` local + `syncVersion` como deps, mesmo padrão dos outros hooks.
 
@@ -187,7 +187,7 @@ Padrão: usar tokens CSS existentes (`var(--soil)`, `var(--sand)`, etc), sem inl
 - Bootstrap: remover strip de `contacts: {}` em persons que não são o token
 - Bootstrap: remover exclusão de `item.type === 'message'` (device novo precisa receber histórico de chat)
 - Pull: remover sanitização de contacts em ops de type person
-- **Remover filtro de edges `authored`** no pull e bootstrap (adicionado na Etapa 5 review). Com a decisão v1 de não filtrar mensagens, esse filtro bloqueia sync legítimo de chat — `source_id` é o message.id, não um person.id, então a checagem `source_id !== token` falha pra toda mensagem.
+- **Remover filtro de edges `sent_to`** no pull e bootstrap (adicionado na Etapa 5 review). Com a decisão v1 de não filtrar mensagens, esse filtro bloqueia sync legítimo de chat — `source_id` é o message.id, não um person.id, então a checagem `source_id !== token` falha pra toda mensagem.
 
 ### 13. Nav.jsx — `/chat/*` como tab Gente
 

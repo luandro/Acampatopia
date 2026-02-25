@@ -146,7 +146,7 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 - [ ] Página `Chat` (conversa 1:1):
   - Bolhas de mensagem, timestamps
   - Input na parte inferior
-  - Mensagens salvas como Item(message) + Edge(authored)
+  - Mensagens salvas como Item(message) + Edge(sent_to)
 - [ ] Sub-tabs "Pessoas" / "Conversas" na tela Gente (conforme wireframe)
 
 ---

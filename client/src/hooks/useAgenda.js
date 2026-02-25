@@ -39,7 +39,7 @@ function getActivityStatus(activity, selectedDay) {
 export function useAgenda() {
   const { person } = useAuth();
   const personId = person?.id;
-  const { syncVersion, schedulePush } = useSyncContext();
+  const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
 
   const [selectedDay, setSelectedDay] = useState(TodayKey);
   const [onlyMine, setOnlyMine] = useState(false);
@@ -229,8 +229,9 @@ export function useAgenda() {
     }
 
     setVersion(v => v + 1);
+    bumpSyncVersion();
     schedulePush();
-  }, [personId, schedulePush]);
+  }, [personId, schedulePush, bumpSyncVersion]);
 
   return {
     // State
@@ -257,7 +258,7 @@ export function useAgenda() {
 export function useAtividade(activityId) {
   const { person } = useAuth();
   const personId = person?.id;
-  const { syncVersion, schedulePush } = useSyncContext();
+  const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [version, setVersion] = useState(0);
 
   const activity = useMemo(() => {
@@ -361,8 +362,9 @@ export function useAtividade(activityId) {
     }
 
     setVersion(v => v + 1);
+    bumpSyncVersion();
     schedulePush();
-  }, [personId, activityId, schedulePush]);
+  }, [personId, activityId, schedulePush, bumpSyncVersion]);
 
   return { activity, toggleInterest };
 }

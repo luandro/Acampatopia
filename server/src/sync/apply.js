@@ -40,7 +40,7 @@ export function applyOp(op, db) {
     if (op.table_name === 'items') {
       const content = typeof data.content === 'string' ? data.content : JSON.stringify(data.content);
       db.prepare(
-        `INSERT OR REPLACE INTO items (id, type, creator_id, content, created_at, updated_at, deleted_at)
+        `INSERT OR IGNORE INTO items (id, type, creator_id, content, created_at, updated_at, deleted_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`
       ).run(data.id, data.type, data.creator_id, content, data.created_at, data.updated_at, data.deleted_at ?? null);
     } else if (op.table_name === 'edges') {

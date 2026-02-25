@@ -80,8 +80,11 @@ export function useSync(token, personId, { onPullApplied } = {}) {
 
     saveDb();
 
-    if (accepted.length > 0 || rejected.length > 0) {
-      addLog({ type: 'push', sent: accepted.length, rejected: rejected.length });
+    if (accepted.length > 0) {
+      addLog({ type: 'push', sent: accepted.length });
+    }
+    if (rejected.length > 0) {
+      addLog({ type: 'push-rejected', count: rejected.length, reasons: rejected.map(r => r.reason) });
     }
 
     return accepted.length;
