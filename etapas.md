@@ -152,17 +152,19 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 ---
 
 ## Etapa 7 — Registros (mural)
-> **Resultado**: feed coletivo com posts agrupados por dia. Compositor inline para criar posts.
+> **Resultado**: feed coletivo com posts agrupados por dia. Compositor inline para criar posts. Caderno pessoal. Registros na atividade.
 
 - [ ] Página `Registros`:
   - Banner "Caderno pessoal" (link)
-  - Compositor inline com tipos (nota, foto, ideia, anúncio)
+  - Compositor inline com tipos (nota, momento, ideia, dúvida, dica, anúncio)
   - Opção de vincular atividade ao post
   - Feed agrupado por dia
   - Cards de post: avatar, nome, tempo, badge tipo, texto, foto, atividade vinculada, nº respostas
-- [ ] Componente `PostCard` (reutilizável — aparece em Registros e em Rodas)
+- [ ] Componente `PostCard` (reutilizável — aparece em Registros, Rodas e Atividade)
 - [ ] Componente `Composer` (inline + overlay)
 - [ ] Página `Thread` (post + respostas em lista)
+- [ ] Página `Caderno` (notas privadas, input rápido)
+- [ ] Registros na Atividade (toggle Geral/Meus, Composer pré-vinculado)
 - [ ] Dados seed: ~10 posts de exemplo
 
 ---
@@ -204,15 +206,9 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
-## Etapa 10 — Caderno pessoal
-> **Resultado**: notas privadas acessíveis pela aba Registros.
-
-- [ ] Página `Caderno`:
-  - Input rápido no topo
-  - Lista de notas privadas (is_private: true)
-  - Apenas o autor vê
-- [ ] Filtro no código: posts privados nunca aparecem no mural público
-- [ ] Acessível pelo banner na tela de Registros
+## Etapa 10 — ~~Caderno pessoal~~ (implementado na Etapa 7)
+> Caderno pessoal, filtro de privacidade e banner já foram implementados na Etapa 7.
+> Nada a fazer aqui.
 
 ---
 
@@ -276,11 +272,11 @@ Etapa 2   Autenticação (2 palavras)     ✓
 Etapa 3   Layout shell + navegação      ✓
 Etapa 4   Agenda                        ✓
 Etapa 5   Sync + PWA (offline-first)    ✓
-Etapa 6   Gente + Chat                  ← próxima
-Etapa 7   Registros (mural)
-Etapa 8   Mapa
+Etapa 6   Gente + Chat                  ✓
+Etapa 7   Registros (mural + caderno)    ✓  (inclui caderno pessoal e registros na atividade)
+Etapa 8   Mapa                          ← próxima
 Etapa 9   Rodas (grid + detalhe, sem notas)
-Etapa 10  Caderno pessoal
+Etapa 10  Caderno pessoal               ✓  (feito na Etapa 7)
 Etapa 11  Scroll behavior + polish
 Etapa 12  Filtros + busca
 Etapa 13  Seed completo + testes

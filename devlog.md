@@ -4,6 +4,211 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-02-26 — Etapa 7b: Review fixes
+
+Revisão de código pós-Etapa 7b identificou bugs e gaps de segurança. Correções:
+
+### P1 — Blockers
+- **`permissions.js` validTypes hardcoded**: faltavam `question` e `tip` na lista de post_types válidos — posts desses tipos eram rejeitados no push. Fix: importar `PostType` de `shared/types.js` e derivar `VALID_POST_TYPES = Object.values(PostType)`. Aplicado tanto no create (L36) quanto no update (L140).
+- **`permissions.js` delete de edges incompleto**: validação de delete só cobria `interested_in`, `following` e `sent_to`. Faltava `reply_to` e `references` — qualquer pessoa podia deletar edge de referência ou resposta de outra. Fix: adicionar check de ownership (creator_id do post source) para essas relações.
+- **`Composer.jsx` reset ignora defaultPrivate**: após enviar post, `handleSubmit` e `reset()` faziam `setIsPrivate(forcePrivate)`, ignorando `defaultPrivate`. Na Atividade com filtro "Meus", Composer voltava para público. Fix: `setIsPrivate(forcePrivate || defaultPrivate)` em ambos.
+
+### P2 — Importante
+- **`items.js` e `sync.js` JSON parse fail-open**: múltiplos `catch {}` vazios em filtros de privacidade. Se content JSON corrompido, item/edge passava sem filtro → potencial vazamento de posts privados. Fix: fail-closed em todos os catches — excluir item se não parseia, ou assumir privado na dúvida.
+- **`Atividade.jsx` referência removível na edição**: ao editar post na atividade, o usuário podia remover o chip da atividade no Composer de edição, perdendo o vínculo. Fix: `onSave` no PostCard agora força `activityId` nos referenceIds.
+
+### Extras (fora do plano original)
+- **Path `/registros` → `/caderno`**: a tab já se chamava "Caderno" mas a rota ainda era `/registros`. Renomeado em App.jsx, Nav.jsx, Registros.jsx, Caderno.jsx, Thread.jsx. Caderno pessoal movido para `/caderno/pessoal`. BackButtons atualizados.
+- **JSON.parse guards no client**: `useRegistros.js`, `useThread.js`, `useCaderno.js` — `.map()` com `JSON.parse` trocados por `for...of` com try/catch. Posts com content corrompido são pulados silenciosamente em vez de crashar a tela.
+
+### P3 — Documentação
+- `etapas.md`: tipos de post atualizados (nota, momento, ideia, dúvida, dica, anúncio), caderno pessoal e registros na atividade adicionados à Etapa 7, Etapa 10 marcada como implementada.
+
+---
+
+## 2026-02-25 — Etapa 7b: Registros na Atividade + Refinamentos do Composer e PostCard
+
+### Registros na página da Atividade
+- **`useActivityPosts(activityId, { onlyMine })`** adicionado em `useRegistros.js` — query posts com edge `references` para a atividade, com filtro "Geral" (públicos + meus privados) ou "Meus" (só meus incluindo privados)
+- **`Atividade.jsx`**: substituído placeholder por Composer funcional + lista de PostCards. Composer pré-vinculado à atividade via `initialValues`. Toggle segmentado "Geral" / "Meus" com cores verde/clay
+- **`Atividade.module.css`**: removido `.placeholder`, adicionado `.postList`, `.registrosHeader`, `.filterToggle`, `.filterOption`, `.filterOptionAll` (verde), `.filterOptionMine` (clay)
+
+### PostCard — redesign feed variant
+- **Novo layout "feed"** (content-first): badge de tipo no topo esquerdo, texto full-width, autor no footer. Variant anterior preservada como "social" (avatar no topo, para conversas)
+- **Removido `isRoot`**: thread agora usa o mesmo layout feed com `hideComments`. Removidos CSS `.root`, `.authorNameRoot`, `.textRoot`
+- **Refs em pills clicáveis**: ícones por tipo (calendar, people, hash, hashtag, pin), navegação ao clicar, collapse separado para tags vs outros (MAX=3 cada, botão +N)
+- **Tags em cor diferente**: fundo `var(--sand)`, texto `var(--soil-mid)`. Outros refs: fundo verde suave `#E8EFE5`, texto `#5E7A5E`
+- **Badge "caderno pessoal"**: indicador discreto em clay para posts privados (ícone eye + texto)
+- **"(editado)"** movido para direita do badge de tipo no topo
+- **Botão editar** com `margin-left: auto` nos comentários (alinhado à direita)
+- **Footer clicável** apenas no footer de comentários (não no card inteiro)
+
+### Composer — refinamentos
+- **Layout reestruturado**: linha superior (Conectar + Visibilidade), linha inferior (type pills à esquerda + Cancelar + Submit à direita)
+- **Visibilidade** movida pro topo do card, perto da borda, pill com fundo colorido (verde público, clay privado)
+- **Type pills**: label só no selecionado, ícones nos demais — cabe 5 tipos numa linha
+- **Botão submit circular** com ícone `plus` (criar) ou `check` (editar)
+- **Ref picker**: quando aberto, esconde type pills e botão ok/cancelar, sugestões aparecem direto abaixo do input
+- **`collapseOnBlur`**: padrão para modo root, preserva draft ao colapsar
+- **`defaultPrivate` prop**: sincroniza estado de privacidade com filtro externo (toggle "Meus" na Atividade)
+- **Textarea margin-bottom**: 36px para separação visual clara
+
+### Novos tipos de post
+- **`PostType.QUESTION`** ("Dúvida"): ícone `question` (interrogação em círculo), cor azul `--blue: #5B7FA6` / `--blue-bg: #EDF2F7`
+- **`PostType.TIP`** ("Dica"): ícone `book` (livro aberto), cor verde `var(--leaf)` / `var(--leaf-bg)`
+- **"Anotação" renomeada para "Nota"**
+- Tokens `--blue` e `--blue-bg` adicionados em `tokens.css`
+- Bordas `.borderQuestion` e `.borderTip` no PostCard CSS
+
+### ReferenceChip — cores unificadas
+- Verde suave `#E8EFE5`/`#5E7A5E` para refs normais (era `var(--leaf-bg)`/`var(--leaf)` gritante)
+- Marrom `var(--sand)`/`var(--soil-mid)` para tags
+- Ícone de close usa mesma cor do chip
+
+### Cores unificadas no Composer
+- `refSearchInline`, `refSearchRow`: borda e fundo verde suave (`#5E7A5E`/`#E8EFE5`)
+- `visibilityPublic`: mesmo verde suave
+- Ícones de link: `#5E7A5E` quando ativo
+- `replyPickerWrap`: padding interno adicionado
+- `refSearchRow`: margens ajustadas (`6px 16px 10px`)
+
+### Ícones
+- **`question`** adicionado: círculo com interrogação (SVG multi-path)
+- **`book`** atualizado: livro aberto (duas páginas em V)
+
+### Navegação
+- Tab "Registros" renomeada para "Caderno" em `Nav.jsx`
+- `Registros.jsx`: TopBar compacto com subtítulo "Diário coletivo do acampamento"
+
+### Arquivos tocados
+| Arquivo | Mudança |
+|---|---|
+| `shared/types.js` | +PostType.QUESTION, +PostType.TIP |
+| `client/src/styles/tokens.css` | +--blue, +--blue-bg |
+| `client/src/components/ui/Icon.jsx` | +question, book atualizado |
+| `client/src/components/layout/Nav.jsx` | Registros → Caderno |
+| `client/src/hooks/useRegistros.js` | +useActivityPosts com filtro onlyMine |
+| `client/src/pages/Atividade.jsx` | Composer + PostCards + toggle Geral/Meus |
+| `client/src/pages/Atividade.module.css` | +registrosHeader, +filterToggle, -placeholder |
+| `client/src/pages/Registros.jsx` | TopBar compacto com sub |
+| `client/src/pages/Thread.jsx` | isRoot → hideComments |
+| `client/src/components/registros/PostCard.jsx` | Feed variant, refs pills, privateBadge, -isRoot |
+| `client/src/components/registros/PostCard.module.css` | Feed styles, ref pills, privateBadge, -root styles |
+| `client/src/components/registros/Composer.jsx` | Layout refactor, defaultPrivate, type pills compact |
+| `client/src/components/registros/Composer.module.css` | visibilityRow, bottomRow, cores unificadas |
+| `client/src/components/registros/ReferenceChip.jsx` | Cores por tipo (tag vs outros) |
+| `client/src/components/registros/ReferenceChip.module.css` | Verde suave + tag marrom |
+| `client/src/components/registros/ReferencePicker.module.css` | max-height aumentado |
+
+---
+
+## 2026-02-25 — Etapa 7: Fixes do review rodada 2
+
+5 correções (4 P1, 2 P3) consolidadas de duas reviews externas:
+
+**[P1] Vazamento de privacidade no pull para updates de posts privados (sync.js):**
+- Ops `update`/`delete` não têm `type` no payload (só `{id, content, updated_at}`). O filtro de privacidade no pull só checava `data.type`, que era undefined para updates.
+- Fix: para ops `update`/`delete` de items, consultar item real no DB por `op.item_id` para determinar tipo, creator e privacidade. Aplicado tanto no set de `privatePostIds` (filtragem de edges) quanto no filtro principal de items.
+
+**[P1] Falta de LWW no client pull de updates (useSync.js):**
+- Servidor grava op na tabela `ops` ANTES de aplicar LWW. Quando LWW rejeita (timestamp stale), a op fica gravada com seq mas UPDATE não executa. Client recebia essa op via pull e aplicava cegamente, sobrescrevendo dado local mais recente.
+- Fix: antes de aplicar UPDATE no pull, comparar `data.updated_at` com `updated_at` local. Se local >= remoto, ignorar (continue).
+
+**[P1] Permissions não verifica deleted_at (permissions.js):**
+- Queries de `reply_to`, `references` e `sent_to` não checavam `deleted_at IS NULL`. Permitia criar edge para item deletado.
+- Fix: adicionado `AND deleted_at IS NULL` em 6 queries (reply_to src/tgt, references src/tgt, sent_to src/tgt).
+
+**[P3] Caderno puxava useRegistros() desnecessariamente (Caderno.jsx, useCaderno.js):**
+- `useRegistros()` executava a query pesada do feed público inteiro só para usar `createPost` e `updatePost`.
+- Fix: copiado `createPost` e `updatePost` para `useCaderno.js`. Caderno.jsx agora usa apenas `useCaderno()`. `formatDayHeader` importado direto de useRegistros (é função utilitária, não o hook).
+
+**[P3] Dedup de sync log esconde erros consecutivos diferentes (useSync.js):**
+- Dedup eliminava entries consecutivas do mesmo tipo, escondendo `push-rejected` com counts diferentes ou `error` com messages diferentes.
+- Fix: dedup restrita a `statusTypes = ['disconnected', 'auth-error']`. Erros, push-rejected etc. sempre aparecem no log.
+
+**Decisão arquitetural: por que não adicionar `item_type` à tabela ops:**
+- Lookup por PK é <0.1ms, churn desproporcional (migration em server+client, ~10 call sites, backfill).
+- Pode valer como melhoria estrutural antes do evento, mas não nesta rodada.
+
+---
+
+## 2026-02-25 — Etapa 7: Fixes do review de Registros
+
+7 correções identificadas na review (2 P1, 2 P2, 3 P3):
+
+**[P1] IDs de edge divergentes quebram sync (useThread.js, useRegistros.js):**
+- `uuid()` era chamado duas vezes — uma para `itemId` e outra para `data.id`. O servidor rejeitava porque `permissions.js:52` exige `data.id === op.item_id`.
+- Fix: gerar UUID uma vez e reutilizar. `const edgeId = uuid(); mutate({ itemId: edgeId, data: { id: edgeId, ... } })`.
+- Afetava: `useThread.js` (reply_to + references), `useRegistros.js` (references). Padrão já correto em useAgenda, useChat, useTags.
+
+**[P2] Listener de rede usa syncState stale (useSync.js):**
+- O `useEffect` dos listeners `online/offline` lia `syncState` via closure, mas dep array só tinha `[doSync]`. Quando syncState mudava para `auth-error`, o handler `handleOnline` ainda via o valor antigo e resetava para `idle`.
+- Fix: `syncStateRef` (useRef) mantido em sync por um useEffect separado. O listener lê `syncStateRef.current` em vez da variável de estado.
+
+**[P2] Validação de post não cobre update (permissions.js, items.js):**
+- `permissions.js` validava shape de `post` só em `create`. Um `update` com content inválido passava, e depois `JSON.parse` nos filtros de privacidade do bootstrap/pull podia quebrar.
+- Fix: validação de shape adicionada no bloco de update de items (post_type no enum, text é string, is_private é boolean). Validação mais branda que create (campos opcionais no update).
+- `items.js` bootstrap: `JSON.parse(item.content)` envolvido em try/catch para não derrubar o endpoint com content corrompido.
+
+**[P2] Agrupamento por dia em UTC (useRegistros.js, useCaderno.js):**
+- `d.toISOString().slice(0,10)` usa UTC. Posts perto da meia-noite caíam no dia errado.
+- Fix: trocado por `getFullYear()/getMonth()/getDate()` com padding — timezone local.
+
+**[P3] push-rejected não aparecia no SyncIndicator:**
+- `useSync.js` registrava entries `type: 'push-rejected'` no log, mas `LogEntry` no `SyncIndicator.jsx` não renderizava esse tipo (retornava `null`).
+- Fix: case adicionado com estilo `logRowError` e contagem pluralizada.
+
+**[P3] Contador do dia mostrava total parcial com lazy render (Registros.jsx):**
+- `group.posts.length` mostrava o total do grupo visível (cortado pelo batch), não o total real.
+- Fix: `totalCount: group.posts.length` preservado antes do corte. Renderização usa `group.totalCount`.
+
+**[P3] "Comentar" em replies era no-op (PostCard.jsx):**
+- Bloco `.replyAction` com "Comentar" nas replies não fazia nada (sem sub-replies nessa versão).
+- Fix: bloco removido do modo reply.
+
+---
+
+## 2026-02-25 — Etapa 6: Registros (Mural)
+
+### Shared
+- **`REFERENCES: 'references'`** adicionado a `shared/relations.js` — relação genérica post→{activity,person,node,tag,space}
+- **`PostType.PHOTO` → `PostType.MOMENT`** em `shared/types.js` — renomeado para refletir melhor a semântica
+
+### Server
+- **Permissions** (`server/src/sync/permissions.js`):
+  - Validação de conteúdo de `post` (post_type no enum, text string, is_private boolean)
+  - Validação de edge `reply_to` (source é post do autor, target é post existente, target não é privado de outro)
+  - Validação de edge `references` (source é post do autor, target existe e type in whitelist)
+- **Pull** (`server/src/routes/sync.js`): filtrar edges que referenciam posts privados de outros
+- **Bootstrap** (`server/src/routes/items.js`): mesmo filtro de edges privados
+
+### Seed
+- 10 posts raiz (6 públicos variados + 1 privado), 5 replies, 8 references para atividades/pessoas/tags/espaços
+- Cleanup expandido: limpa posts e edges de pessoas de teste na re-execução
+
+### Client — Hooks
+- **`useRegistros.js`**: feed de posts raiz públicos agrupados por dia, com refs/reply counts batch, `createPost()`, `localVersion` counter
+- **`useThread.js`**: root post + replies + refs, `sendReply()` com herança de privacidade do root
+- **`useCaderno.js`**: posts privados raiz do autor, agrupados por dia, read-only
+- **`useReferencePicker.js`**: busca items por tipo com LIKE, seleção múltipla, agrupado por tipo
+
+### Client — Componentes (`components/registros/`)
+- **`ReferenceChip`**: chip clicável/informativo com ícone por tipo, navegação quando há rota, modo removível
+- **`PostCard`**: card com avatar, nome, tempo relativo, badge de tipo, texto, refs, reply count. Modos: feed (clicável), root, reply
+- **`ReferencePicker`**: input de busca + resultados agrupados + seleção múltipla com chips removíveis
+- **`Composer`**: modo root (inline expandível com tipo/visibilidade/refs) e modo reply (compacto)
+
+### Client — Páginas
+- **`Registros.jsx`**: TopBar, banner caderno, composer inline, feed agrupado por dia, lazy render com IntersectionObserver
+- **`Thread.jsx`**: BackButton, root post, lista de replies, composer de reply
+- **`Caderno.jsx`**: BackButton, lista de posts privados por dia, read-only
+
+### Rotas
+- `/thread/:postId` e `/caderno` adicionados em `App.jsx`
+- Nav reconhece `/thread` e `/caderno` como parte da tab Registros
+
+---
+
 ## 2026-02-25 — Tags e relações com tags
 
 ### Decisões de design: relações pessoa↔tag e item↔tag
@@ -542,7 +747,7 @@ Review externa identificou 6 issues (2 P1, 2 P2, 2 P3). Todas corrigidas:
 [✓] Etapa 4   Agenda
 [✓] Etapa 5   Sync + PWA (push/pull, bootstrap filtrado, sync reativo, PWA caching)
 [✓] Etapa 6   Gente + Chat
-[ ] Etapa 7   Registros (mural)
+[✓] Etapa 7   Registros (mural)
 [ ] Etapa 8   Mapa
 [ ] Etapa 9   Rodas (grid + detalhe, sem notas)
 [ ] Etapa 10  Caderno pessoal

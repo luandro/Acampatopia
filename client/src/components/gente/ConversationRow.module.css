@@ -1,8 +1,8 @@
 .row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 0 14px 14px;
+  gap: 14px;
+  padding: 16px 0 16px 14px;
   background: none;
   border: none;
   border-bottom: 1px solid var(--sand);
@@ -36,25 +36,32 @@
   white-space: nowrap;
 }
 
-.topRight {
-  position: relative;
-  flex-shrink: 0;
-}
-
 .time {
   font-family: var(--font-body);
   font-size: 12px;
   color: var(--ink-light);
+  flex-shrink: 0;
+}
+
+.lastMsg {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lastMsgUnread {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .badge {
-  position: absolute;
-  right: calc(100% + 8px);
-  top: 50%;
-  transform: translateY(-50%);
-  min-width: 20px;
-  height: 20px;
-  border-radius: 10px;
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
   background: var(--leaf);
   color: #fff;
   font-family: var(--font-body);
@@ -67,11 +74,6 @@
   line-height: 1;
 }
 
-.lastMsg {
-  font-family: var(--font-body);
-  font-size: 14px;
-  color: var(--ink-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.badgeHidden {
+  visibility: hidden;
 }

@@ -1,0 +1,354 @@
+import { useState, useRef, useEffect } from 'react';
+import Icon from '../ui/Icon.jsx';
+import ReferencePicker from './ReferencePicker.jsx';
+import ReferenceChip from './ReferenceChip.jsx';
+import { useReferencePicker } from '../../hooks/useReferencePicker.js';
+import s from './Composer.module.css';
+
+const POST_TYPES = [
+  { key: 'note', label: 'Nota', icon: 'edit', color: 'var(--ink-muted)', bg: 'var(--sand)' },
+  { key: 'moment', label: 'Momento', icon: 'image', color: 'var(--clay)', bg: 'var(--clay-light)' },
+  { key: 'idea', label: 'Ideia', icon: 'bulb', color: 'var(--gold)', bg: 'var(--gold-bg)' },
+  { key: 'question', label: 'Dúvida', icon: 'question', color: 'var(--blue)', bg: 'var(--blue-bg)' },
+  { key: 'tip', label: 'Dica', icon: 'book', color: 'var(--leaf)', bg: 'var(--leaf-bg)' },
+];
+
+/**
+ * Composer component for creating/editing posts and replies.
+ * mode='root' — full composer with type, visibility, references
+ * mode='reply' — simple text input
+ * mode='edit' — inline edit (pre-populated, no visibility toggle)
+ *
+ * initialValues — { text, postType, refs[] } for edit mode
+ * onCancel — callback for edit mode cancel
+ * hideTypePills — hide type selector (e.g. for replies)
+ */
+export default function Composer({ mode = 'root', onSubmit, onCancel, placeholder, forcePrivate = false, defaultPrivate = false, initialValues, hideTypePills = false, noPadding = false, collapseOnBlur }) {
+  const isEdit = mode === 'edit';
+  const shouldCollapseOnBlur = collapseOnBlur ?? (mode === 'root');
+  const [expanded, setExpanded] = useState(isEdit);
+  const [text, setText] = useState(initialValues?.text || '');
+  const [postType, setPostType] = useState(initialValues?.postType || 'note');
+  const [isPrivate, setIsPrivate] = useState(forcePrivate || defaultPrivate);
+  const [showRefs, setShowRefs] = useState(false);
+  const [selectedRefs, setSelectedRefs] = useState(initialValues?.refs || []);
+  const { searchText, setSearchText, results } = useReferencePicker();
+  const textareaRef = useRef(null);
+  const refInputRef = useRef(null);
+  const refResultsRef = useRef(null);
+  const refSearchRef = useRef(null);
+  const rootWrapRef = useRef(null);
+
+  const isReply = mode === 'reply';
+
+  // Sync defaultPrivate when it changes externally
+  useEffect(() => {
+    if (!forcePrivate) setIsPrivate(defaultPrivate);
+  }, [defaultPrivate, forcePrivate]);
+
+  useEffect(() => {
+    if ((expanded || isEdit) && textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  }, [expanded, isEdit]);
+
+  // Focus ref input when opening picker
+  useEffect(() => {
+    if (showRefs && refInputRef.current) {
+      refInputRef.current.focus();
+    }
+  }, [showRefs]);
+
+  // Auto-resize textarea
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
+    }
+  }, [text]);
+
+  // Click outside to close ref picker
+  useEffect(() => {
+    if (!showRefs) return;
+    const handleClickOutside = (e) => {
+      const inResults = refResultsRef.current?.contains(e.target);
+      const inSearch = refSearchRef.current?.contains(e.target);
+      if (!inResults && !inSearch) {
+        setShowRefs(false);
+        setSearchText('');
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showRefs, setSearchText]);
+
+  // Collapse on blur (click outside) — preserves text/refs
+  useEffect(() => {
+    if (!shouldCollapseOnBlur || !expanded || isEdit || isReply) return;
+    const handleClickOutside = (e) => {
+      if (rootWrapRef.current && !rootWrapRef.current.contains(e.target)) {
+        setExpanded(false);
+        setShowRefs(false);
+        setSearchText('');
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [shouldCollapseOnBlur, expanded, isEdit, isReply, setSearchText]);
+
+  const addRef = (item) => {
+    setSelectedRefs(prev => {
+      if (prev.some(r => r.id === item.id)) return prev;
+      return [...prev, item];
+    });
+    setSearchText('');
+  };
+
+  const removeRef = (id) => {
+    setSelectedRefs(prev => prev.filter(r => r.id !== id));
+  };
+
+  const closeRefs = () => {
+    setShowRefs(false);
+    setSearchText('');
+  };
+
+  const handleSubmit = () => {
+    if (!text.trim()) return;
+    const referenceIds = selectedRefs.map(r => r.id);
+    if (isReply) {
+      onSubmit({ text, referenceIds });
+    } else {
+      onSubmit({ text, postType, isPrivate: forcePrivate || isPrivate, referenceIds });
+    }
+    if (!isEdit) {
+      setText('');
+      setPostType('note');
+      setIsPrivate(forcePrivate || defaultPrivate);
+      setSelectedRefs([]);
+      setShowRefs(false);
+      setSearchText('');
+      setExpanded(false);
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      handleSubmit();
+    }
+  };
+
+  const reset = () => {
+    setExpanded(false);
+    setText('');
+    setPostType('note');
+    setIsPrivate(forcePrivate || defaultPrivate);
+    setSelectedRefs([]);
+    setShowRefs(false);
+    setSearchText('');
+  };
+
+  // ── Reply mode ──
+  if (isReply) {
+    return (
+      <>
+        {/* Sugestões no topo */}
+        {showRefs && (
+          <div className={s.replyPickerWrap}>
+            <ReferencePicker results={results} selectedRefs={selectedRefs} addRef={addRef} />
+            <div className={s.refSearchRow}>
+              <Icon name="link" size={14} color="#5E7A5E" />
+              <input
+                ref={refInputRef}
+                className={s.refInput}
+                type="text"
+                placeholder="Atividade, pessoa, roda, #tag..."
+                value={searchText}
+                onChange={e => setSearchText(e.target.value)}
+              />
+              <button type="button" className={s.refCloseBtn} onClick={closeRefs} aria-label="Fechar">
+                <Icon name="x" size={14} color="var(--ink-muted)" />
+              </button>
+            </div>
+          </div>
+        )}
+        {/* Input no meio */}
+        <div className={s.replyWrap}>
+          <button
+            type="button"
+            className={s.replyLinkBtn}
+            onClick={() => setShowRefs(v => !v)}
+            aria-label="Conectar"
+          >
+            <Icon name="link" size={16} color={showRefs ? '#5E7A5E' : 'var(--ink-light)'} />
+          </button>
+          <textarea
+            ref={textareaRef}
+            className={s.replyInput}
+            placeholder={placeholder || 'Comentar...'}
+            value={text}
+            onChange={e => setText(e.target.value)}
+            onKeyDown={handleKeyDown}
+            rows={1}
+          />
+          <button
+            className={s.sendBtn}
+            onClick={handleSubmit}
+            disabled={!text.trim()}
+          >
+            <Icon name="send" size={16} color="var(--bg)" />
+          </button>
+        </div>
+        {/* Pills embaixo */}
+        {selectedRefs.length > 0 && (
+          <div className={s.replyRefsRow}>
+            {selectedRefs.map(item => (
+              <ReferenceChip key={item.id} item={item} removable onRemove={removeRef} />
+            ))}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  // ── Root mode collapsed ──
+  if (!expanded) {
+    const hasDraft = text.trim().length > 0;
+    return (
+      <div className={noPadding ? undefined : s.collapsedWrap}>
+        <button className={`${s.collapsed} ${hasDraft ? s.collapsedDraft : ''}`} onClick={() => setExpanded(true)}>
+          <span className={hasDraft ? s.collapsedPreview : s.collapsedText}>
+            {hasDraft ? text.trim() : (placeholder || 'Registrar algo no mural coletivo...')}
+          </span>
+        </button>
+      </div>
+    );
+  }
+
+  const handleEditKeyDown = isEdit ? (e) => {
+    if (e.key === 'Escape') { reset(); onCancel?.(); return; }
+    handleKeyDown(e);
+  } : handleKeyDown;
+
+  const handleCancelClick = () => {
+    reset();
+    if (isEdit) onCancel?.();
+  };
+
+  // ── Shared content for root / edit ──
+  const content = (
+    <>
+      {!isEdit && (forcePrivate ? (
+        <div className={s.visibilityRow}>
+          <Icon name="eye" size={11} color="var(--clay)" />
+          <span className={s.visibilityText} style={{ color: 'var(--clay)' }}>Só você vê (caderno)</span>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={`${s.visibilityRow} ${isPrivate ? s.visibilityRowPrivate : ''}`}
+          onClick={() => setIsPrivate(v => !v)}
+        >
+          <Icon name="eye" size={11} color={isPrivate ? 'var(--clay)' : '#5E7A5E'} />
+          <span className={s.visibilityText} style={{ color: isPrivate ? 'var(--clay)' : '#5E7A5E' }}>
+            {isPrivate ? 'Só você vê (caderno)' : 'Visível para todos'}
+          </span>
+          <span className={s.visibilitySwap}>⇄</span>
+        </button>
+      ))}
+
+      <textarea
+        ref={textareaRef}
+        className={s.textarea}
+        placeholder={isEdit ? undefined : 'Ficou com uma dúvida? Lembrou daquele livro? Viu um vagalume?'}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        onKeyDown={handleEditKeyDown}
+        rows={isEdit ? 1 : 2}
+      />
+
+      {selectedRefs.length > 0 && (
+        <div className={s.selectedRefs}>
+          {selectedRefs.map(item => (
+            <ReferenceChip key={item.id} item={item} removable onRemove={removeRef} />
+          ))}
+        </div>
+      )}
+
+      <div className={s.actions}>
+        {showRefs ? (
+          <div className={s.refSearchInline} ref={refSearchRef}>
+            <Icon name="link" size={13} color="#5E7A5E" />
+            <input
+              ref={refInputRef}
+              className={s.refInput}
+              type="text"
+              placeholder="Atividade, pessoa, roda, #tag..."
+              value={searchText}
+              onChange={e => setSearchText(e.target.value)}
+            />
+            <button type="button" className={s.refCloseBtn} onClick={closeRefs} aria-label="Fechar">
+              <Icon name="x" size={14} color="var(--ink-muted)" />
+            </button>
+          </div>
+        ) : (
+          <button type="button" className={s.linkBtn} onClick={() => setShowRefs(true)}>
+            <Icon name="link" size={13} color="var(--ink-light)" />
+            Conectar
+          </button>
+        )}
+      </div>
+
+      {showRefs ? (
+        <div ref={refResultsRef}>
+          <ReferencePicker results={results} selectedRefs={selectedRefs} addRef={addRef} />
+        </div>
+      ) : (
+        <div className={s.bottomRow}>
+          {!hideTypePills && (
+            <div className={s.types}>
+              {POST_TYPES.map(t => {
+                const active = postType === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    className={`${s.typeBtn} ${active ? s.typeBtnActive : ''}`}
+                    style={active ? {
+                      background: t.bg,
+                      borderColor: t.color,
+                      color: t.color,
+                    } : undefined}
+                    onClick={() => setPostType(t.key)}
+                  >
+                    <Icon name={t.icon} size={13} color={active ? t.color : 'var(--ink-light)'} />
+                    {active && t.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div className={s.actionsRight}>
+            <button type="button" className={s.cancelBtn} onClick={handleCancelClick}>
+              Cancelar
+            </button>
+            <button className={s.submitBtn} onClick={handleSubmit} disabled={!text.trim()} aria-label={isEdit ? 'Salvar' : 'Registrar'}>
+              <Icon name={isEdit ? 'check' : 'plus'} size={18} color="var(--bg)" />
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  // Edit: sem wrapper, PostCard já fornece o container
+  if (isEdit) return content;
+
+  // Root: wrapper com padding + card styling
+  return (
+    <div className={noPadding ? undefined : s.rootWrap} ref={rootWrapRef}>
+      <div className={s.root}>{content}</div>
+    </div>
+  );
+}

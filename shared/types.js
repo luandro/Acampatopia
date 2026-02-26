@@ -13,8 +13,10 @@ export const ItemType = {
 
 export const PostType = {
   NOTE: 'note',
-  PHOTO: 'photo',
+  MOMENT: 'moment',
   IDEA: 'idea',
+  QUESTION: 'question',
+  TIP: 'tip',
   ANNOUNCE: 'announce',
 };
 

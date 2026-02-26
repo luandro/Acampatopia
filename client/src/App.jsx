@@ -8,6 +8,8 @@ import Profile from './pages/Profile.jsx';
 import Agenda from './pages/Agenda.jsx';
 import Atividade from './pages/Atividade.jsx';
 import Registros from './pages/Registros.jsx';
+import Thread from './pages/Thread.jsx';
+import Caderno from './pages/Caderno.jsx';
 import Rodas from './pages/Rodas.jsx';
 import Gente from './pages/Gente.jsx';
 import Pessoa from './pages/Pessoa.jsx';
@@ -54,7 +56,9 @@ function AuthenticatedApp() {
         <Route element={<AppShell />}>
           <Route path="/agenda" element={<Agenda />} />
           <Route path="/atividade/:id" element={<Atividade />} />
-          <Route path="/registros" element={<Registros />} />
+          <Route path="/caderno" element={<Registros />} />
+          <Route path="/thread/:postId" element={<Thread />} />
+          <Route path="/caderno/pessoal" element={<Caderno />} />
           <Route path="/rodas" element={<Rodas />} />
           <Route path="/gente" element={<Gente />} />
           <Route path="/gente/:personId" element={<Pessoa />} />

@@ -1,15 +1,23 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import InterestToggle from '../components/agenda/InterestToggle.jsx';
+import Composer from '../components/registros/Composer.jsx';
+import PostCard from '../components/registros/PostCard.jsx';
 import { useAtividade } from '../hooks/useAgenda.js';
+import { useActivityPosts } from '../hooks/useRegistros.js';
+import { useAuth } from '../hooks/useAuth.jsx';
 import s from './Atividade.module.css';
 
 export default function Atividade() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { person } = useAuth();
+  const [onlyMine, setOnlyMine] = useState(false);
   const { activity, toggleInterest } = useAtividade(id);
+  const { posts, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost, updatePost } = useActivityPosts(id, { onlyMine });
 
   if (!activity) {
     return (
@@ -81,12 +89,57 @@ export default function Atividade() {
           )}
         </div>
 
-        {/* Placeholder: anotações (Etapa 5) */}
-        <div className={s.label}>Anotações desta atividade</div>
-        <div className={s.placeholder}>
-          <Icon name="plus" size={16} color="var(--leaf)" />
-          <span>Adicionar anotação</span>
+        {/* Registros desta atividade */}
+        <div className={s.registrosHeader}>
+          <div className={s.label}>Registros desta atividade</div>
+          <div className={s.filterToggle}>
+            <button
+              type="button"
+              className={`${s.filterOption} ${!onlyMine ? s.filterOptionAll : ''}`}
+              onClick={() => setOnlyMine(false)}
+            >
+              Geral
+            </button>
+            <button
+              type="button"
+              className={`${s.filterOption} ${onlyMine ? s.filterOptionMine : ''}`}
+              onClick={() => setOnlyMine(true)}
+            >
+              Meus
+            </button>
+          </div>
         </div>
+        <Composer
+          mode="root"
+          placeholder="Registrar algo sobre esta atividade..."
+          defaultPrivate={onlyMine}
+          initialValues={{ refs: [{ id, type: 'activity', content: { title } }] }}
+          noPadding
+          onSubmit={({ text, postType, isPrivate, referenceIds }) => {
+            const refs = referenceIds.includes(id) ? referenceIds : [id, ...referenceIds];
+            createPost({ text, postType, isPrivate, referenceIds: refs });
+          }}
+        />
+        {posts.length > 0 && (
+          <div className={s.postList}>
+            {posts.map(post => (
+              <PostCard
+                key={post.id}
+                post={post}
+                author={authorsById[post.creatorId]}
+                refs={refsByPostId[post.id] || []}
+                refItems={refItemsById}
+                replyCount={replyCountByRootId[post.id] || 0}
+                currentUserId={person?.id}
+                onSave={(postId, text, opts) => {
+                  const refs = opts?.referenceIds || [];
+                  const ensured = refs.includes(id) ? refs : [id, ...refs];
+                  updatePost(postId, text, { ...opts, referenceIds: ensured });
+                }}
+              />
+            ))}
+          </div>
+        )}
 
         {/* Rodas relacionadas */}
         {relatedNodes.length > 0 && (

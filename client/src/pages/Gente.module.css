@@ -18,13 +18,18 @@
   cursor: pointer;
   border: none;
   background: none;
-  transition: background 0.15s, color 0.15s;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .tabActive {
   background: var(--white);
   color: var(--soil);
   font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .tabBadge {
@@ -34,14 +39,16 @@
   min-width: 18px;
   height: 18px;
   border-radius: 9px;
-  margin-left: 8px;
   padding: 0 5px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   color: #fff;
-  background: var(--leaf);
+  background: var(--ink-light);
   line-height: 1;
-  vertical-align: middle;
+}
+
+.tabActive .tabBadge {
+  background: var(--leaf);
 }
 
 .tabBadgeHidden {

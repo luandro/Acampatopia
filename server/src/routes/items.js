@@ -17,8 +17,12 @@ export default async function itemsRoutes(app) {
     for (const item of allItems) {
       // Excluir posts privados de outros
       if (item.type === 'post') {
-        const content = JSON.parse(item.content);
-        if (content.is_private && item.creator_id !== token) continue;
+        try {
+          const content = JSON.parse(item.content);
+          if (content.is_private && item.creator_id !== token) continue;
+        } catch {
+          continue; // Content inválido — excluir item (fail-closed)
+        }
       }
 
       // Excluir chat_seen de outros (privacidade)
@@ -27,11 +31,28 @@ export default async function itemsRoutes(app) {
       items.push(item);
     }
 
+    // Build set of private post IDs by others for edge filtering
+    const privatePostIdSet = new Set();
+    for (const item of allItems) {
+      if (item.type === 'post' && item.creator_id !== token) {
+        try {
+          const c = JSON.parse(item.content);
+          if (c.is_private) privatePostIdSet.add(item.id);
+        } catch {
+          privatePostIdSet.add(item.id); // Content inválido — assumir privado (fail-closed)
+        }
+      }
+    }
+
     // Filtrar edges sensíveis
-    // TODO: quando rodas restritas (access:"approval") forem implementadas,
-    // filtrar edges (posted_in, child_of, connected_to) cujo target seja
-    // item dentro de roda restrita onde o user não tem member_of/admin_of.
-    const edges = db.prepare('SELECT * FROM edges').all();
+    const allEdges = db.prepare('SELECT * FROM edges').all();
+    const edges = allEdges.filter(e => {
+      // Exclude edges referencing private posts by others
+      if (privatePostIdSet.has(e.source_id) || privatePostIdSet.has(e.target_id)) {
+        return false;
+      }
+      return true;
+    });
 
     // latest_seq para o client guardar como ponto de partida do pull incremental
     const seqRow = db.prepare('SELECT COALESCE(MAX(seq), 0) AS latest_seq FROM ops').get();

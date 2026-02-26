@@ -5,7 +5,7 @@ import s from './Nav.module.css';
 
 const tabs = [
   { path: '/rodas', icon: 'hash', label: 'Rodas' },
-  { path: '/registros', icon: 'board', label: 'Registros' },
+  { path: '/caderno', icon: 'board', label: 'Caderno' },
   { path: '/agenda', icon: 'calendar', label: 'Agenda' },
   { path: '/gente', icon: 'people', label: 'Gente' },
   { path: '/mapa', icon: 'map', label: 'Mapa' },
@@ -19,6 +19,9 @@ export default function Nav() {
   const isActive = (tabPath) => {
     if (tabPath === '/agenda') {
       return location.pathname.startsWith('/agenda') || location.pathname.startsWith('/atividade');
+    }
+    if (tabPath === '/caderno') {
+      return location.pathname.startsWith('/caderno') || location.pathname.startsWith('/thread');
     }
     if (tabPath === '/gente') {
       return location.pathname.startsWith('/gente') || location.pathname.startsWith('/chat') || location.pathname.startsWith('/perfil');

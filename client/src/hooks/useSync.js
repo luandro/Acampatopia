@@ -7,6 +7,7 @@ const API = '/api';
 const SEQ_KEY = 'lablab-last-seq';
 const MAX_LOG = 30;
 
+
 /**
  * Hook de sync que substitui useSeedLoader.
  * Gerencia initial load (bootstrap) e sync incremental (push/pull).
@@ -14,17 +15,28 @@ const MAX_LOG = 30;
 export function useSync(token, personId, { onPullApplied } = {}) {
   const [initialLoading, setInitialLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [syncState, setSyncState] = useState('idle'); // idle | syncing | error | offline
+  const [syncState, setSyncState] = useState('idle'); // idle | syncing | error | disconnected | auth-error
   const [hasPendingOps, setHasPendingOps] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
   const [syncLog, setSyncLog] = useState([]);
   const [attempt, setAttempt] = useState(0);
   const syncingRef = useRef(false);
   const bootstrapRunning = useRef(false);
+  const syncStateRef = useRef(syncState);
 
   const addLog = useCallback((entry) => {
-    setSyncLog(prev => [{ ...entry, time: new Date().toISOString() }, ...prev].slice(0, MAX_LOG));
+    setSyncLog(prev => {
+      // Dedup apenas status-entries repetitivas (disconnected, auth-error)
+      const statusTypes = ['disconnected', 'auth-error'];
+      if (prev.length > 0 && prev[0].type === entry.type && statusTypes.includes(entry.type)) {
+        return prev;
+      }
+      return [{ ...entry, time: new Date().toISOString() }, ...prev].slice(0, MAX_LOG);
+    });
   }, []);
+
+  // Manter ref atualizada sem recriar listeners
+  useEffect(() => { syncStateRef.current = syncState; }, [syncState]);
 
   const updatePendingCount = useCallback(() => {
     const row = queryOne('SELECT COUNT(*) AS n FROM ops WHERE synced = 0');
@@ -109,7 +121,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         const data = typeof op.data === 'string' ? JSON.parse(op.data) : op.data;
 
         if (op.table_name === 'items') {
-          if (op.type === 'create' || op.type === 'update') {
+          if (op.type === 'create') {
             const content = typeof data.content === 'string' ? data.content : JSON.stringify(data.content);
             const stmt = db.prepare(
               `INSERT OR REPLACE INTO items (id, type, creator_id, content, created_at, updated_at, deleted_at)
@@ -119,6 +131,25 @@ export function useSync(token, personId, { onPullApplied } = {}) {
               data.id, data.type, data.creator_id, content,
               data.created_at, data.updated_at, data.deleted_at ?? null,
             ]);
+            stmt.step();
+            stmt.free();
+          } else if (op.type === 'update') {
+            // LWW: só aplicar se mais recente que o local
+            const itemId = data.id || op.item_id;
+            const chk = db.prepare('SELECT updated_at FROM items WHERE id = ?');
+            chk.bind([itemId]);
+            let localUpdatedAt = null;
+            if (chk.step()) {
+              const row = chk.getAsObject();
+              localUpdatedAt = row.updated_at;
+            }
+            chk.free();
+            if (localUpdatedAt && data.updated_at && localUpdatedAt >= data.updated_at) {
+              continue; // Op stale — ignorar
+            }
+            const content = typeof data.content === 'string' ? data.content : JSON.stringify(data.content);
+            const stmt = db.prepare(`UPDATE items SET content = ?, updated_at = ? WHERE id = ?`);
+            stmt.bind([content, data.updated_at, itemId]);
             stmt.step();
             stmt.free();
           } else if (op.type === 'delete') {
@@ -178,7 +209,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
   const doSync = useCallback(async () => {
     if (syncingRef.current) return;
     if (!navigator.onLine) {
-      setSyncState('offline');
+      setSyncState('disconnected');
       return;
     }
 
@@ -195,9 +226,17 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       setSyncState('idle');
     } catch (err) {
       console.error('Sync error:', err);
-      // Tratar server inacessível como "sem rede" — não alarmar o usuário
-      setSyncState('offline');
-      addLog({ type: 'offline' });
+      if (err.message?.includes('401')) {
+        setSyncState('auth-error');
+        addLog({ type: 'auth-error' });
+      } else if (err instanceof TypeError || !navigator.onLine) {
+        // TypeError = fetch failed (servidor inacessível)
+        setSyncState('disconnected');
+        addLog({ type: 'disconnected' });
+      } else {
+        setSyncState('error');
+        addLog({ type: 'error', message: err.message });
+      }
     } finally {
       syncingRef.current = false;
       updatePendingCount();
@@ -215,16 +254,16 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     }, 1000);
   }, [doSync, updatePendingCount]);
 
-  // ── Polling: sync periódico a cada 30s ──
+  // ── Polling: sync periódico a cada 30s (para se auth-error) ──
   useEffect(() => {
-    if (initialLoading || !token) return;
+    if (initialLoading || !token || syncState === 'auth-error') return;
     const id = setInterval(() => {
       if (navigator.onLine && !syncingRef.current) {
         doSync().catch(() => {});
       }
     }, 30_000);
     return () => clearInterval(id);
-  }, [initialLoading, token, doSync]);
+  }, [initialLoading, token, doSync, syncState]);
 
   // ── Initial load ──
   useEffect(() => {
@@ -323,15 +362,17 @@ export function useSync(token, personId, { onPullApplied } = {}) {
   // ── Network listeners ──
   useEffect(() => {
     const handleOnline = () => {
-      setSyncState('idle');
-      doSync().catch(() => {});
+      if (syncStateRef.current !== 'auth-error') {
+        setSyncState('idle');
+        doSync().catch(() => {});
+      }
     };
-    const handleOffline = () => setSyncState('offline');
+    const handleOffline = () => setSyncState('disconnected');
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    if (!navigator.onLine) setSyncState('offline');
+    if (!navigator.onLine) setSyncState('disconnected');
 
     return () => {
       window.removeEventListener('online', handleOnline);

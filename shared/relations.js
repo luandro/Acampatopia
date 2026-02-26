@@ -12,4 +12,5 @@ export const Relation = {
   PENDING_MEMBER_OF: 'pending_member_of',
   ADMIN_OF: 'admin_of',
   RELATES_TO: 'relates_to',
+  REFERENCES: 'references',
 };

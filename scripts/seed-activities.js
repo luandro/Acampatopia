@@ -175,6 +175,8 @@ const seed = db.transaction(() => {
   // Limpar seed anterior (para re-runs) — só dados criados pelo seed
   db.prepare(`DELETE FROM edges WHERE relation = 'located_at' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM edges WHERE relation = 'interested_in' AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM edges WHERE relation = 'references' AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM edges WHERE relation = 'reply_to' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'activity' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'space' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'tag' AND creator_id = 'seed'`).run();
@@ -183,8 +185,10 @@ const seed = db.transaction(() => {
   for (const tp of testPeople) {
     const row = db.prepare(`SELECT person_id FROM passphrases WHERE word1 = ? AND word2 = ?`).get(tp.passphrase[0], tp.passphrase[1]);
     if (row?.person_id) {
-      // Limpar edges interested_in dessa pessoa de teste
+      // Limpar edges e posts dessa pessoa de teste
       db.prepare(`DELETE FROM edges WHERE source_id = ? AND relation = 'interested_in'`).run(row.person_id);
+      db.prepare(`DELETE FROM edges WHERE creator_id = ? AND relation IN ('reply_to', 'references')`).run(row.person_id);
+      db.prepare(`DELETE FROM items WHERE creator_id = ? AND type = 'post'`).run(row.person_id);
       db.prepare(`DELETE FROM items WHERE id = ?`).run(row.person_id);
       db.prepare(`UPDATE passphrases SET person_id = NULL WHERE word1 = ? AND word2 = ?`).run(tp.passphrase[0], tp.passphrase[1]);
     }
@@ -266,6 +270,105 @@ const seed = db.transaction(() => {
     }
   }
   console.log(`  ${interestCount} interesses criados`);
+
+  // ── Posts do mural (Registros) ──
+  // Gerar timestamps espaçados nos últimos dias
+  const postTime = (daysAgo, hour, min = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    d.setHours(hour, min, 0, 0);
+    return d.toISOString();
+  };
+
+  const seedPosts = [
+    // Post 0 — Marina, note, 3 dias atrás, ref: atividade "Roda de apresentações"
+    { person: 0, type: 'note', text: 'Que roda de apresentações incrível! Tanta gente diversa aqui. Me senti acolhida desde o primeiro minuto.', private: false, time: postTime(3, 17, 30) },
+    // Post 1 — João, moment, 2 dias atrás, ref: atividade "Hack session: sensores"
+    { person: 1, type: 'moment', text: 'Primeiro protótipo com ESP32 funcionando! Sensor de umidade do solo lendo dados a cada 5 segundos. Agora falta montar o painel solar.', private: false, time: postTime(2, 16, 45) },
+    // Post 2 — Ana, idea, 2 dias atrás
+    { person: 2, type: 'idea', text: 'E se fizéssemos um livro de receitas coletivo do acampamento? Cada dia alguém documenta o que cozinhou.', private: false, time: postTime(2, 12, 0) },
+    // Post 3 — Carlos, note, 2 dias atrás, ref: atividade "Oficina de compostagem"
+    { person: 3, type: 'note', text: 'Anotações da oficina de compostagem: 3 técnicas — bokashi (fermentação), minhocário (vermicompostagem) e composteira seca. Cada uma tem seu contexto ideal.', private: false, time: postTime(2, 15, 0) },
+    // Post 4 — Gabi, moment, 1 dia atrás, ref: atividade "Bioconstrução: adobe e bambu"
+    { person: 4, type: 'moment', text: 'Banco de adobe ficou lindo! Trabalho coletivo é outra coisa. 12 pessoas, 3 horas, e temos um banco que vai durar anos.', private: false, time: postTime(1, 16, 0) },
+    // Post 5 — Dani, announce, hoje, ref: atividade "Dados e território"
+    { person: 5, type: 'announce', text: 'Oficina de Dados e Território hoje às 14h no Galpão! Tragam notebook se tiverem. Vamos mapear o sítio no OpenStreetMap juntos.', private: false, time: postTime(0, 9, 30) },
+    // Post 6 — Marina, note, 1 dia atrás
+    { person: 0, type: 'note', text: 'Conversa na fogueira ontem me deu muitas ideias sobre integrar sensores com agrofloresta. Preciso encontrar o João pra combinar.', private: false, time: postTime(1, 22, 0) },
+    // Post 7 — João, idea, hoje
+    { person: 1, type: 'idea', text: 'Ideia: estação meteorológica open source pra ficar no sítio depois do acampamento. ESP32 + painel solar + dados abertos.', private: false, time: postTime(0, 10, 15) },
+    // Post 8 — Ana, moment, hoje
+    { person: 2, type: 'moment', text: 'Café da manhã hoje: bolo de fubá com goiabada, pão de queijo, e café passado no coador de pano. Cozinha coletiva é amor.', private: false, time: postTime(0, 8, 45) },
+    // Post 9 — Carlos, private note (caderno pessoal)
+    { person: 3, type: 'note', text: 'Pesquisar mais sobre inoculação de micorrizas em mudas de agrofloresta. O Zé mencionou um artigo ontem.', private: true, time: postTime(1, 21, 0) },
+  ];
+
+  const postIds = [];
+  for (const sp of seedPosts) {
+    const postId = uuid();
+    postIds.push(postId);
+    const content = {
+      text: sp.text,
+      post_type: sp.type,
+      is_private: sp.private,
+    };
+    // Posts seed: creator_id = pessoa de teste, mas seed flag via SEED_CREATOR para cleanup
+    insertItem.run(postId, 'post', personIds[sp.person], JSON.stringify(content), sp.time, sp.time);
+  }
+  console.log(`  ${seedPosts.length} posts de mural criados`);
+
+  // ── Replies ──
+  const seedReplies = [
+    // Reply to post 0 (Marina's roda de apresentações)
+    { person: 2, text: 'Também me senti! Que energia boa nesse grupo.', replyTo: 0, time: postTime(3, 18, 15) },
+    // Reply to post 2 (Ana's livro de receitas idea)
+    { person: 0, text: 'Adoro a ideia! Posso ajudar a organizar. Já tenho a receita do bolo de mandioca da minha avó.', replyTo: 2, time: postTime(2, 13, 0) },
+    { person: 3, text: 'Bora! Posso documentar os fermentados que a gente tá fazendo na oficina.', replyTo: 2, time: postTime(2, 14, 30) },
+    // Reply to post 3 (Carlos's compostagem notes)
+    { person: 4, text: 'Carlos, você pode explicar mais sobre o bokashi? Quero implementar no meu sítio.', replyTo: 3, time: postTime(2, 16, 30) },
+    // Reply to post 7 (João's estação meteorológica)
+    { person: 5, text: 'Boa! Posso ajudar com a parte de dados abertos e visualização. Já fiz isso com estações pluviométricas.', replyTo: 7, time: postTime(0, 11, 0) },
+  ];
+
+  const replyIds = [];
+  for (const sr of seedReplies) {
+    const replyId = uuid();
+    replyIds.push(replyId);
+    const content = {
+      text: sr.text,
+      post_type: 'note',
+      is_private: false,
+    };
+    insertItem.run(replyId, 'post', personIds[sr.person], JSON.stringify(content), sr.time, sr.time);
+    // Edge reply_to: source=reply, target=root
+    insertEdge.run(uuid(), replyId, postIds[sr.replyTo], 'reply_to', personIds[sr.person], sr.time);
+  }
+  console.log(`  ${seedReplies.length} replies criados`);
+
+  // ── References (posts → activities, persons, tags, spaces) ──
+  const seedRefs = [
+    // Post 0 (Marina) → atividade "Roda de apresentações" (index 1)
+    { postIdx: 0, targetId: activityIds[1], person: 0 },
+    // Post 1 (João) → atividade "Hack session: sensores" (index 7)
+    { postIdx: 1, targetId: activityIds[7], person: 1 },
+    // Post 3 (Carlos) → atividade "Oficina de compostagem" (index 5)
+    { postIdx: 3, targetId: activityIds[5], person: 3 },
+    // Post 4 (Gabi) → atividade "Bioconstrução: adobe e bambu" (index 15)
+    { postIdx: 4, targetId: activityIds[15], person: 4 },
+    // Post 5 (Dani) → atividade "Dados e território" (index 16)
+    { postIdx: 5, targetId: activityIds[16], person: 5 },
+    // Post 6 (Marina) → person João (index 1)
+    { postIdx: 6, targetId: personIds[1], person: 0 },
+    // Post 7 (João) → tag "dados abertos"
+    { postIdx: 7, targetId: `tag-${normalizeTag('dados abertos')}`, person: 1 },
+    // Post 8 (Ana) → space "Cozinha"
+    { postIdx: 8, targetId: spaceMap['Cozinha'], person: 2 },
+  ];
+
+  for (const sr of seedRefs) {
+    insertEdge.run(uuid(), postIds[sr.postIdx], sr.targetId, 'references', personIds[sr.person], now);
+  }
+  console.log(`  ${seedRefs.length} references criados`);
 });
 
 seed();

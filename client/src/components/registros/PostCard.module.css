@@ -1,0 +1,358 @@
+/* ── Feed card ── */
+.card {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--sand);
+  margin-bottom: 8px;
+}
+
+.clickable {
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.clickable:active {
+  background: var(--bg);
+}
+
+/* ── Feed variant: type badge + author in footer ── */
+.feedTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.feedTopLeft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.feedEdited {
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--ink-light);
+  font-style: italic;
+}
+
+.privateBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  background: var(--clay-light);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--clay);
+}
+
+.typeBadge {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── Feed refs pills ── */
+.feedRefs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.feedRefPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  background: #E8EFE5;
+  border-radius: 10px;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  color: #5E7A5E;
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.feedRefPill:active {
+  background: #DCE6D8;
+}
+
+.feedRefTag {
+  background: var(--sand);
+  color: var(--soil-mid);
+}
+
+.feedRefTag:active {
+  background: var(--sand-mid);
+}
+
+.feedRefMore {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  background: none;
+  border: 1px dashed var(--sand-mid);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--ink-light);
+  transition: border-color 0.12s;
+}
+
+.feedRefMore:active {
+  border-color: var(--ink-light);
+}
+
+.feedAuthor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.feedAuthorName {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.feedAuthorTime {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-light);
+}
+
+/* Left border color by type (set via inline style) */
+.borderNote { border-left: 3.5px solid var(--ink-muted); }
+.borderMoment { border-left: 3.5px solid var(--clay); }
+.borderIdea { border-left: 3.5px solid var(--gold); }
+.borderQuestion { border-left: 3.5px solid var(--blue); }
+.borderTip { border-left: 3.5px solid var(--leaf); }
+.borderAnnounce { border-left: 3.5px solid var(--red); }
+
+/* Announce background */
+.announce {
+  background: var(--red-bg);
+  border-color: rgba(191, 78, 58, 0.2);
+}
+
+/* ── Reply card ── */
+.reply {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--sand);
+  margin-bottom: 6px;
+}
+
+/* ── Header row ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.headerReply {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+
+.authorName {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.authorNameReply {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.time {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-light);
+}
+
+.timeReply {
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--ink-light);
+}
+
+.typeIcon {
+  margin-left: auto;
+  opacity: 0.5;
+  display: flex;
+  align-items: center;
+}
+
+/* ── Announce badge ── */
+.announceBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: rgba(191, 78, 58, 0.09);
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.announceBadgeText {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--red);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── Text ── */
+.text {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.textReply {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ── References chips ── */
+.refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+
+/* ── Footer (reply count / responder) ── */
+.footer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sand);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footerAnnounce {
+  border-top-color: rgba(191, 78, 58, 0.12);
+}
+
+.replyLink {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.replyCount {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-light);
+  font-weight: 400;
+}
+
+.replyCountActive {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* ── Mini avatars stack ── */
+.miniAvatars {
+  display: flex;
+  align-items: center;
+}
+
+.miniAvatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--leaf-bg);
+  border: 1.5px solid var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+}
+
+.miniAvatar + .miniAvatar {
+  margin-left: -5px;
+}
+
+.miniAvatarAnnounce {
+  border-color: var(--red-bg);
+}
+
+/* ── Reply: responder action ── */
+.replyAction {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.replyActionText {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-light);
+}
+
+/* ── Edit ── */
+.editBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-light);
+  transition: color 0.12s;
+}
+
+.editBtn:active {
+  color: var(--soil);
+}
+
+/* ── Edited indicator ── */
+.edited {
+  font-style: italic;
+  opacity: 0.6;
+}

@@ -27,13 +27,11 @@ export default function ConversationRow({ conversation }) {
       <div className={s.info}>
         <div className={s.topLine}>
           <span className={s.name}>{conversation.name}</span>
-          <span className={s.topRight}>
-            {unread > 0 && <span className={s.badge}>{unread}</span>}
-            <span className={s.time}>{formatTime(conversation.lastTime)}</span>
-          </span>
+          <span className={s.time}>{formatTime(conversation.lastTime)}</span>
         </div>
-        <span className={s.lastMsg}>{conversation.lastMessage}</span>
+        <span className={`${s.lastMsg} ${unread > 0 ? s.lastMsgUnread : ''}`}>{conversation.lastMessage}</span>
       </div>
+      <span className={`${s.badge} ${unread > 0 ? '' : s.badgeHidden}`}>{unread || 0}</span>
     </button>
   );
 }

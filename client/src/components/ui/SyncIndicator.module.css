@@ -112,11 +112,12 @@
   to { transform: rotate(360deg); }
 }
 
-/* ── Badge offline ── */
-.offlineBadge {
+/* ── Badge desconectado ── */
+.disconnectedBadge {
   background: var(--sand);
   border-radius: 999px;
-  padding: 5px 12px 5px 8px;
+  padding: 5px 10px;
+  gap: 6px;
   color: var(--ink);
   font-weight: 600;
 }
@@ -125,7 +126,8 @@
 .errorBadge {
   background: var(--red-bg);
   border-radius: 999px;
-  padding: 5px 12px 5px 8px;
+  padding: 5px 10px;
+  gap: 6px;
   color: var(--red);
   font-weight: 600;
 }
@@ -135,6 +137,55 @@
   position: fixed;
   inset: 0;
   z-index: 99;
+}
+
+/* ── Confirm logout ── */
+.confirmPanel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 100;
+  width: 240px;
+  background: var(--white);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  padding: 14px;
+}
+
+.confirmText {
+  margin: 0 0 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.confirmActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.confirmCancel,
+.confirmLogout {
+  padding: 7px 14px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirmCancel {
+  background: var(--sand);
+  color: var(--ink-soft);
+}
+
+.confirmLogout {
+  background: var(--red);
+  color: var(--white);
 }
 
 /* ── Painel ── */
