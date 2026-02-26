@@ -4,10 +4,12 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
 
+const devSslEnabled = process.env.VITE_DEV_SSL !== 'false';
+
 export default defineConfig({
   plugins: [
     react(),
-    basicSsl(),
+    ...(devSslEnabled ? [basicSsl()] : []),
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
@@ -47,6 +49,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
+    https: devSslEnabled,
     proxy: {
       '/api': 'http://localhost:3000',
       '/uploads': 'http://localhost:3000',

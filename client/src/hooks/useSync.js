@@ -1,11 +1,48 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { getDb, saveDb } from '../db/init.js';
+import {
+  flushDbSave,
+  getDb,
+  hasPersistedDbSnapshot,
+  resumeDbPersistence,
+  saveDb,
+  suspendDbPersistence,
+} from '../db/init.js';
 import { queryAll, queryOne } from '../db/helpers.js';
 import { getDeviceId } from '../db/device.js';
 
 const API = '/api';
 const SEQ_KEY = 'lablab-last-seq';
 const MAX_LOG = 30;
+const INITIAL_CATCHUP_MAX_PULL_ROUNDS = 20;
+const BOOTSTRAP_CHUNK_SIZE = 250;
+const BOOTSTRAP_SAVEPOINT = 'bootstrap_load';
+const INITIAL_LOADER_MIN_MS = import.meta.env.DEV ? 6000 : 0;
+
+let initialLoadQueue = Promise.resolve();
+
+function runInitialLoadExclusive(task) {
+  const next = initialLoadQueue.then(task, task);
+  // Mantem a fila viva mesmo se uma execucao falhar.
+  initialLoadQueue = next.catch(() => {});
+  return next;
+}
+
+function yieldToBrowser() {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => resolve());
+      return;
+    }
+    setTimeout(resolve, 0);
+  });
+}
+
+async function ensureMinLoaderTime(startedAtMs) {
+  if (!INITIAL_LOADER_MIN_MS) return;
+  const elapsed = Date.now() - startedAtMs;
+  if (elapsed >= INITIAL_LOADER_MIN_MS) return;
+  await new Promise((resolve) => setTimeout(resolve, INITIAL_LOADER_MIN_MS - elapsed));
+}
 
 
 /**
@@ -14,6 +51,14 @@ const MAX_LOG = 30;
  */
 export function useSync(token, personId, { onPullApplied } = {}) {
   const [initialLoading, setInitialLoading] = useState(true);
+  const [initialLoadStatus, setInitialLoadStatus] = useState({
+    phase: 'idle',
+    label: 'Preparando',
+    detail: '',
+    processed: 0,
+    total: 0,
+    percent: null,
+  });
   const [error, setError] = useState(null);
   const [syncState, setSyncState] = useState('idle'); // idle | syncing | error | disconnected | auth-error
   const [hasPendingOps, setHasPendingOps] = useState(false);
@@ -23,6 +68,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
   const syncingRef = useRef(false);
   const bootstrapRunning = useRef(false);
   const syncStateRef = useRef(syncState);
+  const sessionSeqRef = useRef(null);
+  const durableCursorRef = useRef(true);
 
   const addLog = useCallback((entry) => {
     setSyncLog(prev => {
@@ -37,6 +84,13 @@ export function useSync(token, personId, { onPullApplied } = {}) {
 
   // Manter ref atualizada sem recriar listeners
   useEffect(() => { syncStateRef.current = syncState; }, [syncState]);
+
+  const setLoadStatus = useCallback((next) => {
+    setInitialLoadStatus((prev) => ({
+      ...prev,
+      ...next,
+    }));
+  }, []);
 
   const updatePendingCount = useCallback(() => {
     const row = queryOne('SELECT COUNT(*) AS n FROM ops WHERE synced = 0');
@@ -104,7 +158,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
 
   // ── Pull: recebe ops novas ──
   const pull = useCallback(async () => {
-    const lastSeq = localStorage.getItem(SEQ_KEY) || '0';
+    const lastSeq = sessionSeqRef.current ?? localStorage.getItem(SEQ_KEY) ?? '0';
 
     const res = await fetch(`${API}/sync/pull?since=${lastSeq}`, {
       headers: { 'X-Token': token },
@@ -188,6 +242,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       }
 
       saveDb();
+      const persisted = await flushDbSave();
+      durableCursorRef.current = persisted;
 
       // Notificar que dados novos chegaram
       if (onPullApplied) onPullApplied();
@@ -199,11 +255,50 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       addLog({ type: 'pull', received: fromOthers });
     }
 
-    // Atualizar cursor (avança mesmo que ops esteja vazio)
-    localStorage.setItem(SEQ_KEY, String(latest_seq));
+    // Atualizar cursor da sessão sempre; persistir em localStorage só se snapshot persistido.
+    sessionSeqRef.current = String(latest_seq);
+    if (durableCursorRef.current) {
+      localStorage.setItem(SEQ_KEY, String(latest_seq));
+    } else {
+      try { localStorage.removeItem(SEQ_KEY); } catch {}
+    }
 
     return ops.length;
   }, [token, onPullApplied, addLog]);
+
+  // ── Catch-up inicial: drena pulls até zerar (com limite) ──
+  const drainPullUntilIdle = useCallback(async () => {
+    let rounds = 0;
+    let totalPulled = 0;
+
+    while (rounds < INITIAL_CATCHUP_MAX_PULL_ROUNDS) {
+      setLoadStatus({
+        phase: 'catchup',
+        label: 'Sincronizando novidades',
+        detail: rounds === 0
+          ? 'Atualizando dados desde o ultimo acesso...'
+          : `Puxando lote ${rounds + 1} (ja chegaram ${totalPulled} ops)`,
+        percent: null,
+      });
+      const pulled = await pull();
+      rounds += 1;
+      totalPulled += pulled;
+      if (pulled === 0) {
+        setLoadStatus({
+          phase: 'catchup',
+          label: 'Sincronizacao em dia',
+          detail: totalPulled > 0
+            ? `${totalPulled} ops aplicadas antes de abrir`
+            : 'Nada novo para baixar',
+          percent: 100,
+        });
+        return { rounds, totalPulled, drained: true };
+      }
+    }
+
+    addLog({ type: 'catchup-cap', rounds, pulled: totalPulled });
+    return { rounds, totalPulled, drained: false };
+  }, [pull, addLog, setLoadStatus]);
 
   // ── doSync: push + pull ──
   const doSync = useCallback(async () => {
@@ -272,22 +367,55 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     async function initialLoad() {
       if (bootstrapRunning.current) return;
       bootstrapRunning.current = true;
+      const initialLoadStartedAt = Date.now();
 
       try {
         const db = getDb();
         const lastSeq = localStorage.getItem(SEQ_KEY);
+        const hasSavedDb = hasPersistedDbSnapshot();
 
-        if (lastSeq !== null) {
-          // Já fez bootstrap antes — ir direto pro sync
+        sessionSeqRef.current = lastSeq;
+        durableCursorRef.current = true;
+
+        if (lastSeq !== null && hasSavedDb) {
+          // Snapshot local existe: fazer catch-up imediato antes de liberar a UI.
+          setLoadStatus({
+            phase: 'catchup',
+            label: 'Carregando do dispositivo',
+            detail: 'Abrindo seu caderno local e buscando atualizacoes...',
+            processed: 0,
+            total: 0,
+            percent: null,
+          });
+          setSyncState('syncing');
+          await push();
+          if (queryOne('SELECT COUNT(*) AS n FROM ops WHERE synced = 0')?.n === 0) {
+            await flushDbSave();
+          }
+          await drainPullUntilIdle();
+          await ensureMinLoaderTime(initialLoadStartedAt);
           if (!cancelled) {
             setInitialLoading(false);
+            setSyncState('idle');
             updatePendingCount();
           }
-          doSync().catch(() => {});
           return;
         }
 
+        if (lastSeq !== null && !hasSavedDb) {
+          // Evita estado inconsistente: cursor existe, mas snapshot local sumiu (ex.: quota).
+          try { localStorage.removeItem(SEQ_KEY); } catch {}
+        }
+
         // Primeiro acesso — bootstrap
+        setLoadStatus({
+          phase: 'bootstrap-fetch',
+          label: 'Buscando o acampamento',
+          detail: 'Baixando mapa, pessoas, registros e conversas...',
+          processed: 0,
+          total: 0,
+          percent: null,
+        });
         const res = await fetch(`${API}/bootstrap`, {
           headers: { 'X-Token': token },
         });
@@ -296,45 +424,123 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         const data = await res.json();
         const items = data.items || [];
         const edges = data.edges || [];
+        const totalRows = items.length + edges.length;
 
-        // Limpar tabelas locais antes de inserir
-        db.run('DELETE FROM edges');
-        db.run('DELETE FROM items');
+        let processedRows = 0;
+        let lastUiYield = performance.now();
+        const publishBootstrapProgress = (phase, label, detail) => {
+          const percent = totalRows > 0 ? Math.min(99, Math.round((processedRows / totalRows) * 100)) : 99;
+          setLoadStatus({
+            phase,
+            label,
+            detail,
+            processed: processedRows,
+            total: totalRows,
+            percent,
+          });
+        };
+        const maybeYieldDuringBootstrap = async () => {
+          const now = performance.now();
+          if (now - lastUiYield < 24) return;
+          lastUiYield = now;
+          await yieldToBrowser();
+        };
 
-        // Inserir items
-        const insertItem = db.prepare(
-          `INSERT OR REPLACE INTO items (id, type, creator_id, content, created_at, updated_at, deleted_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`
-        );
-        for (const item of items) {
-          insertItem.bind([
-            item.id, item.type, item.creator_id ?? null,
-            item.content, item.created_at, item.updated_at, item.deleted_at ?? null,
-          ]);
-          insertItem.step();
-          insertItem.reset();
+        suspendDbPersistence();
+        db.run(`SAVEPOINT ${BOOTSTRAP_SAVEPOINT}`);
+        try {
+          // Limpar tabelas locais dentro do savepoint para rollback completo em caso de falha.
+          db.run('DELETE FROM edges');
+          db.run('DELETE FROM items');
+
+          // Inserir items em lotes
+          const insertItem = db.prepare(
+            `INSERT OR REPLACE INTO items (id, type, creator_id, content, created_at, updated_at, deleted_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`
+          );
+          for (let start = 0; start < items.length; start += BOOTSTRAP_CHUNK_SIZE) {
+            const chunk = items.slice(start, start + BOOTSTRAP_CHUNK_SIZE);
+            for (const item of chunk) {
+              insertItem.bind([
+                item.id, item.type, item.creator_id ?? null,
+                item.content, item.created_at, item.updated_at, item.deleted_at ?? null,
+              ]);
+              insertItem.step();
+              insertItem.reset();
+            }
+            processedRows += chunk.length;
+            publishBootstrapProgress(
+              'bootstrap-apply-items',
+              'Plantando a base',
+              `Guardando pessoas, atividades e registros (${processedRows}/${totalRows})`
+            );
+            await maybeYieldDuringBootstrap();
+          }
+          insertItem.free();
+
+          // Inserir edges em lotes
+          const insertEdge = db.prepare(
+            `INSERT OR IGNORE INTO edges (id, source_id, target_id, relation, creator_id, position, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`
+          );
+          for (let start = 0; start < edges.length; start += BOOTSTRAP_CHUNK_SIZE) {
+            const chunk = edges.slice(start, start + BOOTSTRAP_CHUNK_SIZE);
+            for (const edge of chunk) {
+              insertEdge.bind([
+                edge.id, edge.source_id, edge.target_id,
+                edge.relation, edge.creator_id ?? null, edge.position ?? 0, edge.created_at,
+              ]);
+              insertEdge.step();
+              insertEdge.reset();
+            }
+            processedRows += chunk.length;
+            publishBootstrapProgress(
+              'bootstrap-apply-edges',
+              'Conectando tudo',
+              `Montando relacoes e conversas (${processedRows}/${totalRows})`
+            );
+            await maybeYieldDuringBootstrap();
+          }
+          insertEdge.free();
+          db.run(`RELEASE SAVEPOINT ${BOOTSTRAP_SAVEPOINT}`);
+        } catch (e) {
+          try { db.run(`ROLLBACK TO SAVEPOINT ${BOOTSTRAP_SAVEPOINT}`); } catch {}
+          try { db.run(`RELEASE SAVEPOINT ${BOOTSTRAP_SAVEPOINT}`); } catch {}
+          throw e;
+        } finally {
+          resumeDbPersistence();
         }
-        insertItem.free();
 
-        // Inserir edges
-        const insertEdge = db.prepare(
-          `INSERT OR IGNORE INTO edges (id, source_id, target_id, relation, creator_id, position, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`
-        );
-        for (const edge of edges) {
-          insertEdge.bind([
-            edge.id, edge.source_id, edge.target_id,
-            edge.relation, edge.creator_id ?? null, edge.position ?? 0, edge.created_at,
-          ]);
-          insertEdge.step();
-          insertEdge.reset();
-        }
-        insertEdge.free();
-
+        setLoadStatus({
+          phase: 'bootstrap-save',
+          label: 'Guardando no dispositivo',
+          detail: 'Salvando snapshot local para abrir rapido depois...',
+          processed: totalRows,
+          total: totalRows,
+          percent: 99,
+        });
         saveDb();
-        localStorage.setItem(SEQ_KEY, String(data.latest_seq ?? 0));
+        const persisted = await flushDbSave();
+        durableCursorRef.current = persisted;
+        sessionSeqRef.current = String(data.latest_seq ?? 0);
+        if (persisted) {
+          localStorage.setItem(SEQ_KEY, String(data.latest_seq ?? 0));
+        } else {
+          try { localStorage.removeItem(SEQ_KEY); } catch {}
+        }
 
+        await ensureMinLoaderTime(initialLoadStartedAt);
         if (!cancelled) {
+          setLoadStatus({
+            phase: 'done',
+            label: 'Pronto',
+            detail: persisted
+              ? 'Dados carregados e salvos no dispositivo.'
+              : 'Dados carregados (sem persistencia local nesta sessao).',
+            processed: totalRows,
+            total: totalRows,
+            percent: 100,
+          });
           setInitialLoading(false);
           updatePendingCount();
         }
@@ -343,7 +549,14 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         doSync().catch(() => {});
       } catch (err) {
         console.error('Initial load error:', err);
+        await ensureMinLoaderTime(initialLoadStartedAt);
         if (!cancelled) {
+          setLoadStatus({
+            phase: 'error',
+            label: 'Falha ao carregar',
+            detail: err.message || String(err),
+            percent: null,
+          });
           setError(err);
           setInitialLoading(false);
         }
@@ -353,11 +566,11 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     }
 
     if (token) {
-      initialLoad();
+      runInitialLoadExclusive(initialLoad).catch(() => {});
     }
 
     return () => { cancelled = true; bootstrapRunning.current = false; };
-  }, [token, attempt]);
+  }, [token, attempt, push, drainPullUntilIdle, setLoadStatus, updatePendingCount]);
 
   // ── Network listeners ──
   useEffect(() => {
@@ -394,6 +607,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     hasPendingOps,
     pendingCount,
     syncLog,
+    initialLoadStatus,
     doSync,
     schedulePush,
   };

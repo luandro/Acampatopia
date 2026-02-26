@@ -795,3 +795,101 @@ Review externa identificou 6 issues (2 P1, 2 P2, 2 P3). Todas corrigidas:
 
 **Decisão: Sync antecipado (nova Etapa 5):**
 - Sync era Etapa 9. Movido pra Etapa 5 porque o bootstrap é um workaround frágil que esconde problemas reais. Melhor garantir que push/pull funciona cedo, antes de construir mais telas em cima do workaround.
+
+---
+
+### Infra de cenário/simulação + bootstrap offline-first (stress test)
+
+**Objetivo desta rodada:**
+- Criar uma infra de teste para simular o uso do acampamento em escala (cenário determinístico + replay de `ops`)
+- Conseguir materializar estado final ("fim do festival") e também dar play de um trecho a partir de um cursor (`day3:14:00`, `day4:start`, etc.)
+- Tornar o bootstrap inicial mais robusto para datasets grandes, sem quebrar o client por quota
+
+**Infra de cenário/simulação (`tools/scenario-sim`):**
+- `scenario-build.js` — compila um *Scenario Pack* determinístico (`manifest.json`, `timeline.jsonl`, `cursors.json`, `report.json`)
+- `scenario-materialize.js` — aplica o cenário até um cursor no SQLite (`items/edges`) de forma rápida
+- `scenario-replay.js` — replay de `ops` em 3 modos:
+  - `api-scripted` (principal / realista: usa `/api/sync/push` + `/api/sync/pull`)
+  - `api-push-only` (carga de push, sem pull)
+  - `db-direct` (benchmark local usando `validatePermission` + `applyOp`)
+- `prepare-full.js` — wrapper para reset + build + materialize de cenário grande/usável (`acampamento-full`) com overrides (`--people-total`, `--days`, etc.)
+- `replay-now.js` — wrapper que:
+  - reseta DB
+  - gera cenário alinhado ao relógio atual (`day-now`)
+  - resolve cursor "agora"
+  - materializa até esse ponto
+  - inicia replay em tempo real (`burst`)
+- `db-reset.js` — reset do SQLite local (`server/lablab.db` + sidecars), **dry-run por padrão** (`--force` para executar)
+- `tools/scenario-sim/README.md` documenta fluxo de build/materialize/replay, cursores e exemplos
+
+**Novos comandos (DX / package.json):**
+- `db:reset`, `db:reset:force`
+- `db:scenario:build`, `db:scenario:materialize`, `db:scenario:materialize:final`
+- `sim:scenario:replay`, `sim:scenario:push-only`, `sim:scenario:db-direct`
+- `sim:scenario:prepare:full`
+- `sim:scenario:dev:full`
+- `sim:scenario:replay:full` (tempo real / `burst`)
+- `sim:scenario:replay:now`
+
+**Backend (sync):**
+- `GET /api/sync/status` adicionado em `server/src/routes/sync.js`
+  - retorna `latest_seq` + `server_time`
+  - usado para inicialização leve dos atores no replay e diagnóstico
+
+**Client — persistência local do banco (offline-first):**
+- Snapshot do SQLite (`sql.js`) saiu de `localStorage` e foi para `IndexedDB` (`lablab-offline-cache`)
+- `sql.js` continua em memória durante a sessão; snapshots são persistidos em background
+- `saveDb()` virou persistência assíncrona com debounce/fila
+- `flushDbSave()` adicionada para pontos críticos (bootstrap/pull)
+- Migração best-effort de snapshot legado (`lablab-db` em `localStorage`) para `IndexedDB`
+- Se quota estourar no snapshot:
+  - app não quebra
+  - continua em memória nesta sessão
+  - `lastSeq` não é persistido sem snapshot durável (evita estado inconsistente no próximo reload)
+
+**Client — bootstrap/sync inicial (useSync):**
+- Só pula bootstrap se existir **snapshot persistido** + `lablab-last-seq`
+- Se tiver snapshot local, faz **catch-up** antes de liberar UI:
+  - `push()` local pendente
+  - `pull()` em loop até zerar (limite de segurança)
+- Bootstrap inicial agora:
+  - processa `items`/`edges` em **chunks**
+  - atualiza progresso (`phase`, `processed`, `total`, `%`)
+  - dá pequenos yields para não congelar tanto a UI
+- Fix de corrida no React StrictMode:
+  - `initialLoad()` serializado em fila exclusiva
+  - bootstrap usa `SAVEPOINT` (em vez de `BEGIN`) para evitar erro `cannot start a transaction within a transaction`
+- Fix de consistência no bootstrap:
+  - limpeza local (`DELETE FROM items/edges`) movida para dentro do `SAVEPOINT` (rollback cobre reset + inserts)
+- Fix de corrida no `resetDb()`:
+  - cleanup de snapshot (`IndexedDB`) serializado; `openDb()` espera cleanup pendente antes de restaurar
+
+**Client — nova tela de loading do bootstrap:**
+- `BootstrapLoader` substitui o texto simples "Carregando dados..."
+- Plantinha central com crescimento baseado no progresso da etapa
+- Progresso e contexto explícitos:
+  - `Registros locais` = contagem de `items + relações` processados (não MB)
+  - `%` = progresso da etapa local
+- Texto explicativo por fase (`bootstrap-fetch`, `bootstrap-apply-items`, `bootstrap-apply-edges`, `bootstrap-save`, `catchup`)
+- Frases rotativas em tom do projeto ("Enquanto isso no acampamento...")
+- Visual ajustado para ficar mais terroso/clean, usando tokens do app (`--bg`, `--soil`, `--leaf`, `--sand`)
+
+**Acesso via celular / LAN (dev):**
+- `client/vite.config.js` agora permite desligar SSL de dev (`VITE_DEV_SSL=false`)
+- Scripts adicionados:
+  - `dev:client:lan`
+  - `dev:lan`
+- Motivo: facilitar teste em celular na rede local sem conflito com certificado self-signed do Vite
+
+**Observações de comportamento encontradas nos testes:**
+- Cenario `stress` pode gerar bootstrap muito pesado e expor limites do client
+- O app mostrava `"online"` sem significar "bootstrap concluído"; corrigimos UX e fluxo inicial
+- Replays `api-scripted` geram muitos `GET /api/sync/pull` (um por ator virtual com `latestSeq` próprio), o que é esperado no modo realista
+
+**Testado:**
+- `npm run build -w client` ✅ (múltiplas vezes ao longo da rodada)
+- Smoke tests de cenário/replay:
+  - `db-direct` ✅
+  - `api-scripted` ✅
+  - verificação de estado final (`materialize(end)` == replay) ✅
+- Fluxo com cenário grande e bootstrap em browser ✅ (após ajustes de chunking + loader + persistência)

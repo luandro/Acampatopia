@@ -15,6 +15,7 @@ import Gente from './pages/Gente.jsx';
 import Pessoa from './pages/Pessoa.jsx';
 import Chat from './pages/Chat.jsx';
 import Mapa from './pages/Mapa.jsx';
+import BootstrapLoader from './components/ui/BootstrapLoader.jsx';
 
 function AppRoutes() {
   const { token, person, isNew } = useAuth();
@@ -30,14 +31,10 @@ function AppRoutes() {
 }
 
 function AuthenticatedApp() {
-  const { initialLoading, error, retry } = useSyncContext();
+  const { initialLoading, initialLoadStatus, error, retry } = useSyncContext();
 
   if (initialLoading) {
-    return (
-      <div className="flex-1 flex-center" style={{ minHeight: '100vh' }}>
-        <p className="color-ink-muted text-base">Carregando dados...</p>
-      </div>
-    );
+    return <BootstrapLoader status={initialLoadStatus} />;
   }
 
   if (error) {

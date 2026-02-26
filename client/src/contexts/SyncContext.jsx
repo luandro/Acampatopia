@@ -31,6 +31,14 @@ const NOOP_CTX = {
   pendingCount: 0,
   syncLog: [],
   initialLoading: false,
+  initialLoadStatus: {
+    phase: 'idle',
+    label: 'Preparando',
+    detail: '',
+    processed: 0,
+    total: 0,
+    percent: null,
+  },
   error: null,
   retry: () => {},
 };
