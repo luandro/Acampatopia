@@ -4,6 +4,18 @@ import { validatePermission } from '../sync/permissions.js';
 export default async function syncRoutes(app) {
   const db = app.db;
 
+  // ── Status (cursor leve para simuladores/diagnostico) ──────────────────────
+  app.get('/api/sync/status', async (request, reply) => {
+    const token = request.headers['x-token'];
+    if (!token) return reply.status(401).send({ error: 'Token necessario.' });
+
+    const person = db.prepare('SELECT id FROM items WHERE id = ? AND type = ?').get(token, 'person');
+    if (!person) return reply.status(401).send({ error: 'Pessoa nao encontrada.' });
+
+    const row = db.prepare('SELECT COALESCE(MAX(seq), 0) AS latest_seq FROM ops').get();
+    return { latest_seq: row.latest_seq, server_time: new Date().toISOString() };
+  });
+
   // ── Push ──────────────────────────────────────────────────
   app.post('/api/sync/push', async (request, reply) => {
     const token = request.headers['x-token'];
