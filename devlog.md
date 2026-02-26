@@ -4,6 +4,32 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-02-26 — Refinamentos visuais e review fixes
+
+### BootstrapLoader: planta SVG com efeito de desenho
+- Substituído sprout de `<div>` (stem/leafLeft/leafRight/bud com border-radius hacks) por inline `<svg>` com 4 `<path>` bezier.
+- Efeito "drawing itself" via `stroke-dashoffset` — caule desenha primeiro, folhas desdobram, botão aparece por último.
+- Sway suave (±1.5°) quando `visualGrow > 0.8`.
+- Removidos `.sprout`, `.stem`, `.leafLeft`, `.leafRight`, `.bud` e 3 keyframes do CSS.
+
+### Tela de login (Onboard)
+- Removidos círculos com números (1/2) dos inputs — campos diretos com label flora/fauna.
+- Logo aumentado de 42px para 54px.
+
+### Agenda: banners Agora e Próximas
+- **NowBanner colapsável**: começa fechado, clique abre lista + scrolla pras atividades "agora" na timeline. Clique de novo fecha sem scroll. Chevron roda 180°. Animação via `grid-template-rows: 0fr → 1fr`.
+- Header mudou de "[título] (agora)" para "**Agora:** [título]" — label em bold vermelho, mais destaque.
+- Dots vermelhos removidos dos items da lista (ficam só no header).
+- **ProximasBanner**: adicionado label "de interesse" no header (mono 9px, ink-muted, próximo do "próximas").
+- **Banners só no dia de hoje**: `nowActivities` e `upcomingActivities` retornam `[]` quando `selectedDay !== TodayKey`. Corrige bug de countdown negativo em dias futuros (P2 da review).
+- **Auto-scroll no mount**: ao abrir a Agenda, scrolla instantaneamente pro card "agora" do meio da lista (`block: 'center'`). Roda uma vez (`didAutoScroll` ref).
+- Scroll do NowBanner (clique) usa `block: 'start'` e `behavior: 'smooth'`, com double-rAF pra esperar layout do banner expandido.
+
+### Review fixes (da análise de código)
+- **Memória no bootstrap**: `chunks.length = 0` após concatenar bodyText, liberando referências dos Uint8Array antes do JSON.parse (reduz pico de memória).
+
+---
+
 ## 2026-02-26 — Etapa 7b: Review fixes
 
 Revisão de código pós-Etapa 7b identificou bugs e gaps de segurança. Correções:

@@ -394,6 +394,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
           }
           await drainPullUntilIdle();
           await ensureMinLoaderTime(initialLoadStartedAt);
+          // Let the user see the completed bar before dismissing
+          await new Promise(r => setTimeout(r, 600));
           if (!cancelled) {
             setInitialLoading(false);
             setSyncState('idle');
@@ -408,20 +410,74 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         }
 
         // Primeiro acesso — bootstrap
+        // Download phase = 0–40%, insertion phase = 40–100%
+        const DOWNLOAD_WEIGHT = 0.85;
+
         setLoadStatus({
           phase: 'bootstrap-fetch',
           label: 'Buscando o acampamento',
-          detail: 'Baixando mapa, pessoas, registros e conversas...',
+          detail: 'Baixando dados do servidor...',
           processed: 0,
           total: 0,
-          percent: null,
+          percent: 0,
         });
         const res = await fetch(`${API}/bootstrap`, {
           headers: { 'X-Token': token },
         });
         if (!res.ok) throw new Error(`Bootstrap falhou: ${res.status}`);
 
-        const data = await res.json();
+        // Stream the response to show download progress
+        const contentLength = Number(res.headers.get('content-length')) || 0;
+        let downloadedBytes = 0;
+        let bodyText;
+
+        if (contentLength > 0 && res.body) {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let lastYield = performance.now();
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            downloadedBytes += value.length;
+
+            const now = performance.now();
+            if (now - lastYield > 60) {
+              lastYield = now;
+              const dlPercent = Math.round((downloadedBytes / contentLength) * DOWNLOAD_WEIGHT * 100);
+              setLoadStatus({
+                phase: 'bootstrap-fetch',
+                label: 'Buscando o acampamento',
+                detail: `${(downloadedBytes / 1024).toFixed(0)} KB / ${(contentLength / 1024).toFixed(0)} KB`,
+                processed: downloadedBytes,
+                total: contentLength,
+                percent: Math.min(dlPercent, Math.round(DOWNLOAD_WEIGHT * 100) - 1),
+              });
+              await yieldToBrowser();
+            }
+          }
+
+          // Concat chunks into text, then release chunk references
+          const decoder = new TextDecoder();
+          bodyText = chunks.map(c => decoder.decode(c, { stream: true })).join('') + decoder.decode();
+          chunks.length = 0;
+        } else {
+          // Fallback: no content-length, show indeterminate then parse
+          bodyText = await res.text();
+        }
+
+        setLoadStatus({
+          phase: 'bootstrap-fetch',
+          label: 'Processando dados',
+          detail: '',
+          processed: 0,
+          total: 0,
+          percent: Math.round(DOWNLOAD_WEIGHT * 100),
+        });
+        await yieldToBrowser();
+
+        const data = JSON.parse(bodyText);
         const items = data.items || [];
         const edges = data.edges || [];
         const totalRows = items.length + edges.length;
@@ -429,14 +485,15 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         let processedRows = 0;
         let lastUiYield = performance.now();
         const publishBootstrapProgress = (phase, label, detail) => {
-          const percent = totalRows > 0 ? Math.min(99, Math.round((processedRows / totalRows) * 100)) : 99;
+          const insertFraction = totalRows > 0 ? processedRows / totalRows : 1;
+          const percent = Math.round((DOWNLOAD_WEIGHT + insertFraction * (1 - DOWNLOAD_WEIGHT)) * 100);
           setLoadStatus({
             phase,
             label,
             detail,
             processed: processedRows,
             total: totalRows,
-            percent,
+            percent: Math.min(percent, 99),
           });
         };
         const maybeYieldDuringBootstrap = async () => {
@@ -541,8 +598,12 @@ export function useSync(token, personId, { onPullApplied } = {}) {
             total: totalRows,
             percent: 100,
           });
-          setInitialLoading(false);
-          updatePendingCount();
+          // Let the user see the full bar at 100% before dismissing
+          await new Promise(r => setTimeout(r, 600));
+          if (!cancelled) {
+            setInitialLoading(false);
+            updatePendingCount();
+          }
         }
 
         // Sync silencioso após bootstrap

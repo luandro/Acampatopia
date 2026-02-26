@@ -29,7 +29,7 @@ export default defineConfig({
         name: 'LabLab',
         short_name: 'LabLab',
         start_url: '/',
-        description: 'Acampamento — tecnologia · agroecologia · cultura hacker',
+        description: 'Acampamento — tecnologia · agroecologia · comunidade',
         theme_color: '#3D2E1F',
         background_color: '#F8F5F0',
         display: 'standalone',

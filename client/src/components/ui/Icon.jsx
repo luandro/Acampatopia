@@ -29,6 +29,7 @@ const paths = {
   question: "M12 22a10 10 0 100-20 10 10 0 000 20zM9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01",
   'cloud-ok': "M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10zM9 16l2 2 4-4",
   'cloud-off': "M22.61 16.95A5 5 0 0018 10h-1.26a8 8 0 00-7.05-6M2 2l20 20M6.34 6.34A8 8 0 009 20h9a5 5 0 002.38-.6",
+  chevron: "M6 9l6 6 6-6",
 };
 
 export default function Icon({ name, size = 22, color = 'currentColor', strokeWidth = 2, fill = 'none', className }) {

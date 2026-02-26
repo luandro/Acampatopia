@@ -1,0 +1,125 @@
+.wrap {
+  margin: 0 20px 8px;
+  background: var(--red-bg);
+  border-radius: 10px;
+  border: 1px solid rgba(191, 78, 58, 0.13);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 6px rgba(191, 78, 58, 0.33);
+  flex-shrink: 0;
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--red);
+  flex-shrink: 0;
+}
+
+.title {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--red);
+  font-weight: 600;
+  background: rgba(191, 78, 58, 0.08);
+  padding: 2px 7px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.chevron {
+  flex-shrink: 0;
+  transform: rotate(0deg);
+  transition: transform 0.2s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* Lista de items — colapsável */
+.list {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+
+.listInner {
+  overflow: hidden;
+}
+
+.listOpen {
+  grid-template-rows: 1fr;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  margin: 2px 14px 0;
+  background: var(--white);
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  width: calc(100% - 28px);
+  text-align: left;
+}
+.item:last-child {
+  margin-bottom: 10px;
+}
+
+.itemInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemTitle {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.itemLoc {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.itemChevron {
+  font-size: 14px;
+  color: var(--sand-mid);
+  flex-shrink: 0;
+}

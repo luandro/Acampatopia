@@ -25,6 +25,8 @@ export default function ActivityCard({ activity, isLast }) {
   return (
     <button
       className={rowCls}
+      data-activity-id={id}
+      data-status={status}
       onClick={() => navigate(`/atividade/${id}`)}
     >
       <div className={s.time}>

@@ -33,18 +33,8 @@ function AppRoutes() {
 function AuthenticatedApp() {
   const { initialLoading, initialLoadStatus, error, retry } = useSyncContext();
 
-  if (initialLoading) {
-    return <BootstrapLoader status={initialLoadStatus} />;
-  }
-
-  if (error) {
-    return (
-      <div className="flex-1 flex-center flex-col gap-md" style={{ minHeight: '100vh' }}>
-        <p className="color-ink-muted text-base">Não foi possível carregar os dados.</p>
-        <p className="color-ink-light text-sm">{error.message}</p>
-        <button className="btn-retry" onClick={retry}>Tentar de novo</button>
-      </div>
-    );
+  if (initialLoading || error) {
+    return <BootstrapLoader status={initialLoadStatus} error={error} onRetry={retry} />;
   }
 
   return (

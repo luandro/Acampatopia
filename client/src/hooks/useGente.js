@@ -21,8 +21,12 @@ export function useGente() {
     const map = {};
     for (const te of tagEdges) {
       const tc = typeof te.tag_content === 'string' ? JSON.parse(te.tag_content) : te.tag_content;
-      if (!map[te.source_id]) map[te.source_id] = [];
-      map[te.source_id].push(tc.name);
+      if (!map[te.source_id]) map[te.source_id] = new Set();
+      map[te.source_id].add(tc.name);
+    }
+    // Converter Sets pra arrays
+    for (const key of Object.keys(map)) {
+      map[key] = [...map[key]];
     }
     return map;
   }, [syncVersion]);

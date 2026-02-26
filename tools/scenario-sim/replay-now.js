@@ -26,9 +26,9 @@ const WRAPPER_KEYS = new Set([
 function usage() {
   console.log(
     'Usage: node tools/scenario-sim/replay-now.js [overrides]\n\n' +
-    'Prepara um cenario alinhado ao relogio atual (por padrao: hoje = dia 3) e inicia o replay em tempo real.\n\n' +
+    'Prepara um cenario alinhado ao relogio atual (por padrao: hoje = ultimo dia do cenario) e inicia o replay em tempo real.\n\n' +
     'Defaults do wrapper:\n' +
-    '  day-now=3\n' +
+    '  day-now=<days do cenario>\n' +
     '  profile=custom (preset grande/usavel)\n' +
     '  time-model=burst (tempo real)\n' +
     '  until=end\n\n' +
@@ -128,7 +128,8 @@ async function main() {
     process.exit(0);
   }
 
-  const dayNow = parseIntStrict(args['day-now'], 3);
+  const inferredDays = parseIntStrict(args.days, 5);
+  const dayNow = parseIntStrict(args['day-now'], inferredDays);
   if (!Number.isFinite(dayNow) || dayNow < 1 || dayNow > 14) {
     throw new Error(`Invalid --day-now=${args['day-now']}; expected 1..14`);
   }

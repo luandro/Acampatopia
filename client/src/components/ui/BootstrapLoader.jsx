@@ -1,118 +1,190 @@
-import { useEffect, useState } from 'react';
-import styles from './BootstrapLoader.module.css';
+import { useEffect, useRef, useState } from 'react';
+import s from './BootstrapLoader.module.css';
 
 const FLAVOR_LINES = [
-  'A roda de cuidado esta separando cadernos por assunto.',
-  'O mutirao de dados esta amarrando pontas entre pessoas e atividades.',
-  'A cozinha pediu mais calma: estamos mexendo o banco em fogo baixo.',
-  'A radio livre avisou que o mapa chega junto com as conversas.',
-  'Tem gente anotando, tem gente respondendo, tem gente mandando audio que virou texto.',
-  'As trilhas ja foram abertas; agora estamos ligando os caminhos entre os registros.',
-  'O terreiro esta enchendo: trazendo tudo para caber no seu dispositivo.',
-  'A fogueira acendeu e as replies comecaram a aparecer.',
-  'Organizando o acampamento como quem estende lona antes da chuva.',
+  'A cozinha pediu calma — estamos mexendo o banco em fogo baixo.',
+  'Esticando a lona antes que chova.',
+  'Passando café pro mutirão de dados.',
+  'Tem formiga carregando byte no terreiro.',
+  'A fogueira acendeu e os registros começaram a esquentar.',
+  'Amarrando as pontas entre quem planta e quem programa.',
+  'Afinando o berimbau dos metadados.',
+  'Quem trouxe o violão? Os edges já estão conectados.',
+  'Semeando o banco — cada bit é uma muda.',
+  'A roda tá formando, só falta você sentar.',
 ];
-
-function phaseExplain(status) {
-  const phase = status?.phase || 'idle';
-  if (phase === 'bootstrap-fetch') {
-    return 'Baixando o pacote inicial do servidor. O tamanho dessa etapa costuma aparecer em MB na rede.';
-  }
-  if (phase === 'bootstrap-apply-items') {
-    return 'Inserindo items no banco local (pessoas, atividades, posts, mensagens).';
-  }
-  if (phase === 'bootstrap-apply-edges') {
-    return 'Inserindo relacoes locais (replies, referencias, chats, interesses).';
-  }
-  if (phase === 'bootstrap-save') {
-    return 'Gravando um snapshot no dispositivo para reabrir mais rapido e manter offline-first.';
-  }
-  if (phase === 'catchup') {
-    return 'Atualizando diferencas desde o ultimo acesso antes de liberar a interface.';
-  }
-  if (phase === 'done') {
-    return 'Tudo pronto. O caderno local ja esta montado.';
-  }
-  return 'Preparando o banco local e a sincronizacao.';
-}
 
 function clampPercent(value) {
   if (!Number.isFinite(value)) return null;
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
-export default function BootstrapLoader({ status }) {
-  const [phraseIndex, setPhraseIndex] = useState(0);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
+// Minimum 2s of visible growth regardless of load speed
+const MIN_GROW_DURATION_MS = 2000;
+
+export default function BootstrapLoader({ status, error, onRetry }) {
+  const [phraseIndex, setPhraseIndex] = useState(() =>
+    Math.floor(Math.random() * FLAVOR_LINES.length)
+  );
+  const [visualGrow, setVisualGrow] = useState(0.05);
+  const startTimeRef = useRef(Date.now());
+  const rafRef = useRef(null);
+  const targetRef = useRef(0.05);
+  const shownRef = useRef(new Set([phraseIndex]));
+
+  // Rotate flavor lines — random without repeating until all shown
   useEffect(() => {
     const id = setInterval(() => {
-      setPhraseIndex((n) => (n + 1) % FLAVOR_LINES.length);
+      setPhraseIndex((prev) => {
+        if (shownRef.current.size >= FLAVOR_LINES.length) {
+          shownRef.current.clear();
+        }
+        const available = [];
+        for (let i = 0; i < FLAVOR_LINES.length; i++) {
+          if (i !== prev && !shownRef.current.has(i)) available.push(i);
+        }
+        if (available.length === 0) return (prev + 1) % FLAVOR_LINES.length;
+        const next = available[Math.floor(Math.random() * available.length)];
+        shownRef.current.add(next);
+        return next;
+      });
     }, 3600);
     return () => clearInterval(id);
   }, []);
 
   const percent = clampPercent(status?.percent);
-  const grow = percent == null ? 0.2 : Math.max(0.12, percent / 100);
-  const hasTotal = Number.isFinite(status?.total) && status.total > 0;
-  const hasProcessed = Number.isFinite(status?.processed);
-  const processedText = hasTotal && hasProcessed
-    ? `${status.processed.toLocaleString('pt-BR')} / ${status.total.toLocaleString('pt-BR')}`
-    : '—';
-  const phaseText = phaseExplain(status);
+  const hasTotal = Number.isFinite(status?.total) && status.total > 0 && Number.isFinite(status?.processed);
+  const isDownloading = status?.phase === 'bootstrap-fetch';
+
+  // Animate growth smoothly toward target, respecting min duration
+  useEffect(() => {
+    const rawTarget = percent == null ? 0.12 : Math.max(0.12, percent / 100);
+    targetRef.current = rawTarget;
+
+    const tick = () => {
+      const elapsed = Date.now() - startTimeRef.current;
+      const timeFraction = Math.min(1, elapsed / MIN_GROW_DURATION_MS);
+
+      // Ease-out curve for organic feel
+      const eased = 1 - Math.pow(1 - timeFraction, 2.5);
+
+      // At minimum, grow proportionally to time elapsed,
+      // but never exceed the actual target
+      const timeBasedMin = 0.05 + eased * 0.95;
+      const current = Math.min(targetRef.current, timeBasedMin);
+
+      setVisualGrow(current);
+
+      if (current < targetRef.current || timeFraction < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [percent]);
 
   return (
-    <div className={styles.screen}>
-      <div className={styles.panel}>
-        <div className={styles.topAccent} />
-        <div className={styles.art} style={{ '--grow': grow }}>
-          <div className={styles.sun} />
-          <div className={styles.sparkles} />
-          <div className={styles.soilLine} />
-          <div className={styles.sprout}>
-            <div className={styles.stem} />
-            <div className={styles.leafLeft} />
-            <div className={styles.leafRight} />
-            <div className={styles.bud} />
-          </div>
-        </div>
+    <div className={s.screen}>
+      {/* ── top: header ── */}
+      <div className={s.header}>
+        <p className={s.eyebrow}>acampamento</p>
+        <h1 className={s.logo}>
+          <span className="color-leaf">Lab</span>
+          <span className="color-clay">Lab</span>
+        </h1>
+      </div>
 
-        <div className={styles.copy}>
-          <div className={styles.eyebrow}>Acampatopia</div>
-          <div className={styles.title}>{status?.label || 'Preparando dados'}</div>
-          <div className={styles.detail}>
-            {status?.detail || 'Montando o acampamento no seu dispositivo para abrir rapido e seguir funcionando offline.'}
-          </div>
-        </div>
-
-        <div className={styles.explainBox}>
-          <div className={styles.explainText}>{phaseText}</div>
-          <div className={styles.explainHint}>
-            Esse numero mostra quanta coisa do acampamento ja foi preparada no seu aparelho. Nao e o tamanho do download.
-          </div>
-        </div>
-
-        <div className={styles.metaRow}>
-          <div className={styles.metaChip}>
-            <span className={styles.metaLabel}>Registros locais</span>
-            <span className={styles.metaValue}>{processedText}</span>
-          </div>
-          <div className={styles.metaChip}>
-            <span className={styles.metaLabel}>Etapa</span>
-            <span className={styles.metaValue}>{percent == null ? '...' : `${percent}%`}</span>
-          </div>
-        </div>
-
-        <div className={styles.track}>
-          <div
-            className={`${styles.bar} ${percent == null ? styles.barIndeterminate : ''}`}
-            style={percent == null ? undefined : { '--progress': percent }}
+      {/* ── center: plant + progress bar ── */}
+      <div className={s.center}>
+        <svg
+          className={`${s.plant} ${visualGrow > 0.8 ? s.plantSway : ''}`}
+          viewBox="0 0 80 100"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          {/* Stem — S-curve from bottom to top */}
+          <path
+            className={s.plantPath}
+            d="M40 95 C40 80, 36 65, 38 50 C40 35, 44 25, 40 10"
+            stroke="#7cb87a"
+            strokeWidth="3"
+            strokeLinecap="round"
+            style={{ '--path-len': 90, '--draw': clamp01(visualGrow * 1.5) }}
           />
-        </div>
+          {/* Left leaf — branches from ~65% up */}
+          <path
+            className={s.plantPath}
+            d="M38 42 C30 38, 18 36, 14 42 C10 48, 22 50, 36 46"
+            stroke="#8ec990"
+            strokeWidth="2"
+            strokeLinecap="round"
+            fill="rgba(194,230,184,0.35)"
+            fillOpacity={clamp01((visualGrow - 0.3) * 2.5)}
+            style={{ '--path-len': 62, '--draw': clamp01((visualGrow - 0.3) * 2.5) }}
+          />
+          {/* Right leaf — branches from ~70% up */}
+          <path
+            className={s.plantPath}
+            d="M42 36 C50 32, 62 30, 66 36 C70 42, 58 44, 44 40"
+            stroke="#8ec990"
+            strokeWidth="2"
+            strokeLinecap="round"
+            fill="rgba(194,230,184,0.35)"
+            fillOpacity={clamp01((visualGrow - 0.35) * 2.5)}
+            style={{ '--path-len': 62, '--draw': clamp01((visualGrow - 0.35) * 2.5) }}
+          />
+          {/* Bud — teardrop at the tip */}
+          <path
+            className={s.plantPath}
+            d="M40 10 C36 6, 34 2, 40 0 C46 2, 44 6, 40 10Z"
+            stroke="#a8d4a0"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            fill="rgba(223,240,216,0.4)"
+            fillOpacity={clamp01((visualGrow - 0.5) * 3)}
+            style={{ '--path-len': 28, '--draw': clamp01((visualGrow - 0.5) * 3) }}
+          />
+        </svg>
 
-        <div className={styles.flavorInline}>
-          <span className={styles.flavorInlineLabel}>Enquanto isso:</span>{' '}
-          <span className={styles.flavorInlineText}>{FLAVOR_LINES[phraseIndex]}</span>
-        </div>
+        {error ? (
+          <div className={s.errorBlock}>
+            <p className={s.errorTitle}>Não foi possível carregar</p>
+            <p className={s.errorDetail}>{error.message}</p>
+            <button className={s.retryBtn} onClick={onRetry}>Tentar de novo</button>
+          </div>
+        ) : (
+          <div className={s.progress}>
+            <div className={s.phaseLabel}>{status?.label || 'Preparando...'}</div>
+            <div className={s.trackWrap}>
+              <span className={s.percent}>{percent == null ? '...' : `${percent}%`}</span>
+              <div className={s.track}>
+                <div
+                  className={`${s.bar} ${percent == null ? s.barIndeterminate : ''}`}
+                  style={percent == null ? undefined : { '--progress': percent }}
+                />
+              </div>
+            </div>
+            {hasTotal && (
+              <span className={s.counter}>
+                {isDownloading
+                  ? `${(status.processed / 1024).toFixed(0)} / ${(status.total / 1024).toFixed(0)} KB`
+                  : `${status.processed.toLocaleString('pt-BR')} / ${status.total.toLocaleString('pt-BR')} registros`
+                }
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ── bottom: flavor + tagline ── */}
+      <div className={s.bottom}>
+        {!error && <p className={s.flavor}>"{FLAVOR_LINES[phraseIndex]}"</p>}
+        <p className={s.tagline}>tecnologia · agroecologia · comunidade</p>
       </div>
     </div>
   );

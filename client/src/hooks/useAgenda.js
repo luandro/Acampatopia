@@ -125,71 +125,26 @@ export function useAgenda() {
     return result;
   }, [activities, onlyMine, spaceFilter]);
 
-  // Próxima atividade na minha agenda (qualquer dia, future/now, com interesse)
-  const nextUp = useMemo(() => {
-    if (!personId) return null;
+  // Atividades acontecendo agora com interesse do usuário (só no dia de hoje)
+  const nowActivities = useMemo(() => {
+    if (selectedDay !== TodayKey) return [];
+    return activities
+      .filter(a => a.status === 'now' && a.isMine)
+      .map(a => ({ id: a.id, title: a.title, loc: a.spaceName }));
+  }, [activities, selectedDay]);
 
-    // Buscar todas atividades em que tenho interesse
-    const rows = queryAll(
-      `SELECT i.* FROM items i
-       JOIN edges e ON e.target_id = i.id AND e.source_id = ? AND e.relation = ?
-       WHERE i.type = 'activity' AND i.deleted_at IS NULL`,
-      [personId, Relation.INTERESTED_IN]
-    );
-
-    const dayOrder = {};
-    Days.forEach((d, i) => { dayOrder[d] = i; });
-
-    const currentDayIdx = dayOrder[TodayKey] ?? 0;
-    const nowMinutes = getNowMinutes();
-
-    // Ordenar cronologicamente (por posição real do dia, depois por horário)
-    rows.sort((a, b) => {
-      const ca = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
-      const cb = typeof b.content === 'string' ? JSON.parse(b.content) : b.content;
-      const dA = dayOrder[ca.day] ?? 0;
-      const dB = dayOrder[cb.day] ?? 0;
-      if (dA !== dB) return dA - dB;
-      return (ca.time_start || '00:00').localeCompare(cb.time_start || '00:00');
-    });
-
-    for (const row of rows) {
-      const c = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
-      const dIdx = dayOrder[c.day] ?? 0;
-      if (dIdx < currentDayIdx) continue;
-
-      const [sh, sm] = (c.time_start || '00:00').split(':').map(Number);
-      const startMin = sh * 60 + sm;
-
-      if (dIdx === currentDayIdx && startMin <= nowMinutes) continue;
-
-      // Resolver espaço
-      let spaceName = null;
-      if (c.space_id) {
-        const space = queryOne(`SELECT content FROM items WHERE id = ?`, [c.space_id]);
-        if (space) {
-          const sc = typeof space.content === 'string' ? JSON.parse(space.content) : space.content;
-          spaceName = sc.name;
-        }
-      }
-
-      // Minutos até o início
-      let minutesUntil = 0;
-      if (dIdx === currentDayIdx) {
-        minutesUntil = startMin - nowMinutes;
-      } else {
-        minutesUntil = (dIdx - currentDayIdx) * 24 * 60 + startMin - nowMinutes;
-      }
-
-      return {
-        id: row.id,
-        title: c.title,
-        spaceName,
-        minutesUntil,
-      };
-    }
-    return null;
-  }, [personId, selectedDay, version, syncVersion]);
+  // Próximas atividades com interesse (futuras, só no dia de hoje)
+  const upcomingActivities = useMemo(() => {
+    if (selectedDay !== TodayKey) return [];
+    const nowMin = getNowMinutes();
+    return activities
+      .filter(a => a.status === 'future' && a.isMine)
+      .map(a => {
+        const [sh, sm] = (a.time_start || '00:00').split(':').map(Number);
+        const startMin = sh * 60 + sm;
+        return { id: a.id, title: a.title, time: a.time_start, loc: a.spaceName, mins: startMin - nowMin };
+      });
+  }, [activities, selectedDay]);
 
   // Toggle interesse
   const toggleInterest = useCallback((activityId) => {
@@ -245,7 +200,8 @@ export function useAgenda() {
     activities: filtered,
     allDayCount: activities.length,
     spaces,
-    nextUp,
+    nowActivities,
+    upcomingActivities,
     // Actions
     toggleInterest,
     dayLabel: DayLabels[selectedDay],
