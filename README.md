@@ -2,6 +2,19 @@
 
 Esse é um protótipo projetado para um acampamento presencial de tecnologia comunitária e agroecologia, organizado no formato de desconferência com convivência, oficinas, rodas e colaboração. Também é um projeto exploratório inserido em um projeto mais amplo, Fractopia.
 
+<p align="center">
+  <img src="docs/screenshots/agenda.png" width="220" alt="Agenda" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/atividade.png" width="220" alt="Atividade" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/caderno.png" width="220" alt="Caderno" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/gente.png" width="220" alt="Gente" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/login.png" width="220" alt="Login" />
+</p>
+
 Parte do contexto orientador :
 
 - Espaço rural,
@@ -60,15 +73,21 @@ Isso ajuda a conectar conteúdos sem travar o modelo cedo demais. Exemplo: um po
 
 Projeto em desenvolvimento ativo.
 
-Hoje já existe base funcional de:
+Já funcional:
 
 - autenticação por passphrase (2 palavras),
-- agenda,
-- sync offline-first (SQLite local + ops),
-- PWA,
-- navegação principal.
+- agenda com filtros (dia, espaço, "minha agenda") e destaque de atividades acontecendo agora,
+- detalhe de atividade com interesse, participantes e registros vinculados,
+- registros (caderno coletivo) com feed por dia, compositor com tipos e referências,
+- threads de resposta,
+- caderno pessoal (notas privadas),
+- gente: lista de participantes com busca por nome e interesse,
+- chat 1:1,
+- sync offline-first (SQLite local + ops, push/pull incremental, bootstrap),
+- PWA instalável,
+- navegação com 5 tabs (Rodas, Caderno, Agenda, Gente, Mapa).
 
-As próximas etapas estão descritas em `etapas.md`.
+As próximas etapas estão descritas em `docs/etapas.md`.
 
 ## Para onde o projeto vai
 
@@ -93,13 +112,18 @@ Existe também uma direção conceitual mais ampla (Fractopia / linked data / in
 
 ```txt
 .
-├── client/     # app React (PWA)
-├── server/     # API Fastify + SQLite
-├── shared/     # tipos/constantes compartilhados
-├── scripts/    # scripts de banco e seed
-├── etapas.md   # plano por etapas
-├── devlog.md   # histórico de desenvolvimento
-└── modelo-dados.md
+├── client/        # app React (PWA)
+├── server/        # API Fastify + SQLite
+├── shared/        # tipos/constantes compartilhados
+├── scripts/       # scripts de banco, seed e utilitários
+├── tools/         # simulador de cenários (load testing)
+├── tests/         # testes e2e (Playwright)
+├── docs/          # documentação do projeto
+│   ├── etapas.md
+│   ├── devlog.md
+│   ├── modelo-dados.md
+│   └── screenshots/
+└── wireframes/    # wireframes React (referência visual)
 ```
 
 ## Pré-requisitos
@@ -164,18 +188,27 @@ Depois de rodar `npm run db:init`, dá para entrar com qualquer uma destas passp
 ## Scripts úteis
 
 ```bash
-npm run dev            # client + server
-npm run dev:client     # só client
-npm run dev:server     # só server
-npm run build          # build do client
-npm run preview        # preview do client + server
+# Desenvolvimento
+npm run dev              # client + server
+npm run dev:client       # só client
+npm run dev:server       # só server
+npm run dev:lan          # client + server acessível na rede local (sem SSL)
+npm run build            # build do client
+npm run preview          # preview do build + server
 
-npm run db:init        # passphrases + seed
-npm run db:passphrases # só passphrases
-npm run db:seed        # só seed de dados
+# Banco de dados
+npm run db:init          # passphrases + seed (setup completo)
+npm run db:passphrases   # só passphrases
+npm run db:seed          # só seed de dados
+npm run db:reset:force   # apaga o banco e recria do zero
 
-npm run e2e:install    # instala Chromium para Playwright
-npm run e2e            # testes e2e
+# Testes
+npm run e2e:install      # instala Chromium para Playwright
+npm run e2e              # testes e2e
+npm run e2e:headed       # testes e2e com browser visível
+
+# Simulação de cenário (load testing com ~200 participantes)
+npm run sim:scenario:dev:full   # prepara cenário completo + sobe dev
 ```
 
 ## Como o modelo de dados funciona (bem resumido)
@@ -190,15 +223,15 @@ Isso deixa o modelo flexível sem depender de infraestrutura pesada, e funciona 
 
 O sync usa uma terceira tabela (`ops`) para registrar mudanças e sincronizar entre devices e servidor local.
 
-Mais detalhes em `modelo-dados.md`.
+Mais detalhes em `docs/modelo-dados.md`.
 
 ## Arquivos importantes para entender rápido
 
-- `CLAUDE.MD`: visão do produto, contexto do evento e princípios
-- `etapas.md`: roadmap por etapas
-- `devlog.md`: decisões e correções já feitas
-- `plano-sync.md`: decisões de sync
-- `plano-gente.md`: plano da etapa de Gente/Chat (se estiver em uso)
+- `docs/CLAUDE.MD`: visão do produto, contexto do evento e princípios de design
+- `docs/etapas.md`: roadmap por etapas
+- `docs/devlog.md`: decisões e correções já feitas
+- `docs/modelo-dados.md`: modelo de dados completo (tipos, relações, arquitetura)
+- `docs/plano-sync.md`: decisões de sync offline-first
 
 ## Notas práticas
 
