@@ -1,0 +1,760 @@
+/* ── Banner "em breve" ── */
+.banner {
+  position: absolute;
+  top: 46px;
+  left: 16px;
+  right: 16px;
+  padding: 6px 12px;
+  background: rgba(253, 248, 234, 0.92);
+  border: 1px solid rgba(200, 155, 42, 0.18);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 5;
+  backdrop-filter: blur(6px);
+}
+
+.bannerIcon {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.bannerText {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+/* ── SubTabs ── */
+.tabs {
+  display: flex;
+  margin: 6px 24px 14px;
+  background: var(--sand);
+  border-radius: 12px;
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.tab {
+  flex: 1;
+  padding: 9px 0;
+  text-align: center;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: all 0.15s;
+}
+
+.tabActive {
+  background: var(--white);
+  color: var(--soil);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* ── Map area ── */
+.mapArea {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.mapBg {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.mapCamp {
+  background:
+    radial-gradient(ellipse at 30% 40%, #D4E8C8 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 70%, #C8D8C0 0%, transparent 40%),
+    linear-gradient(180deg, #EAE4DA 0%, #DDD5C4 100%);
+}
+
+.mapWorld {
+  background: linear-gradient(180deg, #B8D4E8 0%, #A8C8B8 30%, #C8D8B8 60%, #D8D0C0 100%);
+}
+
+/* ── Points ── */
+.point {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  z-index: 1;
+  transition: all 0.3s;
+}
+
+.pointSelected {
+  z-index: 10;
+}
+
+.pointCircle {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.pointCircleOrg {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  border: 1.5px solid var(--sand);
+}
+
+.pointCircleUser {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  border: 1.5px solid var(--leaf-soft);
+}
+
+.pointCircleSelected {
+  background: var(--white);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15), 0 0 0 2.5px var(--gold);
+  border: none;
+}
+
+.pointLabel {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--soil-mid);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* ── GPS dot ── */
+.gpsDot {
+  position: absolute;
+  top: 44%;
+  left: 48%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4A90D9;
+  border: 3px solid white;
+  box-shadow: 0 0 0 6px rgba(74, 144, 217, 0.2), 0 2px 6px rgba(0, 0, 0, 0.15);
+  z-index: 3;
+}
+
+/* ── World tab placeholder ── */
+.worldPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.worldCard {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 12px 20px;
+  border-radius: 12px;
+}
+
+.worldSub {
+  font-size: 11px;
+  color: var(--ink-light);
+}
+
+/* ── Collection bar (top of map) ── */
+.collectionBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 18px;
+  background: rgba(248, 245, 240, 0.82);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(234, 228, 218, 0.4);
+  cursor: pointer;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.collectionBarLabel {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.collectionBarCount {
+  font-weight: 400;
+  color: var(--ink-light);
+}
+
+/* Focused state */
+.collectionBarFocusedName {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soil);
+}
+
+.collectionBarFocusedCount {
+  font-weight: 400;
+  color: var(--ink-light);
+  margin-left: 6px;
+}
+
+.collectionBarClear {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-weight: 500;
+  border: none;
+}
+
+/* ── FAB ── */
+.fab {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--soil);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(61, 46, 31, 0.3);
+  cursor: pointer;
+  z-index: 5;
+  border: none;
+}
+
+/* ── Collection sheet ── */
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(248, 245, 240, 0.97);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  z-index: 6;
+  transition: height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              border-radius 0.35s,
+              box-shadow 0.35s;
+}
+
+.sheetPeek {
+  height: 50%;
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+}
+
+.sheetFull {
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sheetHeader {
+  padding: 10px 20px 0;
+  flex-shrink: 0;
+}
+
+.sheetHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--sand);
+}
+
+.sheetTitle {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sheetActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sheetNewBtn {
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: var(--leaf-bg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+}
+
+.sheetNewLabel {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--leaf);
+  font-weight: 600;
+}
+
+.sheetClose {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-left: 2px;
+  border: none;
+}
+
+.sheetList {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 20px 4px;
+}
+
+.sheetHandle {
+  padding: 8px 0 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  width: 100%;
+}
+
+.sheetHandleBar {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--sand-mid);
+}
+
+.sheetHandleLabel {
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--ink-light);
+}
+
+/* ── Collection card (row) ── */
+.colCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sand);
+  cursor: pointer;
+  transition: opacity 0.25s;
+}
+
+.colCardOff {
+  opacity: 0.35;
+}
+
+.colEmoji {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.colEmojiFocused {
+  background: var(--soil);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.colInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.colNameRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.colName {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.colNameFocused {
+  color: var(--soil);
+}
+
+.colPinned {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 700;
+  color: var(--clay);
+  padding: 1px 5px;
+  background: var(--clay-light);
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.colCount {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-light);
+  flex-shrink: 0;
+}
+
+.colOrigins {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-light);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.colOriginEmoji {
+  font-size: 10px;
+}
+
+/* ── Toggle switch ── */
+.toggle {
+  width: 42px;
+  height: 26px;
+  border-radius: 13px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.25s;
+  flex-shrink: 0;
+  border: none;
+}
+
+.toggleOn {
+  background: var(--leaf);
+}
+
+.toggleOff {
+  background: var(--sand);
+}
+
+.toggleKnob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--white);
+  position: absolute;
+  top: 3px;
+  transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.toggleKnobOn {
+  left: 19px;
+}
+
+.toggleKnobOff {
+  left: 3px;
+}
+
+/* ── Point detail card ── */
+.pointDetail {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(10px);
+  border-radius: 18px 18px 0 0;
+  padding: 16px 20px 20px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  z-index: 5;
+}
+
+.pointDetailInner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.pointDetailEmoji {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.pointDetailEmojiOrg {
+  background: var(--sand);
+}
+
+.pointDetailEmojiUser {
+  background: var(--leaf-bg);
+}
+
+.pointDetailBody {
+  flex: 1;
+}
+
+.pointDetailTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.pointDetailTitle {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pointDetailOfficial {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--clay);
+  font-weight: 700;
+  padding: 2px 6px;
+  background: var(--clay-light);
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pointDetailDesc {
+  margin: 0 0 6px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.pointDetailCreator {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-light);
+  margin-bottom: 8px;
+}
+
+.pointDetailLinks {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pointDetailChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pointDetailChipSand {
+  background: var(--sand);
+}
+
+.pointDetailChipLeaf {
+  background: var(--leaf-bg);
+}
+
+.pointDetailChipSandText {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--soil-mid);
+  font-weight: 500;
+}
+
+.pointDetailChipLeafText {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--leaf);
+  font-weight: 500;
+}
+
+.pointDetailClose {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: none;
+}
+
+/* ── Add point overlay ── */
+.addPoint {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(10px);
+  border-radius: 18px 18px 0 0;
+  padding: 16px 20px 20px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  z-index: 5;
+}
+
+.addPointHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.addPointTitle {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.addPointClose {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+}
+
+.addPointEmojis {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.addPointEmojiBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  cursor: pointer;
+  background: var(--white);
+  border: 1.5px solid var(--sand);
+}
+
+.addPointEmojiBtnActive {
+  background: var(--leaf-bg);
+  border-color: var(--leaf);
+}
+
+.addPointInput {
+  padding: 10px 14px;
+  background: var(--white);
+  border-radius: 10px;
+  border: 1.5px solid var(--sand);
+  margin-bottom: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink-light);
+}
+
+.addPointTextarea {
+  padding: 10px 14px;
+  background: var(--white);
+  border-radius: 10px;
+  border: 1.5px solid var(--sand);
+  margin-bottom: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-light);
+  min-height: 40px;
+}
+
+.addPointActions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.addPointAction {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--sand);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  background: none;
+}
+
+.addPointSave {
+  padding: 12px 0;
+  background: var(--soil);
+  color: var(--white);
+  text-align: center;
+  border-radius: 12px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  width: 100%;
+}

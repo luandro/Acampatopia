@@ -45,11 +45,11 @@ Ele também tem o papel pedagógico de uma experiência compartilhada em uma red
 
 ## A ideia (e a brisa fractópica)
 
-O Acampatopia faz parte do desenvolvimento do Fractopia. Ele é um protótipo exploratório (prova de conceito) para testar, em um caso real, uma ideia central do Fractopia: tratar o sistema como uma camada sobre dados e relações, onde **tudo pode ser um nó e qualquer coisa pode se conectar a qualquer coisa**.
+O Acampatopia faz parte do desenvolvimento do Fractopia. Ele é um protótipo exploratório (prova de conceito) para testar, em um caso real, uma ideia central: tratar o sistema como uma camada sobre dados e relações, onde **tudo pode ser um nó e qualquer coisa pode se conectar a qualquer coisa**
 
-Isso significa deixar menos coisa rígida de antemão e abrir espaço para que parte da organização do conhecimento surja do uso da comunidade. A mesma base pode servir para experiências efêmeras (como um encontro de poucos dias) ou contextos mais contínuos (como um grupo de bairro), sem perder a possibilidade de comunicação entre comunidades.
+Isso significa deixar menos coisa rígida de antemão e abrir espaço para que parte da organização do conhecimento surja do uso da comunidade. A mesma base pode servir para experiências efêmeras (como um encontro de poucos dias) ou contextos mais contínuos (como um grupo de bairro), sem perder a possibilidade de comunicação "Inter comunidades" ( e inter sistemas)
 
-E o desafio é fazer isso ser simples e intuitivo: mais próximo de mover caixas, ligar coisas num mural e rearranjar relações do que "programar um sistema". Usar essa flexibilidade de forma pragmática, ser acessível sem limitar o usuário. 
+E o desafio é fazer isso ser simples e intuitivo: mais próximo de mover caixas, ligar coisas num mural e rearranjar relações do que "programar um sistema". Usar essa flexibilidade de forma pragmática, ser acessível sem limitar o usuário
 
 ## Como isso aparece na arquitetura (resumo)
 
