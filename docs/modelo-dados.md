@@ -10,10 +10,10 @@ Este doc é a **spec alvo** — descreve o modelo como ele deve ser. Nem tudo es
 
 | Aspecto | Spec (este doc) | Código atual | Migração |
 |---|---|---|---|
-| Relação de mensagem | `sent_to` | `authored` em `shared/relations.js` | Etapa 6 — renomear constante, sem migração de dados (chat não existe ainda) |
-| Formato de `activity.day` | Chave de dia da semana (ex: `"2026-02-24"`) | Chave dinâmica relativa à semana atual (ex: `"dom"`, `"seg"`) via `Days[]` em `shared/types.js` | Sem mudança prevista — o formato dinâmico é intencional pro contexto do evento (ver nota abaixo) |
+| Relação de mensagem | `sent_to` | `sent_to` em `shared/relations.js` | Alinhado |
+| Formato de `activity.day` | Chave de dia da semana (ex: `"dom"`, `"seg"`) | Chave dinâmica relativa à semana atual (ex: `"dom"`, `"seg"`) via `Days[]` em `shared/types.js` | Alinhado |
 | `creator_id` | `person.id` | Normalmente `person.id`, mas pode ser `'seed'` (dados iniciais) ou `'server'` (ops criadas pelo servidor) | Sem mudança — documentar como comportamento aceito |
-| Filtros de sync (bootstrap/pull) | Sem strip de contacts, sem exclusão de messages, sem filtro de `authored` | Strip contacts, exclui messages, filtra edges `authored` | Etapa 6 — remover esses filtros (decisão v1: acampamento de confiança) |
+| Filtros de sync (bootstrap/pull) | Sem strip de contacts e sem exclusão global de messages | Sem strip de contacts e sem exclusão global de messages | Alinhado |
 
 ### Nota sobre `activity.day`
 
@@ -113,10 +113,10 @@ Atividade da agenda do acampamento.
   "time_start": "10:30",
   "time_end": "12:30",
   "space_id": "uuid-do-espaço",
-  "day": "2026-02-24"
+  "day": "seg"
 }
 ```
-`day` é uma chave de dia da semana gerada por `Days[]` em `shared/types.js` (relativa à semana atual). O valor real no banco será algo como `"2026-02-24"` (a data ISO do dia correspondente). Ver [nota sobre activity.day](#nota-sobre-activityday).
+`day` é uma chave de dia da semana gerada por `Days[]` em `shared/types.js` (relativa à semana atual). O valor salvo no banco é a abreviação do dia (`"dom"`, `"seg"`, etc.). Ver [nota sobre activity.day](#nota-sobre-activityday).
 
 ### post
 Publicação no mural (Registros) ou em uma roda.
@@ -139,11 +139,27 @@ Comunidade/tópico temático.
   "title": "Agroecologia",
   "description": "Cultivo, solo, sementes, sistemas agroflorestais.",
   "pinned": true,
-  "sections": ["conversas", "atividades", "links"],
-  "access": "open"
+  "sections": ["conversas", "registros", "atividades", "links"],
+  "discovery": "listed",
+  "join_policy": "open",
+  "membership_default": "manual",
+  "write_policy": "members",
+  "invite_code": null,
+  "custom_tabs": []
 }
 ```
-`access`: open | approval. `sections` define quais tabs a roda tem e em que ordem.
+`sections` define quais tabs dinâmicas a roda tem e em que ordem.
+`discovery`: listed | unlisted.
+`join_policy`: open | invite.
+`membership_default`: manual | all_participants.
+`write_policy`: members | admins.
+`invite_code` é usado para links/QR de convite quando `join_policy=invite`.
+`custom_tabs` guarda configurações de tabs avançadas da roda.
+
+Restrições canônicas:
+- `join_policy=invite` exige `discovery=unlisted` (servidor deve rejeitar `listed+invite`).
+- `membership_default=all_participants` só é permitido com `join_policy=open`.
+- `all_participants` é dinâmico (pessoas atuais e futuras), sem necessidade de criar edges `member_of` em massa.
 
 ### message
 Mensagem de chat 1:1 entre duas pessoas.
@@ -197,16 +213,14 @@ Cada edge lê como frase: **source [relação] target**.
 👤 PERSON
   ├──interested_in──────▶ 📅 Activity    "Ana interested_in Oficina"
   ├──member_of──────────▶ 🔵 Node        "Ana member_of Roda Agroecologia"
-  ├──following──────────▶ 🔵 Node        "Ana following Roda Hardware"
-  ├──admin_of───────────▶ 🔵 Node        "Ana admin_of Roda Agroecologia"
-  └──pending_member_of──▶ 🔵 Node        "Ana pending_member_of Roda Fechada"
+  └──admin_of───────────▶ 🔵 Node        "Ana admin_of Roda Agroecologia"
 
 📅 ACTIVITY
   └──located_at─────────▶ 📍 Space       "Oficina located_at Galpão"
 
 📝 POST
   ├──posted_in──────────▶ 🔵 Node        "Post posted_in Roda Agroecologia"
-  ├──tagged_with────────▶ 📅 Activity    "Post tagged_with Oficina"
+  ├──references─────────▶ 📅|👤|🔵|🏷|📍  "Post references Atividade/Pessoa/Roda/Tag/Espaço"
   └──reply_to───────────▶ 📝 Post        "Resposta reply_to Post original"
 
 🔵 NODE (roda)
@@ -225,17 +239,17 @@ Cada edge lê como frase: **source [relação] target**.
 | Relação | Source → Target | Descrição | Quem cria/deleta |
 |---|---|---|---|
 | `interested_in` | Person → Activity | Interesse em atividade ("minha agenda") | Só a própria pessoa |
-| `member_of` | Person → Node | Participa de uma roda | Roda open: qualquer um. Roda approval: admin. |
-| `following` | Person → Node | Segue/favorita uma roda | Só a própria pessoa |
-| `admin_of` | Person → Node | Admin da roda (pode aprovar membros) | Automático pro criador + admin promove |
-| `pending_member_of` | Person → Node | Pediu pra entrar em roda restrita | A própria pessoa (pedir) ou admin (rejeitar) |
+| `member_of` | Person → Node | Participa de uma roda | `join_policy=open`: auto entrada manual. `join_policy=invite`: entrada via link/QR. Em `membership_default=all_participants`, a participação é efetiva sem depender de edge. |
+| `admin_of` | Person → Node | Admin da roda (modera e pode restringir escrita) | Automático pro criador + gestão por admin/script |
 | `located_at` | Activity → Space | Atividade acontece neste espaço | Criador da atividade |
 | `posted_in` | Post → Node | Post pertence a uma roda | Autor do post |
-| `tagged_with` | Post → Activity | Post vinculado a uma atividade | Autor do post |
+| `references` | Post → Activity/Person/Node/Tag/Space | Referências livres no post (atividade, pessoa, roda, tag, espaço) | Autor do post |
 | `reply_to` | Post → Post | Resposta a outro post | Autor da resposta |
-| `connected_to` | Node → Activity/Node | Conexão entre roda e atividade (ou roda) | Admin ou membro da roda |
-| `child_of` | Note/Link → Node/Note | Pertencimento hierárquico | Admin ou membro da roda |
+| `connected_to` | Node → Activity/Node | Conexão entre roda e atividade (ou roda) | Quem tiver escrita na roda conforme `write_policy` |
+| `child_of` | Note/Link → Node/Note | Pertencimento hierárquico | Quem tiver escrita na roda conforme `write_policy` |
 | `sent_to` | Message → Person | Mensagem direcionada a uma pessoa | Autor da mensagem |
+
+Relações legadas (`following`, `pending_member_of`) podem permanecer por compatibilidade, mas não são parte do fluxo canônico atual de Rodas.
 
 ### Nota sobre `sent_to` (decisão de design)
 
@@ -245,7 +259,7 @@ A spec original usava `authored` para mensagens. Trocamos por `sent_to` porque:
 - O autor já está no `creator_id` do item. A edge não precisa repetir essa informação.
 - `sent_to` lê naturalmente: "msg-001 sent_to João". Cada conceito no seu lugar.
 
-**Status**: o código atual ainda usa `authored` em `shared/relations.js`. A renomeação acontece na Etapa 6 (Gente + Chat). Não requer migração de dados porque o chat ainda não foi implementado.
+**Status**: o código atual já usa `sent_to` em `shared/relations.js`.
 
 ---
 

@@ -135,7 +135,7 @@ export function validatePermission(op, tokenPersonId, db)
 
 Validação mínima (v1):
 - `op.author_id` deve ser igual a `tokenPersonId`
-- Edges `interested_in`/`following`: `data.source_id` deve ser `op.author_id`
+- Edges `interested_in`/`member_of` (quando autoentrada em roda `open`): `data.source_id` deve ser `op.author_id`
 - Items update/delete: checar que `creator_id` atual do item é `op.author_id`
 - Rodas e chat: sem validação complexa (features não existem ainda)
 

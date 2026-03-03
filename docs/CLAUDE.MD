@@ -263,7 +263,7 @@ person:   { name, bio, photo_uri, contacts: {email, phone, links: [{url, label}]
 activity: { title, description, time_start, time_end, space_id, day }
 post:     { text, post_type: note|photo|idea|announce, photo_uri?, is_private: bool }
 note:     { title, body_markdown, pinned: bool }
-node:     { emoji, title, description, pinned: bool, sections: {conversas,notas,registros,links,atividades}, access: "open" | "approval" }
+node:     { emoji, title, description, pinned: bool, sections: [conversas,registros,links,atividades], discovery: "listed"|"unlisted", join_policy: "open"|"invite", membership_default: "manual"|"all_participants", write_policy: "members"|"admins", invite_code, custom_tabs: [] }
 link:     { url, title, description }
 message:  { text }
 space:    { name, x, y, description }
@@ -290,14 +290,12 @@ posted_in     →  Post pertence a Node (conversas) ou Mural global
 reply_to      →  Post/Message responde a outro Post/Message
 interested_in →  Person tem interesse em Activity
 member_of     →  Person participa de Node
-following     →  Person segue (favorita) Node
 connected_to  →  Node↔Activity, Node↔Node, Note↔Note, Note↔Activity
 child_of      →  Sub-nota filha de nota raiz; Link/Note pertence a Node
 located_at    →  Activity acontece em Space
-tagged_with       →  Post vinculado a Activity
+references        →  Post referencia Activity/Person/Node/Tag/Space
 sent_to           →  Message direcionada a Person (creator_id = remetente)
-pending_member_of →  Person pediu pra entrar numa roda restrita, aguardando aprovação
-admin_of          →  Person pode aprovar membros (criador da roda + quem ele promover)
+admin_of          →  Person administra Node (criador da roda + quem ele promover)
 ```
 
 ### Índices
@@ -341,9 +339,9 @@ WHERE i.type='activity';
 SELECT * FROM items WHERE type='post' AND json_extract(content,'$.is_private') = false
 ORDER BY created_at DESC;
 
--- Rodas que sigo
+-- Rodas que participo
 SELECT i.* FROM items i
-JOIN edges e ON e.target_id=i.id AND e.relation='following' AND e.source_id=:me
+JOIN edges e ON e.target_id=i.id AND e.relation='member_of' AND e.source_id=:me
 WHERE i.type='node';
 
 -- Conversas de uma roda
@@ -354,9 +352,9 @@ WHERE i.type='post' ORDER BY i.created_at;
 -- Registros auto-linkados a uma roda (via atividades conectadas)
 -- 1. Atividades da roda
 SELECT target_id FROM edges WHERE source_id=:node_id AND relation='connected_to';
--- 2. Posts tagados com essas atividades
+-- 2. Posts que referenciam essas atividades
 SELECT i.* FROM items i
-JOIN edges e ON e.source_id=i.id AND e.relation='tagged_with' AND e.target_id IN (:activity_ids);
+JOIN edges e ON e.source_id=i.id AND e.relation='references' AND e.target_id IN (:activity_ids);
 ```
 
 ### Volume estimado e performance
@@ -575,7 +573,7 @@ Server → Client (pull):
 **O servidor NUNCA envia para um device:**
 - Items com `is_private=true` de outro autor (caderno pessoal)
 - Messages de conversas onde o device owner não é participante
-- Conteúdo de rodas com `access="approval"` onde o user não tem edge `member_of` ou `admin_of`
+- Conteúdo de rodas `discovery="unlisted"` + `join_policy="invite"` onde o user não tem edge `member_of` ou `admin_of`
 
 **Implementação no endpoint /sync/pull:**
 
@@ -585,10 +583,10 @@ GET /api/sync/pull?since=:last_seq&me=:person_id
 Filtros aplicados pelo servidor antes de enviar:
 1. Excluir ops de items WHERE type='post' AND json_extract(data,'$.is_private')=true AND author_id != :person_id
 2. Excluir ops de items WHERE type='message' AND :person_id NOT é participante da conversa
-3. Excluir ops de items pertencentes a rodas com access='approval' WHERE :person_id não tem edge member_of ou admin_of pra essa roda
+3. Excluir ops de items pertencentes a rodas com discovery='unlisted' AND join_policy='invite' WHERE :person_id não tem edge member_of ou admin_of pra essa roda
 ```
 
-**Nota:** a roda em si (título, emoji, descrição) é visível pra todos — pra pessoa saber que existe e poder pedir pra entrar. O que é filtrado é o conteúdo interno (posts, links, etc.).
+**Nota:** rodas `listed` podem aparecer no explorar. Rodas `unlisted+invite` não aparecem em lista/busca para não participantes; acesso é por link/QR.
 
 ### Permissões de escrita (validação server-side)
 
@@ -597,21 +595,17 @@ O client cria ops normalmente. O servidor valida permissão no `/api/sync/push` 
 **Regras de permissão para edges:**
 
 ```
-following:          criar/deletar: só a própria pessoa (source_id = author_id da op)
 interested_in:      criar/deletar: só a própria pessoa (source_id = author_id da op)
 member_of:
   roda open:        qualquer pessoa cria pra si mesma
-  roda approval:    APENAS admin_of da roda pode criar (ato de aprovar alguém)
+  roda invite:      criar só via fluxo de convite validado (invite_code)
   deletar:          a própria pessoa (sair) ou admin_of da roda (remover)
-pending_member_of:
-  criar:            só a própria pessoa (pedir pra entrar)
-  deletar:          a própria pessoa (cancelar) ou admin_of da roda (rejeitar)
 admin_of:
   criar:            automático pro criador da roda + admin existente pode criar novos
   deletar:          só se houver pelo menos 1 admin restante
 posted_in / reply_to: author_id da op = creator_id do post/mensagem sendo vinculado
-tagged_with:        author_id da op = creator_id do post
-connected_to / child_of: admin_of ou member_of da roda envolvida
+references:         author_id da op = creator_id do post
+connected_to / child_of: respeitar write_policy da roda (members|admins)
 ```
 
 **Regras de permissão para items:**
@@ -689,12 +683,12 @@ const fonts = {
 ## Notas de implementação
 
 - **Tags/interesses**: tabela separada ou tipo Item especial. Autocomplete deve buscar tags existentes.
-- **Seguir roda**: Edge com relation='following' de person → node
+- **Participar de roda**: Edge com relation='member_of' de person → node
 - **Seções da roda**: armazenadas no content JSON do node, incluindo ordem
 - **Caderno pessoal**: posts com `is_private: true`, filtrados no cliente
 - **Fotos**: upload via `POST /api/upload` → salva arquivo no filesystem do servidor (`server/uploads/`) → retorna path. SQLite guarda apenas o path no content JSON: `photo_uri: "/uploads/abc123.jpg"`. Compressão client-side antes do upload (max 1200px, JPEG 80%, limite 2MB). Sync NÃO inclui binários — fotos são baixadas por URL sob demanda. Se offline e não cacheada, mostra placeholder. Alternativa v1 simplificado: lançar sem upload de foto (posts só texto), adicionar fotos como v1.5.
 - **Emoji picker**: grid estático de ~16 emojis pré-selecionados
-- **Rodas restritas**: modelo de dados já pronto (access: "open"|"approval", pending_member_of, admin_of). Implementação do fluxo de aprovação fica pro v2. Fluxo: criador cria roda com access="approval" → edge admin_of criada automaticamente → pessoa clica "Pedir pra entrar" → cria edge pending_member_of → admin aprova (deleta pending, cria member_of) ou rejeita (deleta pending).
+- **Rodas não listadas por convite**: `join_policy="invite"` exige `discovery="unlisted"` (bloquear `listed+invite` no servidor). Entrada por link/QR via `invite_code`.
 
 ### SQLite no browser (client-side)
 

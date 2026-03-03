@@ -284,5 +284,5 @@ Etapa 14  (v2) Notas wiki + features avançadas
 ```
 
 Etapas 0–8 = **app funcional pro evento** (semana 1)
-Etapas 9–13 = **rodas, caderno, polish** (semana 2)
-Etapa 14 = **v2 se der tempo**
+Etapas 9–13 = **rodas avançadas, polish** (semana 2)
+
