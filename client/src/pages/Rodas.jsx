@@ -16,7 +16,13 @@ export default function Rodas() {
     return (
       <div className={s.tagRow}>
         {tags.slice(0, 4).map((tag) => (
-          <span key={tag.id} className={s.tagChip}>{tag.name}</span>
+          <span
+            key={tag.id}
+            className={s.tagChip}
+            onClick={(e) => { e.stopPropagation(); navigate(`/topicos/${encodeURIComponent(tag.id)}`); }}
+          >
+            {tag.name}
+          </span>
         ))}
       </div>
     );

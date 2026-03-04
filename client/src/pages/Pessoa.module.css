@@ -36,9 +36,11 @@
   font-size: 12px;
   padding: 5px 14px;
   border-radius: 8px;
-  background: var(--leaf-bg);
-  color: var(--leaf);
+  background: var(--sand);
+  color: var(--soil-mid);
   font-weight: 500;
+  border: none;
+  cursor: pointer;
 }
 
 .action {

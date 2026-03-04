@@ -1,4 +1,4 @@
-import { useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import BackButton from '../components/layout/BackButton.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
@@ -9,7 +9,6 @@ import s from './Thread.module.css';
 
 export default function Thread() {
   const { postId } = useParams();
-  const location = useLocation();
   const { person } = useAuth();
   const [replyError, setReplyError] = useState('');
   useEffect(() => { setReplyError(''); }, [postId]);
@@ -24,13 +23,11 @@ export default function Thread() {
     sendReply,
     updatePost,
   } = useThread(postId);
-  const backTo = location.state?.backTo || '/caderno';
-  const backLabel = location.state?.backLabel || 'Caderno';
 
   if (!rootPost) {
     return (
       <>
-        <BackButton to={backTo} label={backLabel} />
+        <BackButton label="Voltar" />
         <div className={s.empty}>
           <p>Post não encontrado</p>
         </div>
@@ -52,7 +49,7 @@ export default function Thread() {
 
   return (
     <div className={s.page}>
-      <BackButton to={backTo} label={backLabel} />
+      <BackButton label="Voltar" />
 
       <div className={s.content}>
         {/* Root post */}

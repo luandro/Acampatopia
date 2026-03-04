@@ -165,7 +165,7 @@ export default function Composer({ mode = 'root', onSubmit, onCancel, placeholde
                 ref={refInputRef}
                 className={s.refInput}
                 type="text"
-                placeholder="Atividade, pessoa, roda, #tag..."
+                placeholder="Atividade, pessoa, roda, #tópico..."
                 value={searchText}
                 onChange={e => setSearchText(e.target.value)}
               />
@@ -286,7 +286,7 @@ export default function Composer({ mode = 'root', onSubmit, onCancel, placeholde
               ref={refInputRef}
               className={s.refInput}
               type="text"
-              placeholder="Atividade, pessoa, roda, #tag..."
+              placeholder="Atividade, pessoa, roda, #tópico..."
               value={searchText}
               onChange={e => setSearchText(e.target.value)}
             />

@@ -194,7 +194,7 @@ export default function NovaRoda() {
 
   return (
     <div className={s.page}>
-      <BackButton to="/rodas" label="Rodas" />
+      <BackButton label="Rodas" />
 
       <div className={s.scroll}>
         <h1 className={s.title}>Nova roda</h1>
@@ -237,12 +237,12 @@ export default function NovaRoda() {
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Interesses da roda</div>
-          <p className={s.hint}>Escolha tags para facilitar descoberta e organização.</p>
+          <div className={s.label}>Tópicos da roda</div>
+          <p className={s.hint}>Escolha tópicos para facilitar descoberta e organização.</p>
 
           <div className={s.tagsEditor} ref={tagsWrapRef}>
             <div className={s.tagsList}>
-              {selectedTags.length === 0 && <span className={s.tagsEmpty}>Nenhuma tag selecionada.</span>}
+              {selectedTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico selecionado.</span>}
               {selectedTags.map((tag) => (
                 <span key={tag} className={s.tagChip}>
                   {tag}
@@ -250,7 +250,7 @@ export default function NovaRoda() {
                     type="button"
                     className={s.tagRemove}
                     onClick={() => removeTag(tag)}
-                    aria-label={`Remover tag ${tag}`}
+                    aria-label={`Remover tópico ${tag}`}
                   >
                     ×
                   </button>
@@ -260,7 +260,7 @@ export default function NovaRoda() {
 
             <input
               className={s.input}
-              placeholder="Buscar ou criar tag"
+              placeholder="Buscar ou criar tópico"
               value={tagInput}
               onFocus={() => setShowTagSuggestions(true)}
               onChange={(e) => {
@@ -302,7 +302,7 @@ export default function NovaRoda() {
                 className={s.tagCreate}
                 onClick={() => addTag(tagInput)}
               >
-                Criar tag "{tagInput.trim()}"
+                Criar tópico "{tagInput.trim()}"
               </button>
             )}
           </div>

@@ -14,19 +14,18 @@ export function useGente() {
   // Batch: todas edges interested_in com nomes resolvidos
   const tagMap = useMemo(() => {
     const tagEdges = queryAll(
-      `SELECT e.source_id, i.content as tag_content FROM edges e
+      `SELECT e.source_id, i.id as tag_id, i.content as tag_content FROM edges e
        JOIN items i ON i.id = e.target_id
        WHERE e.relation = 'interested_in' AND i.type = 'tag' AND i.deleted_at IS NULL`
     );
     const map = {};
     for (const te of tagEdges) {
       const tc = typeof te.tag_content === 'string' ? JSON.parse(te.tag_content) : te.tag_content;
-      if (!map[te.source_id]) map[te.source_id] = new Set();
-      map[te.source_id].add(tc.name);
-    }
-    // Converter Sets pra arrays
-    for (const key of Object.keys(map)) {
-      map[key] = [...map[key]];
+      if (!map[te.source_id]) map[te.source_id] = [];
+      // Evitar duplicatas
+      if (!map[te.source_id].some(t => t.id === te.tag_id)) {
+        map[te.source_id].push({ id: te.tag_id, name: tc.name });
+      }
     }
     return map;
   }, [syncVersion]);
@@ -51,13 +50,13 @@ export function useGente() {
 
   // Todas tags únicas (de todas as pessoas, incluindo o próprio)
   const allTags = useMemo(() => {
-    const tagSet = new Set();
+    const seen = new Map();
     for (const tags of Object.values(tagMap)) {
       for (const t of tags) {
-        tagSet.add(t);
+        if (!seen.has(t.name)) seen.set(t.name, t);
       }
     }
-    return [...tagSet].sort((a, b) => a.localeCompare(b, 'pt'));
+    return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
   }, [tagMap]);
 
   // Filtrar por texto e tags
@@ -69,13 +68,13 @@ export function useGente() {
       const q = normalize(searchText.trim());
       result = result.filter(p =>
         normalize(p.name).includes(q) ||
-        p.interests.some(t => normalize(t).includes(q))
+        p.interests.some(t => normalize(t.name).includes(q))
       );
     }
 
     if (selectedTags.size > 0) {
       result = result.filter(p =>
-        [...selectedTags].every(tag => p.interests.includes(tag))
+        [...selectedTags].every(tag => p.interests.some(t => t.name === tag))
       );
     }
 

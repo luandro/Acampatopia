@@ -17,7 +17,7 @@ export default function Caderno() {
 
   return (
     <>
-      <BackButton to="/caderno" label="Caderno" />
+      <BackButton label="Caderno" />
       <TopBar title="Caderno" sub="Só você vê" compact />
 
       <Composer

@@ -496,6 +496,137 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
 }
 
 /**
+ * Posts referenciando uma tag. Mesma shape que useActivityPosts.
+ */
+export function useTopicoPosts(tagId) {
+  const { person } = useAuth();
+  const personId = person?.id;
+  const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
+  const [localVersion, setLocalVersion] = useState(0);
+
+  const { posts, authorsById, refsByPostId, refItemsById, replyCountByRootId } = useMemo(() => {
+    if (!tagId) {
+      return { posts: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {} };
+    }
+
+    const rows = queryAll(
+      `SELECT i.* FROM items i
+       JOIN edges e ON e.source_id = i.id AND e.target_id = ? AND e.relation = 'references'
+       WHERE i.type = 'post'
+         AND i.deleted_at IS NULL
+         AND (json_extract(i.content, '$.is_private') = 0 OR i.creator_id = ?)
+         AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')
+       ORDER BY i.created_at DESC
+       LIMIT 30`,
+      [tagId, personId || '']
+    );
+
+    // Build set of unlisted nodes where current user is NOT a member
+    const unlistedHidden = new Set();
+    try {
+      const unlistedNodes = queryAll(
+        `SELECT id, content FROM items WHERE type = 'node' AND deleted_at IS NULL`
+      );
+      for (const n of unlistedNodes) {
+        try {
+          const nc = typeof n.content === 'string' ? JSON.parse(n.content) : n.content;
+          if (nc.discovery !== 'unlisted') continue;
+          if (!personId) { unlistedHidden.add(n.id); continue; }
+          const mem = queryOne(
+            `SELECT id FROM edges WHERE source_id = ? AND target_id = ? AND relation IN ('member_of','admin_of')`,
+            [personId, n.id]
+          );
+          if (!mem) unlistedHidden.add(n.id);
+        } catch { /* skip */ }
+      }
+    } catch { /* skip */ }
+
+    const topicPosts = [];
+    for (const r of rows) {
+      try {
+        const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
+        // Filter node-scoped posts from unlisted nodes where user is not a member
+        if (normalizeScope(c.scope) === 'node') {
+          const postedIn = queryOne(
+            `SELECT target_id FROM edges WHERE source_id = ? AND relation = 'posted_in' LIMIT 1`,
+            [r.id]
+          );
+          if (postedIn && unlistedHidden.has(postedIn.target_id)) continue;
+        }
+        topicPosts.push({
+          id: r.id,
+          creatorId: r.creator_id,
+          text: c.text || '',
+          postType: c.post_type || 'note',
+          isPrivate: !!c.is_private,
+          scope: normalizeScope(c.scope),
+          createdAt: r.created_at,
+          updatedAt: r.updated_at,
+        });
+      } catch {
+        // skip corrupted
+      }
+    }
+
+    return hydratePosts(topicPosts);
+  }, [tagId, personId, syncVersion, localVersion]);
+
+  const createPost = useCallback(({ text, postType = 'note', isPrivate = false, referenceIds = [] }) => {
+    if (!personId || !text.trim()) return null;
+
+    const now = new Date().toISOString();
+    const postId = uuid();
+
+    mutate({
+      opType: 'create',
+      table: 'items',
+      itemId: postId,
+      data: {
+        id: postId,
+        type: 'post',
+        creator_id: personId,
+        content: JSON.stringify({
+          text: text.trim(),
+          post_type: postType,
+          is_private: isPrivate,
+          scope: 'global',
+        }),
+        created_at: now,
+        updated_at: now,
+        deleted_at: null,
+      },
+      authorId: personId,
+    });
+
+    for (const refId of referenceIds) {
+      const refEdgeId = uuid();
+      mutate({
+        opType: 'create',
+        table: 'edges',
+        itemId: refEdgeId,
+        data: {
+          id: refEdgeId,
+          source_id: postId,
+          target_id: refId,
+          relation: Relation.REFERENCES,
+          creator_id: personId,
+          position: 0,
+          created_at: now,
+        },
+        authorId: personId,
+      });
+    }
+
+    setLocalVersion(v => v + 1);
+    bumpSyncVersion();
+    schedulePush();
+    return postId;
+  }, [personId, schedulePush, bumpSyncVersion]);
+
+  return { posts, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost };
+}
+
+/**
  * Format a date string as a human-readable day header.
  * E.g. "Sábado, 22 de fevereiro"
  */

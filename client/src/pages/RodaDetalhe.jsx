@@ -76,6 +76,7 @@ export default function RodaDetalhe() {
     relatedNodes,
     reverseConnectedSuggestions,
     availableNodesToConnect,
+    nodeTags,
     join,
     leave,
     connectNode,
@@ -251,7 +252,7 @@ export default function RodaDetalhe() {
   if (!node) {
     return (
       <div className={s.pageWrap}>
-        <BackButton to="/rodas" label="Rodas" />
+        <BackButton label="Rodas" />
         <div className={s.scroll}>
           <div className={s.emptyState}>Roda não encontrada.</div>
         </div>
@@ -262,7 +263,7 @@ export default function RodaDetalhe() {
   if (!canView) {
     return (
       <div className={s.pageWrap}>
-        <BackButton to="/rodas" label="Rodas" />
+        <BackButton label="Rodas" />
         <div className={s.scroll}>
           <div className={s.emptyState}>Essa roda é privada e não está disponível para você.</div>
         </div>
@@ -423,7 +424,7 @@ export default function RodaDetalhe() {
 
   return (
     <div className={s.pageWrapHidden}>
-      <BackButton to="/rodas" label="Rodas" />
+      <BackButton label="Rodas" />
 
       <div className={s.scroll}>
         <div className={s.header}>
@@ -727,6 +728,24 @@ export default function RodaDetalhe() {
                   </span>
                   <span className={s.infoAdminChevron}>›</span>
                 </button>
+              </div>
+            )}
+
+            {nodeTags.length > 0 && (
+              <div className={s.infoCard}>
+                <div className={s.infoLabel}>Tópicos</div>
+                <div className={s.infoTagChips}>
+                  {nodeTags.map((tag) => (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      className={s.infoTagChip}
+                      onClick={() => navigate(`/topicos/${encodeURIComponent(tag.id)}`)}
+                    >
+                      {tag.name}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 

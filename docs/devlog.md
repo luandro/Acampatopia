@@ -4,6 +4,60 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-03-04 — Tópicos (tela de tag + ajustes)
+
+### Contexto
+Tags existiam na infra (items `type: 'tag'`, edges `interested_in`, `relates_to`, `references`) mas não tinham tela própria, cor era inconsistente (verde no perfil/gente, marrom nos registros), e não havia campo de descrição. Plano em `docs/.old/plano-topicos.md`.
+
+### O que foi implementado
+
+**Server — permissions.js**:
+- `validateTagContent(db, content, itemId, { allowPartial })`: validação de name (obrigatório, imutável) e description (opcional, string)
+- Autorização: qualquer pessoa autenticada pode atualizar tags (descrição colaborativa)
+- Validação no create e update de tags
+
+**Client — hooks**:
+- `useTags.js`: adicionados `updateDescription(tagId, description)` e `toggleInterest(tagId, tagName, add)`. `allTags`/`myTags` agora incluem `description`
+- `useTopico.js` (NOVO): retorna `{ tag, pessoas, rodas, atividades, isInterested }`. Pessoas incluem interests (N+1 aceitável no MVP). Rodas filtram `discovery !== 'unlisted'`. Atividades via `relates_to`
+- `useTopicoPosts` em `useRegistros.js` (NOVO): mesma shape de `useActivityPosts`, com filtro de privacidade (exclui posts node-scoped de rodas unlisted onde user não é membro)
+- `usePessoa.js`: interests mudou de `string[]` para `{ id, name }[]`
+- `useGente.js`: tagMap e allTags agora retornam objetos `{ id, name }` em vez de strings
+
+**Client — páginas**:
+- `Topico.jsx` + `Topico.module.css` (NOVOS): tela de detalhe de tópico com header (hashtag, badge, nome, conexões), descrição editável inline com aviso comunitário, toggle "Tenho interesse", seções Rodas → Atividades → Pessoas → Registros. Registros com Composer pré-tagado + PostCards
+- `Profile.jsx`: adicionado botão de logout (com confirm) abaixo do Salvar. Fix scroll (removido `min-height: 100vh`)
+- `RodaDetalhe.jsx`: adicionada seção de tópicos na aba Info (pills marrons clicáveis)
+
+**Rotas e navegação**:
+- Rota `/topicos/:tagId` em App.jsx
+- Tags clicáveis em: `ReferenceChip.jsx`, `PostCard.jsx`, `Pessoa.jsx`, `PersonCard.jsx`, `Rodas.jsx`
+- `PostCard.jsx`: backLabel "Tópico" para navegação de volta
+
+**Cor marrom unificada** (verde → marrom em 4 CSS):
+- `Pessoa.module.css`, `PersonCard.module.css`, `Rodas.module.css`, `NovaRoda.module.css`
+
+**Labels "tag" → "tópico"**:
+- `NovaRoda.jsx`, `EditarRoda.jsx`, `useReferencePicker.js`, `Composer.jsx`
+
+### Bugs encontrados e corrigidos durante implementação
+- Tags não clicáveis: eram `<span>` estáticos sem onClick. Interesses eram `string[]` sem ID → mudado para `{ id, name }[]`
+- Scroll quebrado na tela de tópico: faltava `overflow-y: auto` e `flex: 1`
+- **Codex P1 — Privacy breach**: posts node-scoped de rodas unlisted apareciam no feed de tópico. Corrigido com filtro `unlistedHidden` em `useTopicoPosts`
+- **Codex P2 — Name erasure**: update de tag sem `name` no payload podia apagar o nome. Corrigido: `allowPartial` agora exige `name` em todo update + validação de imutabilidade contra DB
+
+### Pente fino (code review)
+- Removidas classes CSS não utilizadas `.postRow` e `.postText` de `Topico.module.css`
+- Adicionado backLabel "Tópico" em `PostCard.jsx` para rota `/topicos`
+
+### Decisões
+- Descrição de tag é colaborativa (qualquer pessoa pode editar), com aviso na UI
+- Nome de tag é imutável (server rejeita tentativa de mudança)
+- Atividades aparecem no tópico via `relates_to` (não `interested_in`)
+- Não implementado delete de tag na UI (admin resolve por script)
+- N+1 query para interests das pessoas no tópico: aceitável no MVP (~3-5 pessoas por tópico)
+
+---
+
 ## 2026-03-04 — Reescrita do modelo-dados.md
 
 ### Contexto

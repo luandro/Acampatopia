@@ -14,7 +14,7 @@ export default function Pessoa() {
   if (!pessoa) {
     return (
       <>
-        <BackButton to="/gente" label="Gente" />
+        <BackButton label="Gente" />
         <div className={s.empty}>
           <p>Pessoa não encontrada</p>
         </div>
@@ -34,7 +34,7 @@ export default function Pessoa() {
 
   return (
     <div className={s.page}>
-      <BackButton to="/gente" label="Gente" />
+      <BackButton label="Gente" />
 
       <div className={s.header}>
         <Avatar size={88} ring />
@@ -45,7 +45,9 @@ export default function Pessoa() {
       {pessoa.interests.length > 0 && (
         <div className={s.tags}>
           {pessoa.interests.map(tag => (
-            <span key={tag} className={s.tag}>{tag}</span>
+            <button key={tag.id} className={s.tag} onClick={() => navigate(`/topicos/${encodeURIComponent(tag.id)}`)}>
+              {tag.name}
+            </button>
           ))}
         </div>
       )}

@@ -30,7 +30,7 @@ export function useTags() {
     return rows
       .map(r => {
         const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
-        return { id: r.id, name: c.name };
+        return { id: r.id, name: c.name, description: c.description || '' };
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'pt'));
   }, [syncVersion]);
@@ -54,7 +54,7 @@ export function useTags() {
     return rows
       .map(r => {
         const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
-        return { id: r.id, name: c.name };
+        return { id: r.id, name: c.name, description: c.description || '' };
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'pt'));
   }, [personId, syncVersion]);
@@ -164,5 +164,59 @@ export function useTags() {
     schedulePush();
   }, [personId, bumpSyncVersion, schedulePush]);
 
-  return { allTags, myTags, addTag, removeTag };
+  const updateDescription = useCallback((tagId, description) => {
+    if (!personId || !tagId) return;
+    let row;
+    try {
+      row = queryOne(
+        `SELECT content FROM items WHERE id = ? AND type = 'tag' AND deleted_at IS NULL`,
+        [tagId]
+      );
+    } catch (err) {
+      if (isDbUnavailableError(err)) return;
+      throw err;
+    }
+    if (!row) return;
+
+    let currentContent;
+    try {
+      currentContent = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    } catch {
+      currentContent = {};
+    }
+
+    const trimmed = (description || '').trim();
+    if (trimmed === (currentContent.description || '')) return;
+
+    const merged = { ...currentContent, description: trimmed };
+    const now = new Date().toISOString();
+    try {
+      mutate({
+        opType: 'update',
+        table: 'items',
+        itemId: tagId,
+        data: {
+          content: JSON.stringify(merged),
+          updated_at: now,
+        },
+        authorId: personId,
+      });
+    } catch (err) {
+      if (isDbUnavailableError(err)) return;
+      throw err;
+    }
+
+    bumpSyncVersion();
+    schedulePush();
+  }, [personId, bumpSyncVersion, schedulePush]);
+
+  const toggleInterest = useCallback((tagId, tagName, add) => {
+    if (add) {
+      addTag(tagName);
+    } else {
+      removeTag(tagId);
+    }
+  }, [addTag, removeTag]);
+
+  return { allTags, myTags, addTag, removeTag, toggleInterest, updateDescription };
 }

@@ -70,7 +70,7 @@ export default function Chat() {
     return (
       <div className={s.page}>
         <div className={s.header}>
-          <button type="button" className={s.backBtn} onClick={() => navigate('/gente')} aria-label="Voltar">
+          <button type="button" className={s.backBtn} onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/gente')} aria-label="Voltar">
             <Icon name="back" size={20} color="var(--ink-muted)" />
           </button>
           <span className={s.headerName}>Pessoa não encontrada</span>
@@ -82,7 +82,7 @@ export default function Chat() {
   return (
     <div className={s.page}>
       <div className={s.header}>
-        <button type="button" className={s.backBtn} onClick={() => navigate('/gente')} aria-label="Voltar">
+        <button type="button" className={s.backBtn} onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/gente')} aria-label="Voltar">
           <Icon name="back" size={20} color="var(--ink-muted)" />
         </button>
         <Avatar size={34} />

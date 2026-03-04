@@ -1,8 +1,7 @@
 .page {
   flex: 1;
   overflow-y: auto;
-  padding: 0 24px 32px;
-  min-height: 100vh;
+  padding: 0 24px 40px;
   background: var(--bg);
 }
 
@@ -196,4 +195,18 @@
 .suggestionCreate {
   color: var(--leaf);
   font-weight: 500;
+}
+
+.logoutBtn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--red);
+  cursor: pointer;
+  text-align: center;
 }

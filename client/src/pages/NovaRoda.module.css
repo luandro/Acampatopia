@@ -126,8 +126,8 @@
   align-items: center;
   gap: 6px;
   border-radius: 999px;
-  background: var(--leaf-bg);
-  color: var(--leaf);
+  background: var(--sand);
+  color: var(--soil-mid);
   padding: 4px 9px;
   font-family: var(--font-body);
   font-size: 12px;
@@ -172,10 +172,10 @@
 
 .tagCreate {
   align-self: flex-start;
-  border: 1px solid rgba(94, 122, 94, 0.28);
+  border: 1px solid rgba(92, 74, 55, 0.28);
   border-radius: 10px;
-  background: var(--leaf-bg);
-  color: var(--leaf);
+  background: var(--sand);
+  color: var(--soil-mid);
   height: 34px;
   padding: 0 11px;
   font-family: var(--font-body);

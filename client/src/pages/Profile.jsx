@@ -11,7 +11,7 @@ import s from './Profile.module.css';
 
 export default function Profile({ onDone, edit }) {
   const navigate = useNavigate();
-  const { person, updateProfile } = useAuth();
+  const { person, updateProfile, logout } = useAuth();
   const { allTags, myTags, addTag, removeTag } = useTags();
   const [name, setName] = useState(person?.name || '');
   const [bio, setBio] = useState(person?.bio || '');
@@ -102,7 +102,7 @@ export default function Profile({ onDone, edit }) {
 
   return (
     <div className={s.page}>
-      {edit && <BackButton to="/gente" label="Gente" />}
+      {edit && <BackButton label="Gente" />}
       <div className={s.header}>
         <h1 className={s.title}>{edit ? 'Editar perfil' : 'Seu perfil'}</h1>
         {!edit && <p className={s.subtitle}>Preencha o que quiser.</p>}
@@ -195,6 +195,18 @@ export default function Profile({ onDone, edit }) {
       <Button full onClick={handleSave} disabled={!name.trim() || saving}>
         {saving ? 'Salvando...' : edit ? 'Salvar' : 'Continuar'}
       </Button>
+
+      {edit && (
+        <button
+          type="button"
+          className={s.logoutBtn}
+          onClick={() => {
+            if (window.confirm('Tem certeza que deseja sair?')) logout();
+          }}
+        >
+          Sair da conta
+        </button>
+      )}
     </div>
   );
 }

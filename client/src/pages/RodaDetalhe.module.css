@@ -621,6 +621,24 @@
   background: var(--leaf-bg);
 }
 
+.infoTagChips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.infoTagChip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--soil-mid);
+  background: var(--sand);
+  padding: 4px 10px;
+  border-radius: 9px;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .infoNodeChips {
   display: flex;
   gap: 8px;

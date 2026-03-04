@@ -293,8 +293,8 @@ export default function EditarRoda() {
   const handleAddTag = (name) => {
     const result = addNodeTag(name);
     if (!result?.ok) {
-      if (result?.reason === 'forbidden') setError('Só admins podem editar tags desta roda.');
-      else setError('Não foi possível adicionar essa tag agora.');
+      if (result?.reason === 'forbidden') setError('Só admins podem editar tópicos desta roda.');
+      else setError('Não foi possível adicionar esse tópico agora.');
       return;
     }
     setTagInput('');
@@ -305,8 +305,8 @@ export default function EditarRoda() {
   const handleRemoveTag = (tagId) => {
     const result = removeNodeTag(tagId);
     if (!result?.ok) {
-      if (result?.reason === 'forbidden') setError('Só admins podem editar tags desta roda.');
-      else setError('Não foi possível remover essa tag agora.');
+      if (result?.reason === 'forbidden') setError('Só admins podem editar tópicos desta roda.');
+      else setError('Não foi possível remover esse tópico agora.');
       return;
     }
     setError('');
@@ -315,7 +315,7 @@ export default function EditarRoda() {
   if (!node) {
     return (
       <div className={s.page}>
-        <BackButton to="/rodas" label="Rodas" />
+        <BackButton label="Rodas" />
         <div className={s.scroll}>
           <div className={s.error}>Roda não encontrada.</div>
         </div>
@@ -326,7 +326,7 @@ export default function EditarRoda() {
   if (!canView) {
     return (
       <div className={s.page}>
-        <BackButton to="/rodas" label="Rodas" />
+        <BackButton label="Rodas" />
         <div className={s.scroll}>
           <div className={s.error}>Essa roda é privada e não está disponível para você.</div>
         </div>
@@ -337,7 +337,7 @@ export default function EditarRoda() {
   if (!isAdmin) {
     return (
       <div className={s.page}>
-        <BackButton to={`/rodas/${nodeId}`} label={node.title || 'Roda'} />
+        <BackButton label={node.title || 'Roda'} />
         <div className={s.scroll}>
           <h1 className={s.title}>Editar roda</h1>
           <div className={s.error}>Só admins podem editar a configuração desta roda.</div>
@@ -348,7 +348,7 @@ export default function EditarRoda() {
 
   return (
     <div className={s.page}>
-      <BackButton to={`/rodas/${nodeId}`} label={node.title || 'Roda'} />
+      <BackButton label={node.title || 'Roda'} />
 
       <div className={s.scroll}>
         <h1 className={s.title}>Editar roda</h1>
@@ -392,12 +392,12 @@ export default function EditarRoda() {
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Tags da roda</div>
-          <p className={s.hint}>Essas tags ajudam na descoberta e na organização por tema.</p>
+          <div className={s.label}>Tópicos da roda</div>
+          <p className={s.hint}>Esses tópicos ajudam na descoberta e na organização por tema.</p>
 
           <div className={s.tagsEditor} ref={tagsWrapRef}>
             <div className={s.tagsList}>
-              {nodeTags.length === 0 && <span className={s.tagsEmpty}>Nenhuma tag ainda.</span>}
+              {nodeTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico ainda.</span>}
               {nodeTags.map((tag) => (
                 <span key={tag.id} className={s.tagChip}>
                   {tag.name}
@@ -405,7 +405,7 @@ export default function EditarRoda() {
                     type="button"
                     className={s.tagRemove}
                     onClick={() => handleRemoveTag(tag.id)}
-                    aria-label={`Remover tag ${tag.name}`}
+                    aria-label={`Remover tópico ${tag.name}`}
                   >
                     ×
                   </button>
@@ -415,7 +415,7 @@ export default function EditarRoda() {
 
             <input
               className={s.input}
-              placeholder="Buscar ou criar tag"
+              placeholder="Buscar ou criar tópico"
               value={tagInput}
               onFocus={() => setShowTagSuggestions(true)}
               onChange={(e) => {
@@ -457,7 +457,7 @@ export default function EditarRoda() {
                 className={s.tagCreate}
                 onClick={() => handleAddTag(tagInput)}
               >
-                Criar tag "{tagInput.trim()}"
+                Criar tópico "{tagInput.trim()}"
               </button>
             )}
           </div>

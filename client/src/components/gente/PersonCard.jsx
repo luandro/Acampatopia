@@ -14,7 +14,13 @@ export default function PersonCard({ person }) {
         {person.interests.length > 0 && (
           <div className={s.tags}>
             {person.interests.map(tag => (
-              <span key={tag} className={s.tag}>{tag}</span>
+              <span
+                key={tag.id}
+                className={s.tag}
+                onClick={(e) => { e.stopPropagation(); navigate(`/topicos/${encodeURIComponent(tag.id)}`); }}
+              >
+                {tag.name}
+              </span>
             ))}
           </div>
         )}

@@ -18,6 +18,7 @@ import Gente from './pages/Gente.jsx';
 import Pessoa from './pages/Pessoa.jsx';
 import Chat from './pages/Chat.jsx';
 import Mapa from './pages/Mapa.jsx';
+import Topico from './pages/Topico.jsx';
 import BootstrapLoader from './components/ui/BootstrapLoader.jsx';
 
 function AppRoutes() {
@@ -58,6 +59,7 @@ function AuthenticatedApp() {
           <Route path="/gente/:personId" element={<Pessoa />} />
           <Route path="/perfil" element={<Profile edit />} />
           <Route path="/chat/:personId" element={<Chat />} />
+          <Route path="/topicos/:tagId" element={<Topico />} />
           <Route path="/mapa" element={<Mapa />} />
           <Route path="/" element={<Navigate to="/agenda" replace />} />
           <Route path="*" element={<Navigate to="/agenda" replace />} />

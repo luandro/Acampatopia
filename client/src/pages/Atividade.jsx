@@ -22,7 +22,7 @@ export default function Atividade() {
   if (!activity) {
     return (
       <div className={s.page}>
-        <BackButton to="/agenda" label="Agenda" />
+        <BackButton label="Agenda" />
         <div className={s.empty}>Atividade não encontrada.</div>
       </div>
     );
@@ -40,7 +40,7 @@ export default function Atividade() {
 
   return (
     <div className={s.page}>
-      <BackButton to="/agenda" label="Agenda" />
+      <BackButton label="Agenda" />
       <div className={s.content}>
         <h1 className={s.title}>{title}</h1>
 

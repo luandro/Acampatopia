@@ -38,8 +38,8 @@ export default function Gente() {
   // Filtrar tags sugeridas pelo texto digitado (accent-insensitive)
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const filteredTags = allTags.filter(tag =>
-    !selectedTags.has(tag) &&
-    (searchText.length === 0 || normalize(tag).includes(normalize(searchText)))
+    !selectedTags.has(tag.name) &&
+    (searchText.length === 0 || normalize(tag.name).includes(normalize(searchText)))
   );
 
   return (
@@ -96,15 +96,15 @@ export default function Gente() {
                 <div className={s.suggestionsLabel}>Filtrar por interesse</div>
                 {filteredTags.slice(0, 6).map(tag => (
                   <button
-                    key={tag}
+                    key={tag.id}
                     className={s.suggestion}
                     onClick={() => {
-                      toggleTag(tag);
+                      toggleTag(tag.name);
                       setSearchText('');
                       setShowSuggestions(false);
                     }}
                   >
-                    {tag}
+                    {tag.name}
                   </button>
                 ))}
               </div>

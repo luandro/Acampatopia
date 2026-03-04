@@ -728,3 +728,12 @@ O app roda num servidor local (Raspberry Pi ou similar) na rede Wi-Fi do acampam
 - Roteador Wi-Fi com alcance pro espaço do acampamento
 - Pen drive USB pra backups
 - Cabo ethernet (Pi → roteador)
+
+## Documentação auxiliar
+
+| Arquivo | Conteúdo |
+|---|---|
+| `docs/etapas.md` | Plano de implementação em etapas |
+| `docs/modelo-dados.md` | Modelo de dados completo |
+| `docs/devlog.md` | Histórico de desenvolvimento |
+| `docs/known-issues.md` | **Issues conhecidas** — bugs e limitações documentadas que não estão no escopo da etapa atual mas precisam ser resolvidas eventualmente. Sempre consultar antes de implementar features que tocam em sync, permissões ou LWW. |

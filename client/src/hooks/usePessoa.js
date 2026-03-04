@@ -19,7 +19,7 @@ export function usePessoa(personId) {
 
     // Interesses via edges interested_in
     const tagRows = queryAll(
-      `SELECT i.content FROM items i
+      `SELECT i.id, i.content FROM items i
        JOIN edges e ON e.target_id = i.id
        WHERE e.source_id = ? AND e.relation = 'interested_in'
          AND i.type = 'tag' AND i.deleted_at IS NULL`,
@@ -28,7 +28,7 @@ export function usePessoa(personId) {
     const interests = tagRows.map(t => {
       try {
         const tc = typeof t.content === 'string' ? JSON.parse(t.content) : t.content;
-        return tc?.name;
+        return { id: t.id, name: tc?.name };
       } catch {
         return null;
       }

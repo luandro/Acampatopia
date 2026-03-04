@@ -7,7 +7,7 @@ const TYPE_LABELS = {
   activity: 'Atividades',
   person: 'Pessoas',
   node: 'Rodas',
-  tag: '#Tags',
+  tag: '#Tópicos',
   space: 'Espaços',
 };
 

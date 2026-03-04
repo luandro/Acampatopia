@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Avatar from '../ui/Avatar.jsx';
 import Icon from '../ui/Icon.jsx';
 import ReferenceChip from './ReferenceChip.jsx';
@@ -16,7 +16,7 @@ const TYPE_CONFIG = {
   announce: { icon: 'megaphone', color: 'var(--red)', bg: 'var(--red-bg)', border: 'borderAnnounce' },
 };
 
-const REF_ROUTES = { activity: (id) => `/atividade/${id}`, person: (id) => `/gente/${id}`, node: (id) => `/rodas/${id}` };
+const REF_ROUTES = { activity: (id) => `/atividade/${id}`, person: (id) => `/gente/${id}`, node: (id) => `/rodas/${id}`, tag: (id) => `/topicos/${encodeURIComponent(id)}` };
 const REF_ICONS = { activity: 'calendar', person: 'people', node: 'hash', tag: 'hashtag', space: 'pin' };
 
 export default function PostCard({
@@ -33,7 +33,6 @@ export default function PostCard({
   onSave,
 }) {
   const navigate = useNavigate();
-  const location = useLocation();
   const tc = TYPE_CONFIG[post.postType] || TYPE_CONFIG.note;
   const isAnnounce = post.postType === 'announce';
   const clickable = !isReply && !hideComments;
@@ -75,17 +74,7 @@ export default function PostCard({
 
   const handleClick = () => {
     if (!clickable || editing) return;
-    let backLabel = 'Voltar';
-    if (location.pathname.startsWith('/rodas')) backLabel = 'Roda';
-    else if (location.pathname.startsWith('/atividade')) backLabel = 'Atividade';
-    else if (location.pathname.startsWith('/caderno')) backLabel = 'Caderno';
-    else if (location.pathname.startsWith('/gente')) backLabel = 'Gente';
-    navigate(`/thread/${post.id}`, {
-      state: {
-        backTo: `${location.pathname}${location.search || ''}${location.hash || ''}`,
-        backLabel,
-      },
-    });
+    navigate(`/thread/${post.id}`);
   };
 
   // ── Reply mode ──

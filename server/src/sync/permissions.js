@@ -91,6 +91,39 @@ function validatePostContent(content, { allowPartial = false } = {}) {
   return { ok: true };
 }
 
+function validateTagContent(db, content, itemId, { allowPartial = false } = {}) {
+  if (!content || typeof content !== 'object') {
+    return { ok: false, reason: 'tag: content must be an object' };
+  }
+  if (!allowPartial) {
+    if (!content.name || typeof content.name !== 'string' || !content.name.trim()) {
+      return { ok: false, reason: 'tag: name is required' };
+    }
+  }
+  if (allowPartial) {
+    // Tag updates must always include name to prevent accidental erasure
+    if (!Object.hasOwn(content, 'name') || typeof content.name !== 'string' || !content.name.trim()) {
+      return { ok: false, reason: 'tag: name is required in update' };
+    }
+    // Block name mutation on update
+    if (itemId) {
+      const existing = db.prepare('SELECT content FROM items WHERE id = ?').get(itemId);
+      if (existing) {
+        const cur = parseJson(existing.content, {});
+        if (cur.name && content.name !== cur.name) {
+          return { ok: false, reason: 'tag: name cannot be changed via update' };
+        }
+      }
+    }
+  }
+  if (Object.hasOwn(content, 'description') && content.description !== undefined) {
+    if (typeof content.description !== 'string') {
+      return { ok: false, reason: 'tag: description must be a string' };
+    }
+  }
+  return { ok: true };
+}
+
 function validateNodeContent(content) {
   if (!content || typeof content !== 'object') {
     return { ok: false, reason: 'node: content must be an object' };
@@ -181,6 +214,12 @@ export function validatePermission(op, tokenPersonId, db) {
       const v = validateNodeContent(content);
       if (!v.ok) return v;
     }
+
+    if (data.type === 'tag') {
+      const content = parseJson(typeof data.content === 'string' ? data.content : JSON.stringify(data.content), null);
+      const v = validateTagContent(db, content, null);
+      if (!v.ok) return v;
+    }
   }
 
   if (op.table_name === 'items' && (op.type === 'update' || op.type === 'delete')) {
@@ -193,9 +232,17 @@ export function validatePermission(op, tokenPersonId, db) {
         if (nodeCtx.creatorId !== tokenPersonId && !nodeCtx.isAdmin) {
           return { ok: false, reason: 'update node: only node creator/admin can edit this node' };
         }
+      } else if (op.type === 'update' && item.type === 'tag') {
+        // Tags have collaborative description — anyone can update
       } else if (item.creator_id !== tokenPersonId) {
         return { ok: false, reason: 'only the creator can update/delete this item' };
       }
+    }
+
+    if (op.type === 'update' && item?.type === 'tag' && data.content) {
+      const content = parseJson(data.content, null);
+      const v = validateTagContent(db, content, op.item_id, { allowPartial: true });
+      if (!v.ok) return v;
     }
 
     if (op.type === 'update' && item?.type === 'post' && data.content) {

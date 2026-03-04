@@ -14,6 +14,7 @@ const TYPE_ROUTE = {
   activity: (id) => `/atividade/${id}`,
   person: (id) => `/gente/${id}`,
   node: (id) => `/rodas/${id}`,
+  tag: (id) => `/topicos/${encodeURIComponent(id)}`,
 };
 
 function getLabel(item) {
