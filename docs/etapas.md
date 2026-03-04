@@ -131,6 +131,19 @@ Cada etapa é uma unidade executável: começa, termina, e o app funciona (ou pe
 
 ---
 
+## Plano complementar — Empacotamento mobile (APK + iOS via PWA)
+> **Resultado**: Android distribuível via APK assinado (Capacitor), iOS via PWA instalável no Safari, sem mudar o fluxo web normal.
+>
+> **Plano detalhado**: [plano-mobile-capacitor.md](./plano-mobile-capacitor.md)
+
+- [ ] Endpoint híbrido no client: público HTTPS por padrão + override manual para LAN
+- [ ] UI discreta de fallback (`Trocar servidor`) apenas em falha de bootstrap inicial
+- [ ] Integração Capacitor Android + scripts `mobile:*` na raiz
+- [ ] Config Android de networking para cenário híbrido
+- [ ] Build APK release assinado + checksum + checklist de distribuição por link/QR
+
+---
+
 ## Etapa 6 — Gente e Chat
 > **Resultado**: lista de pessoas com busca por nome/interesse, perfil individual, chat 1:1.
 >
@@ -285,4 +298,3 @@ Etapa 14  (v2) Notas wiki + features avançadas
 
 Etapas 0–8 = **app funcional pro evento** (semana 1)
 Etapas 9–13 = **rodas avançadas, polish** (semana 2)
-

@@ -5,113 +5,197 @@ import { queryAll, queryOne } from '../db/helpers.js';
 import { mutate } from '../db/mutate.js';
 import { uuid } from '../db/device.js';
 import { Relation } from 'shared/relations.js';
-import { Days, DayLabels } from 'shared/types.js';
+import { isEffectiveMember } from 'shared/isEffectiveMember.js';
+import { normalizeScope } from 'shared/types.js';
+
+const ScopeFilter = {
+  GLOBAL: 'global',
+  ACTIVITY: 'activity',
+  NODE: 'node',
+  ALL: 'all',
+};
+
+function hydratePosts(postRows) {
+  if (postRows.length === 0) {
+    return { posts: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {}, groupedByDay: [] };
+  }
+
+  const postIds = postRows.map(p => p.id);
+  const placeholders = postIds.map(() => '?').join(',');
+
+  const refRows = queryAll(
+    `SELECT e.source_id, e.target_id, i.type AS target_type, i.content AS target_content
+     FROM edges e
+     JOIN items i ON i.id = e.target_id
+     WHERE e.relation = 'references' AND e.source_id IN (${placeholders})`,
+    postIds
+  );
+  const refsByPostId = {};
+  const refItemsById = {};
+  for (const r of refRows) {
+    if (!refsByPostId[r.source_id]) refsByPostId[r.source_id] = [];
+    refsByPostId[r.source_id].push({ targetId: r.target_id, targetType: r.target_type });
+    if (!refItemsById[r.target_id]) {
+      try {
+        const c = typeof r.target_content === 'string' ? JSON.parse(r.target_content) : r.target_content;
+        refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: c || {} };
+      } catch {
+        refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: {} };
+      }
+    }
+  }
+
+  const replyCounts = queryAll(
+    `SELECT target_id, COUNT(*) AS count
+     FROM edges WHERE relation = 'reply_to' AND target_id IN (${placeholders})
+     GROUP BY target_id`,
+    postIds
+  );
+  const replyCountByRootId = {};
+  for (const rc of replyCounts) {
+    replyCountByRootId[rc.target_id] = rc.count;
+  }
+
+  const creatorIds = [...new Set(postRows.map(p => p.creatorId))];
+  const authorPlaceholders = creatorIds.map(() => '?').join(',');
+  const authorRows = creatorIds.length > 0
+    ? queryAll(`SELECT id, content FROM items WHERE type = 'person' AND id IN (${authorPlaceholders})`, creatorIds)
+    : [];
+  const authorsById = {};
+  for (const a of authorRows) {
+    try {
+      const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
+      authorsById[a.id] = { id: a.id, name: c?.name || 'Sem nome' };
+    } catch {
+      authorsById[a.id] = { id: a.id, name: 'Sem nome' };
+    }
+  }
+
+  const dayGroups = {};
+  for (const p of postRows) {
+    const d = new Date(p.createdAt);
+    const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (!dayGroups[dateKey]) dayGroups[dateKey] = { dateKey, posts: [] };
+    dayGroups[dateKey].posts.push(p);
+  }
+  const groupedByDay = Object.values(dayGroups).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+
+  return { posts: postRows, authorsById, refsByPostId, refItemsById, replyCountByRootId, groupedByDay };
+}
 
 /**
  * Hook para o feed de Registros (mural coletivo).
- * Retorna posts raiz públicos agrupados por dia, com refs e reply counts.
+ * Suporta filtros por escopo: global, atividade, roda e todos.
  */
 export function useRegistros() {
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [localVersion, setLocalVersion] = useState(0);
+  const [scopeFilter, setScopeFilter] = useState(ScopeFilter.GLOBAL);
 
-  const { posts, groupedByDay, authorsById, refsByPostId, refItemsById, replyCountByRootId } = useMemo(() => {
-    // 1. Posts raiz públicos (sem reply_to, sem posted_in)
+  const {
+    posts,
+    groupedByDay,
+    authorsById,
+    refsByPostId,
+    refItemsById,
+    replyCountByRootId,
+    filters,
+  } = useMemo(() => {
+    const membershipRows = personId
+      ? queryAll(
+        `SELECT relation, target_id
+         FROM edges
+         WHERE source_id = ?
+           AND relation IN ('member_of', 'admin_of')`,
+        [personId]
+      )
+      : [];
+    const adminSet = new Set(membershipRows.filter(r => r.relation === 'admin_of').map(r => r.target_id));
+    const memberSet = new Set(membershipRows.filter(r => r.relation === 'member_of').map(r => r.target_id));
+
     const rows = queryAll(
-      `SELECT i.* FROM items i
+      `SELECT i.*,
+              pi.target_id AS node_id,
+              n.content AS node_content
+       FROM items i
+       LEFT JOIN edges pi ON pi.source_id = i.id AND pi.relation = 'posted_in'
+       LEFT JOIN items n ON n.id = pi.target_id AND n.type = 'node'
        WHERE i.type = 'post'
          AND i.deleted_at IS NULL
          AND json_extract(i.content, '$.is_private') = 0
          AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')
-         AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'posted_in')
        ORDER BY i.created_at DESC`
     );
 
-    const posts = [];
+    const visible = [];
+    const counts = {
+      [ScopeFilter.GLOBAL]: 0,
+      [ScopeFilter.ACTIVITY]: 0,
+      [ScopeFilter.NODE]: 0,
+      [ScopeFilter.ALL]: 0,
+    };
+
     for (const r of rows) {
       try {
         const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
-        posts.push({
+        const scope = normalizeScope(c.scope);
+        const nodeId = r.node_id || null;
+
+        let canSee = true;
+        if (scope === 'node') {
+          if (!nodeId || !personId || !r.node_content) {
+            canSee = false;
+          } else {
+            const nodeContent = typeof r.node_content === 'string' ? JSON.parse(r.node_content) : r.node_content;
+            canSee = isEffectiveMember(personId, {
+              membershipDefault: nodeContent.membership_default || 'manual',
+              adminIds: adminSet.has(nodeId) ? [personId] : [],
+              memberIds: memberSet.has(nodeId) ? [personId] : [],
+            });
+          }
+        }
+        if (!canSee) continue;
+
+        const post = {
           id: r.id,
           creatorId: r.creator_id,
           text: c.text || '',
           postType: c.post_type || 'note',
           isPrivate: false,
+          scope,
+          nodeId,
           createdAt: r.created_at,
           updatedAt: r.updated_at,
-        });
+        };
+        visible.push(post);
+        counts[ScopeFilter.ALL] += 1;
+        if (scope === ScopeFilter.ACTIVITY) counts[ScopeFilter.ACTIVITY] += 1;
+        else if (scope === ScopeFilter.NODE) counts[ScopeFilter.NODE] += 1;
+        else counts[ScopeFilter.GLOBAL] += 1;
       } catch (err) {
         console.warn('[useRegistros] content corrompido, pulando post', r.id, err);
       }
     }
 
-    if (posts.length === 0) {
-      return { posts: [], groupedByDay: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {} };
-    }
+    const selected = visible.filter((p) => {
+      if (scopeFilter === ScopeFilter.ALL) return true;
+      if (scopeFilter === ScopeFilter.NODE) return p.scope === ScopeFilter.NODE;
+      if (scopeFilter === ScopeFilter.ACTIVITY) return p.scope === ScopeFilter.ACTIVITY;
+      return p.scope === ScopeFilter.GLOBAL;
+    });
 
-    const postIds = posts.map(p => p.id);
-    const placeholders = postIds.map(() => '?').join(',');
+    const hydrated = hydratePosts(selected);
+    const filterDefs = [
+      { key: ScopeFilter.GLOBAL, label: 'Global', count: counts[ScopeFilter.GLOBAL] },
+      { key: ScopeFilter.NODE, label: 'Rodas', count: counts[ScopeFilter.NODE] },
+      { key: ScopeFilter.ACTIVITY, label: 'Atividades', count: counts[ScopeFilter.ACTIVITY] },
+      { key: ScopeFilter.ALL, label: 'Tudo', count: counts[ScopeFilter.ALL] },
+    ];
 
-    // 2. References batch
-    const refRows = queryAll(
-      `SELECT e.source_id, e.target_id, i.type AS target_type, i.content AS target_content
-       FROM edges e
-       JOIN items i ON i.id = e.target_id
-       WHERE e.relation = 'references' AND e.source_id IN (${placeholders})`,
-      postIds
-    );
-
-    const refsByPostId = {};
-    const refItemsById = {};
-    for (const r of refRows) {
-      if (!refsByPostId[r.source_id]) refsByPostId[r.source_id] = [];
-      refsByPostId[r.source_id].push({ targetId: r.target_id, targetType: r.target_type });
-      if (!refItemsById[r.target_id]) {
-        const c = typeof r.target_content === 'string' ? JSON.parse(r.target_content) : r.target_content;
-        refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: c };
-      }
-    }
-
-    // 3. Reply counts batch
-    const replyCounts = queryAll(
-      `SELECT target_id, COUNT(*) AS count
-       FROM edges WHERE relation = 'reply_to' AND target_id IN (${placeholders})
-       GROUP BY target_id`,
-      postIds
-    );
-    const replyCountByRootId = {};
-    for (const rc of replyCounts) {
-      replyCountByRootId[rc.target_id] = rc.count;
-    }
-
-    // 4. Authors batch
-    const creatorIds = [...new Set(posts.map(p => p.creatorId))];
-    const authorPlaceholders = creatorIds.map(() => '?').join(',');
-    const authorRows = queryAll(
-      `SELECT id, content FROM items WHERE type = 'person' AND id IN (${authorPlaceholders})`,
-      creatorIds
-    );
-    const authorsById = {};
-    for (const a of authorRows) {
-      const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
-      authorsById[a.id] = { id: a.id, name: c.name || 'Sem nome' };
-    }
-
-    // 5. Group by day
-    const dayGroups = {};
-    for (const p of posts) {
-      const d = new Date(p.createdAt);
-      const dateKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      if (!dayGroups[dateKey]) dayGroups[dateKey] = { dateKey, posts: [] };
-      dayGroups[dateKey].posts.push(p);
-    }
-
-    const groupedByDay = Object.values(dayGroups).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
-
-    return { posts, groupedByDay, authorsById, refsByPostId, refItemsById, replyCountByRootId };
-  }, [syncVersion, localVersion]);
+    return { ...hydrated, filters: filterDefs };
+  }, [personId, scopeFilter, syncVersion, localVersion]);
 
   const createPost = useCallback(({ text, postType = 'note', isPrivate = false, referenceIds = [] }) => {
     if (!personId || !text.trim()) return null;
@@ -119,7 +203,6 @@ export function useRegistros() {
     const now = new Date().toISOString();
     const postId = uuid();
 
-    // Create post item
     mutate({
       opType: 'create',
       table: 'items',
@@ -128,7 +211,12 @@ export function useRegistros() {
         id: postId,
         type: 'post',
         creator_id: personId,
-        content: JSON.stringify({ text: text.trim(), post_type: postType, is_private: isPrivate }),
+        content: JSON.stringify({
+          text: text.trim(),
+          post_type: postType,
+          is_private: isPrivate,
+          scope: 'global',
+        }),
         created_at: now,
         updated_at: now,
         deleted_at: null,
@@ -136,7 +224,6 @@ export function useRegistros() {
       authorId: personId,
     });
 
-    // Create reference edges
     for (const refId of referenceIds) {
       const refEdgeId = uuid();
       mutate({
@@ -165,7 +252,6 @@ export function useRegistros() {
   const updatePost = useCallback((postId, newText, { postType, referenceIds } = {}) => {
     if (!personId || !newText.trim()) return;
 
-    // Read current content to preserve other fields
     const row = queryOne(`SELECT content FROM items WHERE id = ?`, [postId]);
     if (!row) return;
     const content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
@@ -185,9 +271,7 @@ export function useRegistros() {
       authorId: personId,
     });
 
-    // Update references if provided
     if (referenceIds) {
-      // Remove old references
       const oldRefs = queryAll(
         `SELECT id, target_id FROM edges WHERE source_id = ? AND relation = ?`,
         [postId, Relation.REFERENCES]
@@ -201,7 +285,6 @@ export function useRegistros() {
           authorId: personId,
         });
       }
-      // Create new references
       for (const refId of referenceIds) {
         const refEdgeId = uuid();
         mutate({
@@ -227,7 +310,19 @@ export function useRegistros() {
     schedulePush();
   }, [personId, schedulePush, bumpSyncVersion]);
 
-  return { posts, groupedByDay, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost, updatePost };
+  return {
+    posts,
+    groupedByDay,
+    authorsById,
+    refsByPostId,
+    refItemsById,
+    replyCountByRootId,
+    createPost,
+    updatePost,
+    scopeFilter,
+    setScopeFilter,
+    filters,
+  };
 }
 
 /**
@@ -245,14 +340,10 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
       return { posts: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {} };
     }
 
-    // Posts raiz que referenciam esta atividade
-    // onlyMine: só os do user (incluindo privados)
-    // geral: públicos de todos + meus privados
     const privacyFilter = onlyMine && personId
-      ? `AND i.creator_id = '${personId}'`
-      : personId
-        ? `AND (json_extract(i.content, '$.is_private') = 0 OR i.creator_id = '${personId}')`
-        : `AND json_extract(i.content, '$.is_private') = 0`;
+      ? `AND i.creator_id = ?`
+      : `AND json_extract(i.content, '$.is_private') = 0`;
+    const params = onlyMine && personId ? [activityId, personId] : [activityId];
 
     const rows = queryAll(
       `SELECT i.* FROM items i
@@ -262,7 +353,7 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
          ${privacyFilter}
          AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')
        ORDER BY i.created_at DESC`,
-      [activityId]
+      params
     );
 
     const activityPosts = [];
@@ -275,6 +366,7 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
           text: c.text || '',
           postType: c.post_type || 'note',
           isPrivate: !!c.is_private,
+          scope: normalizeScope(c.scope),
           createdAt: r.created_at,
           updatedAt: r.updated_at,
         });
@@ -283,58 +375,8 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
       }
     }
 
-    if (activityPosts.length === 0) {
-      return { posts: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {} };
-    }
-
-    const postIds = activityPosts.map(p => p.id);
-    const placeholders = postIds.map(() => '?').join(',');
-
-    // References batch
-    const refRows = queryAll(
-      `SELECT e.source_id, e.target_id, i.type AS target_type, i.content AS target_content
-       FROM edges e
-       JOIN items i ON i.id = e.target_id
-       WHERE e.relation = 'references' AND e.source_id IN (${placeholders})`,
-      postIds
-    );
-    const refsByPostId = {};
-    const refItemsById = {};
-    for (const r of refRows) {
-      if (!refsByPostId[r.source_id]) refsByPostId[r.source_id] = [];
-      refsByPostId[r.source_id].push({ targetId: r.target_id, targetType: r.target_type });
-      if (!refItemsById[r.target_id]) {
-        const c = typeof r.target_content === 'string' ? JSON.parse(r.target_content) : r.target_content;
-        refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: c };
-      }
-    }
-
-    // Reply counts batch
-    const replyCounts = queryAll(
-      `SELECT target_id, COUNT(*) AS count
-       FROM edges WHERE relation = 'reply_to' AND target_id IN (${placeholders})
-       GROUP BY target_id`,
-      postIds
-    );
-    const replyCountByRootId = {};
-    for (const rc of replyCounts) {
-      replyCountByRootId[rc.target_id] = rc.count;
-    }
-
-    // Authors batch
-    const creatorIds = [...new Set(activityPosts.map(p => p.creatorId))];
-    const authorPlaceholders = creatorIds.map(() => '?').join(',');
-    const authorRows = queryAll(
-      `SELECT id, content FROM items WHERE type = 'person' AND id IN (${authorPlaceholders})`,
-      creatorIds
-    );
-    const authorsById = {};
-    for (const a of authorRows) {
-      const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
-      authorsById[a.id] = { id: a.id, name: c.name || 'Sem nome' };
-    }
-
-    return { posts: activityPosts, authorsById, refsByPostId, refItemsById, replyCountByRootId };
+    const hydrated = hydratePosts(activityPosts);
+    return hydrated;
   }, [activityId, onlyMine, personId, syncVersion, localVersion]);
 
   const createPost = useCallback(({ text, postType = 'note', isPrivate = false, referenceIds = [] }) => {
@@ -351,7 +393,12 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
         id: postId,
         type: 'post',
         creator_id: personId,
-        content: JSON.stringify({ text: text.trim(), post_type: postType, is_private: isPrivate }),
+        content: JSON.stringify({
+          text: text.trim(),
+          post_type: postType,
+          is_private: isPrivate,
+          scope: 'activity',
+        }),
         created_at: now,
         updated_at: now,
         deleted_at: null,
@@ -453,7 +500,7 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
  * E.g. "Sábado, 22 de fevereiro"
  */
 export function formatDayHeader(dateKey) {
-  const d = new Date(dateKey + 'T12:00:00');
+  const d = new Date(`${dateKey}T12:00:00`);
   const dayNames = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
   const monthNames = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   return `${dayNames[d.getDay()]}, ${d.getDate()} de ${monthNames[d.getMonth()]}`;

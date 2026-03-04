@@ -10,7 +10,12 @@ export function usePessoa(personId) {
     const row = queryOne(`SELECT * FROM items WHERE id = ? AND type = 'person'`, [personId]);
     if (!row) return null;
 
-    const c = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    let c;
+    try {
+      c = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    } catch {
+      c = {};
+    }
 
     // Interesses via edges interested_in
     const tagRows = queryAll(
@@ -21,22 +26,34 @@ export function usePessoa(personId) {
       [personId]
     );
     const interests = tagRows.map(t => {
-      const tc = typeof t.content === 'string' ? JSON.parse(t.content) : t.content;
-      return tc.name;
-    });
+      try {
+        const tc = typeof t.content === 'string' ? JSON.parse(t.content) : t.content;
+        return tc?.name;
+      } catch {
+        return null;
+      }
+    }).filter(Boolean);
 
-    // Rodas que participa (member_of ou following)
+    // Rodas que participa (member_of/admin_of ou membership_default=all_participants)
     const rodas = queryAll(
       `SELECT DISTINCT i.* FROM items i
-       JOIN edges e ON e.target_id = i.id
+       LEFT JOIN edges e ON e.target_id = i.id
+                        AND e.source_id = ?
+                        AND e.relation IN ('member_of', 'admin_of')
        WHERE i.type = 'node' AND i.deleted_at IS NULL
-         AND e.source_id = ?
-         AND e.relation IN ('member_of', 'following')`,
+         AND (
+           e.id IS NOT NULL
+           OR json_extract(i.content, '$.membership_default') = 'all_participants'
+         )`,
       [personId]
     ).map(n => {
-      const nc = typeof n.content === 'string' ? JSON.parse(n.content) : n.content;
-      return { id: n.id, emoji: nc.emoji, title: nc.title };
-    });
+      try {
+        const nc = typeof n.content === 'string' ? JSON.parse(n.content) : n.content;
+        return { id: n.id, emoji: nc?.emoji, title: nc?.title };
+      } catch {
+        return null;
+      }
+    }).filter(Boolean);
 
     // Atividades em que tem interesse (interested_in)
     const atividades = queryAll(
@@ -48,9 +65,13 @@ export function usePessoa(personId) {
        ORDER BY i.created_at ASC`,
       [personId]
     ).map(a => {
-      const ac = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
-      return { id: a.id, title: ac.title, time_start: ac.time_start, day: ac.day };
-    });
+      try {
+        const ac = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
+        return { id: a.id, title: ac?.title, time_start: ac?.time_start, day: ac?.day };
+      } catch {
+        return null;
+      }
+    }).filter(Boolean);
 
     return {
       id: row.id,

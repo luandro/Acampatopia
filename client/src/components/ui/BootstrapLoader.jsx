@@ -24,7 +24,14 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // Minimum 2s of visible growth regardless of load speed
 const MIN_GROW_DURATION_MS = 2000;
 
-export default function BootstrapLoader({ status, error, onRetry }) {
+function isAuthLikeError(error) {
+  if (!error) return false;
+  if (error.status === 401) return true;
+  const msg = String(error?.message || '').toLowerCase();
+  return msg.includes('401') || msg.includes('auth') || msg.includes('token') || msg.includes('sessao') || msg.includes('sessão');
+}
+
+export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
   const [phraseIndex, setPhraseIndex] = useState(() =>
     Math.floor(Math.random() * FLAVOR_LINES.length)
   );
@@ -57,6 +64,7 @@ export default function BootstrapLoader({ status, error, onRetry }) {
   const percent = clampPercent(status?.percent);
   const hasTotal = Number.isFinite(status?.total) && status.total > 0 && Number.isFinite(status?.processed);
   const isDownloading = status?.phase === 'bootstrap-fetch';
+  const authError = isAuthLikeError(error);
 
   // Animate growth smoothly toward target, respecting min duration
   useEffect(() => {
@@ -153,9 +161,18 @@ export default function BootstrapLoader({ status, error, onRetry }) {
 
         {error ? (
           <div className={s.errorBlock}>
-            <p className={s.errorTitle}>Não foi possível carregar</p>
-            <p className={s.errorDetail}>{error.message}</p>
-            <button className={s.retryBtn} onClick={onRetry}>Tentar de novo</button>
+            <p className={s.errorTitle}>{authError ? 'Sessão expirada' : 'Não foi possível carregar'}</p>
+            <p className={s.errorDetail}>
+              {authError
+                ? 'Seu acesso expirou ou ficou inválido. Saia e entre novamente para continuar.'
+                : (error?.message || 'Ocorreu um erro inesperado ao carregar os dados.')}
+            </p>
+            <div className={s.errorActions}>
+              {authError && typeof onLogout === 'function' && (
+                <button className={s.logoutBtn} onClick={onLogout}>Sair e entrar de novo</button>
+              )}
+              <button className={authError ? s.retryGhostBtn : s.retryBtn} onClick={onRetry}>Tentar de novo</button>
+            </div>
           </div>
         ) : (
           <div className={s.progress}>

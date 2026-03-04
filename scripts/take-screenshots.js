@@ -146,6 +146,14 @@ async function main() {
     await shot('gente.png');
     console.log('✓ gente.png');
 
+    // 6) Rodas — navegar via tab
+    await page.locator('button:has-text("Rodas")').click();
+    await page.waitForURL('**/rodas', { timeout: 5000 });
+    await page.waitForSelector('h1, [class*="roda"], [class*="Roda"], [class*="node"], [class*="Node"]', { timeout: 10_000 });
+    await page.waitForTimeout(1000);
+    await shot('rodas.png');
+    console.log('✓ rodas.png');
+
     await browser.close();
     console.log(`\nDone! Screenshots saved to ${OUT}`);
   } finally {

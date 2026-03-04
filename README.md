@@ -2,6 +2,8 @@
 
 Esse é um protótipo projetado para um acampamento presencial de tecnologia comunitária e agroecologia, organizado no formato de desconferência com convivência, oficinas, rodas e colaboração. Também é um projeto exploratório inserido em um projeto mais amplo, Fractopia.
 
+> [Read in English](README.en.md)
+
 <p align="center">
   <img src="docs/screenshots/agenda.png" width="220" alt="Agenda" />
   &nbsp;&nbsp;
@@ -11,6 +13,8 @@ Esse é um protótipo projetado para um acampamento presencial de tecnologia com
 </p>
 <p align="center">
   <img src="docs/screenshots/gente.png" width="220" alt="Gente" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/rodas.png" width="220" alt="Rodas" />
   &nbsp;&nbsp;
   <img src="docs/screenshots/login.png" width="220" alt="Login" />
 </p>

@@ -1,137 +1,472 @@
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Icon from '../components/ui/Icon.jsx';
+import PostCard from '../components/registros/PostCard.jsx';
+import Composer from '../components/registros/Composer.jsx';
+import { useAuth } from '../hooks/useAuth.jsx';
+import { useRodaBase } from '../hooks/useRodaBase.js';
+import { useRodaConversas } from '../hooks/useRodaConversas.js';
+import { useRodaAtividades } from '../hooks/useRodaAtividades.js';
+import { useRodaLinks } from '../hooks/useRodaLinks.js';
+import { useRodaRegistros } from '../hooks/useRodaRegistros.js';
 import s from './RodaDetalhe.module.css';
 
-/* ── Demo data (static, keyed by slug) ── */
-
-const rodas = {
-  agroecologia: {
-    emoji: '🌱', title: 'Agroecologia',
-    desc: 'Tudo sobre cultivo, solo, sementes e técnicas',
-    creator: 'Dani Reis', memberCount: 45,
-  },
-  'mulheres-programadoras': {
-    emoji: '👩‍💻', title: 'Mulheres programadoras',
-    desc: 'Espaço de troca entre mulheres na tecnologia',
-    creator: 'Ana Clara', memberCount: 18,
-  },
-  'musica-no-acampamento': {
-    emoji: '🎵', title: 'Música no acampamento',
-    desc: 'Jams, rodas de violão e descobertas sonoras',
-    creator: 'Carlos Eduardo', memberCount: 32,
-  },
-  facilitacao: {
-    emoji: '🌀', title: 'Facilitação',
-    desc: 'Técnicas de facilitação, escuta e dinâmicas de grupo',
-    creator: 'Gabi Santos', memberCount: 22,
-  },
+const TAB_LABEL = {
+  conversas: 'Conversas',
+  atividades: 'Atividades',
+  links: 'Links',
+  registros: 'Caderno',
+  info: 'Info',
 };
 
-const forumPosts = [
-  { who: 'Dani', emoji: '🌻', t: '1h', txt: 'Alguém sabe a diferença entre compostagem termofílica e vermicompostagem? Na oficina de hoje falaram rápido e não consegui anotar.', replies: 3 },
-  { who: 'Ana', emoji: '🦋', t: '3h', txt: 'Trouxe sementes de PANC que peguei na última troca. Tem ora-pro-nóbis, beldroega e taioba. Quem quiser é só me procurar 🌿', replies: 7 },
-  { who: 'Carlos', emoji: '🎸', t: '5h', txt: 'O pessoal da horta tava comentando sobre consórcio de plantas. Feijão com milho e abóbora — a milpa mesoamericana. Funciona muito bem!', replies: 2 },
-  { who: 'Felipe', emoji: '🔧', t: 'ontem', txt: 'Preparei um compilado de técnicas de compostagem que discutimos. Vou postar nos links também.', replies: 1 },
-];
+function normalizeSection(section) {
+  if (section === 'conversas') return 'conversas';
+  if (section === 'atividades') return 'atividades';
+  if (section === 'links') return 'links';
+  if (section === 'registros' || section === 'registro' || section === 'caderno') return 'registros';
+  return null;
+}
 
-const notes = [
-  { title: 'Técnicas de compostagem', author: 'Dani', emoji: '🌻', t: '2h', preview: 'Resumo das três técnicas discutidas na oficina: termofílica, vermicompostagem e bokashi.' },
-  { title: 'Consórcio de plantas — milpa', author: 'Carlos', emoji: '🎸', t: '5h', preview: 'Feijão + milho + abóbora: o sistema milenar mesoamericano que funciona por simbiose.' },
-  { title: 'Calendário de plantio — Sul', author: 'Gabi', emoji: '🎨', t: 'ontem', preview: 'Tabela com melhores épocas pra plantio das principais hortaliças na região Sul.' },
-];
+function normalizeText(value) {
+  return (value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
 
-const pinnedSubNotes = ['Regras do acampamento', 'Contatos de emergência', 'Horários de refeição', 'Wi-Fi e comunicação'];
-
-const linkedActs = [
-  { title: 'Oficina de compostagem', time: 'Sáb 14h', space: 'Galpão', interested: 28 },
-  { title: 'Trilha na cachoeira', time: 'Dom 9h', space: 'Entrada', interested: 35 },
-];
-
-const registroPosts = [
-  { who: 'Ana', emoji: '🦋', t: '2h', txt: 'A oficina de compostagem tá demais 🌱', type: 'photo', replies: 5, activity: 'Oficina de compostagem' },
-  { who: 'Gabi', emoji: '🎨', t: '3h', txt: 'E se montássemos sensores de umidade na horta com Arduino? Daria pra integrar com o sistema de irrigação', type: 'idea', replies: 8, activity: 'Hack session: sensores' },
-  { who: 'Dani', emoji: '🌻', t: 'ontem', txt: 'Receita do fermentado de gengibre que compartilhei na oficina: 1L de água, 2 colheres de açúcar mascavo, gengibre ralado...', type: 'note', replies: 4, activity: 'Oficina fermentação' },
-];
-
-const links = [
-  { title: 'Agrofloresta Ernst Götsch', url: 'ernstgotsch.com', desc: 'Site oficial com artigos e vídeos sobre sistemas sintrópicos' },
-  { title: 'Sintropia — documentário', url: 'youtube.com/sintropia-film', desc: 'Documentário completo sobre agricultura sintrópica' },
-  { title: 'Embrapa — Compostagem', url: 'embrapa.br/compostagem', desc: 'Manual técnico de compostagem da Embrapa' },
-  { title: 'Repo: sensores de solo', url: 'github.com/horta-sensores', desc: 'Código Arduino para monitorar umidade e pH' },
-];
-
-const linkedNodes = ['Receitas coletivas'];
-const members = ['Dani', 'Ana', 'Carlos', 'Maria', 'João', 'Gabi'];
-const memberEmojis = ['🌻', '🦋', '🎸', '🌸', '🌊', '🎨'];
-
-/* ── Tabs ── */
-
-const allTabs = [
-  { id: 'forum', label: 'Conversas' },
-  { id: 'notas', label: 'Notas' },
-  { id: 'atividades', label: 'Atividades' },
-  { id: 'registro', label: 'Registros' },
-  { id: 'links', label: 'Links' },
-  { id: 'info', label: 'Info' },
-];
-
-const typeStyles = {
-  note: { cssClass: s => s.registroCardNote, iconName: 'edit', iconColor: 'var(--ink-muted)' },
-  photo: { cssClass: s => s.registroCardPhoto, iconName: 'image', iconColor: 'var(--clay)' },
-  idea: { cssClass: s => s.registroCardIdea, iconName: 'bulb', iconColor: 'var(--gold)' },
-};
-
-/* ── Component ── */
+function buildActivitySearchLabel(activity) {
+  return `${activity.title} · ${activity.dayLabel} · ${activity.timeStart}`;
+}
 
 export default function RodaDetalhe() {
-  const { rodaId } = useParams();
-  const [tab, setTab] = useState('forum');
-  const [following, setFollowing] = useState(true);
+  const navigate = useNavigate();
+  const { nodeId } = useParams();
+  const { person } = useAuth();
 
-  const roda = rodas[rodaId] || rodas.agroecologia;
+  const [tab, setTab] = useState('conversas');
+  const [actionError, setActionError] = useState('');
+  const [onlyMyRegistros, setOnlyMyRegistros] = useState(false);
+  const [showLinkForm, setShowLinkForm] = useState(false);
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkTitle, setLinkTitle] = useState('');
+  const [linkDescription, setLinkDescription] = useState('');
+  const [activitySearchText, setActivitySearchText] = useState('');
+  const [selectedActivityId, setSelectedActivityId] = useState('');
+  const [showActivitySuggestions, setShowActivitySuggestions] = useState(false);
+  const activitySearchWrapRef = useRef(null);
+  const [nodeSearchText, setNodeSearchText] = useState('');
+  const [selectedNodeId, setSelectedNodeId] = useState('');
+  const [showNodeSuggestions, setShowNodeSuggestions] = useState(false);
+  const [showNodeConnectForm, setShowNodeConnectForm] = useState(false);
+  const [isRelatedEditMode, setIsRelatedEditMode] = useState(false);
+  const nodeSearchWrapRef = useRef(null);
+  const nodeSearchInputRef = useRef(null);
+  const relatedNodesCardRef = useRef(null);
+
+  const {
+    node,
+    isMember,
+    isAdmin,
+    canWrite,
+    memberCount,
+    members,
+    relatedNodes,
+    reverseConnectedSuggestions,
+    availableNodesToConnect,
+    join,
+    leave,
+    connectNode,
+    disconnectNode,
+  } = useRodaBase(nodeId);
+
+  const canView = !!node && (node.discovery === 'listed' || isMember);
+  const conversaWritePolicy = (
+    node?.writePolicy === 'admins' || node?.sectionWritePolicy?.conversas === 'admins'
+  ) ? 'admins' : 'all';
+  const linksWritePolicy = (
+    node?.writePolicy === 'admins' || node?.sectionWritePolicy?.links === 'admins'
+  ) ? 'admins' : 'all';
+  const atividadesWritePolicy = (
+    node?.writePolicy === 'admins' || node?.sectionWritePolicy?.atividades === 'admins'
+  ) ? 'admins' : 'all';
+  const registrosWritePolicy = (
+    node?.writePolicy === 'admins' || node?.sectionWritePolicy?.registros === 'admins'
+  ) ? 'admins' : 'all';
+  const canWriteConversas = conversaWritePolicy === 'admins' ? isAdmin : canWrite;
+  const canWriteLinks = linksWritePolicy === 'admins' ? isAdmin : canWrite;
+  const canWriteAtividades = atividadesWritePolicy === 'admins' ? isAdmin : canWrite;
+  const canWriteRegistros = registrosWritePolicy === 'admins' ? isAdmin : canWrite;
+
+  const {
+    posts: forumPosts,
+    authorsById: forumAuthorsById,
+    refsByPostId: forumRefsByPostId,
+    refItemsById: forumRefItemsById,
+    replyCountByRootId: forumReplyCountByRootId,
+    sendForumPost,
+  } = useRodaConversas(nodeId, { canView, writePolicy: conversaWritePolicy, isAdmin });
+
+  const {
+    activities,
+    availableActivities,
+    connectActivity,
+    disconnectActivity,
+  } = useRodaAtividades(nodeId, { canView, canWrite: canWriteAtividades });
+  const { links, addLink } = useRodaLinks(nodeId, { canView, canWrite: canWriteLinks });
+  const {
+    posts: registroPosts,
+    authorsById: registroAuthorsById,
+    refsByPostId: registroRefsByPostId,
+    refItemsById: registroRefItemsById,
+    replyCountByRootId: registroReplyCountByRootId,
+    createPost: createRegistroPost,
+    updatePost: updateRegistroPost,
+  } = useRodaRegistros(nodeId, {
+    canView,
+    onlyMine: onlyMyRegistros,
+    writePolicy: registrosWritePolicy,
+    isAdmin,
+  });
+
+  const tabs = useMemo(() => {
+    if (!node) return [{ id: 'info', label: TAB_LABEL.info }];
+    const customById = new Map((node.customTabs || []).map((tabDef) => [tabDef.id, tabDef.label]));
+    const seen = new Set();
+    const ordered = [];
+    for (const sec of node.sections || []) {
+      const normalized = normalizeSection(sec);
+      if (normalized) {
+        if (seen.has(normalized)) continue;
+        seen.add(normalized);
+        ordered.push({ id: normalized, label: TAB_LABEL[normalized] || normalized });
+        continue;
+      }
+
+      if (typeof sec === 'string' && sec.startsWith('custom:') && !seen.has(sec)) {
+        seen.add(sec);
+        ordered.push({ id: sec, label: customById.get(sec) || 'Seção customizada' });
+      }
+    }
+    ordered.push({ id: 'info', label: TAB_LABEL.info });
+    return ordered;
+  }, [node]);
+
+  useEffect(() => {
+    if (!tabs.some(t => t.id === tab)) {
+      setTab(tabs[0]?.id || 'conversas');
+    }
+  }, [tabs, tab]);
+
+  useEffect(() => {
+    if (!showActivitySuggestions && !showNodeSuggestions) return;
+    const handleClickOutside = (e) => {
+      if (
+        showActivitySuggestions &&
+        activitySearchWrapRef.current &&
+        !activitySearchWrapRef.current.contains(e.target)
+      ) {
+        setShowActivitySuggestions(false);
+      }
+      if (
+        showNodeSuggestions &&
+        nodeSearchWrapRef.current &&
+        !nodeSearchWrapRef.current.contains(e.target)
+      ) {
+        setShowNodeSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showActivitySuggestions, showNodeSuggestions]);
+
+  useEffect(() => {
+    if (selectedActivityId && availableActivities.some((a) => a.id === selectedActivityId)) return;
+    setSelectedActivityId('');
+    setActivitySearchText('');
+  }, [availableActivities, selectedActivityId]);
+
+  useEffect(() => {
+    if (selectedNodeId && availableNodesToConnect.some((n) => n.id === selectedNodeId)) return;
+    setSelectedNodeId('');
+    setNodeSearchText('');
+  }, [availableNodesToConnect, selectedNodeId]);
+
+  useEffect(() => {
+    if (!showNodeConnectForm) {
+      setShowNodeSuggestions(false);
+      return;
+    }
+    nodeSearchInputRef.current?.focus();
+    setShowNodeSuggestions(true);
+  }, [showNodeConnectForm]);
+
+  useEffect(() => {
+    if (!isRelatedEditMode) return;
+    const handleOutsideRelatedNodesCard = (e) => {
+      if (relatedNodesCardRef.current && !relatedNodesCardRef.current.contains(e.target)) {
+        setIsRelatedEditMode(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideRelatedNodesCard);
+    return () => document.removeEventListener('mousedown', handleOutsideRelatedNodesCard);
+  }, [isRelatedEditMode]);
+
+  useEffect(() => {
+    if (!isAdmin || relatedNodes.length === 0) {
+      setIsRelatedEditMode(false);
+    }
+  }, [isAdmin, relatedNodes.length]);
+
+  const filteredAvailableActivities = useMemo(() => {
+    const query = normalizeText(activitySearchText);
+    if (!query) return availableActivities.slice(0, 8);
+    return availableActivities
+      .filter((a) => normalizeText(`${a.title} ${a.dayLabel} ${a.timeStart} ${a.spaceName}`).includes(query))
+      .slice(0, 8);
+  }, [availableActivities, activitySearchText]);
+
+  const connectCandidateId = useMemo(() => {
+    if (selectedActivityId && availableActivities.some((a) => a.id === selectedActivityId)) return selectedActivityId;
+    if (activitySearchText.trim() && filteredAvailableActivities.length === 1) return filteredAvailableActivities[0].id;
+    return '';
+  }, [selectedActivityId, availableActivities, activitySearchText, filteredAvailableActivities]);
+
+  const filteredAvailableNodes = useMemo(() => {
+    const query = normalizeText(nodeSearchText);
+    if (!query) return availableNodesToConnect.slice(0, 8);
+    return availableNodesToConnect
+      .filter((n) => normalizeText(n.title).includes(query))
+      .slice(0, 8);
+  }, [availableNodesToConnect, nodeSearchText]);
+
+  const connectNodeCandidateId = useMemo(() => {
+    if (selectedNodeId && availableNodesToConnect.some((n) => n.id === selectedNodeId)) return selectedNodeId;
+    if (nodeSearchText.trim() && filteredAvailableNodes.length === 1) return filteredAvailableNodes[0].id;
+    return '';
+  }, [selectedNodeId, availableNodesToConnect, nodeSearchText, filteredAvailableNodes]);
+
+  if (!node) {
+    return (
+      <div className={s.pageWrap}>
+        <BackButton to="/rodas" label="Rodas" />
+        <div className={s.scroll}>
+          <div className={s.emptyState}>Roda não encontrada.</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!canView) {
+    return (
+      <div className={s.pageWrap}>
+        <BackButton to="/rodas" label="Rodas" />
+        <div className={s.scroll}>
+          <div className={s.emptyState}>Essa roda é privada e não está disponível para você.</div>
+        </div>
+      </div>
+    );
+  }
+
+  const handleMembership = () => {
+    setActionError('');
+    const result = isMember ? leave() : join();
+    if (!result?.ok) {
+      if (result?.reason === 'invite-only') setActionError('Entrada por convite ainda não está disponível no app.');
+      else if (result?.reason === 'admin-cannot-leave') setActionError('Admins não podem sair por este fluxo.');
+      else if (result?.reason === 'all-participants') setActionError('Essa roda inclui automaticamente todas as pessoas.');
+      else setActionError('Não foi possível atualizar sua participação agora.');
+    }
+  };
+
+  const handleForumSend = ({ text, referenceIds }) => {
+    if (!text?.trim()) return;
+    const result = sendForumPost({ text, referenceIds });
+    if (!result?.ok) {
+      if (result?.reason === 'admins-only') setActionError('Só admins podem escrever nesta seção.');
+      else setActionError('Não foi possível publicar agora.');
+      return;
+    }
+    setActionError('');
+  };
+
+  const handleAddLink = () => {
+    const result = addLink({
+      url: linkUrl,
+      title: linkTitle,
+      description: linkDescription,
+    });
+    if (!result?.ok) {
+      setActionError('Não foi possível adicionar o link agora.');
+      return;
+    }
+    setShowLinkForm(false);
+    setLinkUrl('');
+    setLinkTitle('');
+    setLinkDescription('');
+    setActionError('');
+  };
+
+  const handleConnectActivity = () => {
+    if (!connectCandidateId) {
+      setActionError('Escolha uma atividade sugerida para conectar.');
+      return;
+    }
+    const result = connectActivity(connectCandidateId);
+    if (!result?.ok) {
+      if (result?.reason === 'forbidden') setActionError('Só admins podem conectar atividades nesta seção.');
+      else setActionError('Não foi possível conectar essa atividade agora.');
+      return;
+    }
+    setActivitySearchText('');
+    setSelectedActivityId('');
+    setShowActivitySuggestions(false);
+    setActionError('');
+  };
+
+  const handleDisconnectActivity = (activityId) => {
+    const result = disconnectActivity(activityId);
+    if (!result?.ok) {
+      if (result?.reason === 'forbidden') setActionError('Só admins podem desconectar atividades nesta seção.');
+      else setActionError('Não foi possível desconectar essa atividade agora.');
+      return;
+    }
+    setActionError('');
+  };
+
+  const handleConnectNode = (targetId = connectNodeCandidateId) => {
+    if (!targetId) {
+      setActionError('Escolha uma roda sugerida para conectar.');
+      return;
+    }
+    const result = connectNode(targetId);
+    if (!result?.ok) {
+      if (result?.reason === 'forbidden') setActionError('Só admins podem conectar rodas.');
+      else setActionError('Não foi possível conectar essa roda agora.');
+      return;
+    }
+    setNodeSearchText('');
+    setSelectedNodeId('');
+    setShowNodeSuggestions(false);
+    setShowNodeConnectForm(false);
+    setActionError('');
+  };
+
+  const handleDisconnectNode = (targetId, targetTitle = 'esta roda') => {
+    if (!targetId) return;
+    const confirmed = window.confirm(`Desconectar "${targetTitle}" desta roda?`);
+    if (!confirmed) return;
+
+    const result = disconnectNode(targetId);
+    if (!result?.ok) {
+      if (result?.reason === 'forbidden') setActionError('Só admins podem desconectar rodas.');
+      else setActionError('Não foi possível desconectar essa roda agora.');
+      return;
+    }
+
+    setActionError('');
+  };
+
+  const handleToggleNodeConnectForm = () => {
+    if (showNodeConnectForm) {
+      setShowNodeConnectForm(false);
+      setNodeSearchText('');
+      setSelectedNodeId('');
+      setShowNodeSuggestions(false);
+      return;
+    }
+    setShowNodeConnectForm(true);
+  };
+
+  const ensureNodeReference = (referenceIds = []) => {
+    const list = Array.isArray(referenceIds) ? referenceIds : [];
+    return [...new Set([nodeId, ...list].filter(Boolean))];
+  };
+
+  const handleCreateRegistro = ({ text, postType, isPrivate, referenceIds }) => {
+    try {
+      const result = createRegistroPost({
+        text,
+        postType,
+        isPrivate,
+        referenceIds: ensureNodeReference(referenceIds),
+      });
+      if (!result?.ok) {
+        if (result?.reason === 'admins-only') setActionError('Só admins podem escrever nesta seção.');
+        else setActionError('Não foi possível publicar no caderno agora.');
+        return;
+      }
+      setActionError('');
+    } catch (err) {
+      console.error('[RodaDetalhe] falha ao criar registro', err);
+      setActionError('Não foi possível publicar no caderno agora.');
+    }
+  };
+
+  const handleSaveRegistro = (postId, text, opts = {}) => {
+    try {
+      const refs = ensureNodeReference(opts.referenceIds || []);
+      const result = updateRegistroPost(postId, text, { ...opts, referenceIds: refs });
+      if (!result?.ok) {
+        if (result?.reason === 'admins-only') setActionError('Só admins podem escrever nesta seção.');
+        else setActionError('Não foi possível salvar este registro agora.');
+        return;
+      }
+      setActionError('');
+    } catch (err) {
+      console.error('[RodaDetalhe] falha ao salvar registro', err);
+      setActionError('Não foi possível salvar este registro agora.');
+    }
+  };
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <div className={s.pageWrapHidden}>
       <BackButton to="/rodas" label="Rodas" />
 
-      {/* Banner "em breve" */}
-      <div className={s.banner}>
-        <span className={s.bannerIcon}>🚧</span>
-        <span className={s.bannerText}>Conteúdo ilustrativo — rodas ainda não estão implementadas</span>
-      </div>
-
       <div className={s.scroll}>
-        {/* ── Header ── */}
         <div className={s.header}>
-          <div className={s.headerEmoji}>{roda.emoji}</div>
+          <div className={s.headerEmoji}>{node.emoji}</div>
           <div className={s.headerBody}>
             <div className={s.headerTop}>
-              <h1 className={s.headerTitle}>{roda.title}</h1>
-              <button
-                className={`${s.followBtn} ${following ? s.followBtnOn : s.followBtnOff}`}
-                onClick={() => setFollowing(!following)}
-              >
-                <Icon name="star" size={14} color={following ? 'var(--gold)' : 'var(--ink-light)'} />
-                <span className={`${s.followLabel} ${following ? s.followLabelOn : s.followLabelOff}`}>
-                  {following ? 'Seguindo' : 'Seguir'}
+              <div className={s.headerTitleWrap}>
+                <h1 className={s.headerTitle}>{node.title}</h1>
+                <span className={s.headerPeople}>
+                  <Icon name="people" size={12} color="var(--ink-light)" />
+                  <span>{memberCount}</span>
                 </span>
-              </button>
+              </div>
+              {isAdmin ? (
+                <button className={`${s.followBtn} ${s.followBtnOn}`} disabled>
+                  <Icon name="star" size={14} color="var(--gold)" />
+                  <span className={`${s.followLabel} ${s.followLabelOn}`}>Admin</span>
+                </button>
+              ) : node.membershipDefault === 'all_participants' ? (
+                <button className={`${s.followBtn} ${s.followBtnOn}`} disabled>
+                  <Icon name="check" size={14} color="var(--gold)" />
+                  <span className={`${s.followLabel} ${s.followLabelOn}`}>Participando</span>
+                </button>
+              ) : (
+                <button
+                  className={`${s.followBtn} ${isMember ? s.followBtnOn : s.followBtnOff}`}
+                  onClick={handleMembership}
+                >
+                  <Icon name={isMember ? 'check' : 'plus'} size={14} color={isMember ? 'var(--gold)' : 'var(--ink-light)'} />
+                  <span className={`${s.followLabel} ${isMember ? s.followLabelOn : s.followLabelOff}`}>
+                    {isMember ? 'Sair' : 'Entrar'}
+                  </span>
+                </button>
+              )}
             </div>
-            <p className={s.headerDesc}>{roda.desc}</p>
-            <div className={s.headerMeta}>
-              <span>por <strong className={s.headerMetaAuthor}>{roda.creator}</strong></span>
-              <span className={s.metaDot} />
-              <span>{roda.memberCount} pessoas</span>
-            </div>
+            <p className={s.headerDesc}>{node.description}</p>
           </div>
         </div>
 
-        {/* ── Tabs ── */}
+        {actionError && <div className={s.membershipError}>{actionError}</div>}
+
         <div className={s.tabs}>
-          {allTabs.map(t => (
+          {tabs.map(t => (
             <button
               key={t.id}
               className={`${s.tab} ${tab === t.id ? s.tabActive : ''}`}
@@ -142,214 +477,443 @@ export default function RodaDetalhe() {
           ))}
         </div>
 
-        {/* ── Tab: Conversas ── */}
-        {tab === 'forum' && (
+        {tab === 'conversas' && (
           <>
-            {forumPosts.map((p, i) => (
-              <div key={i} className={s.forumCard}>
-                <div className={s.forumAuthor}>
-                  <Avatar emoji={p.emoji} size={24} />
-                  <span className={s.forumName}>{p.who}</span>
-                  <span className={s.forumTime}>· {p.t}</span>
-                </div>
-                <p className={s.forumText}>{p.txt}</p>
-                <div className={s.forumFooter}>
-                  <Icon name="chat" size={14} color="var(--ink-light)" />
-                  <span className={`${s.forumReplies} ${p.replies > 0 ? s.forumRepliesActive : ''}`}>
-                    {p.replies > 0 ? `${p.replies} respostas` : 'Responder'}
-                  </span>
-                </div>
-              </div>
-            ))}
+            {forumPosts.length === 0 ? (
+              <div className={s.emptyState}>Ainda não há conversas nesta roda.</div>
+            ) : (
+              forumPosts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  author={forumAuthorsById[post.creatorId]}
+                  refs={forumRefsByPostId[post.id] || []}
+                  refItems={forumRefItemsById}
+                  replyCount={forumReplyCountByRootId[post.id] || 0}
+                  variant="social"
+                />
+              ))
+            )}
           </>
         )}
 
-        {/* ── Tab: Notas ── */}
-        {tab === 'notas' && (
-          <>
-            {/* Pinned note */}
-            <div className={s.pinnedNote}>
-              <div className={s.pinnedNoteHeader}>
-                <div className={s.pinnedNoteTitle}>
-                  <span style={{ fontSize: 12 }}>📌</span>
-                  <span className={s.pinnedNoteTitleText}>Informações importantes</span>
-                </div>
-                <p className={s.pinnedNoteDesc}>Tudo que você precisa saber sobre o acampamento</p>
-              </div>
-              <div className={s.subNotesList}>
-                {pinnedSubNotes.map((sub, i) => (
-                  <div key={i} className={s.subNote}>
-                    <Icon name="edit" size={14} color="var(--ink-light)" />
-                    <span className={s.subNoteTitle}>{sub}</span>
-                    <span className={s.subNoteChevron}>›</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Regular notes */}
-            {notes.map((n, i) => (
-              <div key={i} className={s.noteCard}>
-                <span className={s.noteTitle}>{n.title}</span>
-                <p className={s.notePreview}>{n.preview}</p>
-                <div className={s.noteAuthor}>
-                  <Avatar emoji={n.emoji} size={18} />
-                  <span className={s.noteAuthorText}>{n.author} · {n.t}</span>
-                </div>
-              </div>
-            ))}
-
-            <div className={s.addCard}>
-              <Icon name="plus" size={16} color="var(--ink-muted)" />
-              <span className={s.addLabel}>Nova nota</span>
-            </div>
-          </>
-        )}
-
-        {/* ── Tab: Atividades ── */}
         {tab === 'atividades' && (
           <>
-            {linkedActs.map((a, i) => (
-              <div key={i} className={s.actCard}>
-                <div className={s.actIcon}>
-                  <Icon name="calendar" size={20} color="var(--leaf)" />
-                </div>
-                <div className={s.actBody}>
-                  <div className={s.actTitle}>{a.title}</div>
-                  <div className={s.actMeta}>
-                    <span className={s.actMetaText}>{a.time}</span>
-                    <span className={s.metaDot} />
-                    <span className={s.actMetaText}>{a.space}</span>
+            {activities.length === 0 && <div className={s.emptyState}>Nenhuma atividade conectada ainda.</div>}
+            {activities.map((a) => (
+              <div key={a.id} className={s.actCard}>
+                <button className={s.actOpenBtn} onClick={() => navigate(`/atividade/${a.id}`)}>
+                  <div className={s.actIcon}>
+                    <Icon name="calendar" size={20} color="var(--leaf)" />
                   </div>
-                  <div className={s.actInterested}>
-                    <div className={s.actAvatarStack}>
-                      {[0, 1, 2].map(j => (
-                        <div key={j} className={s.actAvatarDot} style={{ marginLeft: j > 0 ? -4 : 0 }}>🌱</div>
-                      ))}
+                  <div className={s.actBody}>
+                    <div className={s.actTitle}>{a.title}</div>
+                    <div className={s.actMeta}>
+                      <span className={s.actMetaText}>{a.dayLabel}</span>
+                      <span className={s.metaDot} />
+                      <span className={s.actMetaText}>{a.timeStart}</span>
+                      <span className={s.metaDot} />
+                      <span className={s.actMetaText}>{a.spaceName}</span>
                     </div>
-                    <span className={s.actInterestedText}>{a.interested} interessados</span>
+                    <div className={s.actInterested}>
+                      <span className={s.actInterestedText}>{a.interestedCount} interessados</span>
+                    </div>
                   </div>
-                </div>
-                <span className={s.actChevron}>›</span>
+                  <span className={s.actChevron}>›</span>
+                </button>
+                {canWriteAtividades && (
+                  <div className={s.actFooter}>
+                    <button
+                      type="button"
+                      className={s.actDisconnectBtn}
+                      onClick={() => handleDisconnectActivity(a.id)}
+                    >
+                      Desconectar
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
 
-            <div className={s.addCard}>
-              <Icon name="plus" size={16} color="var(--ink-muted)" />
-              <span className={s.addLabel}>Conectar atividade</span>
-            </div>
+            {canWriteAtividades && (
+              <div className={s.activityConnectBox}>
+                <div className={s.activityConnectLabel}>Conectar atividade</div>
+                {availableActivities.length > 0 ? (
+                  <div className={s.activityConnectRow}>
+                    <div className={s.activitySearchWrap} ref={activitySearchWrapRef}>
+                      <input
+                        className={s.activityInput}
+                        placeholder="Buscar atividade por nome, dia ou horário"
+                        value={activitySearchText}
+                        onFocus={() => setShowActivitySuggestions(true)}
+                        onChange={(e) => {
+                          setActivitySearchText(e.target.value);
+                          setSelectedActivityId('');
+                          setShowActivitySuggestions(true);
+                        }}
+                      />
+                      {showActivitySuggestions && filteredAvailableActivities.length > 0 && (
+                        <div className={s.activitySuggestions}>
+                          {filteredAvailableActivities.map((a) => (
+                            <button
+                              key={a.id}
+                              type="button"
+                              className={s.activitySuggestion}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setSelectedActivityId(a.id);
+                                setActivitySearchText(buildActivitySearchLabel(a));
+                                setShowActivitySuggestions(false);
+                              }}
+                            >
+                              <span className={s.activitySuggestionTitle}>{a.title}</span>
+                              <span className={s.activitySuggestionMeta}>{a.dayLabel} · {a.timeStart} · {a.spaceName}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className={s.activityConnectBtn}
+                      onClick={handleConnectActivity}
+                      disabled={!connectCandidateId}
+                    >
+                      Conectar
+                    </button>
+                  </div>
+                ) : (
+                  <div className={s.activityConnectHint}>Todas as atividades já estão conectadas.</div>
+                )}
+              </div>
+            )}
           </>
         )}
 
-        {/* ── Tab: Registros ── */}
-        {tab === 'registro' && (
+        {tab === 'registros' && (
           <>
             <div className={s.registroHint}>
-              <span style={{ fontSize: 13 }}>✨</span>
-              <span className={s.registroHintText}>Posts do mural coletivo relacionados a esta roda</span>
+              <span className={s.emojiSm}>✨</span>
+              <span className={s.registroHintText}>Registros públicos conectados à roda ou às suas atividades relacionadas.</span>
             </div>
 
-            {registroPosts.map((p, i) => {
-              const ts = typeStyles[p.type] || typeStyles.note;
-              return (
-                <div key={i} className={`${s.registroCard} ${ts.cssClass(s)}`}>
-                  <div className={s.registroAuthor}>
-                    <Avatar emoji={p.emoji} size={24} />
-                    <span className={s.forumName}>{p.who}</span>
-                    <span className={s.forumTime}>· {p.t}</span>
-                    <span className={s.registroTypeIcon}>
-                      <Icon name={ts.iconName} size={14} color={ts.iconColor} />
-                    </span>
-                  </div>
-                  {p.activity && (
-                    <div className={s.registroActivity}>
-                      <Icon name="tag" size={10} color="var(--leaf)" />
-                      <span className={s.registroActivityText}>{p.activity}</span>
-                    </div>
-                  )}
-                  <p className={s.registroText}>{p.txt}</p>
-                  <div className={s.registroFooter}>
-                    <Icon name="chat" size={14} color="var(--ink-light)" />
-                    <span className={`${s.forumReplies} ${p.replies > 0 ? s.forumRepliesActive : ''}`}>
-                      {p.replies} respostas
-                    </span>
-                    <span className={s.registroFrom}>do mural</span>
-                  </div>
-                </div>
-              );
-            })}
+            <div className={s.registrosHeader}>
+              <div className={s.registrosFilterToggle}>
+                <button
+                  type="button"
+                  className={`${s.registrosFilterOption} ${!onlyMyRegistros ? s.registrosFilterOptionAll : ''}`}
+                  onClick={() => setOnlyMyRegistros(false)}
+                >
+                  Geral
+                </button>
+                <button
+                  type="button"
+                  className={`${s.registrosFilterOption} ${onlyMyRegistros ? s.registrosFilterOptionMine : ''}`}
+                  onClick={() => setOnlyMyRegistros(true)}
+                >
+                  Pessoal
+                </button>
+              </div>
+            </div>
+
+            {canWriteRegistros ? (
+              <div className={s.registrosComposer}>
+                <Composer
+                  mode="root"
+                  placeholder="Registrar algo para esta roda..."
+                  defaultPrivate={onlyMyRegistros}
+                  initialValues={{ refs: [{ id: nodeId, type: 'node', content: { title: node.title, emoji: node.emoji } }] }}
+                  noPadding
+                  onSubmit={handleCreateRegistro}
+                />
+              </div>
+            ) : (
+              <div className={s.lockedHint}>Só admins podem escrever nesta seção.</div>
+            )}
+
+            {registroPosts.length === 0 ? (
+              <div className={s.emptyState}>Nenhum registro conectado por enquanto.</div>
+            ) : (
+              registroPosts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  author={registroAuthorsById[post.creatorId]}
+                  refs={registroRefsByPostId[post.id] || []}
+                  refItems={registroRefItemsById}
+                  replyCount={registroReplyCountByRootId[post.id] || 0}
+                  currentUserId={person?.id}
+                  onSave={canWriteRegistros ? handleSaveRegistro : undefined}
+                />
+              ))
+            )}
           </>
         )}
 
-        {/* ── Tab: Links ── */}
         {tab === 'links' && (
           <>
-            {links.map((l, i) => (
-              <div key={i} className={s.linkCard}>
+            {links.length === 0 && <div className={s.emptyState}>Nenhum link nessa roda ainda.</div>}
+            {links.map((l) => (
+              <a key={l.id} className={s.linkCard} href={l.url} target="_blank" rel="noreferrer">
                 <div className={s.linkIcon}>
                   <Icon name="link" size={16} color="var(--leaf)" />
                 </div>
                 <div className={s.linkBody}>
                   <div className={s.linkTitle}>{l.title}</div>
-                  <div className={s.linkDesc}>{l.desc}</div>
+                  {l.description && <div className={s.linkDesc}>{l.description}</div>}
                   <div className={s.linkUrl}>{l.url}</div>
                 </div>
-              </div>
+              </a>
             ))}
 
-            <div className={s.addCard}>
-              <Icon name="plus" size={16} color="var(--ink-muted)" />
-              <span className={s.addLabel}>Adicionar link</span>
-            </div>
+            {canWriteLinks && !showLinkForm && (
+              <button className={s.addCard} onClick={() => setShowLinkForm(true)}>
+                <Icon name="plus" size={16} color="var(--ink-muted)" />
+                <span className={s.addLabel}>Adicionar link</span>
+              </button>
+            )}
+
+            {canWriteLinks && showLinkForm && (
+              <div className={s.linkForm}>
+                <input
+                  className={s.linkInput}
+                  placeholder="URL"
+                  value={linkUrl}
+                  onChange={(e) => setLinkUrl(e.target.value)}
+                />
+                <input
+                  className={s.linkInput}
+                  placeholder="Título"
+                  value={linkTitle}
+                  onChange={(e) => setLinkTitle(e.target.value)}
+                />
+                <textarea
+                  className={s.linkTextarea}
+                  placeholder="Descrição (opcional)"
+                  value={linkDescription}
+                  onChange={(e) => setLinkDescription(e.target.value)}
+                  rows={2}
+                />
+                <div className={s.linkActions}>
+                  <button className={s.linkCancel} onClick={() => setShowLinkForm(false)}>Cancelar</button>
+                  <button className={s.linkSubmit} onClick={handleAddLink}>Salvar</button>
+                </div>
+              </div>
+            )}
           </>
         )}
 
-        {/* ── Tab: Info ── */}
+        {tab.startsWith('custom:') && (
+          <div className={s.emptyState}>
+            Essa seção foi criada e já aparece na roda. A tela de conteúdo dela entra numa próxima versão.
+          </div>
+        )}
+
         {tab === 'info' && (
           <>
-            {/* Related nodes */}
-            <div className={s.infoCard}>
-              <div className={s.infoLabel}>Rodas relacionadas</div>
-              <div className={s.infoNodeChips}>
-                {linkedNodes.map((n, i) => (
-                  <div key={i} className={s.infoNodeChip}>
-                    <span style={{ fontSize: 13 }}>🍳</span>
-                    <span className={s.infoNodeChipText}>{n}</span>
-                  </div>
-                ))}
-                <button className={s.infoConnectBtn}>
-                  <Icon name="plus" size={14} color="var(--ink-light)" />
-                  <span className={s.infoConnectText}>Conectar</span>
+            {isAdmin && (
+              <div className={s.infoAdminTop}>
+                <button
+                  type="button"
+                  className={s.infoAdminBtn}
+                  onClick={() => navigate(`/rodas/${nodeId}/editar`)}
+                >
+                  <span className={s.infoAdminIconWrap}>
+                    <Icon name="edit" size={15} color="var(--leaf)" />
+                  </span>
+                  <span className={s.infoAdminTextWrap}>
+                    <span className={s.infoAdminTitle}>Editar roda</span>
+                    <span className={s.infoAdminHint}>Ajuste nome, seções e política de escrita</span>
+                  </span>
+                  <span className={s.infoAdminChevron}>›</span>
                 </button>
               </div>
-            </div>
+            )}
 
-            {/* Members */}
-            <div className={s.infoCard}>
-              <div className={s.infoLabel}>Pessoas · {roda.memberCount}</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {members.map((m, i) => (
-                  <div key={i} className={s.memberRow}>
-                    <Avatar emoji={memberEmojis[i]} size={30} />
-                    <span className={s.memberName}>{m}</span>
-                    {i === 0 && <span className={s.memberBadge}>criador</span>}
+            <div className={s.infoCard} ref={relatedNodesCardRef}>
+              <div className={s.infoCardTop}>
+                <div className={s.infoLabel}>Rodas relacionadas</div>
+                {isAdmin && relatedNodes.length > 0 && (
+                  <button
+                    type="button"
+                    className={`${s.infoNodeEditBtn} ${isRelatedEditMode ? s.infoNodeEditBtnActive : ''}`}
+                    aria-label={isRelatedEditMode ? 'Sair da edição de conexões' : 'Editar conexões de rodas'}
+                    onClick={() => setIsRelatedEditMode((prev) => !prev)}
+                  >
+                    <Icon name={isRelatedEditMode ? 'check' : 'edit'} size={12} color="var(--ink-muted)" />
+                  </button>
+                )}
+              </div>
+              <div className={s.infoNodeChips}>
+                {relatedNodes.length === 0 && <span className={s.infoEmpty}>Nenhuma conexão entre rodas ainda.</span>}
+                {relatedNodes.map((n) => (
+                  <div key={n.id} className={s.infoNodeChipWrap}>
+                    <button
+                      type="button"
+                      className={`${s.infoNodeChip} ${isAdmin ? s.infoNodeChipAdmin : ''} ${isRelatedEditMode ? s.infoNodeChipEditing : ''}`}
+                      onClick={() => {
+                        if (isRelatedEditMode) return;
+                        navigate(`/rodas/${n.id}`);
+                      }}
+                    >
+                      <span className={s.emojiSm}>{n.emoji}</span>
+                      <span className={s.infoNodeChipText}>{n.title}</span>
+                    </button>
+                    {isAdmin && isRelatedEditMode && (
+                      <button
+                        type="button"
+                        className={s.infoNodeChipRemove}
+                        aria-label={`Desconectar ${n.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDisconnectNode(n.id, n.title);
+                        }}
+                      >
+                        <Icon name="x" size={10} color="var(--red)" />
+                      </button>
+                    )}
                   </div>
                 ))}
-                <div className={s.memberMore}>+{roda.memberCount - members.length} pessoas participam</div>
+              </div>
+
+              {isAdmin && (
+                <div className={s.infoConnectBlock}>
+                  {showNodeConnectForm && (
+                    <div className={s.infoConnectForm}>
+                      <div className={s.infoConnectLabel}>Conectar roda</div>
+                      {availableNodesToConnect.length > 0 ? (
+                        <div className={s.infoConnectRow}>
+                          <div className={s.infoSearchWrap} ref={nodeSearchWrapRef}>
+                            <input
+                              ref={nodeSearchInputRef}
+                              className={s.infoSearchInput}
+                              placeholder="Buscar roda por nome"
+                              value={nodeSearchText}
+                              onFocus={() => setShowNodeSuggestions(true)}
+                              onChange={(e) => {
+                                setNodeSearchText(e.target.value);
+                                setSelectedNodeId('');
+                                setShowNodeSuggestions(true);
+                              }}
+                            />
+                            {showNodeSuggestions && filteredAvailableNodes.length > 0 && (
+                              <div className={s.infoSuggestions}>
+                                {filteredAvailableNodes.map((n) => (
+                                  <button
+                                    key={n.id}
+                                    type="button"
+                                    className={s.infoSuggestion}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      setSelectedNodeId(n.id);
+                                      setNodeSearchText(n.title);
+                                      setShowNodeSuggestions(false);
+                                    }}
+                                  >
+                                    <span className={s.emojiXs}>{n.emoji}</span>
+                                    <span className={s.infoSuggestionText}>{n.title}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className={s.infoRelationWrap}>
+                            <input
+                              className={s.infoRelationInput}
+                              value="~relação genérica~"
+                              disabled
+                              readOnly
+                              aria-label="Tipo de relação"
+                            />
+                          </div>
+                          <div className={s.infoConnectActions}>
+                            <button
+                              type="button"
+                              className={s.infoConnectAction}
+                              onClick={() => handleConnectNode()}
+                              disabled={!connectNodeCandidateId}
+                            >
+                              Conectar
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className={s.infoConnectHint}>Todas as rodas listadas já estão conectadas.</div>
+                      )}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className={s.infoConnectBtn}
+                    onClick={handleToggleNodeConnectForm}
+                  >
+                    <Icon name={showNodeConnectForm ? 'x' : 'plus'} size={13} color="var(--ink-light)" />
+                    <span className={s.infoConnectText}>
+                      {showNodeConnectForm ? 'Ocultar conexão de roda' : 'Conectar roda'}
+                    </span>
+                  </button>
+                </div>
+              )}
+
+              {isAdmin && reverseConnectedSuggestions.length > 0 && (
+                <div className={s.infoReverseBlock}>
+                  <div className={s.infoReverseLabel}>Sugestões (conexão reversa)</div>
+                  <div className={s.infoReverseList}>
+                    {reverseConnectedSuggestions.map((n) => (
+                      <div key={n.id} className={s.infoReverseItem}>
+                        <button
+                          type="button"
+                          className={s.infoReverseNode}
+                          onClick={() => navigate(`/rodas/${n.id}`)}
+                        >
+                          <span className={s.emojiXs}>{n.emoji}</span>
+                          <span className={s.infoReverseNodeText}>{n.title}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={s.infoReverseConnect}
+                          onClick={() => handleConnectNode(n.id)}
+                        >
+                          Conectar
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className={s.infoCard}>
+              <div className={s.infoLabel}>Pessoas · {memberCount}</div>
+              <div className={s.memberList}>
+                {members.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={s.memberRow}
+                    onClick={() => navigate(`/gente/${m.id}`)}
+                  >
+                    <Avatar size={30} />
+                    <span className={s.memberName}>{m.name}</span>
+                    {m.isAdmin && <span className={s.memberBadge}>admin</span>}
+                  </button>
+                ))}
               </div>
             </div>
           </>
         )}
       </div>
 
-      {/* Input bar — only on forum tab */}
-      {tab === 'forum' && (
-        <div className={s.inputBar}>
-          <div className={s.inputField}>Escrever na roda...</div>
-          <button className={s.inputSend}>
-            <Icon name="send" size={18} color="var(--bg)" />
-          </button>
-        </div>
+      {tab === 'conversas' && (
+        <>
+          {canWriteConversas ? (
+            <Composer mode="reply" onSubmit={handleForumSend} placeholder="Escrever na roda..." />
+          ) : (
+            <div className={s.inputBar}>
+              <div className={s.lockedHint}>Só admins podem escrever nesta seção.</div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

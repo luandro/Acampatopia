@@ -121,6 +121,9 @@
   border: 1.5px solid var(--sand);
   margin-bottom: 8px;
   cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font: inherit;
 }
 
 .rodaEmoji {

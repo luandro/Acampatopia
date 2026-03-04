@@ -1,6 +1,6 @@
 # LabLab — Modelo de Dados
 
-Documentação do modelo de dados do LabLab, baseado no conceito Fractopia. Cobre a estrutura, decisões de arquitetura, semântica das relações, e o caminho pra interoperabilidade com padrões abertos.
+Documentação do modelo de dados, baseado no conceito Fractopia. Cobre a estrutura, decisões de arquitetura, semântica das relações, e o caminho pra interoperabilidade com padrões abertos.
 
 ---
 
@@ -119,17 +119,24 @@ Atividade da agenda do acampamento.
 `day` é uma chave de dia da semana gerada por `Days[]` em `shared/types.js` (relativa à semana atual). O valor salvo no banco é a abreviação do dia (`"dom"`, `"seg"`, etc.). Ver [nota sobre activity.day](#nota-sobre-activityday).
 
 ### post
-Publicação no mural (Registros) ou em uma roda.
+Publicação no feed global (Registros), em atividade ou em uma roda.
 ```json
 {
   "text": "Aprendendo bokashi na oficina de compostagem!",
   "post_type": "note",
   "photo_uri": null,
-  "is_private": false
+  "is_private": false,
+  "scope": "global"
 }
 ```
-`post_type`: note | photo | idea | announce.
+`post_type`: note | moment | idea | question | tip | announce.
 `is_private: true` → caderno pessoal (só o autor vê).
+`scope`: global | node | activity.
+
+Compatibilidade de escopo (legado):
+- `mural` é tratado como `global`
+- `forum` é tratado como `node`
+- post sem `scope` é tratado como `global`
 
 ### node (roda)
 Comunidade/tópico temático.
@@ -143,7 +150,11 @@ Comunidade/tópico temático.
   "discovery": "listed",
   "join_policy": "open",
   "membership_default": "manual",
-  "write_policy": "members",
+  "write_policy": "all",
+  "section_write_policy": {
+    "conversas": "admins",
+    "links": "all"
+  },
   "invite_code": null,
   "custom_tabs": []
 }
@@ -152,14 +163,20 @@ Comunidade/tópico temático.
 `discovery`: listed | unlisted.
 `join_policy`: open | invite.
 `membership_default`: manual | all_participants.
-`write_policy`: members | admins.
+`write_policy`: all | admins.
+`section_write_policy`: mapa opcional por seção (`sectionId -> all | admins`).
 `invite_code` é usado para links/QR de convite quando `join_policy=invite`.
 `custom_tabs` guarda configurações de tabs avançadas da roda.
+
+Regra de precedência para escrita:
+- política efetiva da seção = `admins` se `write_policy=admins` **ou** se `section_write_policy[seção]=admins`
+- caso contrário, política efetiva = `all`
 
 Restrições canônicas:
 - `join_policy=invite` exige `discovery=unlisted` (servidor deve rejeitar `listed+invite`).
 - `membership_default=all_participants` só é permitido com `join_policy=open`.
 - `all_participants` é dinâmico (pessoas atuais e futuras), sem necessidade de criar edges `member_of` em massa.
+- no estado atual, granularidade por seção é aplicada no client (Conversas, Links e replies); no servidor ainda prevalece `write_policy` global da roda.
 
 ### message
 Mensagem de chat 1:1 entre duas pessoas.
@@ -242,11 +259,11 @@ Cada edge lê como frase: **source [relação] target**.
 | `member_of` | Person → Node | Participa de uma roda | `join_policy=open`: auto entrada manual. `join_policy=invite`: entrada via link/QR. Em `membership_default=all_participants`, a participação é efetiva sem depender de edge. |
 | `admin_of` | Person → Node | Admin da roda (modera e pode restringir escrita) | Automático pro criador + gestão por admin/script |
 | `located_at` | Activity → Space | Atividade acontece neste espaço | Criador da atividade |
-| `posted_in` | Post → Node | Post pertence a uma roda | Autor do post |
+| `posted_in` | Post → Node | Post pertence a uma roda | Autor do post (servidor valida `write_policy` global da roda) |
 | `references` | Post → Activity/Person/Node/Tag/Space | Referências livres no post (atividade, pessoa, roda, tag, espaço) | Autor do post |
-| `reply_to` | Post → Post | Resposta a outro post | Autor da resposta |
+| `reply_to` | Post → Post | Resposta a outro post | Autor da resposta (servidor valida privacidade e `write_policy` global do node do post raiz) |
 | `connected_to` | Node → Activity/Node | Conexão entre roda e atividade (ou roda) | Quem tiver escrita na roda conforme `write_policy` |
-| `child_of` | Note/Link → Node/Note | Pertencimento hierárquico | Quem tiver escrita na roda conforme `write_policy` |
+| `child_of` | Note/Link → Node/Note | Pertencimento hierárquico | Quem tiver escrita na roda conforme `write_policy` (UI pode restringir por `section_write_policy`) |
 | `sent_to` | Message → Person | Mensagem direcionada a uma pessoa | Autor da mensagem |
 
 Relações legadas (`following`, `pending_member_of`) podem permanecer por compatibilidade, mas não são parte do fluxo canônico atual de Rodas.

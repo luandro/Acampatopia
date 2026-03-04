@@ -1,3 +1,5 @@
+import { buildRestrictedVisibility } from '../sync/visibility.js';
+
 export default async function itemsRoutes(app) {
   const db = app.db;
 
@@ -11,10 +13,13 @@ export default async function itemsRoutes(app) {
     if (!person) return reply.status(401).send({ error: 'Pessoa não encontrada.' });
 
     const allItems = db.prepare('SELECT * FROM items WHERE deleted_at IS NULL').all();
+    const { hiddenItemIds } = buildRestrictedVisibility(db, token);
 
     // Filtrar items
     const items = [];
     for (const item of allItems) {
+      if (hiddenItemIds.has(item.id)) continue;
+
       // Excluir posts privados de outros
       if (item.type === 'post') {
         try {
@@ -47,6 +52,9 @@ export default async function itemsRoutes(app) {
     // Filtrar edges sensíveis
     const allEdges = db.prepare('SELECT * FROM edges').all();
     const edges = allEdges.filter(e => {
+      if (hiddenItemIds.has(e.source_id) || hiddenItemIds.has(e.target_id)) {
+        return false;
+      }
       // Exclude edges referencing private posts by others
       if (privatePostIdSet.has(e.source_id) || privatePostIdSet.has(e.target_id)) {
         return false;

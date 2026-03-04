@@ -12,6 +12,8 @@ import Thread from './pages/Thread.jsx';
 import Caderno from './pages/Caderno.jsx';
 import Rodas from './pages/Rodas.jsx';
 import RodaDetalhe from './pages/RodaDetalhe.jsx';
+import NovaRoda from './pages/NovaRoda.jsx';
+import EditarRoda from './pages/EditarRoda.jsx';
 import Gente from './pages/Gente.jsx';
 import Pessoa from './pages/Pessoa.jsx';
 import Chat from './pages/Chat.jsx';
@@ -33,9 +35,10 @@ function AppRoutes() {
 
 function AuthenticatedApp() {
   const { initialLoading, initialLoadStatus, error, retry } = useSyncContext();
+  const { logout } = useAuth();
 
   if (initialLoading || error) {
-    return <BootstrapLoader status={initialLoadStatus} error={error} onRetry={retry} />;
+    return <BootstrapLoader status={initialLoadStatus} error={error} onRetry={retry} onLogout={logout} />;
   }
 
   return (
@@ -48,7 +51,9 @@ function AuthenticatedApp() {
           <Route path="/thread/:postId" element={<Thread />} />
           <Route path="/caderno/pessoal" element={<Caderno />} />
           <Route path="/rodas" element={<Rodas />} />
-          <Route path="/rodas/:rodaId" element={<RodaDetalhe />} />
+          <Route path="/rodas/nova" element={<NovaRoda />} />
+          <Route path="/rodas/:nodeId/editar" element={<EditarRoda />} />
+          <Route path="/rodas/:nodeId" element={<RodaDetalhe />} />
           <Route path="/gente" element={<Gente />} />
           <Route path="/gente/:personId" element={<Pessoa />} />
           <Route path="/perfil" element={<Profile edit />} />

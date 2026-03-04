@@ -89,6 +89,27 @@ export default function Atividade() {
           )}
         </div>
 
+        {/* Rodas conectadas */}
+        {relatedNodes.length > 0 && (
+          <>
+            <div className={s.label}>Rodas conectadas</div>
+            <div className={s.relatedRail}>
+              {relatedNodes.map(node => (
+                <button key={node.id} className={s.relatedCard} onClick={() => navigate(`/rodas/${node.id}`)}>
+                  <div className={s.relatedEmoji}>{node.emoji}</div>
+                  <div className={s.relatedInfo}>
+                    <div className={s.relatedTitle}>{node.title}</div>
+                    {node.description && (
+                      <div className={s.relatedDesc}>{node.description}</div>
+                    )}
+                  </div>
+                  <span className={s.chevron}>›</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
         {/* Registros desta atividade */}
         <div className={s.registrosHeader}>
           <div className={s.label}>Registros desta atividade</div>
@@ -105,7 +126,7 @@ export default function Atividade() {
               className={`${s.filterOption} ${onlyMine ? s.filterOptionMine : ''}`}
               onClick={() => setOnlyMine(true)}
             >
-              Meus
+              Pessoal
             </button>
           </div>
         </div>
@@ -139,25 +160,6 @@ export default function Atividade() {
               />
             ))}
           </div>
-        )}
-
-        {/* Rodas relacionadas */}
-        {relatedNodes.length > 0 && (
-          <>
-            <div className={s.label}>Rodas relacionadas</div>
-            {relatedNodes.map(node => (
-              <div key={node.id} className={s.relatedCard}>
-                <div className={s.relatedEmoji}>{node.emoji}</div>
-                <div className={s.relatedInfo}>
-                  <div className={s.relatedTitle}>{node.title}</div>
-                  {node.description && (
-                    <div className={s.relatedDesc}>{node.description}</div>
-                  )}
-                </div>
-                <span className={s.chevron}>›</span>
-              </div>
-            ))}
-          </>
         )}
       </div>
     </div>

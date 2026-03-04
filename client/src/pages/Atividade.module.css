@@ -185,16 +185,34 @@
 }
 
 /* Related cards */
+.relatedRail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin-bottom: 24px;
+  padding-bottom: 2px;
+}
+
+.relatedRail::-webkit-scrollbar {
+  display: none;
+}
+
 .relatedCard {
   background: var(--white);
   border-radius: var(--radius-md);
   padding: 12px 14px;
   border: 1px solid var(--sand);
-  margin-bottom: 8px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 12px;
+  width: min(320px, 84vw);
+  min-width: 250px;
+  flex-shrink: 0;
+  text-align: left;
+  font: inherit;
 }
 
 .relatedEmoji {

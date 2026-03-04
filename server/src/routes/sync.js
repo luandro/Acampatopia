@@ -1,5 +1,6 @@
 import { applyOp } from '../sync/apply.js';
 import { validatePermission } from '../sync/permissions.js';
+import { buildRestrictedVisibility } from '../sync/visibility.js';
 
 export default async function syncRoutes(app) {
   const db = app.db;
@@ -64,8 +65,14 @@ export default async function syncRoutes(app) {
 
     // Query base — capturar latest_seq ANTES de filtrar
     const allOps = db.prepare('SELECT * FROM ops WHERE seq > ? ORDER BY seq ASC').all(since);
+    const { hiddenItemIds } = buildRestrictedVisibility(db, token);
 
     // latest_seq é o maior seq da query base (avança mesmo que tudo seja filtrado)
+    // LIMITAÇÃO CONHECIDA: se acesso a um node unlisted for revogado, o client
+    // avança o cursor mas nunca recebe a op de delete do member_of/admin_of
+    // (filtrada por hiddenItemIds). O client fica com dados stale até novo bootstrap.
+    // Risco baixo no MVP: quase tudo é listed+open, e escritas são bloqueadas server-side.
+    // Correção futura: enviar tombstones para conteúdo previamente visível.
     const latestSeq = allOps.length > 0
       ? allOps[allOps.length - 1].seq
       : since;
@@ -101,6 +108,9 @@ export default async function syncRoutes(app) {
       if (op.table_name === 'edges') {
         try {
           const ed = typeof op.data === 'string' ? JSON.parse(op.data) : op.data;
+          if (hiddenItemIds.has(ed.source_id) || hiddenItemIds.has(ed.target_id)) {
+            continue;
+          }
           if (privatePostIds.has(ed.source_id) || privatePostIds.has(ed.target_id)) {
             continue;
           }
@@ -126,6 +136,10 @@ export default async function syncRoutes(app) {
 
       if (op.table_name !== 'items') {
         filtered.push(op);
+        continue;
+      }
+
+      if (hiddenItemIds.has(op.item_id)) {
         continue;
       }
 

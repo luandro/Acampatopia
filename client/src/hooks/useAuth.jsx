@@ -1,9 +1,17 @@
 import { useState, useEffect, useContext, createContext, useCallback } from 'react';
-import { resetDb } from '../db/init.js';
+import { openDb, resetDb } from '../db/init.js';
 
 const AuthContext = createContext(null);
 
 const API = '/api';
+
+async function parseApiPayload(res) {
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('lablab-token'));
@@ -19,11 +27,23 @@ export function AuthProvider({ children }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ word1, word2 }),
     });
+    const payload = await parseApiPayload(res);
     if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || 'Erro ao entrar');
+      throw new Error(payload?.error || 'Erro ao entrar');
     }
-    const data = await res.json();
+
+    // Garante que o DB local esteja aberto antes de entrar no fluxo autenticado.
+    try {
+      await openDb();
+    } catch (err) {
+      console.error('Falha ao preparar DB local no login:', err);
+      throw new Error('Não foi possível preparar o armazenamento local. Tente novamente.');
+    }
+
+    const data = payload;
+    if (!data?.token) {
+      throw new Error('Resposta inválida do servidor ao entrar.');
+    }
     setToken(data.token);
     setPerson(data.person);
     setIsNew(data.isNew);

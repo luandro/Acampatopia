@@ -156,8 +156,10 @@ export default function Composer({ mode = 'root', onSubmit, onCancel, placeholde
         {/* Sugestões no topo */}
         {showRefs && (
           <div className={s.replyPickerWrap}>
-            <ReferencePicker results={results} selectedRefs={selectedRefs} addRef={addRef} />
-            <div className={s.refSearchRow}>
+            <div ref={refResultsRef}>
+              <ReferencePicker results={results} selectedRefs={selectedRefs} addRef={addRef} />
+            </div>
+            <div className={s.refSearchRow} ref={refSearchRef}>
               <Icon name="link" size={14} color="#5E7A5E" />
               <input
                 ref={refInputRef}
@@ -334,7 +336,7 @@ export default function Composer({ mode = 'root', onSubmit, onCancel, placeholde
               Cancelar
             </button>
             <button className={s.submitBtn} onClick={handleSubmit} disabled={!text.trim()} aria-label={isEdit ? 'Salvar' : 'Registrar'}>
-              <Icon name={isEdit ? 'check' : 'plus'} size={18} color="var(--bg)" />
+              <Icon name="check" size={18} color="var(--bg)" />
             </button>
           </div>
         </div>

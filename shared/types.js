@@ -67,3 +67,27 @@ export const NodeAccess = {
   OPEN: 'open',
   APPROVAL: 'approval',
 };
+
+export function normalizeScope(rawScope) {
+  if (rawScope === 'forum') return 'node';
+  if (rawScope === 'mural') return 'global';
+  if (rawScope === 'activity') return 'activity';
+  if (rawScope === 'node') return 'node';
+  return 'global';
+}
+
+export function sanitizeSectionWritePolicy(sectionWritePolicy, sections, fallbackWritePolicy = 'all') {
+  if (!Array.isArray(sections) || sections.length === 0) return {};
+
+  const source = sectionWritePolicy && typeof sectionWritePolicy === 'object' ? sectionWritePolicy : {};
+  const fallback = fallbackWritePolicy === 'admins' ? 'admins' : 'all';
+  const result = {};
+
+  for (const sectionId of sections) {
+    if (typeof sectionId !== 'string' || sectionId.trim().length === 0) continue;
+    const value = source[sectionId];
+    result[sectionId] = value === 'admins' ? 'admins' : fallback;
+  }
+
+  return result;
+}

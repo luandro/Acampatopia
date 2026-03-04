@@ -69,8 +69,12 @@ export function useCaderno() {
       if (!refsByPostId[r.source_id]) refsByPostId[r.source_id] = [];
       refsByPostId[r.source_id].push({ targetId: r.target_id, targetType: r.target_type });
       if (!refItemsById[r.target_id]) {
-        const c = typeof r.target_content === 'string' ? JSON.parse(r.target_content) : r.target_content;
-        refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: c };
+        try {
+          const c = typeof r.target_content === 'string' ? JSON.parse(r.target_content) : r.target_content;
+          refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: c || {} };
+        } catch {
+          refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: {} };
+        }
       }
     }
 
@@ -101,7 +105,12 @@ export function useCaderno() {
         id: postId,
         type: 'post',
         creator_id: personId,
-        content: JSON.stringify({ text: text.trim(), post_type: postType, is_private: isPrivate }),
+        content: JSON.stringify({
+          text: text.trim(),
+          post_type: postType,
+          is_private: isPrivate,
+          scope: 'global',
+        }),
         created_at: now,
         updated_at: now,
         deleted_at: null,

@@ -80,11 +80,11 @@ export default function Pessoa() {
         <div className={s.section}>
           <div className={s.label}>Participa de</div>
           {pessoa.rodas.map(roda => (
-            <div className={s.rodaCard} key={roda.id}>
+            <button className={s.rodaCard} key={roda.id} onClick={() => navigate(`/rodas/${roda.id}`)}>
               <span className={s.rodaEmoji}>{roda.emoji || '#'}</span>
               <span className={s.rodaTitle}>{roda.title}</span>
               <span className={s.rodaChevron}>›</span>
-            </div>
+            </button>
           ))}
         </div>
       )}

@@ -13,6 +13,7 @@ const TYPE_ICON = {
 const TYPE_ROUTE = {
   activity: (id) => `/atividade/${id}`,
   person: (id) => `/gente/${id}`,
+  node: (id) => `/rodas/${id}`,
 };
 
 function getLabel(item) {

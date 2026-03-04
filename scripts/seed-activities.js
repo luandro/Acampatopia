@@ -183,9 +183,11 @@ const seed = db.transaction(() => {
   db.prepare(`DELETE FROM edges WHERE relation = 'interested_in' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM edges WHERE relation = 'references' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM edges WHERE relation = 'reply_to' AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM edges WHERE relation IN ('member_of', 'admin_of', 'connected_to', 'child_of', 'posted_in', 'shared_in', 'relates_to', 'tagged_with') AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'activity' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'space' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'tag' AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM items WHERE type IN ('node', 'link') AND creator_id = 'seed'`).run();
 
   // Limpar pessoas de teste anteriores (só as do seed, não as reais)
   for (const tp of testPeople) {
@@ -193,7 +195,7 @@ const seed = db.transaction(() => {
     if (row?.person_id) {
       // Limpar edges e posts/messages dessa pessoa de teste
       db.prepare(`DELETE FROM edges WHERE source_id = ? AND relation = 'interested_in'`).run(row.person_id);
-      db.prepare(`DELETE FROM edges WHERE creator_id = ? AND relation IN ('reply_to', 'references', 'sent_to')`).run(row.person_id);
+      db.prepare(`DELETE FROM edges WHERE creator_id = ? AND relation IN ('reply_to', 'references', 'sent_to', 'member_of', 'admin_of', 'connected_to', 'child_of', 'posted_in', 'shared_in', 'relates_to', 'tagged_with')`).run(row.person_id);
       db.prepare(`DELETE FROM items WHERE creator_id = ? AND type IN ('post', 'message')`).run(row.person_id);
       db.prepare(`DELETE FROM items WHERE id = ?`).run(row.person_id);
       db.prepare(`UPDATE passphrases SET person_id = NULL WHERE word1 = ? AND word2 = ?`).run(tp.passphrase[0], tp.passphrase[1]);
@@ -286,6 +288,215 @@ const seed = db.transaction(() => {
     return d.toISOString();
   };
 
+  // ── Rodas (nodes) + links + conversas ──
+  const nodeIds = {};
+  const forumPostsByNode = {};
+  let nodeCount = 0;
+  let nodeEdgeCount = 0;
+  let nodeLinkCount = 0;
+  let nodeForumCount = 0;
+  let nodeTagCount = 0;
+
+  const nodeDefs = [
+    {
+      key: 'informacoes',
+      creator: 5, // Dani
+      content: {
+        emoji: '📌',
+        title: 'Informações importantes',
+        description: 'Avisos gerais, logística e comunicação do acampamento.',
+        pinned: true,
+        sections: ['conversas', 'links'],
+        discovery: 'listed',
+        join_policy: 'open',
+        membership_default: 'all_participants',
+        write_policy: 'admins',
+        invite_code: null,
+        custom_tabs: [],
+      },
+      members: [],
+      connectedActivities: [],
+      tags: ['território', 'dados abertos'],
+      links: [
+        { url: 'https://example.com/regras-acampamento', title: 'Regras do acampamento', description: 'Convivência, horários e combinados gerais.' },
+        { url: 'https://example.com/contatos-emergencia', title: 'Contatos de emergência', description: 'Telefones úteis durante o evento.' },
+      ],
+      forumPosts: [
+        { person: 5, type: 'announce', text: 'Bem-vindas e bem-vindos! Qualquer mudança de horário vai aparecer por aqui.', time: postTime(1, 8, 0) },
+        { person: 5, type: 'announce', text: 'Hoje às 18h: mutirão rápido de organização da cozinha. Quem puder, cola junto.', time: postTime(0, 15, 30) },
+      ],
+    },
+    {
+      key: 'agroecologia',
+      creator: 3, // Carlos
+      content: {
+        emoji: '🌱',
+        title: 'Agroecologia',
+        description: 'Cultivo, solo, sementes e práticas regenerativas.',
+        pinned: false,
+        sections: ['conversas', 'registros', 'atividades', 'links'],
+        discovery: 'listed',
+        join_policy: 'open',
+        membership_default: 'manual',
+        write_policy: 'all',
+        invite_code: null,
+        custom_tabs: [],
+      },
+      members: [0, 3, 5],
+      connectedActivities: [5, 12], // compostagem, fermentados
+      tags: ['agroecologia', 'compostagem', 'sementes', 'permacultura'],
+      links: [
+        { url: 'https://embrapa.br/compostagem', title: 'Manual Embrapa: Compostagem', description: 'Guia técnico de compostagem e manejo de resíduos.' },
+        { url: 'https://example.com/agrofloresta-basico', title: 'Agrofloresta para iniciantes', description: 'Resumo prático para começar sistemas agroflorestais.' },
+      ],
+      forumPosts: [
+        { person: 3, type: 'note', text: 'Abrindo tópico: quem testou bokashi em casa? Conta o que funcionou.', time: postTime(1, 11, 10) },
+        { person: 0, type: 'question', text: 'Alguém topa montar um canteiro demonstrativo amanhã cedo?', time: postTime(0, 9, 5) },
+      ],
+    },
+    {
+      key: 'hackerspace',
+      creator: 1, // João
+      content: {
+        emoji: '💻',
+        title: 'Hackerspace',
+        description: 'Hardware livre, sensores, dados e protótipos coletivos.',
+        pinned: false,
+        sections: ['conversas', 'registros', 'atividades', 'links'],
+        discovery: 'listed',
+        join_policy: 'open',
+        membership_default: 'manual',
+        write_policy: 'all',
+        invite_code: null,
+        custom_tabs: [],
+      },
+      members: [1, 4, 5],
+      connectedActivities: [7, 16], // hack session, dados e territorio
+      tags: ['programação', 'sensores', 'dados abertos', 'cartografia'],
+      links: [
+        { url: 'https://arduino.cc', title: 'Arduino', description: 'Documentação oficial da plataforma Arduino.' },
+        { url: 'https://esphome.io', title: 'ESPHome', description: 'Automação e sensores com ESP32/ESP8266.' },
+      ],
+      forumPosts: [
+        { person: 1, type: 'idea', text: 'Thread técnica: padrões de alimentação solar para ESP32 em campo.', time: postTime(1, 14, 20) },
+        { person: 5, type: 'tip', text: 'Posso ajudar com visualização de dados. Quem já tem CSV dos sensores?', time: postTime(0, 10, 40) },
+      ],
+    },
+    {
+      key: 'receitas',
+      creator: 2, // Ana
+      content: {
+        emoji: '🍳',
+        title: 'Receitas coletivas',
+        description: 'Receitas testadas durante o acampamento e variações.',
+        pinned: false,
+        sections: ['conversas', 'links'],
+        discovery: 'listed',
+        join_policy: 'open',
+        membership_default: 'manual',
+        write_policy: 'all',
+        invite_code: null,
+        custom_tabs: [],
+      },
+      members: [0, 2, 4],
+      connectedActivities: [],
+      tags: ['culinária', 'fermentação', 'música'],
+      links: [
+        { url: 'https://example.com/caldo-abobora', title: 'Caldo de abóbora com gengibre', description: 'Receita base do jantar coletivo.' },
+        { url: 'https://example.com/fermentados-basicos', title: 'Fermentados básicos', description: 'Guia rápido de kombucha, kefir e chucrute.' },
+      ],
+      forumPosts: [
+        { person: 2, type: 'note', text: 'Vamos centralizar aqui as receitas da semana. Comecei com o caldo de hoje.', time: postTime(0, 12, 5) },
+        { person: 4, type: 'tip', text: 'Pra panela grande: ajustar sal só no final, depois de reduzir o caldo.', time: postTime(0, 18, 0) },
+      ],
+    },
+  ];
+
+  for (const def of nodeDefs) {
+    const nodeId = uuid();
+    nodeIds[def.key] = nodeId;
+    forumPostsByNode[def.key] = [];
+
+    insertItem.run(nodeId, 'node', personIds[def.creator], JSON.stringify(def.content), now, now);
+    nodeCount += 1;
+
+    insertEdge.run(uuid(), personIds[def.creator], nodeId, 'admin_of', personIds[def.creator], now);
+    nodeEdgeCount += 1;
+
+    for (const memberIdx of def.members) {
+      insertEdge.run(uuid(), personIds[memberIdx], nodeId, 'member_of', personIds[memberIdx], now);
+      nodeEdgeCount += 1;
+    }
+
+    for (const activityIdx of def.connectedActivities) {
+      if (!activityIds[activityIdx]) continue;
+      insertEdge.run(uuid(), nodeId, activityIds[activityIdx], 'connected_to', personIds[def.creator], now);
+      nodeEdgeCount += 1;
+    }
+
+    for (const tagName of (def.tags || [])) {
+      const normalized = normalizeTag(tagName);
+      if (!normalized) continue;
+      const tagId = `tag-${normalized}`;
+      const existingTag = db.prepare(`SELECT id FROM items WHERE id = ? AND type = 'tag' AND deleted_at IS NULL`).get(tagId);
+      if (!existingTag) {
+        insertItem.run(tagId, 'tag', SEED_CREATOR, JSON.stringify({ name: tagName }), now, now);
+      }
+      insertEdge.run(uuid(), nodeId, tagId, 'relates_to', personIds[def.creator], now);
+      nodeTagCount += 1;
+      nodeEdgeCount += 1;
+    }
+
+    for (const link of def.links) {
+      const linkId = uuid();
+      insertItem.run(
+        linkId,
+        'link',
+        personIds[def.creator],
+        JSON.stringify({ url: link.url, title: link.title, description: link.description }),
+        now,
+        now
+      );
+      insertEdge.run(uuid(), linkId, nodeId, 'child_of', personIds[def.creator], now);
+      nodeLinkCount += 1;
+      nodeEdgeCount += 1;
+    }
+
+    for (const fp of def.forumPosts) {
+      const forumId = uuid();
+      insertItem.run(
+        forumId,
+        'post',
+        personIds[fp.person],
+        JSON.stringify({
+          text: fp.text,
+          post_type: fp.type,
+          is_private: false,
+          scope: 'node',
+        }),
+        fp.time,
+        fp.time
+      );
+      insertEdge.run(uuid(), forumId, nodeId, 'posted_in', personIds[fp.person], fp.time);
+      forumPostsByNode[def.key].push(forumId);
+      nodeForumCount += 1;
+      nodeEdgeCount += 1;
+    }
+  }
+
+  // Exemplo de cross-post: um post da Agroecologia compartilhado no Hackerspace
+  const agroRootPost = forumPostsByNode.agroecologia?.[0];
+  if (agroRootPost && nodeIds.hackerspace) {
+    insertEdge.run(uuid(), agroRootPost, nodeIds.hackerspace, 'shared_in', personIds[1], now);
+    nodeEdgeCount += 1;
+  }
+
+  console.log(`  ${nodeCount} rodas inseridas`);
+  console.log(`  ${nodeTagCount} tags conectadas às rodas`);
+  console.log(`  ${nodeLinkCount} links em rodas inseridos`);
+  console.log(`  ${nodeForumCount} posts de rodas inseridos`);
+  console.log(`  ${nodeEdgeCount} edges de rodas criadas`);
+
   const seedPosts = [
     // Post 0 — Marina, note, 3 dias atrás, ref: atividade "Roda de apresentações"
     { person: 0, type: 'note', text: 'Que roda de apresentações incrível! Tanta gente diversa aqui. Me senti acolhida desde o primeiro minuto.', private: false, time: postTime(3, 17, 30) },
@@ -337,8 +548,8 @@ const seed = db.transaction(() => {
       text: sp.text,
       post_type: sp.type,
       is_private: sp.private,
+      scope: 'global',
     };
-    // Posts seed: creator_id = pessoa de teste, mas seed flag via SEED_CREATOR para cleanup
     insertItem.run(postId, 'post', personIds[sp.person], JSON.stringify(content), sp.time, sp.time);
   }
   console.log(`  ${seedPosts.length} posts de mural criados`);
@@ -374,6 +585,7 @@ const seed = db.transaction(() => {
       text: sr.text,
       post_type: 'note',
       is_private: false,
+      scope: 'global',
     };
     insertItem.run(replyId, 'post', personIds[sr.person], JSON.stringify(content), sr.time, sr.time);
     // Edge reply_to: source=reply, target=root

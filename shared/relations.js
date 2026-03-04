@@ -1,5 +1,6 @@
 export const Relation = {
   POSTED_IN: 'posted_in',
+  SHARED_IN: 'shared_in',
   REPLY_TO: 'reply_to',
   INTERESTED_IN: 'interested_in',
   MEMBER_OF: 'member_of',

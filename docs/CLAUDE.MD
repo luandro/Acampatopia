@@ -261,9 +261,9 @@ CREATE TABLE items (
 ```
 person:   { name, bio, photo_uri, contacts: {email, phone, links: [{url, label}]}, interests: [] }
 activity: { title, description, time_start, time_end, space_id, day }
-post:     { text, post_type: note|photo|idea|announce, photo_uri?, is_private: bool }
+post:     { text, post_type: note|moment|idea|question|tip|announce, photo_uri?, is_private: bool }
 note:     { title, body_markdown, pinned: bool }
-node:     { emoji, title, description, pinned: bool, sections: [conversas,registros,links,atividades], discovery: "listed"|"unlisted", join_policy: "open"|"invite", membership_default: "manual"|"all_participants", write_policy: "members"|"admins", invite_code, custom_tabs: [] }
+node:     { emoji, title, description, pinned: bool, sections: [conversas,registros,links,atividades], discovery: "listed"|"unlisted", join_policy: "open"|"invite", membership_default: "manual"|"all_participants", write_policy: "all"|"admins", invite_code, custom_tabs: [] }
 link:     { url, title, description }
 message:  { text }
 space:    { name, x, y, description }
@@ -605,7 +605,7 @@ admin_of:
   deletar:          só se houver pelo menos 1 admin restante
 posted_in / reply_to: author_id da op = creator_id do post/mensagem sendo vinculado
 references:         author_id da op = creator_id do post
-connected_to / child_of: respeitar write_policy da roda (members|admins)
+connected_to / child_of: respeitar write_policy da roda (all|admins)
 ```
 
 **Regras de permissão para items:**

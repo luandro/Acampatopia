@@ -53,6 +53,44 @@
   flex-shrink: 0;
 }
 
+/* ── Filters ── */
+.filterRow {
+  padding: 0 20px 10px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filterRow::-webkit-scrollbar {
+  display: none;
+}
+
+.filterBtn {
+  border: 1px solid var(--sand);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  padding: 7px 11px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.filterBtnOn {
+  background: var(--leaf-bg);
+  border-color: rgba(82, 133, 82, 0.35);
+  color: var(--leaf);
+}
+
+.filterCount {
+  opacity: 0.8;
+}
+
 /* ── Feed ── */
 .feed {
   flex: 1;

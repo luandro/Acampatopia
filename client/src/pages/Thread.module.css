@@ -52,3 +52,25 @@
   font-size: 14px;
   padding: 40px 20px;
 }
+
+.lockedHint {
+  margin: 8px 20px 18px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--gold-bg);
+  border: 1px solid rgba(200, 155, 42, 0.18);
+  color: var(--soil-mid);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.replyError {
+  margin-top: 10px;
+  border: 1px solid rgba(187, 77, 77, 0.22);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--red-bg);
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--red);
+}

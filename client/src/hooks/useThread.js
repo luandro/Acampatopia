@@ -5,6 +5,7 @@ import { queryAll, queryOne } from '../db/helpers.js';
 import { mutate } from '../db/mutate.js';
 import { uuid } from '../db/device.js';
 import { Relation } from 'shared/relations.js';
+import { isEffectiveMember } from 'shared/isEffectiveMember.js';
 
 /**
  * Hook para uma thread: post raiz + replies + refs.
@@ -15,19 +16,47 @@ export function useThread(postId) {
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [localVersion, setLocalVersion] = useState(0);
 
-  const { rootPost, replies, authorsById, refsByPostId, refItemsById } = useMemo(() => {
-    if (!postId) return { rootPost: null, replies: [], authorsById: {}, refsByPostId: {}, refItemsById: {} };
+  const { rootPost, replies, authorsById, refsByPostId, refItemsById, canReply, replyRestrictionReason } = useMemo(() => {
+    if (!postId) {
+      return {
+        rootPost: null,
+        replies: [],
+        authorsById: {},
+        refsByPostId: {},
+        refItemsById: {},
+        canReply: false,
+        replyRestrictionReason: 'invalid',
+      };
+    }
 
     // Root post
     const rootRow = queryOne(`SELECT * FROM items WHERE id = ? AND type = 'post' AND deleted_at IS NULL`, [postId]);
-    if (!rootRow) return { rootPost: null, replies: [], authorsById: {}, refsByPostId: {}, refItemsById: {} };
+    if (!rootRow) {
+      return {
+        rootPost: null,
+        replies: [],
+        authorsById: {},
+        refsByPostId: {},
+        refItemsById: {},
+        canReply: false,
+        replyRestrictionReason: 'not-found',
+      };
+    }
 
     let rootContent;
     try {
       rootContent = typeof rootRow.content === 'string' ? JSON.parse(rootRow.content) : rootRow.content;
     } catch (err) {
       console.warn('[useThread] content corrompido no root post', postId, err);
-      return { rootPost: null, replies: [], authorsById: {}, refsByPostId: {}, refItemsById: {} };
+      return {
+        rootPost: null,
+        replies: [],
+        authorsById: {},
+        refsByPostId: {},
+        refItemsById: {},
+        canReply: false,
+        replyRestrictionReason: 'corrupt-root',
+      };
     }
     const rootPost = {
       id: rootRow.id,
@@ -35,6 +64,7 @@ export function useThread(postId) {
       text: rootContent.text || '',
       postType: rootContent.post_type || 'note',
       isPrivate: !!rootContent.is_private,
+      scope: rootContent.scope || 'global',
       createdAt: rootRow.created_at,
       updatedAt: rootRow.updated_at,
     };
@@ -59,6 +89,7 @@ export function useThread(postId) {
           text: c.text || '',
           postType: c.post_type || 'note',
           isPrivate: !!c.is_private,
+          scope: c.scope || rootPost.scope || 'global',
           createdAt: r.created_at,
           updatedAt: r.updated_at,
         });
@@ -86,8 +117,12 @@ export function useThread(postId) {
       if (!refsByPostId[r.source_id]) refsByPostId[r.source_id] = [];
       refsByPostId[r.source_id].push({ targetId: r.target_id, targetType: r.target_type });
       if (!refItemsById[r.target_id]) {
-        const c = typeof r.target_content === 'string' ? JSON.parse(r.target_content) : r.target_content;
-        refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: c };
+        try {
+          const c = typeof r.target_content === 'string' ? JSON.parse(r.target_content) : r.target_content;
+          refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: c || {} };
+        } catch {
+          refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: {} };
+        }
       }
     }
 
@@ -103,15 +138,88 @@ export function useThread(postId) {
       : [];
     const authorsById = {};
     for (const a of authorRows) {
-      const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
-      authorsById[a.id] = { id: a.id, name: c.name || 'Sem nome' };
+      try {
+        const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
+        authorsById[a.id] = { id: a.id, name: c?.name || 'Sem nome' };
+      } catch {
+        authorsById[a.id] = { id: a.id, name: 'Sem nome' };
+      }
     }
 
-    return { rootPost, replies, authorsById, refsByPostId, refItemsById };
-  }, [postId, syncVersion, localVersion]);
+    let canReply = !!personId;
+    let replyRestrictionReason = canReply ? null : 'not-authenticated';
+
+    if (canReply && rootPost.isPrivate && rootPost.creatorId !== personId) {
+      canReply = false;
+      replyRestrictionReason = 'private-post';
+    }
+
+    if (canReply) {
+      const postedIn = queryOne(
+        `SELECT target_id
+         FROM edges
+         WHERE source_id = ? AND relation = 'posted_in'
+         LIMIT 1`,
+        [postId]
+      );
+
+      if (postedIn?.target_id) {
+        const nodeRow = queryOne(
+          `SELECT content
+           FROM items
+           WHERE id = ? AND type = 'node' AND deleted_at IS NULL`,
+          [postedIn.target_id]
+        );
+        let nodeContent = null;
+        if (nodeRow) {
+          try {
+            nodeContent = typeof nodeRow.content === 'string' ? JSON.parse(nodeRow.content) : nodeRow.content;
+          } catch {
+            nodeContent = null;
+          }
+        }
+
+        if (nodeContent) {
+          const membershipDefault = nodeContent.membership_default || 'manual';
+          const globalWritePolicy = nodeContent.write_policy === 'admins' ? 'admins' : 'all';
+          const sectionWritePolicy = nodeContent.section_write_policy && typeof nodeContent.section_write_policy === 'object'
+            ? nodeContent.section_write_policy
+            : {};
+          const conversaWritePolicy = sectionWritePolicy.conversas === 'admins' ? 'admins' : 'all';
+          const effectiveWritePolicy = (globalWritePolicy === 'admins' || conversaWritePolicy === 'admins')
+            ? 'admins'
+            : 'all';
+          const adminRows = queryAll(
+            `SELECT source_id FROM edges WHERE relation = 'admin_of' AND target_id = ?`,
+            [postedIn.target_id]
+          );
+          const memberRows = queryAll(
+            `SELECT source_id FROM edges WHERE relation = 'member_of' AND target_id = ?`,
+            [postedIn.target_id]
+          );
+          const adminIds = [...new Set(adminRows.map((r) => r.source_id))];
+          const memberIds = [...new Set(memberRows.map((r) => r.source_id))];
+          const isAdmin = adminIds.includes(personId);
+          const isMember = isEffectiveMember(personId, { membershipDefault, adminIds, memberIds });
+
+          const discovery = nodeContent.discovery || 'listed';
+          if (discovery === 'unlisted' && !isMember) {
+            canReply = false;
+            replyRestrictionReason = 'restricted-node';
+          } else if (effectiveWritePolicy === 'admins' && !isAdmin) {
+            canReply = false;
+            replyRestrictionReason = 'admins-only';
+          }
+        }
+      }
+    }
+
+    return { rootPost, replies, authorsById, refsByPostId, refItemsById, canReply, replyRestrictionReason };
+  }, [postId, personId, syncVersion, localVersion]);
 
   const sendReply = useCallback(({ text, referenceIds = [] }) => {
-    if (!personId || !postId || !rootPost || !text.trim()) return;
+    if (!personId || !postId || !rootPost || !text.trim()) return { ok: false, reason: 'invalid' };
+    if (!canReply) return { ok: false, reason: replyRestrictionReason || 'forbidden' };
 
     const now = new Date().toISOString();
     const replyId = uuid();
@@ -129,6 +237,7 @@ export function useThread(postId) {
           text: text.trim(),
           post_type: 'note',
           is_private: rootPost.isPrivate,
+          scope: rootPost.scope || 'global',
         }),
         created_at: now,
         updated_at: now,
@@ -178,7 +287,8 @@ export function useThread(postId) {
     setLocalVersion(v => v + 1);
     bumpSyncVersion();
     schedulePush();
-  }, [personId, postId, rootPost, schedulePush, bumpSyncVersion]);
+    return { ok: true, replyId };
+  }, [personId, postId, rootPost, canReply, replyRestrictionReason, schedulePush, bumpSyncVersion]);
 
   const updatePost = useCallback((id, newText, { postType, referenceIds } = {}) => {
     if (!personId || !newText.trim()) return;
@@ -236,5 +346,5 @@ export function useThread(postId) {
     schedulePush();
   }, [personId, schedulePush, bumpSyncVersion]);
 
-  return { rootPost, replies, authorsById, refsByPostId, refItemsById, sendReply, updatePost };
+  return { rootPost, replies, authorsById, refsByPostId, refItemsById, canReply, replyRestrictionReason, sendReply, updatePost };
 }

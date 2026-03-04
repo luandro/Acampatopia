@@ -1,27 +1,3 @@
-/* ── Banner "em breve" ── */
-.banner {
-  margin: 0 20px 10px;
-  padding: 8px 14px;
-  background: var(--gold-bg);
-  border: 1px solid rgba(200, 155, 42, 0.18);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.bannerIcon {
-  font-size: 14px;
-  flex-shrink: 0;
-}
-
-.bannerText {
-  font-family: var(--font-body);
-  font-size: 12px;
-  color: var(--ink-muted);
-  font-weight: 500;
-}
-
 /* ── Search ── */
 .search {
   padding: 0 20px 10px;
@@ -39,6 +15,20 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.searchInput {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.searchInput::placeholder {
+  color: var(--ink-light);
 }
 
 /* ── Scrollable ── */
@@ -76,6 +66,9 @@
   border-radius: 10px;
   border: 1px solid var(--sand);
   cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font: inherit;
 }
 
 .officialEmoji {
@@ -95,7 +88,16 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-soft);
+  min-width: 0;
   flex: 1;
+}
+
+.officialMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .officialBadge {
@@ -121,6 +123,13 @@
   padding: 11px 0;
   border-bottom: 1px solid var(--sand);
   cursor: pointer;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  font: inherit;
 }
 
 .personalItem:last-child {
@@ -144,23 +153,58 @@
   min-width: 0;
 }
 
+.personalTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .personalTitle {
   font-family: var(--font-body);
   font-size: 14.5px;
   font-weight: 600;
   color: var(--ink);
+  min-width: 0;
+  flex: 1;
 }
 
-.activityPill {
-  display: inline-block;
-  margin-top: 3px;
+.peopleMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
   font-family: var(--font-body);
   font-size: 10px;
-  color: var(--leaf);
+  color: var(--ink-light);
   font-weight: 500;
-  padding: 2px 7px;
+}
+
+.peopleMetaInline {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.peopleMetaCompact {
+  font-size: 9px;
+  gap: 4px;
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.tagChip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--leaf);
   background: var(--leaf-bg);
-  border-radius: 4px;
+  padding: 2px 7px;
+  border-radius: 9px;
+  white-space: nowrap;
+  line-height: 1.3;
 }
 
 .personalChevron {
@@ -186,12 +230,15 @@
   padding: 10px;
   border: 1px solid var(--sand);
   cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font: inherit;
 }
 
 .exploreHeader {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 4px;
 }
 
@@ -214,6 +261,7 @@
   color: var(--ink);
   line-height: 1.3;
   flex: 1;
+  min-width: 0;
 }
 
 .exploreDesc {
@@ -221,6 +269,7 @@
   font-size: 10px;
   color: var(--ink-muted);
   line-height: 1.4;
+  margin-bottom: 2px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -237,6 +286,26 @@
   justify-content: center;
   gap: 6px;
   min-height: 60px;
+  background: none;
+  width: 100%;
+  cursor: pointer;
+}
+
+.emptyBlock {
+  padding: 12px;
+  border: 1px dashed var(--sand-mid);
+  border-radius: 10px;
+  color: var(--ink-light);
+  font-family: var(--font-body);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.emptyExplore {
+  margin-top: 8px;
+  color: var(--ink-light);
+  font-family: var(--font-body);
+  font-size: 12px;
 }
 
 .newLabel {

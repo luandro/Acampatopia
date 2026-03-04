@@ -1,4 +1,5 @@
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import BackButton from '../components/layout/BackButton.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import Composer from '../components/registros/Composer.jsx';
@@ -8,13 +9,28 @@ import s from './Thread.module.css';
 
 export default function Thread() {
   const { postId } = useParams();
+  const location = useLocation();
   const { person } = useAuth();
-  const { rootPost, replies, authorsById, refsByPostId, refItemsById, sendReply, updatePost } = useThread(postId);
+  const [replyError, setReplyError] = useState('');
+  useEffect(() => { setReplyError(''); }, [postId]);
+  const {
+    rootPost,
+    replies,
+    authorsById,
+    refsByPostId,
+    refItemsById,
+    canReply,
+    replyRestrictionReason,
+    sendReply,
+    updatePost,
+  } = useThread(postId);
+  const backTo = location.state?.backTo || '/caderno';
+  const backLabel = location.state?.backLabel || 'Caderno';
 
   if (!rootPost) {
     return (
       <>
-        <BackButton to="/caderno" label="Caderno" />
+        <BackButton to={backTo} label={backLabel} />
         <div className={s.empty}>
           <p>Post não encontrado</p>
         </div>
@@ -23,12 +39,20 @@ export default function Thread() {
   }
 
   const handleReply = ({ text, referenceIds }) => {
-    sendReply({ text, referenceIds });
+    const result = sendReply({ text, referenceIds });
+    if (!result?.ok) {
+      if (result?.reason === 'admins-only') setReplyError('Só admins podem comentar nesta thread.');
+      else if (result?.reason === 'restricted-node') setReplyError('Você precisa entrar na roda para comentar.');
+      else if (result?.reason === 'private-post') setReplyError('Este post é privado e não permite comentários para você.');
+      else setReplyError('Não foi possível enviar seu comentário agora.');
+      return;
+    }
+    setReplyError('');
   };
 
   return (
     <div className={s.page}>
-      <BackButton to="/caderno" label="Caderno" />
+      <BackButton to={backTo} label={backLabel} />
 
       <div className={s.content}>
         {/* Root post */}
@@ -71,10 +95,20 @@ export default function Thread() {
             Nenhum comentário ainda. Seja a primeira pessoa!
           </div>
         )}
+
+        {replyError && <div className={s.replyError}>{replyError}</div>}
       </div>
 
       {/* Reply composer */}
-      <Composer mode="reply" onSubmit={handleReply} placeholder="Comentar..." />
+      {canReply ? (
+        <Composer mode="reply" onSubmit={handleReply} placeholder="Comentar..." />
+      ) : (
+        <div className={s.lockedHint}>
+          {replyRestrictionReason === 'admins-only'
+            ? 'Só admins podem comentar nesta thread.'
+            : 'Comentários não estão disponíveis para você nesta thread.'}
+        </div>
+      )}
     </div>
   );
 }

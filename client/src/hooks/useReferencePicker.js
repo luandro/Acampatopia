@@ -20,7 +20,7 @@ export function useReferencePicker() {
 
   const results = useMemo(() => {
     const q = searchText.trim();
-    if (q.length < 2) return [];
+    if (q.length < 1) return [];
 
     const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const nq = normalize(q);
@@ -38,10 +38,14 @@ export function useReferencePicker() {
     // Filter by content fields matching search
     const matched = [];
     for (const r of rows) {
-      const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
-      const searchable = [c.name, c.title, c.label, c.emoji].filter(Boolean).join(' ');
-      if (normalize(searchable).includes(nq)) {
-        matched.push({ id: r.id, type: r.type, content: c });
+      try {
+        const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
+        const searchable = [c.name, c.title, c.label, c.emoji].filter(Boolean).join(' ');
+        if (normalize(searchable).includes(nq)) {
+          matched.push({ id: r.id, type: r.type, content: c });
+        }
+      } catch {
+        continue;
       }
     }
 

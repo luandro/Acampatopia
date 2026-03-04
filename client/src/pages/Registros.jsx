@@ -14,7 +14,16 @@ export default function Registros() {
   const navigate = useNavigate();
   const { person } = useAuth();
   const {
-    groupedByDay, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost, updatePost,
+    groupedByDay,
+    authorsById,
+    refsByPostId,
+    refItemsById,
+    replyCountByRootId,
+    createPost,
+    updatePost,
+    scopeFilter,
+    setScopeFilter,
+    filters,
   } = useRegistros();
 
   const [renderLimit, setRenderLimit] = useState(BATCH_SIZE);
@@ -76,6 +85,18 @@ export default function Registros() {
 
       {/* Composer */}
       <Composer mode="root" placeholder="Registrar algo no caderno coletivo..." onSubmit={handlePost} />
+
+      <div className={s.filterRow}>
+        {filters.map((f) => (
+          <button
+            key={f.key}
+            className={`${s.filterBtn} ${scopeFilter === f.key ? s.filterBtnOn : ''}`}
+            onClick={() => setScopeFilter(f.key)}
+          >
+            {f.label} <span className={s.filterCount}>{f.count}</span>
+          </button>
+        ))}
+      </div>
 
       {/* Feed */}
       <div className={s.feed}>

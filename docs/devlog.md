@@ -4,6 +4,31 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-03-04 — Reescrita do modelo-dados.md
+
+### Contexto
+Doc estava desatualizado após implementação de Rodas, Tags, e revisão de código. Faltavam tipos (`tag`, `chat_seen`), relações (`relates_to`, `shared_in`), campos de `node` mudaram, e a intro era pouco clara.
+
+### O que mudou
+- **Intro reescrita**: "Tudo é nó, tudo é link" — 3 parágrafos + diagrama ASCII do grafo completo + exemplo narrativo concreto (Ana posta na roda Agroecologia)
+- **Tipos de item atualizados**: adicionados `tag` (ID determinístico `tag-{normalizado}`) e `chat_seen` (ID `{personId}-chatseen-{otherPersonId}`). Node expandido com todos os campos novos (`section_write_policy`, `custom_tabs`, `sections`, `discovery`, `join_policy`, `membership_default`, `write_policy`) + tabela de valores/defaults + restrições canônicas
+- **Relações reescritas**: diagrama ASCII completo + tabela com colunas (Relação, Source→Target, Descrição, Quem cria/deleta). Adicionadas `shared_in`, `relates_to`, `references`. Marcadas como legado: `following`, `pending_member_of`. Marcada deprecated: `tagged_with`
+- **Seção nova — Membership e visibilidade**: `isEffectiveMember` (lógica em 4 passos), ocultação de nodes `unlisted` no sync, propagação transitiva, limitação conhecida (revogação não propaga via pull)
+- **Seção nova — Scopes de post**: tabela de normalização (`global`/`mural`/ausente → `global`, `node`/`forum` → `node`, `activity` → `activity`) com referência a `normalizeScope()`
+- **Conversão RDF atualizada**: adicionadas `relates_to`, `shared_in`, `references`, `admin_of`, `posted_in`, `connected_to` na tabela de vocabulários
+- **Tabela de estado de implementação removida**: substituída por nota "este doc reflete o código atual" com lista de fontes de verdade
+- **Seções mantidas sem alteração**: arquitetura SQL como grafo, caminho futuro Fractopia, volume e performance
+
+### Fontes de verdade cruzadas
+- `shared/types.js` — todos os 10 ItemType cobertos, 6 PostType cobertos
+- `shared/relations.js` — todas as 15 Relation cobertos (12 ativas + 3 legado/deprecated)
+- `shared/isEffectiveMember.js` — lógica documentada fielmente
+- `server/src/sync/permissions.js` — validação de node content, post content, e todas as edges conferidas
+- `server/src/sync/visibility.js` — regras de ocultação documentadas
+- `client/src/db/schema.sql` — DDL, indexes e constraints especiais incluídos
+
+---
+
 ## 2026-02-26 — Refinamentos visuais e review fixes
 
 ### BootstrapLoader: planta SVG com efeito de desenho

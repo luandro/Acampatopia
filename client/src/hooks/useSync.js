@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   flushDbSave,
   getDb,
+  openDb,
   hasPersistedDbSnapshot,
   resumeDbPersistence,
   saveDb,
@@ -42,6 +43,18 @@ async function ensureMinLoaderTime(startedAtMs) {
   const elapsed = Date.now() - startedAtMs;
   if (elapsed >= INITIAL_LOADER_MIN_MS) return;
   await new Promise((resolve) => setTimeout(resolve, INITIAL_LOADER_MIN_MS - elapsed));
+}
+
+function isDbUnavailableError(err) {
+  const msg = String(err?.message || '');
+  return msg.includes('Database not initialized');
+}
+
+function isAuthError(err) {
+  if (!err) return false;
+  if (err.status === 401) return true;
+  const msg = String(err?.message || '');
+  return msg.includes('401');
 }
 
 
@@ -93,15 +106,30 @@ export function useSync(token, personId, { onPullApplied } = {}) {
   }, []);
 
   const updatePendingCount = useCallback(() => {
-    const row = queryOne('SELECT COUNT(*) AS n FROM ops WHERE synced = 0');
-    const n = row?.n || 0;
-    setHasPendingOps(n > 0);
-    setPendingCount(n);
+    try {
+      const row = queryOne('SELECT COUNT(*) AS n FROM ops WHERE synced = 0');
+      const n = row?.n || 0;
+      setHasPendingOps(n > 0);
+      setPendingCount(n);
+    } catch (err) {
+      if (isDbUnavailableError(err)) {
+        setHasPendingOps(false);
+        setPendingCount(0);
+        return;
+      }
+      throw err;
+    }
   }, []);
 
   // ── Push: envia ops pendentes ──
   const push = useCallback(async () => {
-    const pendingOps = queryAll('SELECT * FROM ops WHERE synced = 0 ORDER BY rowid ASC');
+    let pendingOps = [];
+    try {
+      pendingOps = queryAll('SELECT * FROM ops WHERE synced = 0 ORDER BY rowid ASC');
+    } catch (err) {
+      if (isDbUnavailableError(err)) return 0;
+      throw err;
+    }
     if (pendingOps.length === 0) return 0;
 
     const res = await fetch(`${API}/sync/push`, {
@@ -110,10 +138,20 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       body: JSON.stringify({ ops: pendingOps }),
     });
 
-    if (!res.ok) throw new Error(`Push falhou: ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(`Push falhou: ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
 
     const { accepted, rejected } = await res.json();
-    const db = getDb();
+    let db;
+    try {
+      db = getDb();
+    } catch (err) {
+      if (isDbUnavailableError(err)) return 0;
+      throw err;
+    }
 
     // Marcar accepted como synced=1
     if (accepted.length > 0) {
@@ -164,12 +202,22 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       headers: { 'X-Token': token },
     });
 
-    if (!res.ok) throw new Error(`Pull falhou: ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(`Pull falhou: ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
 
     const { ops, latest_seq } = await res.json();
 
     if (ops.length > 0) {
-      const db = getDb();
+      let db;
+      try {
+        db = getDb();
+      } catch (err) {
+        if (isDbUnavailableError(err)) return 0;
+        throw err;
+      }
 
       for (const op of ops) {
         const data = typeof op.data === 'string' ? JSON.parse(op.data) : op.data;
@@ -320,8 +368,9 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       if (elapsed < 1200) await new Promise(r => setTimeout(r, 1200 - elapsed));
       setSyncState('idle');
     } catch (err) {
-      console.error('Sync error:', err);
-      if (err.message?.includes('401')) {
+      if (isDbUnavailableError(err)) {
+        setSyncState('idle');
+      } else if (isAuthError(err)) {
         setSyncState('auth-error');
         addLog({ type: 'auth-error' });
       } else if (err instanceof TypeError || !navigator.onLine) {
@@ -329,6 +378,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         setSyncState('disconnected');
         addLog({ type: 'disconnected' });
       } else {
+        console.error('Sync error:', err);
         setSyncState('error');
         addLog({ type: 'error', message: err.message });
       }
@@ -348,6 +398,10 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       doSync().catch(() => {});
     }, 1000);
   }, [doSync, updatePendingCount]);
+
+  useEffect(() => () => {
+    if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+  }, []);
 
   // ── Polling: sync periódico a cada 30s (para se auth-error) ──
   useEffect(() => {
@@ -370,7 +424,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       const initialLoadStartedAt = Date.now();
 
       try {
-        const db = getDb();
+        const db = await openDb();
+        if (cancelled) return;
         const lastSeq = localStorage.getItem(SEQ_KEY);
         const hasSavedDb = hasPersistedDbSnapshot();
 
@@ -424,7 +479,11 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         const res = await fetch(`${API}/bootstrap`, {
           headers: { 'X-Token': token },
         });
-        if (!res.ok) throw new Error(`Bootstrap falhou: ${res.status}`);
+        if (!res.ok) {
+          const err = new Error(`Bootstrap falhou: ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
 
         // Stream the response to show download progress
         const contentLength = Number(res.headers.get('content-length')) || 0;
@@ -609,18 +668,19 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         // Sync silencioso após bootstrap
         doSync().catch(() => {});
       } catch (err) {
-        console.error('Initial load error:', err);
-        await ensureMinLoaderTime(initialLoadStartedAt);
-        if (!cancelled) {
-          setLoadStatus({
-            phase: 'error',
-            label: 'Falha ao carregar',
-            detail: err.message || String(err),
-            percent: null,
-          });
-          setError(err);
-          setInitialLoading(false);
+        if (cancelled) return;
+        if (!isAuthError(err) && !isDbUnavailableError(err)) {
+          console.error('Initial load error:', err);
         }
+        await ensureMinLoaderTime(initialLoadStartedAt);
+        setLoadStatus({
+          phase: 'error',
+          label: 'Falha ao carregar',
+          detail: err.message || String(err),
+          percent: null,
+        });
+        setError(err);
+        setInitialLoading(false);
       } finally {
         bootstrapRunning.current = false;
       }
