@@ -58,10 +58,10 @@ function hydratePosts(postRows) {
     try {
       const parsed = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
       const c = parsed && typeof parsed === 'object' ? parsed : {};
-      authorsById[a.id] = { id: a.id, name: c.name || 'Sem nome' };
+      authorsById[a.id] = { id: a.id, name: c.name || 'Sem nome', avatar_emoji: c.avatar_emoji || undefined };
     } catch (err) {
       console.warn('[useRodaRegistros] autor com content corrompido, usando fallback', a.id, err);
-      authorsById[a.id] = { id: a.id, name: 'Sem nome' };
+      authorsById[a.id] = { id: a.id, name: 'Sem nome', avatar_emoji: undefined };
     }
   }
 

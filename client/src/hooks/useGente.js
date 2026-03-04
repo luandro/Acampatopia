@@ -43,6 +43,7 @@ export function useGente() {
           id: r.id,
           name: c.name || '',
           bio: c.bio || '',
+          avatar_emoji: c.avatar_emoji || undefined,
           interests: tagMap[r.id] || [],
         };
       });

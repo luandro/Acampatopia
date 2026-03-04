@@ -8,6 +8,11 @@
   text-align: center;
 }
 
+.avatarWrap {
+  display: flex;
+  justify-content: center;
+}
+
 .name {
   margin: 16px 0 6px;
   font-family: var(--font-serif);
@@ -73,6 +78,30 @@
   padding: 0 24px;
   margin-bottom: 20px;
   text-align: left;
+}
+
+.privacyHintBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--sand);
+  border-radius: 12px;
+  background: var(--leaf-bg);
+}
+
+.privacyHintIcon {
+  font-size: 15px;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.privacyHintText {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.4;
 }
 
 .label {
@@ -166,6 +195,50 @@
   font-weight: 500;
   color: var(--ink);
   flex: 1;
+}
+
+.recordsHint {
+  margin: 0 0 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.recordsList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recordItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recordContext {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-light);
+  padding: 0 2px;
+}
+
+.recordContextLink {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: #88b7a1;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.recordsEmpty {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-muted);
+  padding: 10px 2px;
 }
 
 .empty {

@@ -10,9 +10,15 @@ export default function ProximasBanner({ activities }) {
   if (!activities?.length) return null;
 
   const firstMins = activities[0].mins;
-  const timeLabel = firstMins < 60
-    ? `em ${firstMins} min`
-    : `em ${Math.round(firstMins / 60)}h`;
+  const firstDayLabel = activities[0].dayLabel;
+  let timeLabel;
+  if (firstDayLabel) {
+    timeLabel = firstDayLabel;
+  } else if (firstMins < 60) {
+    timeLabel = `em ${firstMins} min`;
+  } else {
+    timeLabel = `em ${Math.round(firstMins / 60)}h`;
+  }
 
   return (
     <div className={s.wrap}>
@@ -28,7 +34,7 @@ export default function ProximasBanner({ activities }) {
       <div className={`${s.list} ${expanded ? s.listOpen : ''}`}>
         {activities.slice(0, 4).map(a => (
           <button key={a.id} className={s.item} onClick={() => navigate(`/atividade/${a.id}`)}>
-            <span className={s.itemTime}>{a.time}</span>
+            <span className={s.itemTime}>{a.dayLabel ? `${a.dayLabel} ${a.time}` : a.time}</span>
             <span className={s.itemTitle}>{a.title}</span>
             {a.loc && <span className={s.itemLoc}>{a.loc}</span>}
             <span className={s.itemChevron}>›</span>

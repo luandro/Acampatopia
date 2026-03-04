@@ -23,14 +23,25 @@
   color: var(--ink-muted);
 }
 
-.photoSection {
+.emojiSection {
   display: flex;
   align-items: center;
   gap: 18px;
   margin: 24px 0;
 }
 
-.photoPlaceholder {
+.emojiCurrent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.emojiDisplay {
   width: 80px;
   height: 80px;
   border-radius: 50%;
@@ -38,15 +49,49 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  gap: 2px;
-  border: 2px dashed var(--leaf-soft);
+  font-size: 38px;
+  border: 2px solid var(--leaf-soft);
 }
 
-.photoLabel {
+.emojiChangeLabel {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--leaf);
+}
+
+.emojiGrid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  padding: 10px;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--sand);
+  margin-bottom: 20px;
+}
+
+.emojiOption {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.15s;
+}
+
+.emojiOption:active {
+  background: var(--sand);
+}
+
+.emojiSelected {
+  border-color: var(--leaf);
+  background: var(--leaf-bg);
 }
 
 .section {
@@ -195,6 +240,50 @@
 .suggestionCreate {
   color: var(--leaf);
   font-weight: 500;
+}
+
+.linkIcon {
+  font-size: 14px;
+}
+
+.privacyBox {
+  margin-bottom: 24px;
+}
+
+.privacyRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.privacyDisabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.privacyLabel {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.privacyHint {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.toggle {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--leaf);
+  flex-shrink: 0;
 }
 
 .logoutBtn {

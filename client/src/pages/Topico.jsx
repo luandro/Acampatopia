@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
+import ListRow from '../components/lists/ListRow.jsx';
+import SectionBlock from '../components/lists/SectionBlock.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import Composer from '../components/registros/Composer.jsx';
 import { useTopico } from '../hooks/useTopico.js';
@@ -18,7 +20,7 @@ export default function Topico() {
   const { toggleInterest, updateDescription } = useTags();
   const { person } = useAuth();
   const {
-    posts, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost,
+    posts, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost, updatePost,
   } = useTopicoPosts(tagId);
 
   const [editing, setEditing] = useState(false);
@@ -118,68 +120,115 @@ export default function Topico() {
       <div className={s.sections}>
         {/* Rodas */}
         {rodas.length > 0 && (
-          <Section title="Rodas" icon="hash" count={rodas.length}>
+          <SectionBlock
+            className={s.section}
+            headerClassName={s.sectionHeader}
+            titleClassName={s.sectionTitle}
+            countClassName={s.sectionCount}
+            title="Rodas"
+            icon="hash"
+            count={rodas.length}
+          >
             {rodas.slice(0, 5).map(r => (
-              <button key={r.id} className={s.rodaRow} onClick={() => navigate(`/rodas/${r.id}`)}>
-                <span className={s.rodaEmoji}>{r.emoji || '#'}</span>
-                <span className={s.rodaTitle}>{r.title}</span>
-                <span className={s.chevron}>›</span>
-              </button>
+              <ListRow
+                key={r.id}
+                className={s.rodaRow}
+                onClick={() => navigate(`/rodas/${r.id}`)}
+                leading={<span className={s.rodaEmoji}>{r.emoji || '#'}</span>}
+                body={<span className={s.rodaTitle}>{r.title}</span>}
+                trailing={<span className={s.chevron}>›</span>}
+              />
             ))}
-          </Section>
+          </SectionBlock>
         )}
 
         {/* Atividades */}
         {atividades.length > 0 && (
-          <Section title="Atividades" icon="calendar" count={atividades.length}>
+          <SectionBlock
+            className={s.section}
+            headerClassName={s.sectionHeader}
+            titleClassName={s.sectionTitle}
+            countClassName={s.sectionCount}
+            title="Atividades"
+            icon="calendar"
+            count={atividades.length}
+          >
             {atividades.slice(0, 5).map(a => (
-              <button key={a.id} className={s.rodaRow} onClick={() => navigate(`/atividade/${a.id}`)}>
-                <span className={s.rodaEmoji}>
-                  <Icon name="calendar" size={18} color="var(--leaf)" />
-                </span>
-                <div className={s.personInfo}>
-                  <span className={s.personName}>{a.title}</span>
-                  {(a.day || a.timeStart) && (
-                    <span className={s.personBio}>{[a.day, a.timeStart].filter(Boolean).join(' · ')}</span>
-                  )}
-                </div>
-                <span className={s.chevron}>›</span>
-              </button>
+              <ListRow
+                key={a.id}
+                className={s.rodaRow}
+                onClick={() => navigate(`/atividade/${a.id}`)}
+                leading={(
+                  <span className={s.rodaEmoji}>
+                    <Icon name="calendar" size={18} color="var(--leaf)" />
+                  </span>
+                )}
+                body={(
+                  <div className={s.personInfo}>
+                    <span className={s.personName}>{a.title}</span>
+                    {(a.day || a.timeStart) && (
+                      <span className={s.personBio}>{[a.day, a.timeStart].filter(Boolean).join(' · ')}</span>
+                    )}
+                  </div>
+                )}
+                trailing={<span className={s.chevron}>›</span>}
+              />
             ))}
-          </Section>
+          </SectionBlock>
         )}
 
         {/* Pessoas */}
         {pessoas.length > 0 && (
-          <Section title="Pessoas" icon="people" count={pessoas.length}>
+          <SectionBlock
+            className={s.section}
+            headerClassName={s.sectionHeader}
+            titleClassName={s.sectionTitle}
+            countClassName={s.sectionCount}
+            title="Pessoas"
+            icon="people"
+            count={pessoas.length}
+          >
             {pessoas.slice(0, 5).map(p => (
-              <button key={p.id} className={s.personRow} onClick={() => navigate(`/gente/${p.id}`)}>
-                <Avatar size={36} />
-                <div className={s.personInfo}>
-                  <span className={s.personName}>{p.name}</span>
-                  {p.bio && <span className={s.personBio}>{p.bio}</span>}
-                  {p.interests && p.interests.length > 0 && (
-                    <div className={s.personTags}>
-                      {p.interests.slice(0, 3).map(t => (
-                        <span key={t.id} className={s.personTag}>{t.name}</span>
-                      ))}
-                      {p.interests.length > 3 && (
-                        <span className={s.personTagMore}>+{p.interests.length - 3}</span>
-                      )}
-                    </div>
-                  )}
-                </div>
-                <span className={s.chevron}>›</span>
-              </button>
+              <ListRow
+                key={p.id}
+                className={s.personRow}
+                onClick={() => navigate(`/gente/${p.id}`)}
+                leading={<Avatar size={36} emoji={p.avatar_emoji} />}
+                body={(
+                  <div className={s.personInfo}>
+                    <span className={s.personName}>{p.name}</span>
+                    {p.bio && <span className={s.personBio}>{p.bio}</span>}
+                    {p.interests && p.interests.length > 0 && (
+                      <div className={s.personTags}>
+                        {p.interests.slice(0, 3).map(t => (
+                          <span key={t.id} className={s.personTag}>{t.name}</span>
+                        ))}
+                        {p.interests.length > 3 && (
+                          <span className={s.personTagMore}>+{p.interests.length - 3}</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+                trailing={<span className={s.chevron}>›</span>}
+              />
             ))}
             {pessoas.length > 5 && (
               <span className={s.moreLink}>+{pessoas.length - 5} pessoas</span>
             )}
-          </Section>
+          </SectionBlock>
         )}
 
         {/* Registros */}
-        <Section title="Registros" icon="edit" count={posts.length}>
+        <SectionBlock
+          className={s.section}
+          headerClassName={s.sectionHeader}
+          titleClassName={s.sectionTitle}
+          countClassName={s.sectionCount}
+          title="Registros"
+          icon="edit"
+          count={posts.length}
+        >
           <div className={s.composerWrap}>
             <Composer
               mode="root"
@@ -203,31 +252,19 @@ export default function Topico() {
                   refItems={refItemsById}
                   replyCount={replyCountByRootId[post.id] || 0}
                   currentUserId={person?.id}
+                  onSave={updatePost}
                 />
               ))}
             </div>
           ) : (
             <p className={s.emptyPosts}>Nenhum registro conectado a este tópico ainda.</p>
           )}
-        </Section>
+        </SectionBlock>
 
         {totalConnections === 0 && (
           <p className={s.emptySection}>Nenhuma conexão ainda.</p>
         )}
       </div>
-    </div>
-  );
-}
-
-function Section({ title, icon, count, children }) {
-  return (
-    <div className={s.section}>
-      <div className={s.sectionHeader}>
-        <Icon name={icon} size={16} color="var(--soil)" />
-        <span className={s.sectionTitle}>{title}</span>
-        <span className={s.sectionCount}>{count}</span>
-      </div>
-      {children}
     </div>
   );
 }

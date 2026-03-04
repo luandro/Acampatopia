@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { DbProvider } from './hooks/useDb.jsx';
 import { AuthProvider, useAuth } from './hooks/useAuth.jsx';
 import { SyncProvider, useSyncContext } from './contexts/SyncContext.jsx';
@@ -25,7 +25,11 @@ function AppRoutes() {
   const { token, person, isNew } = useAuth();
 
   if (!token) return <Onboard />;
-  if (isNew || !person?.name) return <Profile onDone={() => {}} />;
+  if (isNew || !person?.name) return (
+    <MemoryRouter>
+      <Profile onDone={() => {}} />
+    </MemoryRouter>
+  );
 
   return (
     <SyncProvider>

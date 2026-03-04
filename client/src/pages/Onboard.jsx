@@ -3,15 +3,14 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import Button from '../components/ui/Button.jsx';
 import s from './Onboard.module.css';
 
-const labels = ['flora', 'fauna'];
-
 export default function Onboard() {
   const { login } = useAuth();
+  const [name, setName] = useState('');
   const [words, setWords] = useState(['', '']);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const allFilled = words.every(w => w.trim().length > 0);
+  const allFilled = name.trim().length > 0 && words.every(w => w.trim().length > 0);
 
   const handleChange = (i, value) => {
     setWords(prev => {
@@ -27,7 +26,7 @@ export default function Onboard() {
     setLoading(true);
     setError(null);
     try {
-      await login(words[0], words[1]);
+      await login(name, words[0], words[1]);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -50,21 +49,32 @@ export default function Onboard() {
       </div>
 
       <div className={s.center}>
-        <p className={s.instructions}>Digite as 2 palavras que você recebeu</p>
+        <p className={s.instructions}>Digite seu nome e as 2 palavras que você recebeu</p>
 
         <div className={s.fields}>
+          <div className={s.fieldInner}>
+            <span className={s.fieldLabel}>seu nome</span>
+            <input
+              type="text"
+              value={name}
+              onChange={e => { setName(e.target.value); setError(null); }}
+              onKeyDown={handleKeyDown}
+              placeholder="seu nome"
+              autoFocus
+              className={`${s.input} ${name.trim().length > 0 ? s.inputFilled : ''}`}
+            />
+          </div>
           {[0, 1].map(i => {
             const filled = words[i].trim().length > 0;
             return (
               <div key={i} className={s.fieldInner}>
-                <span className={s.fieldLabel}>{labels[i]}</span>
+                <span className={s.fieldLabel}>palavra {i + 1}</span>
                 <input
                   type="text"
                   value={words[i]}
                   onChange={e => handleChange(i, e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder={labels[i]}
-                  autoFocus={i === 0}
+                  placeholder={`palavra ${i + 1}`}
                   className={`${s.input} ${filled ? s.inputFilled : ''}`}
                 />
               </div>

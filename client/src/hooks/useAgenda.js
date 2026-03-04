@@ -15,10 +15,8 @@ function getNowMinutes() {
  * Calcula status temporal de uma atividade comparando com hora real.
  * Só aplica past/now/future no dia de hoje — dias passados são all past, futuros all future.
  */
-function getActivityStatus(activity, selectedDay) {
-  const content = typeof activity.content === 'string' ? JSON.parse(activity.content) : activity.content;
-
-  const dayIdx = Days.indexOf(selectedDay);
+function getActivityStatus(content, dayKey) {
+  const dayIdx = Days.indexOf(dayKey);
   const todayIdx = Days.indexOf(TodayKey);
 
   if (dayIdx < todayIdx) return 'past';
@@ -36,6 +34,69 @@ function getActivityStatus(activity, selectedDay) {
   return 'future';
 }
 
+/**
+ * Batch resolve space names from a list of activities.
+ * Returns a map: spaceId → spaceName
+ */
+function buildSpaceNameMap(activities) {
+  const spaceIds = [...new Set(
+    activities
+      .map(a => {
+        try {
+          const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
+          return c.space_id;
+        } catch { return null; }
+      })
+      .filter(Boolean)
+  )];
+  if (spaceIds.length === 0) return {};
+  const placeholders = spaceIds.map(() => '?').join(',');
+  const rows = queryAll(`SELECT id, content FROM items WHERE id IN (${placeholders})`, spaceIds);
+  const map = {};
+  for (const r of rows) {
+    try {
+      const sc = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
+      map[r.id] = sc.name || null;
+    } catch {
+      map[r.id] = null;
+    }
+  }
+  return map;
+}
+
+/**
+ * Process raw activity rows into enriched objects.
+ */
+function processActivities(rows, dayKey, myInterestIds, interestCounts, spaceNameMap) {
+  const result = [];
+  for (const act of rows) {
+    try {
+      const content = typeof act.content === 'string' ? JSON.parse(act.content) : act.content;
+      const status = getActivityStatus(content, dayKey);
+      const isMine = myInterestIds.has(act.id);
+      const count = interestCounts[act.id] || 0;
+      const spaceName = content.space_id ? (spaceNameMap[content.space_id] || null) : null;
+
+      result.push({
+        id: act.id,
+        title: content.title,
+        description: content.description,
+        time_start: content.time_start,
+        time_end: content.time_end,
+        day: content.day,
+        space_id: content.space_id,
+        spaceName,
+        status,
+        isMine,
+        interestCount: count,
+      });
+    } catch (err) {
+      console.warn('[useAgenda] content corrompido, pulando atividade', act.id, err);
+    }
+  }
+  return result;
+}
+
 export function useAgenda() {
   const { person } = useAuth();
   const personId = person?.id;
@@ -48,11 +109,10 @@ export function useAgenda() {
 
   // Todas atividades do dia selecionado
   const dayActivities = useMemo(() => {
-    const rows = queryAll(
+    return queryAll(
       `SELECT * FROM items WHERE type = 'activity' AND json_extract(content, '$.day') = ? AND deleted_at IS NULL ORDER BY json_extract(content, '$.time_start')`,
       [selectedDay]
     );
-    return rows;
   }, [selectedDay, version, syncVersion]);
 
   // IDs das atividades que o user tem interesse
@@ -65,15 +125,18 @@ export function useAgenda() {
     return new Set(rows.map(r => r.target_id));
   }, [personId, version, syncVersion]);
 
-  // Contagem de interessados por atividade
+  // T8: Batch interest counts
   const interestCounts = useMemo(() => {
+    if (dayActivities.length === 0) return {};
+    const ids = dayActivities.map(a => a.id);
+    const placeholders = ids.map(() => '?').join(',');
+    const rows = queryAll(
+      `SELECT target_id, COUNT(*) AS n FROM edges WHERE target_id IN (${placeholders}) AND relation = ? GROUP BY target_id`,
+      [...ids, Relation.INTERESTED_IN]
+    );
     const counts = {};
-    for (const act of dayActivities) {
-      const row = queryOne(
-        `SELECT COUNT(*) AS n FROM edges WHERE target_id = ? AND relation = ?`,
-        [act.id, Relation.INTERESTED_IN]
-      );
-      counts[act.id] = row?.n || 0;
+    for (const r of rows) {
+      counts[r.target_id] = r.n;
     }
     return counts;
   }, [dayActivities, version, syncVersion]);
@@ -83,39 +146,15 @@ export function useAgenda() {
     return queryAll(`SELECT * FROM items WHERE type = 'space' AND deleted_at IS NULL`);
   }, [version, syncVersion]);
 
+  // T8: Batch space name map for selected day
+  const spaceNameMap = useMemo(() => {
+    return buildSpaceNameMap(dayActivities);
+  }, [dayActivities]);
+
   // Atividades processadas com status, interesse, etc.
   const activities = useMemo(() => {
-    return dayActivities.map(act => {
-      const content = typeof act.content === 'string' ? JSON.parse(act.content) : act.content;
-      const status = getActivityStatus(act, selectedDay);
-      const isMine = myInterestIds.has(act.id);
-      const count = interestCounts[act.id] || 0;
-
-      // Resolver nome do espaço
-      let spaceName = null;
-      if (content.space_id) {
-        const space = queryOne(`SELECT content FROM items WHERE id = ?`, [content.space_id]);
-        if (space) {
-          const sc = typeof space.content === 'string' ? JSON.parse(space.content) : space.content;
-          spaceName = sc.name;
-        }
-      }
-
-      return {
-        id: act.id,
-        title: content.title,
-        description: content.description,
-        time_start: content.time_start,
-        time_end: content.time_end,
-        day: content.day,
-        space_id: content.space_id,
-        spaceName,
-        status,
-        isMine,
-        interestCount: count,
-      };
-    });
-  }, [dayActivities, myInterestIds, interestCounts]);
+    return processActivities(dayActivities, selectedDay, myInterestIds, interestCounts, spaceNameMap);
+  }, [dayActivities, selectedDay, myInterestIds, interestCounts, spaceNameMap]);
 
   // Aplicar filtros
   const filtered = useMemo(() => {
@@ -125,26 +164,126 @@ export function useAgenda() {
     return result;
   }, [activities, onlyMine, spaceFilter]);
 
-  // Atividades acontecendo agora com interesse do usuário (só no dia de hoje)
+  // T7: Atividades de hoje (independente do dia selecionado)
+  const todayActivities = useMemo(() => {
+    if (selectedDay === TodayKey) return dayActivities;
+    return queryAll(
+      `SELECT * FROM items WHERE type = 'activity' AND json_extract(content, '$.day') = ? AND deleted_at IS NULL ORDER BY json_extract(content, '$.time_start')`,
+      [TodayKey]
+    );
+  }, [selectedDay, dayActivities, version, syncVersion]);
+
+  // T8: Batch interest counts for today (reuse if same day)
+  const todayInterestCounts = useMemo(() => {
+    if (selectedDay === TodayKey) return interestCounts;
+    if (todayActivities.length === 0) return {};
+    const ids = todayActivities.map(a => a.id);
+    const placeholders = ids.map(() => '?').join(',');
+    const rows = queryAll(
+      `SELECT target_id, COUNT(*) AS n FROM edges WHERE target_id IN (${placeholders}) AND relation = ? GROUP BY target_id`,
+      [...ids, Relation.INTERESTED_IN]
+    );
+    const counts = {};
+    for (const r of rows) {
+      counts[r.target_id] = r.n;
+    }
+    return counts;
+  }, [selectedDay, todayActivities, interestCounts, version, syncVersion]);
+
+  // T8: Batch space names for today
+  const todaySpaceNameMap = useMemo(() => {
+    if (selectedDay === TodayKey) return spaceNameMap;
+    return buildSpaceNameMap(todayActivities);
+  }, [selectedDay, todayActivities, spaceNameMap]);
+
+  // T7: Processed today activities
+  const todayProcessed = useMemo(() => {
+    if (selectedDay === TodayKey) return activities;
+    return processActivities(todayActivities, TodayKey, myInterestIds, todayInterestCounts, todaySpaceNameMap);
+  }, [selectedDay, activities, todayActivities, myInterestIds, todayInterestCounts, todaySpaceNameMap]);
+
+  // T7: Atividades acontecendo agora com interesse do usuário (sempre de hoje)
   const nowActivities = useMemo(() => {
-    if (selectedDay !== TodayKey) return [];
-    return activities
+    return todayProcessed
       .filter(a => a.status === 'now' && a.isMine)
       .map(a => ({ id: a.id, title: a.title, loc: a.spaceName }));
-  }, [activities, selectedDay]);
+  }, [todayProcessed]);
 
-  // Próximas atividades com interesse (futuras, só no dia de hoje)
+  // Atividades de dias futuros (para banner próximas cross-day)
+  const futureDaysActivities = useMemo(() => {
+    const todayIdx = Days.indexOf(TodayKey);
+    const futureDays = Days.slice(todayIdx + 1);
+    if (futureDays.length === 0) return [];
+    const placeholders = futureDays.map(() => '?').join(',');
+    const rows = queryAll(
+      `SELECT * FROM items WHERE type = 'activity' AND json_extract(content, '$.day') IN (${placeholders}) AND deleted_at IS NULL`,
+      futureDays
+    );
+    // Ordenar por dia cronológico, depois por horário
+    rows.sort((a, b) => {
+      try {
+        const ca = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
+        const cb = typeof b.content === 'string' ? JSON.parse(b.content) : b.content;
+        const dayDiff = Days.indexOf(ca.day) - Days.indexOf(cb.day);
+        if (dayDiff !== 0) return dayDiff;
+        return (ca.time_start || '00:00').localeCompare(cb.time_start || '00:00');
+      } catch { return 0; }
+    });
+    return rows;
+  }, [syncVersion, version]);
+
+  // Próximas atividades com interesse: hoje + dias futuros
   const upcomingActivities = useMemo(() => {
-    if (selectedDay !== TodayKey) return [];
     const nowMin = getNowMinutes();
-    return activities
+    const todayIdx = Days.indexOf(TodayKey);
+
+    // Hoje: atividades futuras de interesse
+    const todayUpcoming = todayProcessed
       .filter(a => a.status === 'future' && a.isMine)
       .map(a => {
         const [sh, sm] = (a.time_start || '00:00').split(':').map(Number);
         const startMin = sh * 60 + sm;
-        return { id: a.id, title: a.title, time: a.time_start, loc: a.spaceName, mins: startMin - nowMin };
+        return { id: a.id, title: a.title, time: a.time_start, loc: a.spaceName, mins: startMin - nowMin, dayLabel: null };
       });
-  }, [activities, selectedDay]);
+
+    if (todayUpcoming.length >= 4) return todayUpcoming.slice(0, 4);
+
+    // Preencher com dias futuros
+    const remaining = 4 - todayUpcoming.length;
+    const futureUpcoming = [];
+    for (const row of futureDaysActivities) {
+      if (!myInterestIds.has(row.id)) continue;
+      if (futureUpcoming.length >= remaining) break;
+      try {
+        const c = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+        const dayIdx = Days.indexOf(c.day);
+        const daysAway = dayIdx - todayIdx;
+        const [sh, sm] = (c.time_start || '00:00').split(':').map(Number);
+        const targetMin = sh * 60 + sm;
+        const minsAway = daysAway * 24 * 60 + targetMin - nowMin;
+        let spaceName = null;
+        if (c.space_id) {
+          const sp = queryOne(`SELECT content FROM items WHERE id = ?`, [c.space_id]);
+          if (sp) {
+            try {
+              const sc = typeof sp.content === 'string' ? JSON.parse(sp.content) : sp.content;
+              spaceName = sc.name || null;
+            } catch { /* skip */ }
+          }
+        }
+        futureUpcoming.push({
+          id: row.id,
+          title: c.title,
+          time: c.time_start,
+          loc: spaceName,
+          mins: minsAway,
+          dayLabel: DayLabels[c.day]?.short || c.day,
+        });
+      } catch { /* skip corrupted */ }
+    }
+
+    return [...todayUpcoming, ...futureUpcoming];
+  }, [todayProcessed, futureDaysActivities, myInterestIds]);
 
   // Toggle interesse
   const toggleInterest = useCallback((activityId) => {
@@ -222,15 +361,23 @@ export function useAtividade(activityId) {
     const row = queryOne(`SELECT * FROM items WHERE id = ?`, [activityId]);
     if (!row) return null;
 
-    const content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    let content;
+    try {
+      content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    } catch (err) {
+      console.warn('[useAtividade] content corrompido', activityId, err);
+      return null;
+    }
 
     // Espaço
     let spaceName = null;
     if (content.space_id) {
       const space = queryOne(`SELECT content FROM items WHERE id = ?`, [content.space_id]);
       if (space) {
-        const sc = typeof space.content === 'string' ? JSON.parse(space.content) : space.content;
-        spaceName = sc.name;
+        try {
+          const sc = typeof space.content === 'string' ? JSON.parse(space.content) : space.content;
+          spaceName = sc.name;
+        } catch { /* skip */ }
       }
     }
 
@@ -241,10 +388,15 @@ export function useAtividade(activityId) {
        WHERE i.type = 'person'`,
       [activityId, Relation.INTERESTED_IN]
     );
-    const participants = interested.map(p => {
-      const pc = typeof p.content === 'string' ? JSON.parse(p.content) : p.content;
-      return { id: p.id, name: pc.name || 'Sem nome' };
-    });
+    const participants = [];
+    for (const p of interested) {
+      try {
+        const pc = typeof p.content === 'string' ? JSON.parse(p.content) : p.content;
+        participants.push({ id: p.id, name: pc.name || 'Sem nome', avatar_emoji: pc.avatar_emoji || undefined });
+      } catch {
+        participants.push({ id: p.id, name: 'Sem nome', avatar_emoji: undefined });
+      }
+    }
 
     // Meu interesse
     const isMine = personId
@@ -252,15 +404,21 @@ export function useAtividade(activityId) {
       : false;
 
     // Rodas relacionadas
-    const relatedNodes = queryAll(
+    const relatedNodeRows = queryAll(
       `SELECT i.* FROM items i
        JOIN edges e ON (e.source_id = i.id AND e.target_id = ?) OR (e.target_id = i.id AND e.source_id = ?)
        WHERE i.type = 'node' AND e.relation = ? AND i.deleted_at IS NULL`,
       [activityId, activityId, 'connected_to']
-    ).map(n => {
-      const nc = typeof n.content === 'string' ? JSON.parse(n.content) : n.content;
-      return { id: n.id, emoji: nc.emoji, title: nc.title, description: nc.description };
-    });
+    );
+    const relatedNodes = [];
+    for (const n of relatedNodeRows) {
+      try {
+        const nc = typeof n.content === 'string' ? JSON.parse(n.content) : n.content;
+        relatedNodes.push({ id: n.id, emoji: nc.emoji, title: nc.title, description: nc.description });
+      } catch {
+        relatedNodes.push({ id: n.id, emoji: undefined, title: 'Sem nome', description: '' });
+      }
+    }
 
     const dayLabel = DayLabels[content.day];
 

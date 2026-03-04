@@ -65,9 +65,9 @@ function hydratePosts(postRows) {
   for (const a of authorRows) {
     try {
       const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
-      authorsById[a.id] = { id: a.id, name: c?.name || 'Sem nome' };
+      authorsById[a.id] = { id: a.id, name: c?.name || 'Sem nome', avatar_emoji: c?.avatar_emoji || undefined };
     } catch {
-      authorsById[a.id] = { id: a.id, name: 'Sem nome' };
+      authorsById[a.id] = { id: a.id, name: 'Sem nome', avatar_emoji: undefined };
     }
   }
 
@@ -252,9 +252,18 @@ export function useRegistros() {
   const updatePost = useCallback((postId, newText, { postType, referenceIds } = {}) => {
     if (!personId || !newText.trim()) return;
 
-    const row = queryOne(`SELECT content FROM items WHERE id = ?`, [postId]);
+    const row = queryOne(
+      `SELECT creator_id, content FROM items WHERE id = ? AND type = 'post' AND deleted_at IS NULL`,
+      [postId]
+    );
     if (!row) return;
-    const content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    if (row.creator_id !== personId) return;
+    let content;
+    try {
+      content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    } catch {
+      content = {};
+    }
     content.text = newText.trim();
     if (postType) content.post_type = postType;
 
@@ -380,7 +389,7 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
   }, [activityId, onlyMine, personId, syncVersion, localVersion]);
 
   const createPost = useCallback(({ text, postType = 'note', isPrivate = false, referenceIds = [] }) => {
-    if (!personId || !text.trim()) return null;
+    if (!activityId || !personId || !text.trim()) return null;
 
     const now = new Date().toISOString();
     const postId = uuid();
@@ -402,6 +411,24 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
         created_at: now,
         updated_at: now,
         deleted_at: null,
+      },
+      authorId: personId,
+    });
+
+    // Origem canônica do post de atividade.
+    const postedInEdgeId = uuid();
+    mutate({
+      opType: 'create',
+      table: 'edges',
+      itemId: postedInEdgeId,
+      data: {
+        id: postedInEdgeId,
+        source_id: postId,
+        target_id: activityId,
+        relation: Relation.POSTED_IN,
+        creator_id: personId,
+        position: 0,
+        created_at: now,
       },
       authorId: personId,
     });
@@ -429,14 +456,23 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
     bumpSyncVersion();
     schedulePush();
     return postId;
-  }, [personId, schedulePush, bumpSyncVersion]);
+  }, [personId, activityId, schedulePush, bumpSyncVersion]);
 
   const updatePost = useCallback((postId, newText, { postType, referenceIds } = {}) => {
     if (!personId || !newText.trim()) return;
 
-    const row = queryOne(`SELECT content FROM items WHERE id = ?`, [postId]);
+    const row = queryOne(
+      `SELECT creator_id, content FROM items WHERE id = ? AND type = 'post' AND deleted_at IS NULL`,
+      [postId]
+    );
     if (!row) return;
-    const content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    if (row.creator_id !== personId) return;
+    let content;
+    try {
+      content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    } catch {
+      content = {};
+    }
     content.text = newText.trim();
     if (postType) content.post_type = postType;
 
@@ -623,7 +659,77 @@ export function useTopicoPosts(tagId) {
     return postId;
   }, [personId, schedulePush, bumpSyncVersion]);
 
-  return { posts, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost };
+  const updatePost = useCallback((postId, newText, { postType, referenceIds } = {}) => {
+    if (!personId || !newText.trim()) return;
+
+    const row = queryOne(
+      `SELECT creator_id, content FROM items WHERE id = ? AND type = 'post' AND deleted_at IS NULL`,
+      [postId]
+    );
+    if (!row) return;
+    if (row.creator_id !== personId) return;
+    let content;
+    try {
+      content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    } catch {
+      content = {};
+    }
+    content.text = newText.trim();
+    if (postType) content.post_type = postType;
+
+    const now = new Date().toISOString();
+    mutate({
+      opType: 'update',
+      table: 'items',
+      itemId: postId,
+      data: {
+        id: postId,
+        content: JSON.stringify(content),
+        updated_at: now,
+      },
+      authorId: personId,
+    });
+
+    if (referenceIds) {
+      const oldRefs = queryAll(
+        `SELECT id, target_id FROM edges WHERE source_id = ? AND relation = ?`,
+        [postId, Relation.REFERENCES]
+      );
+      for (const old of oldRefs) {
+        mutate({
+          opType: 'delete',
+          table: 'edges',
+          itemId: old.id,
+          data: { source_id: postId, target_id: old.target_id, relation: Relation.REFERENCES },
+          authorId: personId,
+        });
+      }
+      for (const refId of referenceIds) {
+        const refEdgeId = uuid();
+        mutate({
+          opType: 'create',
+          table: 'edges',
+          itemId: refEdgeId,
+          data: {
+            id: refEdgeId,
+            source_id: postId,
+            target_id: refId,
+            relation: Relation.REFERENCES,
+            creator_id: personId,
+            position: 0,
+            created_at: now,
+          },
+          authorId: personId,
+        });
+      }
+    }
+
+    setLocalVersion(v => v + 1);
+    bumpSyncVersion();
+    schedulePush();
+  }, [personId, schedulePush, bumpSyncVersion]);
+
+  return { posts, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost, updatePost };
 }
 
 /**

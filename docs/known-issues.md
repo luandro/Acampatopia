@@ -42,6 +42,28 @@ Severidades: `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`
 
 ---
 
+### [LOW] privacy_show_records sem consumidor
+
+- **Onde**: `client/src/pages/Pessoa.jsx`
+- **Descrição**: A seção de registros foi adicionada na Pessoa, mas permanece intencionalmente privada (visível só para a própria pessoa). O toggle `privacy_show_records` ainda não altera comportamento.
+- **Impacto**: Baixo no momento. O campo existe, mas não gera efeito funcional na UI atual.
+- **Mitigação atual**: Registros no perfil são sempre privados por padrão.
+- **Correção proposta**: Quando existir modo de exibir registros para terceiros, aplicar guard com `privacy_show_records`.
+- **Descoberto em**: Revisão Fase 1 (2026-03-04), atualizado em 2026-03-04
+
+---
+
+### [LOW] PostCard miniAvatars hardcoded
+
+- **Onde**: `client/src/components/registros/PostCard.jsx` (linha ~260)
+- **Descrição**: No variant "social", mini avatars de participantes de replies são hardcoded como `🌱` em vez de usar os emojis reais dos autores.
+- **Impacto**: Cosmético. Os avatares não refletem os emojis escolhidos pelos usuários.
+- **Mitigação atual**: Nenhuma.
+- **Correção proposta**: Passar dados de reply authors ao PostCard e usar avatar_emoji real.
+- **Descoberto em**: Revisão Fase 1 (2026-03-04)
+
+---
+
 ### [LOW] normalizeTag não sanitiza caracteres URL-unsafe
 
 - **Onde**: `shared/normalize.js`

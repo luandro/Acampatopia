@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
+import ListRow from '../components/lists/ListRow.jsx';
 import InterestToggle from '../components/agenda/InterestToggle.jsx';
 import Composer from '../components/registros/Composer.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
@@ -80,7 +81,7 @@ export default function Atividade() {
         <div className={s.participants}>
           {visibleParticipants.map(p => (
             <button key={p.id} className={s.participant} onClick={() => navigate(`/gente/${p.id}`)}>
-              <Avatar size={24} />
+              <Avatar size={24} emoji={p.avatar_emoji} />
               <span className={s.participantName}>{p.name}</span>
             </button>
           ))}
@@ -95,16 +96,21 @@ export default function Atividade() {
             <div className={s.label}>Rodas conectadas</div>
             <div className={s.relatedRail}>
               {relatedNodes.map(node => (
-                <button key={node.id} className={s.relatedCard} onClick={() => navigate(`/rodas/${node.id}`)}>
-                  <div className={s.relatedEmoji}>{node.emoji}</div>
-                  <div className={s.relatedInfo}>
-                    <div className={s.relatedTitle}>{node.title}</div>
-                    {node.description && (
-                      <div className={s.relatedDesc}>{node.description}</div>
-                    )}
-                  </div>
-                  <span className={s.chevron}>›</span>
-                </button>
+                <ListRow
+                  key={node.id}
+                  className={s.relatedCard}
+                  onClick={() => navigate(`/rodas/${node.id}`)}
+                  leading={<div className={s.relatedEmoji}>{node.emoji}</div>}
+                  body={(
+                    <div className={s.relatedInfo}>
+                      <div className={s.relatedTitle}>{node.title}</div>
+                      {node.description && (
+                        <div className={s.relatedDesc}>{node.description}</div>
+                      )}
+                    </div>
+                  )}
+                  trailing={<span className={s.chevron}>›</span>}
+                />
               ))}
             </div>
           </>

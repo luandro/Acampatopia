@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Icon from '../components/ui/Icon.jsx';
+import ListRow from '../components/lists/ListRow.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import Composer from '../components/registros/Composer.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -503,25 +504,31 @@ export default function RodaDetalhe() {
             {activities.length === 0 && <div className={s.emptyState}>Nenhuma atividade conectada ainda.</div>}
             {activities.map((a) => (
               <div key={a.id} className={s.actCard}>
-                <button className={s.actOpenBtn} onClick={() => navigate(`/atividade/${a.id}`)}>
-                  <div className={s.actIcon}>
-                    <Icon name="calendar" size={20} color="var(--leaf)" />
-                  </div>
-                  <div className={s.actBody}>
-                    <div className={s.actTitle}>{a.title}</div>
-                    <div className={s.actMeta}>
-                      <span className={s.actMetaText}>{a.dayLabel}</span>
-                      <span className={s.metaDot} />
-                      <span className={s.actMetaText}>{a.timeStart}</span>
-                      <span className={s.metaDot} />
-                      <span className={s.actMetaText}>{a.spaceName}</span>
+                <ListRow
+                  className={s.actOpenBtn}
+                  onClick={() => navigate(`/atividade/${a.id}`)}
+                  leading={(
+                    <div className={s.actIcon}>
+                      <Icon name="calendar" size={20} color="var(--leaf)" />
                     </div>
-                    <div className={s.actInterested}>
-                      <span className={s.actInterestedText}>{a.interestedCount} interessados</span>
+                  )}
+                  body={(
+                    <div className={s.actBody}>
+                      <div className={s.actTitle}>{a.title}</div>
+                      <div className={s.actMeta}>
+                        <span className={s.actMetaText}>{a.dayLabel}</span>
+                        <span className={s.metaDot} />
+                        <span className={s.actMetaText}>{a.timeStart}</span>
+                        <span className={s.metaDot} />
+                        <span className={s.actMetaText}>{a.spaceName}</span>
+                      </div>
+                      <div className={s.actInterested}>
+                        <span className={s.actInterestedText}>{a.interestedCount} interessados</span>
+                      </div>
                     </div>
-                  </div>
-                  <span className={s.actChevron}>›</span>
-                </button>
+                  )}
+                  trailing={<span className={s.actChevron}>›</span>}
+                />
                 {canWriteAtividades && (
                   <div className={s.actFooter}>
                     <button
@@ -906,16 +913,14 @@ export default function RodaDetalhe() {
               <div className={s.infoLabel}>Pessoas · {memberCount}</div>
               <div className={s.memberList}>
                 {members.map((m) => (
-                  <button
+                  <ListRow
                     key={m.id}
-                    type="button"
                     className={s.memberRow}
                     onClick={() => navigate(`/gente/${m.id}`)}
-                  >
-                    <Avatar size={30} />
-                    <span className={s.memberName}>{m.name}</span>
-                    {m.isAdmin && <span className={s.memberBadge}>admin</span>}
-                  </button>
+                    leading={<Avatar size={30} emoji={m.avatar_emoji} />}
+                    body={<span className={s.memberName}>{m.name}</span>}
+                    trailing={m.isAdmin ? <span className={s.memberBadge}>admin</span> : null}
+                  />
                 ))}
               </div>
             </div>

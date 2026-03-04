@@ -61,7 +61,7 @@ export function useTopico(tagId) {
           const tc = safeParse(tr.content);
           return { id: tr.id, name: tc.name || '' };
         }).filter(t => t.name);
-        return { id: r.id, name: c.name || '', bio: c.bio || '', emoji: c.emoji || '', interests };
+        return { id: r.id, name: c.name || '', bio: c.bio || '', avatar_emoji: c.avatar_emoji || undefined, interests };
       });
     } catch (err) {
       if (isDbUnavailableError(err)) return [];

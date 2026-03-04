@@ -82,7 +82,7 @@ export default function PostCard({
     return (
       <div className={s.reply}>
         <div className={s.headerReply}>
-          <Avatar size={20} />
+          <Avatar size={20} emoji={author?.avatar_emoji} />
           <span className={s.authorNameReply}>{author?.name || 'Sem nome'}</span>
           <span className={s.timeReply}>· {formatTimeAgo(post.createdAt)}</span>
           {wasEdited && <span className={s.edited}>editado</span>}
@@ -205,7 +205,7 @@ export default function PostCard({
             </div>
             {!hideAuthor && (
               <div className={s.feedAuthor}>
-                <Avatar size={20} />
+                <Avatar size={20} emoji={author?.avatar_emoji} />
                 <span className={s.feedAuthorName}>{author?.name || 'Sem nome'}</span>
                 <span className={s.feedAuthorTime}>{formatTimeAgo(post.createdAt)}</span>
               </div>
@@ -220,7 +220,7 @@ export default function PostCard({
   return (
     <div className={`${s.card} ${s[tc.border]} ${isAnnounce ? s.announce : ''}`}>
       <div className={s.header}>
-        {!hideAuthor && <Avatar size={26} />}
+        {!hideAuthor && <Avatar size={26} emoji={author?.avatar_emoji} />}
         {!hideAuthor && <span className={s.authorName}>{author?.name || 'Sem nome'}</span>}
         <span className={s.time}>{hideAuthor ? formatTimeAgo(post.createdAt) : `· ${formatTimeAgo(post.createdAt)}`}{wasEdited && <span className={s.edited}> · editado</span>}</span>
         {editBtn}

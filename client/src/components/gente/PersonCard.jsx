@@ -7,7 +7,7 @@ export default function PersonCard({ person }) {
 
   return (
     <button className={s.card} onClick={() => navigate(`/gente/${person.id}`)}>
-      <Avatar size={44} />
+      <Avatar size={44} emoji={person.avatar_emoji} />
       <div className={s.info}>
         <span className={s.name}>{person.name || 'Sem nome'}</span>
         {person.bio && <span className={s.bio}>{person.bio}</span>}

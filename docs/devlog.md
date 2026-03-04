@@ -4,6 +4,68 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-03-04 — Fase 1: Núcleo de Uso Diário
+
+### Contexto
+V1 do Acampatopia precisa fechar pontos de identidade, privacidade e UX diária antes do evento. Fase 1 cobre: login com nome, avatar emoji, privacidade de perfil, fix de edição em tópicos e fix da agenda. Plano em `docs/plano-v1-pontos.md`.
+
+### T1. Login com nome
+- **Migração 005**: `login_name_raw` e `login_name_norm` na tabela `passphrases`
+- **auth.js**: login agora requer `name`. Primeiro login cria person com nome. Login subsequente valida nome contra `login_name_norm`. Contas pré-migração (norm IS NULL): valida contra `person.content.name` se existe, senão aceita e fixa.
+- **Normalização**: `normalize()` — NFD + strip accents + lowercase + trim, mesma em auth.js e seed.
+- Profile update sincroniza `login_name_raw`/`login_name_norm` quando nome muda.
+- `avatar_emoji` validado server-side (string, max 8 chars).
+
+### T2. Onboard com 3 campos
+- Onboard.jsx: 3 campos ("Seu nome", "Palavra 1", "Palavra 2"), sem "flora"/"fauna".
+- useAuth.jsx: `login(name, word1, word2)` → body `{ name, word1, word2 }`.
+
+### T3. Seed com login_name
+- seed-activities.js: `setLoginName` prepared statement + `normalizeForLogin()`.
+- Cleanup limpa `login_name_raw = NULL, login_name_norm = NULL`.
+
+### T4. Privacidade no perfil
+- Profile.jsx: 2 checkboxes (Mostrar atividades/rodas, Mostrar registros), default ligados.
+- usePessoa.js: `privacy_show_activities !== false`, `privacy_show_records !== false`.
+- Pessoa.jsx: seções rodas/atividades ocultadas quando `!isMe && !privacy_show_activities`; dono sempre vê e recebe aviso amigável ("Só você está vendo...").
+- Pessoa.jsx: adicionada seção de registros no fim da página, mostrada apenas para a própria pessoa (nunca para terceiros).
+- `privacy_show_records` continua reservado para fase futura (registros públicos no perfil).
+
+### T5. Avatar emoji
+- Profile.jsx: `EMOJI_OPTIONS` (32 emojis), picker grid, `avatarEmoji` state.
+- **Propagação em 14 hooks**: `avatar_emoji: c.avatar_emoji || undefined` (não `|| null` — Avatar default param `emoji = '🌱'` só funciona com undefined).
+- **Propagação em 8 componentes**: PersonCard, ConversationRow, PostCard, Chat, Atividade, RodaDetalhe, Topico, Pessoa.
+- Avatar.jsx: nenhuma mudança (já aceitava `emoji` prop).
+
+### T6. Fix edição de posts em Tópicos
+- useRegistros.js (useTopicoPosts): adicionado `updatePost` callback.
+- Topico.jsx: `onSave={updatePost}` no PostCard.
+
+### T7. Próximas independente do dia selecionado
+- useAgenda.js: `todayActivities`, `todayProcessed` sempre baseados em TodayKey.
+- `nowActivities` e `upcomingActivities` filtram de `todayProcessed`.
+- **Extensão cross-day**: `futureDaysActivities` busca atividades de dias futuros. `upcomingActivities` preenche com atividades de dias seguintes quando hoje esgota (até 4 items).
+- ProximasBanner: mostra dia (ex: "Qui 10:00") para atividades de outros dias.
+
+### T8. Batch queries no useAgenda
+- `interestCounts`: `SELECT ... IN (...) GROUP BY` em vez de N queries individuais.
+- `buildSpaceNameMap()`: batch de space names por dia.
+- Mesmo padrão para `todayInterestCounts` e `todaySpaceNameMap`.
+
+### Bug fixes (revisão de código)
+- **Tela branca no onboarding**: Profile.jsx usava `useNavigate()` fora de `<BrowserRouter>`. Fix: App.jsx envolve Profile de novos usuários com `<MemoryRouter>`.
+- **JSON.parse sem try/catch**: useAgenda.js (6 locais), useConversas.js (3 locais) — corrigidos com try/catch + skip/fallback.
+- **updatePost sem validação de ownership**: useRegistros.js (3 instâncias), useThread.js — adicionado `creator_id === personId` + `type='post' AND deleted_at IS NULL` + try/catch no JSON.parse.
+- **updateProfile error path**: useAuth.jsx — `res.json()` sem try/catch no path de erro. Fix: usa `parseApiPayload()` + guard `data?.person`.
+- **Codex P1 — Nome travado em contas pré-migração**: validação contra `person.content.name` antes de persistir.
+- **Codex P2 — Avatares em branco**: `|| null` → `|| undefined` em 14 hooks.
+
+### Decisões
+- MemoryRouter (não BrowserRouter) para Profile no onboarding — evita mudança de URL.
+- useSyncContext retorna NOOP_CTX quando fora do SyncProvider — tags adicionadas no onboarding sincronizam quando o user entra no app.
+
+---
+
 ## 2026-03-04 — Tópicos (tela de tag + ajustes)
 
 ### Contexto

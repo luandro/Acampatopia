@@ -21,11 +21,11 @@ export function AuthProvider({ children }) {
   });
   const [isNew, setIsNew] = useState(false);
 
-  const login = useCallback(async (word1, word2) => {
+  const login = useCallback(async (name, word1, word2) => {
     const res = await fetch(`${API}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ word1, word2 }),
+      body: JSON.stringify({ name, word1, word2 }),
     });
     const payload = await parseApiPayload(res);
     if (!res.ok) {
@@ -62,10 +62,13 @@ export function AuthProvider({ children }) {
       body: JSON.stringify(updates),
     });
     if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || 'Erro ao salvar perfil');
+      const payload = await parseApiPayload(res);
+      throw new Error(payload?.error || 'Erro ao salvar perfil');
     }
-    const data = await res.json();
+    const data = await parseApiPayload(res);
+    if (!data?.person) {
+      throw new Error('Resposta inválida do servidor ao salvar perfil.');
+    }
     setPerson(data.person);
     setIsNew(false);
     localStorage.setItem('lablab-person', JSON.stringify(data.person));

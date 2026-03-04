@@ -23,7 +23,7 @@ export default function ConversationRow({ conversation }) {
 
   return (
     <button className={s.row} onClick={() => navigate(`/chat/${conversation.personId}`)}>
-      <Avatar size={46} />
+      <Avatar size={46} emoji={conversation.avatar_emoji} />
       <div className={s.info}>
         <div className={s.topLine}>
           <span className={s.name}>{conversation.name}</span>

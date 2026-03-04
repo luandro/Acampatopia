@@ -177,6 +177,18 @@ const linkPassphrase = db.prepare(`
   UPDATE passphrases SET person_id = ? WHERE word1 = ? AND word2 = ?
 `);
 
+// Graceful: coluna pode não existir se migration 005 ainda não rodou
+let setLoginName;
+try {
+  setLoginName = db.prepare(`UPDATE passphrases SET login_name_raw = ?, login_name_norm = ? WHERE person_id = ?`);
+} catch {
+  setLoginName = null;
+}
+
+function normalizeForLogin(s) {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
 const seed = db.transaction(() => {
   // Limpar seed anterior (para re-runs) — só dados criados pelo seed
   db.prepare(`DELETE FROM edges WHERE relation = 'located_at' AND creator_id = 'seed'`).run();
@@ -198,7 +210,11 @@ const seed = db.transaction(() => {
       db.prepare(`DELETE FROM edges WHERE creator_id = ? AND relation IN ('reply_to', 'references', 'sent_to', 'member_of', 'admin_of', 'connected_to', 'child_of', 'posted_in', 'shared_in', 'relates_to', 'tagged_with')`).run(row.person_id);
       db.prepare(`DELETE FROM items WHERE creator_id = ? AND type IN ('post', 'message')`).run(row.person_id);
       db.prepare(`DELETE FROM items WHERE id = ?`).run(row.person_id);
-      db.prepare(`UPDATE passphrases SET person_id = NULL WHERE word1 = ? AND word2 = ?`).run(tp.passphrase[0], tp.passphrase[1]);
+      try {
+        db.prepare(`UPDATE passphrases SET person_id = NULL, login_name_raw = NULL, login_name_norm = NULL WHERE word1 = ? AND word2 = ?`).run(tp.passphrase[0], tp.passphrase[1]);
+      } catch {
+        db.prepare(`UPDATE passphrases SET person_id = NULL WHERE word1 = ? AND word2 = ?`).run(tp.passphrase[0], tp.passphrase[1]);
+      }
     }
   }
 
@@ -209,6 +225,7 @@ const seed = db.transaction(() => {
     personIds.push(personId);
     insertItem.run(personId, 'person', personId, JSON.stringify(tp.content), now, now);
     linkPassphrase.run(personId, tp.passphrase[0], tp.passphrase[1]);
+    if (setLoginName) setLoginName.run(tp.content.name, normalizeForLogin(tp.content.name), personId);
   }
   console.log(`  ${testPeople.length} pessoas de teste criadas`);
 
@@ -499,17 +516,17 @@ const seed = db.transaction(() => {
 
   const seedPosts = [
     // Post 0 — Marina, note, 3 dias atrás, ref: atividade "Roda de apresentações"
-    { person: 0, type: 'note', text: 'Que roda de apresentações incrível! Tanta gente diversa aqui. Me senti acolhida desde o primeiro minuto.', private: false, time: postTime(3, 17, 30) },
+    { person: 0, type: 'note', text: 'Que roda de apresentações incrível! Tanta gente diversa aqui. Me senti acolhida desde o primeiro minuto.', private: false, time: postTime(3, 17, 30), postedInActivityIdx: 1 },
     // Post 1 — João, moment, 2 dias atrás, ref: atividade "Hack session: sensores"
-    { person: 1, type: 'moment', text: 'Primeiro protótipo com ESP32 funcionando! Sensor de umidade do solo lendo dados a cada 5 segundos. Agora falta montar o painel solar.', private: false, time: postTime(2, 16, 45) },
+    { person: 1, type: 'moment', text: 'Primeiro protótipo com ESP32 funcionando! Sensor de umidade do solo lendo dados a cada 5 segundos. Agora falta montar o painel solar.', private: false, time: postTime(2, 16, 45), postedInActivityIdx: 7 },
     // Post 2 — Ana, idea, 2 dias atrás
     { person: 2, type: 'idea', text: 'E se fizéssemos um livro de receitas coletivo do acampamento? Cada dia alguém documenta o que cozinhou.', private: false, time: postTime(2, 12, 0) },
     // Post 3 — Carlos, note, 2 dias atrás, ref: atividade "Oficina de compostagem"
-    { person: 3, type: 'note', text: 'Anotações da oficina de compostagem: 3 técnicas — bokashi (fermentação), minhocário (vermicompostagem) e composteira seca. Cada uma tem seu contexto ideal.', private: false, time: postTime(2, 15, 0) },
+    { person: 3, type: 'note', text: 'Anotações da oficina de compostagem: 3 técnicas — bokashi (fermentação), minhocário (vermicompostagem) e composteira seca. Cada uma tem seu contexto ideal.', private: false, time: postTime(2, 15, 0), postedInActivityIdx: 5 },
     // Post 4 — Gabi, moment, 1 dia atrás, ref: atividade "Bioconstrução: adobe e bambu"
-    { person: 4, type: 'moment', text: 'Banco de adobe ficou lindo! Trabalho coletivo é outra coisa. 12 pessoas, 3 horas, e temos um banco que vai durar anos.', private: false, time: postTime(1, 16, 0) },
+    { person: 4, type: 'moment', text: 'Banco de adobe ficou lindo! Trabalho coletivo é outra coisa. 12 pessoas, 3 horas, e temos um banco que vai durar anos.', private: false, time: postTime(1, 16, 0), postedInActivityIdx: 15 },
     // Post 5 — Dani, announce, hoje, ref: atividade "Dados e território"
-    { person: 5, type: 'announce', text: 'Oficina de Dados e Território hoje às 14h no Galpão! Tragam notebook se tiverem. Vamos mapear o sítio no OpenStreetMap juntos.', private: false, time: postTime(0, 9, 30) },
+    { person: 5, type: 'announce', text: 'Oficina de Dados e Território hoje às 14h no Galpão! Tragam notebook se tiverem. Vamos mapear o sítio no OpenStreetMap juntos.', private: false, time: postTime(0, 9, 30), postedInActivityIdx: 16 },
     // Post 6 — Marina, note, 1 dia atrás
     { person: 0, type: 'note', text: 'Conversa na fogueira ontem me deu muitas ideias sobre integrar sensores com agrofloresta. Preciso encontrar o João pra combinar.', private: false, time: postTime(1, 22, 0) },
     // Post 7 — João, idea, hoje
@@ -519,21 +536,21 @@ const seed = db.transaction(() => {
     // Post 9 — Carlos, private note (caderno pessoal)
     { person: 3, type: 'note', text: 'Pesquisar mais sobre inoculação de micorrizas em mudas de agrofloresta. O Zé mencionou um artigo ontem.', private: true, time: postTime(1, 21, 0) },
     // Post 10 — Gabi, tip, 2 dias atrás, ref: atividade "Oficina de compostagem"
-    { person: 4, type: 'tip', text: 'Dica pra quem vai fazer composteira em casa: não colocar cítricos no minhocário. As minhocas não curtem o pH ácido. Cascas de banana e borra de café são ouro.', private: false, time: postTime(2, 17, 0) },
+    { person: 4, type: 'tip', text: 'Dica pra quem vai fazer composteira em casa: não colocar cítricos no minhocário. As minhocas não curtem o pH ácido. Cascas de banana e borra de café são ouro.', private: false, time: postTime(2, 17, 0), postedInActivityIdx: 5 },
     // Post 11 — Dani, note, 1 dia atrás, ref: atividade "Trilha na cachoeira"
-    { person: 5, type: 'note', text: 'A trilha até a cachoeira tem 2,3 km. Mapeei o caminho inteiro no OSM com GPS do celular. Quem quiser o arquivo GPX me chama.', private: false, time: postTime(1, 15, 30) },
+    { person: 5, type: 'note', text: 'A trilha até a cachoeira tem 2,3 km. Mapeei o caminho inteiro no OSM com GPS do celular. Quem quiser o arquivo GPX me chama.', private: false, time: postTime(1, 15, 30), postedInActivityIdx: 6 },
     // Post 12 — Marina, question, hoje
     { person: 0, type: 'question', text: 'Alguém trouxe sementes de ora-pro-nóbis? Quero levar muda pra casa. Troco por sementes de moringa.', private: false, time: postTime(0, 7, 30) },
     // Post 13 — João, tip, 1 dia atrás
     { person: 1, type: 'tip', text: 'Pra quem tá com dificuldade de conectar o ESP32: usem o driver CH340, não o CP2102. Link no post fixado da roda de hardware.', private: false, time: postTime(1, 11, 20) },
     // Post 14 — Ana, note, hoje, ref: atividade "Oficina de fermentados"
-    { person: 2, type: 'note', text: 'Receita da kombucha do acampamento: 1L de chá verde, 80g de açúcar mascavo, 1 SCOBY. Fermentar 7-10 dias. A Ana Clara tá distribuindo SCOBYs filhotes amanhã!', private: false, time: postTime(0, 11, 0) },
+    { person: 2, type: 'note', text: 'Receita da kombucha do acampamento: 1L de chá verde, 80g de açúcar mascavo, 1 SCOBY. Fermentar 7-10 dias. A Ana Clara tá distribuindo SCOBYs filhotes amanhã!', private: false, time: postTime(0, 11, 0), postedInActivityIdx: 12 },
     // Post 15 — Carlos, idea, hoje
     { person: 3, type: 'idea', text: 'Proposta: montar uma estação de monitoramento de solo aqui no sítio. Umidade, pH, temperatura. Dados abertos pra qualquer pesquisador acessar. Quem topa?', private: false, time: postTime(0, 13, 0) },
     // Post 16 — Marina, private note (caderno pessoal)
     { person: 0, type: 'note', text: 'Lembrar de pegar contato da Gabi. Ela conhece um fornecedor de bambu tratado em Minas. Pode ser bom pro projeto da estufa.', private: true, time: postTime(1, 23, 0) },
     // Post 17 — Gabi, moment, hoje, ref: atividade "Bioconstrução: adobe e bambu"
-    { person: 4, type: 'moment', text: 'Turma aprendendo a amarrar bambu com corda de sisal. Técnica simples, firme e bonita. Nenhum prego, nenhum parafuso.', private: false, time: postTime(0, 12, 30) },
+    { person: 4, type: 'moment', text: 'Turma aprendendo a amarrar bambu com corda de sisal. Técnica simples, firme e bonita. Nenhum prego, nenhum parafuso.', private: false, time: postTime(0, 12, 30), postedInActivityIdx: 15 },
     // Post 18 — Dani, announce, 1 dia atrás
     { person: 5, type: 'announce', text: 'O mapa do sítio tá atualizado no app! Agora com os nomes dos espaços e trilhas. Se acharem erro, me avisem.', private: false, time: postTime(1, 18, 0) },
     // Post 19 — Ana, question, 1 dia atrás
@@ -541,18 +558,25 @@ const seed = db.transaction(() => {
   ];
 
   const postIds = [];
+  let postedInCount = 0;
   for (const sp of seedPosts) {
     const postId = uuid();
     postIds.push(postId);
+    const originActivityId = Number.isInteger(sp.postedInActivityIdx) ? activityIds[sp.postedInActivityIdx] : null;
     const content = {
       text: sp.text,
       post_type: sp.type,
       is_private: sp.private,
-      scope: 'global',
+      scope: originActivityId ? 'activity' : 'global',
     };
     insertItem.run(postId, 'post', personIds[sp.person], JSON.stringify(content), sp.time, sp.time);
+    if (originActivityId) {
+      insertEdge.run(uuid(), postId, originActivityId, 'posted_in', personIds[sp.person], sp.time);
+      postedInCount += 1;
+    }
   }
   console.log(`  ${seedPosts.length} posts de mural criados`);
+  console.log(`  ${postedInCount} posted_in (atividade) criados`);
 
   // ── Replies ──
   const seedReplies = [

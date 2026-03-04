@@ -301,17 +301,22 @@ export function validatePermission(op, tokenPersonId, db) {
         return { ok: false, reason: 'posted_in: source must be a post created by you' };
       }
       const postContent = parseJson(srcPost.content, {});
-      if (normalizeScope(postContent.scope) !== 'node') {
-        return { ok: false, reason: 'posted_in: post scope must be node' };
-      }
-
-      const ctx = getNodeContext(db, data.target_id, tokenPersonId);
-      if (!ctx) return { ok: false, reason: 'posted_in: target node not found' };
-      if (ctx.discovery === 'unlisted' && !ctx.isMember) {
-        return { ok: false, reason: 'posted_in: only members can post in unlisted nodes' };
-      }
-      if (ctx.writePolicy === 'admins' && !ctx.isAdmin) {
-        return { ok: false, reason: 'posted_in: admins only' };
+      const scope = normalizeScope(postContent.scope);
+      if (scope === 'node') {
+        const ctx = getNodeContext(db, data.target_id, tokenPersonId);
+        if (!ctx) return { ok: false, reason: 'posted_in: target node not found' };
+        if (ctx.discovery === 'unlisted' && !ctx.isMember) {
+          return { ok: false, reason: 'posted_in: only members can post in unlisted nodes' };
+        }
+        if (ctx.writePolicy === 'admins' && !ctx.isAdmin) {
+          return { ok: false, reason: 'posted_in: admins only' };
+        }
+      } else if (scope === 'activity') {
+        const activity = db.prepare('SELECT id FROM items WHERE id = ? AND type = ? AND deleted_at IS NULL')
+          .get(data.target_id, 'activity');
+        if (!activity) return { ok: false, reason: 'posted_in: target activity not found' };
+      } else {
+        return { ok: false, reason: 'posted_in: post scope must be node or activity' };
       }
 
       const existing = db.prepare(
@@ -321,7 +326,7 @@ export function validatePermission(op, tokenPersonId, db) {
          LIMIT 1`
       ).get(data.source_id);
       if (existing && existing.target_id !== data.target_id) {
-        return { ok: false, reason: 'posted_in: source post already belongs to a node' };
+        return { ok: false, reason: 'posted_in: source post already has an origin' };
       }
     }
 

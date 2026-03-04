@@ -1,14 +1,17 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
-import Button from '../components/ui/Button.jsx';
 import Icon from '../components/ui/Icon.jsx';
+import ListRow from '../components/lists/ListRow.jsx';
+import PostCard from '../components/registros/PostCard.jsx';
+import { useAuth } from '../hooks/useAuth.jsx';
 import { usePessoa } from '../hooks/usePessoa.js';
 import s from './Pessoa.module.css';
 
 export default function Pessoa() {
   const { personId } = useParams();
   const navigate = useNavigate();
+  const { person: me } = useAuth();
   const { pessoa } = usePessoa(personId);
 
   if (!pessoa) {
@@ -22,6 +25,10 @@ export default function Pessoa() {
     );
   }
 
+  const isMe = me?.id === personId;
+  const myRecords = isMe ? (pessoa.registros || []) : [];
+  const showActivities = isMe || pessoa.privacy_show_activities;
+  const showPrivacyHint = isMe && !pessoa.privacy_show_activities && (pessoa.rodas.length > 0 || pessoa.atividades.length > 0);
   const { contacts } = pessoa;
   const contactItems = [];
   if (contacts.email) contactItems.push({ icon: '✉️', label: 'Email', value: contacts.email, href: `mailto:${contacts.email}` });
@@ -37,7 +44,9 @@ export default function Pessoa() {
       <BackButton label="Gente" />
 
       <div className={s.header}>
-        <Avatar size={88} ring />
+        <div className={s.avatarWrap}>
+          <Avatar size={88} emoji={pessoa.avatar_emoji} ring />
+        </div>
         <h2 className={s.name}>{pessoa.name}</h2>
         {pessoa.bio && <p className={s.bio}>{pessoa.bio}</p>}
       </div>
@@ -53,10 +62,17 @@ export default function Pessoa() {
       )}
 
       <div className={s.action}>
-        <button className={s.msgBtn} onClick={() => navigate(`/chat/${pessoa.id}`)}>
-          <Icon name="chat" size={18} color="var(--bg)" />
-          Enviar mensagem
-        </button>
+        {isMe ? (
+          <button className={s.msgBtn} onClick={() => navigate('/perfil')}>
+            <Icon name="edit" size={18} color="var(--bg)" />
+            Editar perfil
+          </button>
+        ) : (
+          <button className={s.msgBtn} onClick={() => navigate(`/chat/${pessoa.id}`)}>
+            <Icon name="chat" size={18} color="var(--bg)" />
+            Enviar mensagem
+          </button>
+        )}
       </div>
 
       {contactItems.length > 0 && (
@@ -78,28 +94,102 @@ export default function Pessoa() {
         </div>
       )}
 
-      {pessoa.rodas.length > 0 && (
+      {showPrivacyHint && (
+        <div className={s.section}>
+          <div className={s.privacyHintBox}>
+            <span className={s.privacyHintIcon}>🔒</span>
+            <p className={s.privacyHintText}>Só você está vendo estas seções por causa das suas configurações de privacidade.</p>
+          </div>
+        </div>
+      )}
+
+      {showActivities && pessoa.rodas.length > 0 && (
         <div className={s.section}>
           <div className={s.label}>Participa de</div>
           {pessoa.rodas.map(roda => (
-            <button className={s.rodaCard} key={roda.id} onClick={() => navigate(`/rodas/${roda.id}`)}>
-              <span className={s.rodaEmoji}>{roda.emoji || '#'}</span>
-              <span className={s.rodaTitle}>{roda.title}</span>
-              <span className={s.rodaChevron}>›</span>
-            </button>
+            <ListRow
+              key={roda.id}
+              className={s.rodaCard}
+              onClick={() => navigate(`/rodas/${roda.id}`)}
+              leading={<span className={s.rodaEmoji}>{roda.emoji || '#'}</span>}
+              body={<span className={s.rodaTitle}>{roda.title}</span>}
+              trailing={<span className={s.rodaChevron}>›</span>}
+            />
           ))}
         </div>
       )}
 
-      {pessoa.atividades.length > 0 && (
+      {showActivities && pessoa.atividades.length > 0 && (
         <div className={s.section}>
           <div className={s.label}>Tem interesse em</div>
           {pessoa.atividades.map(a => (
-            <button key={a.id} className={s.actCard} onClick={() => navigate(`/atividade/${a.id}`)}>
-              <span className={s.actTitle}>{a.title}</span>
-              <span className={s.rodaChevron}>›</span>
-            </button>
+            <ListRow
+              key={a.id}
+              className={s.actCard}
+              onClick={() => navigate(`/atividade/${a.id}`)}
+              body={<span className={s.actTitle}>{a.title}</span>}
+              trailing={<span className={s.rodaChevron}>›</span>}
+            />
           ))}
+        </div>
+      )}
+
+      {isMe && (
+        <div className={s.section}>
+          <div className={s.label}>Seus registros</div>
+          <p className={s.recordsHint}>Só você pode ver estes registros.</p>
+          {myRecords.length === 0 ? (
+            <div className={s.recordsEmpty}>Você ainda não escreveu registros.</div>
+          ) : (
+            <div className={s.recordsList}>
+              {myRecords.map((record) => {
+                const contextRoute = record.context_target_type === 'node'
+                  ? `/rodas/${record.context_target_id}`
+                  : record.context_target_type === 'activity'
+                    ? `/atividade/${record.context_target_id}`
+                    : '';
+
+                return (
+                  <div key={record.id} className={s.recordItem}>
+                    {record.context_label && (
+                      <div className={s.recordContext}>
+                        {contextRoute ? (
+                          <>
+                            <span>{record.context_prefix} </span>
+                            <button
+                              type="button"
+                              className={s.recordContextLink}
+                              onClick={() => navigate(contextRoute)}
+                            >
+                              {record.context_target_label}
+                            </button>
+                          </>
+                        ) : (
+                          record.context_label
+                        )}
+                      </div>
+                    )}
+                    <PostCard
+                      post={{
+                        id: record.id,
+                        creatorId: pessoa.id,
+                        text: record.text,
+                        postType: record.post_type,
+                        isPrivate: record.is_private,
+                        createdAt: record.created_at,
+                        updatedAt: record.updated_at,
+                      }}
+                      author={undefined}
+                      refs={pessoa.refsByRecordId?.[record.id] || []}
+                      refItems={pessoa.refItemsById || {}}
+                      replyCount={record.reply_count || 0}
+                      hideAuthor
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

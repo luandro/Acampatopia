@@ -125,7 +125,7 @@ export function useRodaBase(nodeId) {
         return {
           id: p.id,
           name: pc.name || 'Sem nome',
-          emoji: pc.emoji || null,
+          avatar_emoji: pc.avatar_emoji || undefined,
           isAdmin: adminIds.includes(p.id),
         };
       })

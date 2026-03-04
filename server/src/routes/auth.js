@@ -9,22 +9,64 @@ function normalize(word) {
     .trim();
 }
 
+function asTrimmedString(value) {
+  return typeof value === 'string' ? value.trim() : null;
+}
+
 export default async function authRoutes(app) {
   const db = app.db;
 
   // Transação atômica para primeiro login
-  const firstLoginTxn = db.transaction((w1, w2, originalWord1, originalWord2) => {
+  const firstLoginTxn = db.transaction((w1, w2, originalWord1, originalWord2, nameRaw) => {
     // Busca exata primeiro, depois normalizada
-    let row = db.prepare('SELECT word1, word2, person_id FROM passphrases WHERE word1 = ? AND word2 = ?').get(w1, w2);
+    let row = db.prepare('SELECT word1, word2, person_id, login_name_raw, login_name_norm FROM passphrases WHERE word1 = ? AND word2 = ?').get(w1, w2);
     if (!row) {
-      row = db.prepare('SELECT word1, word2, person_id FROM passphrases').all()
+      row = db.prepare('SELECT word1, word2, person_id, login_name_raw, login_name_norm FROM passphrases').all()
         .find(r => normalize(r.word1) === w1 && normalize(r.word2) === w2);
     }
 
     if (!row) return { error: 'Combinação não encontrada.', status: 401 };
 
-    // Já vinculada — retornar person existente
+    // Já vinculada — login subsequente
     if (row.person_id) {
+      const nameNorm = normalize(nameRaw);
+
+      if (row.login_name_norm) {
+        // Validar nome
+        if (nameNorm !== row.login_name_norm) {
+          return { error: 'Nome não confere com o cadastro.', status: 401 };
+        }
+      } else {
+        // Conta pré-migração: validar contra nome do perfil se existir
+        const person = db.prepare('SELECT * FROM items WHERE id = ?').get(row.person_id);
+        if (person) {
+          const pc = JSON.parse(person.content);
+          if (pc.name) {
+            // Perfil já tem nome — validar contra ele
+            if (nameNorm !== normalize(pc.name)) {
+              return { error: 'Nome não confere com o cadastro.', status: 401 };
+            }
+          } else {
+            // Perfil sem nome — setar do input
+            pc.name = nameRaw.trim();
+            const now = new Date().toISOString();
+            db.prepare('UPDATE items SET content = ?, updated_at = ? WHERE id = ?')
+              .run(JSON.stringify(pc), now, row.person_id);
+            createServerOp(db, {
+              type: 'update',
+              table: 'items',
+              itemId: row.person_id,
+              data: { id: row.person_id, type: 'person', creator_id: row.person_id, content: pc, created_at: person.created_at, updated_at: now, deleted_at: null },
+              authorId: row.person_id,
+            });
+          }
+        }
+        // Fixar login_name usando o nome validado (do perfil ou do input)
+        const finalName = person ? (JSON.parse(person.content).name || nameRaw.trim()) : nameRaw.trim();
+        db.prepare('UPDATE passphrases SET login_name_raw = ?, login_name_norm = ? WHERE word1 = ? AND word2 = ?')
+          .run(finalName, normalize(finalName), row.word1, row.word2);
+      }
+
       const person = db.prepare('SELECT * FROM items WHERE id = ?').get(row.person_id);
       return {
         token: row.person_id,
@@ -36,7 +78,7 @@ export default async function authRoutes(app) {
     // Primeiro uso — criar person atomicamente
     const personId = crypto.randomUUID();
     const now = new Date().toISOString();
-    const content = { name: '', bio: '', photo_uri: null, contacts: { email: '', phone: '', links: [] } };
+    const content = { name: nameRaw.trim(), bio: '', photo_uri: null, contacts: { email: '', phone: '', links: [] } };
 
     db.prepare(`
       INSERT INTO items (id, type, creator_id, content, created_at, updated_at)
@@ -54,8 +96,8 @@ export default async function authRoutes(app) {
 
     // UPDATE condicional: só vincula se person_id ainda é NULL
     const result = db.prepare(`
-      UPDATE passphrases SET person_id = ? WHERE word1 = ? AND word2 = ? AND person_id IS NULL
-    `).run(personId, row.word1, row.word2);
+      UPDATE passphrases SET person_id = ?, login_name_raw = ?, login_name_norm = ? WHERE word1 = ? AND word2 = ? AND person_id IS NULL
+    `).run(personId, nameRaw.trim(), normalize(nameRaw), row.word1, row.word2);
 
     if (result.changes !== 1) {
       // Outro device vinculou entre a leitura e o update — ler o person_id real
@@ -83,16 +125,25 @@ export default async function authRoutes(app) {
   });
 
   app.post('/api/auth/login', async (request, reply) => {
-    const { word1, word2 } = request.body || {};
+    const { name, word1, word2 } = request.body || {};
+    const nameValue = asTrimmedString(name);
+    const word1Value = asTrimmedString(word1);
+    const word2Value = asTrimmedString(word2);
 
-    if (!word1 || !word2) {
+    if (nameValue === null || word1Value === null || word2Value === null) {
+      return reply.status(400).send({ error: 'Formato inválido. Nome e palavras devem ser texto.' });
+    }
+    if (!nameValue) {
+      return reply.status(400).send({ error: 'Nome é obrigatório.' });
+    }
+    if (!word1Value || !word2Value) {
       return reply.status(400).send({ error: 'Duas palavras são necessárias.' });
     }
 
-    const w1 = normalize(word1);
-    const w2 = normalize(word2);
+    const w1 = normalize(word1Value);
+    const w2 = normalize(word2Value);
 
-    const result = firstLoginTxn(w1, w2, word1, word2);
+    const result = firstLoginTxn(w1, w2, word1Value, word2Value, nameValue);
 
     if (result.error) {
       return reply.status(result.status).send({ error: result.error });
@@ -113,7 +164,25 @@ export default async function authRoutes(app) {
     if (!person) return reply.status(401).send({ error: 'Pessoa não encontrada.' });
 
     const current = JSON.parse(person.content);
-    const updates = request.body || {};
+    const updates = request.body && typeof request.body === 'object' ? { ...request.body } : {};
+
+    if (updates.name !== undefined) {
+      const trimmedName = asTrimmedString(updates.name);
+      if (trimmedName === null || !trimmedName) {
+        return reply.status(400).send({ error: 'Nome inválido.' });
+      }
+      updates.name = trimmedName;
+    }
+
+    // Validar avatar_emoji se presente
+    if (updates.avatar_emoji !== undefined) {
+      const trimmedEmoji = asTrimmedString(updates.avatar_emoji);
+      if (trimmedEmoji === null || !trimmedEmoji || trimmedEmoji.length > 8) {
+        return reply.status(400).send({ error: 'avatar_emoji inválido.' });
+      }
+      updates.avatar_emoji = trimmedEmoji;
+    }
+
     const merged = { ...current, ...updates };
     const now = new Date().toISOString();
 
@@ -128,6 +197,12 @@ export default async function authRoutes(app) {
         data: { id: token, type: 'person', creator_id: token, content: merged, created_at: person.created_at, updated_at: now, deleted_at: null },
         authorId: token,
       });
+
+      // Atualizar login_name na passphrase se nome mudou
+      if (updates.name && updates.name.trim()) {
+        db.prepare('UPDATE passphrases SET login_name_raw = ?, login_name_norm = ? WHERE person_id = ?')
+          .run(updates.name.trim(), normalize(updates.name), token);
+      }
     });
 
     updateProfileTxn();

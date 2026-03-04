@@ -113,13 +113,13 @@ export default function Gente() {
 
           <div className={s.list}>
             {selectedTags.size === 0 && !searchText.trim() && (
-              <button className={s.myProfile} onClick={() => navigate('/perfil')}>
-                <Avatar size={44} />
+              <button className={s.myProfile} onClick={() => navigate(`/gente/${person?.id}`)}>
+                <Avatar size={44} emoji={person?.avatar_emoji} />
                 <div className={s.myProfileInfo}>
                   <span className={s.myProfileName}>{person?.name || 'Sem nome'}</span>
                   <span className={s.myProfileSub}>Meu perfil</span>
                 </div>
-                <span className={s.myProfilePill}>Editar →</span>
+                <span className={s.myProfilePill}>Ver →</span>
               </button>
             )}
             {people.length === 0 ? (

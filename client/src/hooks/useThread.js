@@ -140,9 +140,9 @@ export function useThread(postId) {
     for (const a of authorRows) {
       try {
         const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
-        authorsById[a.id] = { id: a.id, name: c?.name || 'Sem nome' };
+        authorsById[a.id] = { id: a.id, name: c?.name || 'Sem nome', avatar_emoji: c?.avatar_emoji || undefined };
       } catch {
-        authorsById[a.id] = { id: a.id, name: 'Sem nome' };
+        authorsById[a.id] = { id: a.id, name: 'Sem nome', avatar_emoji: undefined };
       }
     }
 
@@ -292,9 +292,18 @@ export function useThread(postId) {
 
   const updatePost = useCallback((id, newText, { postType, referenceIds } = {}) => {
     if (!personId || !newText.trim()) return;
-    const row = queryOne(`SELECT content FROM items WHERE id = ?`, [id]);
+    const row = queryOne(
+      `SELECT creator_id, content FROM items WHERE id = ? AND type = 'post' AND deleted_at IS NULL`,
+      [id]
+    );
     if (!row) return;
-    const content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    if (row.creator_id !== personId) return;
+    let content;
+    try {
+      content = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+    } catch {
+      content = {};
+    }
     content.text = newText.trim();
     if (postType) content.post_type = postType;
     const now = new Date().toISOString();

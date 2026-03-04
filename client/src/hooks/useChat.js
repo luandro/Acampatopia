@@ -19,7 +19,7 @@ export function useChat(otherPersonId) {
     const row = queryOne(`SELECT * FROM items WHERE id = ? AND type = 'person'`, [otherPersonId]);
     if (!row) return null;
     const c = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
-    return { id: row.id, name: c.name || 'Sem nome' };
+    return { id: row.id, name: c.name || 'Sem nome', avatar_emoji: c.avatar_emoji || undefined };
   }, [otherPersonId, syncVersion]);
 
   // Mensagens entre eu e a outra pessoa

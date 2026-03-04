@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { useTags } from '../hooks/useTags.js';
 import { normalizeTag } from 'shared/normalize.js';
 import BackButton from '../components/layout/BackButton.jsx';
@@ -9,9 +10,17 @@ import Button from '../components/ui/Button.jsx';
 import Tag from '../components/ui/Tag.jsx';
 import s from './Profile.module.css';
 
+const EMOJI_OPTIONS = [
+  '🌱', '🌿', '🌻', '🌾', '🌳', '🍃', '🍀', '🌵',
+  '🐦', '🦉', '🦋', '🐝', '🐢', '🐸', '🦎', '🐟',
+  '🍅', '🌽', '🍄', '☕', '🍳', '🫖', '🌶️', '🥑',
+  '⭐', '🌙', '☀️', '🔥', '💧', '🎶', '🛠️', '💡',
+];
+
 export default function Profile({ onDone, edit }) {
   const navigate = useNavigate();
   const { person, updateProfile, logout } = useAuth();
+  const { doSync } = useSyncContext();
   const { allTags, myTags, addTag, removeTag } = useTags();
   const [name, setName] = useState(person?.name || '');
   const [bio, setBio] = useState(person?.bio || '');
@@ -22,6 +31,10 @@ export default function Profile({ onDone, edit }) {
   const [tagInput, setTagInput] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [avatarEmoji, setAvatarEmoji] = useState(person?.avatar_emoji || '🌱');
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showActivities, setShowActivities] = useState(person?.privacy_show_activities !== false);
+  const [showRecords, setShowRecords] = useState(person?.privacy_show_records !== false);
   const suggestionsRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -83,7 +96,11 @@ export default function Profile({ onDone, edit }) {
         name: name.trim(),
         bio: bio.trim(),
         contacts: { email: email.trim(), phone: phone.trim(), links },
+        avatar_emoji: avatarEmoji,
+        privacy_show_activities: showActivities,
+        privacy_show_records: showRecords,
       });
+      doSync();
       handleDone();
     } catch (err) {
       console.error('Erro ao salvar perfil:', err);
@@ -108,13 +125,32 @@ export default function Profile({ onDone, edit }) {
         {!edit && <p className={s.subtitle}>Preencha o que quiser.</p>}
       </div>
 
-      <div className={s.photoSection}>
-        <div className={s.photoPlaceholder}>
-          <span style={{ fontSize: 20 }}>📷</span>
-          <span className={s.photoLabel}>Foto</span>
-        </div>
-        <span className="color-ink-muted text-sm">Opcional</span>
+      {/* Avatar emoji */}
+      <div className={s.emojiSection}>
+        <button
+          type="button"
+          className={s.emojiCurrent}
+          onClick={() => setShowEmojiPicker(v => !v)}
+        >
+          <span className={s.emojiDisplay}>{avatarEmoji}</span>
+          <span className={s.emojiChangeLabel}>trocar avatar</span>
+        </button>
       </div>
+
+      {showEmojiPicker && (
+        <div className={s.emojiGrid}>
+          {EMOJI_OPTIONS.map(e => (
+            <button
+              key={e}
+              type="button"
+              className={`${s.emojiOption} ${avatarEmoji === e ? s.emojiSelected : ''}`}
+              onClick={() => { setAvatarEmoji(e); setShowEmojiPicker(false); }}
+            >
+              {e}
+            </button>
+          ))}
+        </div>
+      )}
 
       <Input label="Nome *" value={name} onChange={e => setName(e.target.value)} placeholder="Seu nome" />
       <Input label="Bio curta" value={bio} onChange={e => setBio(e.target.value)} placeholder="Ex: planto código e colho feijão" />
@@ -127,7 +163,7 @@ export default function Profile({ onDone, edit }) {
         <div className={s.linksBox}>
           {links.map((lk, i) => (
             <div key={i} className={s.linkRow}>
-              <span style={{ fontSize: 14 }}>🔗</span>
+              <span className={s.linkIcon}>🔗</span>
               <span className={s.linkText}>{lk.label}</span>
               <button type="button" className={s.linkRemove} onClick={() => setLinks(links.filter((_, idx) => idx !== i))} aria-label="Remover link">✕</button>
             </div>
@@ -190,6 +226,35 @@ export default function Profile({ onDone, edit }) {
             )}
           </div>
         )}
+      </div>
+
+      {/* Privacidade */}
+      <div className={s.privacyBox}>
+        <span className={s.sectionLabel}>Privacidade</span>
+        <label className={s.privacyRow}>
+          <input
+            type="checkbox"
+            className={s.toggle}
+            checked={showActivities}
+            onChange={e => setShowActivities(e.target.checked)}
+          />
+          <div>
+            <span className={s.privacyLabel}>Mostrar atividades e rodas</span>
+            <span className={s.privacyHint}>Outros veem em quais atividades e rodas você participa</span>
+          </div>
+        </label>
+        <label className={`${s.privacyRow} ${s.privacyDisabled}`}>
+          <input
+            type="checkbox"
+            className={s.toggle}
+            checked={showRecords}
+            disabled
+          />
+          <div>
+            <span className={s.privacyLabel}>Mostrar registros</span>
+            <span className={s.privacyHint}>Em breve</span>
+          </div>
+        </label>
       </div>
 
       <Button full onClick={handleSave} disabled={!name.trim() || saving}>

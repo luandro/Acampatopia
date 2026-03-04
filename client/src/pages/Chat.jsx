@@ -85,7 +85,7 @@ export default function Chat() {
         <button type="button" className={s.backBtn} onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/gente')} aria-label="Voltar">
           <Icon name="back" size={20} color="var(--ink-muted)" />
         </button>
-        <Avatar size={34} />
+        <Avatar size={34} emoji={otherPerson.avatar_emoji} />
         <span className={s.headerName}>{otherPerson.name}</span>
       </div>
 

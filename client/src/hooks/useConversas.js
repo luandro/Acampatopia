@@ -32,15 +32,20 @@ export function useConversas() {
     for (const sr of seenRows) {
       const parts = sr.id.split('-chatseen-');
       if (parts.length === 2) {
-        const c = typeof sr.content === 'string' ? JSON.parse(sr.content) : sr.content;
-        seenMap[parts[1]] = c.last_seen || '';
+        try {
+          const c = typeof sr.content === 'string' ? JSON.parse(sr.content) : sr.content;
+          seenMap[parts[1]] = c.last_seen || '';
+        } catch { /* skip corrupted chat_seen */ }
       }
     }
 
     // Agrupar por "outra pessoa"
     const convMap = new Map();
     for (const row of rows) {
-      const c = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+      let c;
+      try {
+        c = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
+      } catch { continue; }
       const otherId = row.creator_id === personId ? row.edge_target : row.creator_id;
 
       if (!convMap.has(otherId)) {
@@ -70,10 +75,17 @@ export function useConversas() {
         [conv.personId]
       );
       if (personRow) {
-        const pc = typeof personRow.content === 'string' ? JSON.parse(personRow.content) : personRow.content;
-        conv.name = pc.name || 'Sem nome';
+        try {
+          const pc = typeof personRow.content === 'string' ? JSON.parse(personRow.content) : personRow.content;
+          conv.name = pc.name || 'Sem nome';
+          conv.avatar_emoji = pc.avatar_emoji || undefined;
+        } catch {
+          conv.name = 'Sem nome';
+          conv.avatar_emoji = undefined;
+        }
       } else {
         conv.name = 'Sem nome';
+        conv.avatar_emoji = undefined;
       }
       totalUnread += conv.unread;
       result.push(conv);
