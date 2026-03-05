@@ -1,6 +1,5 @@
 const API_BASE_STORAGE_KEY = 'lablab-api-base-url';
-const FALLBACK_PROD_API_BASE = 'https://acampamento.lablab.tec.br';
-const RAW_ENV_API_BASE = (import.meta.env.VITE_API_BASE_URL || FALLBACK_PROD_API_BASE).trim();
+const RAW_ENV_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').trim();
 
 function canUseStorage() {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
@@ -94,3 +93,8 @@ export function buildApiUrl(path) {
 }
 
 export { API_BASE_STORAGE_KEY };
+
+export function isHtmlDocument(text) {
+  const sample = String(text || '').trimStart().slice(0, 256).toLowerCase();
+  return sample.startsWith('<!doctype html') || sample.startsWith('<html');
+}

@@ -121,8 +121,8 @@
   width: 100%;
   max-width: 320px;
   margin: 0 0 14px;
-  background: rgba(255, 255, 255, 0.58);
-  border: 1px solid rgba(181, 153, 110, 0.25);
+  background: color-mix(in srgb, var(--white) 58%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sand-mid) 25%, transparent);
   border-radius: 14px;
   padding: 12px;
   display: flex;

@@ -10,7 +10,7 @@ import {
 } from '../db/init.js';
 import { queryAll, queryOne } from '../db/helpers.js';
 import { getDeviceId } from '../db/device.js';
-import { buildApiUrl } from '../config/api.js';
+import { buildApiUrl, isHtmlDocument } from '../config/api.js';
 
 const SEQ_KEY = 'lablab-last-seq';
 const MAX_LOG = 30;
@@ -52,11 +52,6 @@ function createBootstrapNetworkError(cause, message = 'Não foi possível conect
   return err;
 }
 
-function isHtmlDocument(text) {
-  const sample = String(text || '').trimStart().slice(0, 256).toLowerCase();
-  return sample.startsWith('<!doctype html') || sample.startsWith('<html');
-}
-
 function isDbUnavailableError(err) {
   const msg = String(err?.message || '');
   return msg.includes('Database not initialized');
@@ -71,7 +66,7 @@ function isAuthError(err) {
 
 
 /**
- * Hook de sync que substitui useSeedLoader.
+ * Hook de sync: initial load (bootstrap) e sync incremental (push/pull).
  * Gerencia initial load (bootstrap) e sync incremental (push/pull).
  */
 export function useSync(token, personId, { onPullApplied } = {}) {
@@ -210,7 +205,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
   const pull = useCallback(async () => {
     const lastSeq = sessionSeqRef.current ?? localStorage.getItem(SEQ_KEY) ?? '0';
 
-    const res = await fetch(buildApiUrl(`/api/sync/pull?since=${lastSeq}`), {
+    const res = await fetch(buildApiUrl(`/api/sync/pull?since=${encodeURIComponent(lastSeq)}`), {
       headers: { 'X-Token': token },
     });
 

@@ -2,10 +2,11 @@ FROM node:20-bookworm-slim AS build
 
 WORKDIR /app/client
 
-COPY client/package*.json ./
-RUN npm ci
+COPY client/package.json ./
+RUN npm install
 
 COPY client ./
+COPY shared /app/shared
 
 ARG VITE_API_BASE_URL=https://acampamento.lablab.tec.br
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}

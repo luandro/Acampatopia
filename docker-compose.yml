@@ -8,6 +8,7 @@ services:
       HOST: 0.0.0.0
       PORT: "3000"
       DB_PATH: /data/lablab.db
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://acampamento.lablab.tec.br}
     volumes:
       - ./data:/data
     restart: unless-stopped
@@ -24,7 +25,7 @@ services:
       context: .
       dockerfile: docker/web.Dockerfile
       args:
-        VITE_API_BASE_URL: https://acampamento.lablab.tec.br
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://acampamento.lablab.tec.br}
     depends_on:
       - api
     ports:

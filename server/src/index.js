@@ -21,7 +21,9 @@ const db = getDb();
 app.decorate('db', db);
 app.addHook('onClose', () => closeDb());
 
-await app.register(cors, { origin: true });
+await app.register(cors, {
+  origin: process.env.CORS_ORIGIN || true,
+});
 
 // Servir uploads
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });

@@ -1,6 +1,6 @@
 import { useState, useContext, createContext, useCallback } from 'react';
 import { openDb, resetDb } from '../db/init.js';
-import { buildApiUrl } from '../config/api.js';
+import { buildApiUrl, isHtmlDocument, API_BASE_STORAGE_KEY } from '../config/api.js';
 
 const AuthContext = createContext(null);
 
@@ -9,11 +9,6 @@ function createAuthError(message, code, cause) {
   err.code = code;
   if (cause) err.cause = cause;
   return err;
-}
-
-function isHtmlDocument(text) {
-  const sample = String(text || '').trimStart().slice(0, 256).toLowerCase();
-  return sample.startsWith('<!doctype html') || sample.startsWith('<html');
 }
 
 async function parseResponseJson(res, fallbackMessage) {
@@ -119,6 +114,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('lablab-token');
     localStorage.removeItem('lablab-person');
     localStorage.removeItem('lablab-last-seq');
+    localStorage.removeItem(API_BASE_STORAGE_KEY);
     resetDb();
   }, []);
 
