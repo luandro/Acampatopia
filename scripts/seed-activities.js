@@ -97,48 +97,49 @@ const spaces = [
 // ── Atividades (29, distribuídas em 7 dias dinâmicos) ──
 // Days[0..6] = 3 dias antes de hoje, hoje, 3 dias depois
 const activities = [
+  // creator = índice no testPeople (0=Marina, 1=João, 2=Ana, 3=Carlos, 4=Gabi, 5=Dani)
   // Dia 0 (3 dias atrás)
-  { day: Days[0], time_start: '14:00', time_end: '16:00', title: 'Chegada e acolhimento', desc: 'Recepção dos participantes. Conheça o espaço e as pessoas.', space: 'Entrada' },
-  { day: Days[0], time_start: '16:30', time_end: '18:00', title: 'Roda de apresentações', desc: 'Cada pessoa compartilha quem é e o que traz. Sem pressa.', space: 'Gramado' },
-  { day: Days[0], time_start: '19:00', time_end: '21:00', title: 'Jantar coletivo + fogueira', desc: 'Primeiro jantar juntos. Cozinha coletiva e depois fogueira pra quem quiser.', space: 'Cozinha' },
+  { day: Days[0], time_start: '14:00', time_end: '16:00', title: 'Chegada e acolhimento', desc: 'Recepção dos participantes. Conheça o espaço e as pessoas.', space: 'Entrada', creator: 5 },
+  { day: Days[0], time_start: '16:30', time_end: '18:00', title: 'Roda de apresentações', desc: 'Cada pessoa compartilha quem é e o que traz. Sem pressa.', space: 'Gramado', creator: 5 },
+  { day: Days[0], time_start: '19:00', time_end: '21:00', title: 'Jantar coletivo + fogueira', desc: 'Primeiro jantar juntos. Cozinha coletiva e depois fogueira pra quem quiser.', space: 'Cozinha', creator: 2 },
 
   // Dia 1 (2 dias atrás)
-  { day: Days[1], time_start: '07:00', time_end: '08:00', title: 'Yoga ao nascer do sol', desc: 'Prática leve, aberta a todos os níveis. Tragam esteira se tiverem.', space: 'Gramado' },
-  { day: Days[1], time_start: '09:30', time_end: '10:30', title: 'Café coletivo', desc: 'Café da manhã colaborativo. Cada dia um grupo diferente prepara.', space: 'Cozinha' },
-  { day: Days[1], time_start: '10:30', time_end: '12:30', title: 'Oficina de compostagem', desc: 'Tipos de composteira, bokashi, minhocário. Mão na massa. Traz roupa que pode sujar.', space: 'Galpão' },
-  { day: Days[1], time_start: '14:00', time_end: '17:00', title: 'Trilha na cachoeira', desc: 'Encontro na entrada principal. Trazer água e protetor solar. Caminhada de ~40 min até a cachoeira.', space: 'Entrada' },
-  { day: Days[1], time_start: '16:00', time_end: '18:00', title: 'Hack session: sensores', desc: 'Arduino + ESP32 + sensores de umidade e temperatura. Traga seu notebook.', space: 'Galpão' },
-  { day: Days[1], time_start: '19:00', time_end: '22:00', title: 'Jantar + roda de histórias', desc: 'Cada pessoa traz uma história curta — pessoal, local, inventada. Sem julgamento, só escuta.', space: 'Área do fogo' },
+  { day: Days[1], time_start: '07:00', time_end: '08:00', title: 'Yoga ao nascer do sol', desc: 'Prática leve, aberta a todos os níveis. Tragam esteira se tiverem.', space: 'Gramado', creator: 0 },
+  { day: Days[1], time_start: '09:30', time_end: '10:30', title: 'Café coletivo', desc: 'Café da manhã colaborativo. Cada dia um grupo diferente prepara.', space: 'Cozinha', creator: 2 },
+  { day: Days[1], time_start: '10:30', time_end: '12:30', title: 'Oficina de compostagem', desc: 'Tipos de composteira, bokashi, minhocário. Mão na massa. Traz roupa que pode sujar.', space: 'Galpão', creator: 3 },
+  { day: Days[1], time_start: '14:00', time_end: '17:00', title: 'Trilha na cachoeira', desc: 'Encontro na entrada principal. Trazer água e protetor solar. Caminhada de ~40 min até a cachoeira.', space: 'Entrada', creator: 0 },
+  { day: Days[1], time_start: '16:00', time_end: '18:00', title: 'Hack session: sensores', desc: 'Arduino + ESP32 + sensores de umidade e temperatura. Traga seu notebook.', space: 'Galpão', creator: 1 },
+  { day: Days[1], time_start: '19:00', time_end: '22:00', title: 'Jantar + roda de histórias', desc: 'Cada pessoa traz uma história curta — pessoal, local, inventada. Sem julgamento, só escuta.', space: 'Área do fogo', creator: 2 },
 
   // Dia 2 (ontem)
-  { day: Days[2], time_start: '07:00', time_end: '08:00', title: 'Meditação guiada', desc: 'Prática de atenção plena e respiração. 30 minutos sentados, depois caminhada lenta.', space: 'Gramado' },
-  { day: Days[2], time_start: '09:30', time_end: '10:30', title: 'Café coletivo', desc: 'Café da manhã colaborativo.', space: 'Cozinha' },
-  { day: Days[2], time_start: '10:30', time_end: '12:30', title: 'Plantio coletivo', desc: 'Vamos plantar mudas na agrofloresta do sítio. Luvas e ferramentas no galpão.', space: 'Entrada' },
-  { day: Days[2], time_start: '14:00', time_end: '16:00', title: 'Oficina de fermentados', desc: 'Kombucha, kefir, chucrute. Teoria e prática. Receitas pra levar pra casa.', space: 'Cozinha' },
-  { day: Days[2], time_start: '19:00', time_end: '22:00', title: 'Sarau aberto', desc: 'Música, poesia, performance. Tudo vale. Inscrições na hora.', space: 'Área do fogo' },
+  { day: Days[2], time_start: '07:00', time_end: '08:00', title: 'Meditação guiada', desc: 'Prática de atenção plena e respiração. 30 minutos sentados, depois caminhada lenta.', space: 'Gramado', creator: 0 },
+  { day: Days[2], time_start: '09:30', time_end: '10:30', title: 'Café coletivo', desc: 'Café da manhã colaborativo.', space: 'Cozinha', creator: 2 },
+  { day: Days[2], time_start: '10:30', time_end: '12:30', title: 'Plantio coletivo', desc: 'Vamos plantar mudas na agrofloresta do sítio. Luvas e ferramentas no galpão.', space: 'Entrada', creator: 0 },
+  { day: Days[2], time_start: '14:00', time_end: '16:00', title: 'Oficina de fermentados', desc: 'Kombucha, kefir, chucrute. Teoria e prática. Receitas pra levar pra casa.', space: 'Cozinha', creator: 2 },
+  { day: Days[2], time_start: '19:00', time_end: '22:00', title: 'Sarau aberto', desc: 'Música, poesia, performance. Tudo vale. Inscrições na hora.', space: 'Área do fogo', creator: 2 },
 
-  // Dia 3 (hoje) — 8 atividades, espalhadas pra ter "now" em horários variados
-  { day: Days[3], time_start: '08:00', time_end: '09:30', title: 'Café coletivo', desc: 'Café da manhã colaborativo.', space: 'Cozinha' },
-  { day: Days[3], time_start: '10:00', time_end: '12:00', title: 'Bioconstrução: adobe e bambu', desc: 'Técnicas de construção natural. Vamos construir um banco de adobe juntos.', space: 'Galpão' },
-  { day: Days[3], time_start: '14:00', time_end: '16:00', title: 'Dados e território', desc: 'Como usar dados abertos pra mapear e defender territórios. Leve notebook.', space: 'Galpão' },
-  { day: Days[3], time_start: '16:00', time_end: '18:00', title: 'Troca de sementes', desc: 'Identificação, troca e conservação de sementes tradicionais. Tragam sementes se tiverem!', space: 'Gramado' },
-  { day: Days[3], time_start: '18:00', time_end: '20:00', title: 'Preparo coletivo do jantar', desc: 'Hoje é caldo de abóbora com gengibre! Quem quiser ajudar, aparece na cozinha.', space: 'Cozinha' },
-  { day: Days[3], time_start: '20:30', time_end: '22:00', title: 'Sarau aberto', desc: 'Música, poesia, performance. Tudo vale. Inscrições na hora.', space: 'Área do fogo' },
+  // Dia 3 (hoje) — 6 atividades, espalhadas pra ter "now" em horários variados
+  { day: Days[3], time_start: '08:00', time_end: '09:30', title: 'Café coletivo', desc: 'Café da manhã colaborativo.', space: 'Cozinha', creator: 2 },
+  { day: Days[3], time_start: '10:00', time_end: '12:00', title: 'Bioconstrução: adobe e bambu', desc: 'Técnicas de construção natural. Vamos construir um banco de adobe juntos.', space: 'Galpão', creator: 4 },
+  { day: Days[3], time_start: '14:00', time_end: '16:00', title: 'Dados e território', desc: 'Como usar dados abertos pra mapear e defender territórios. Leve notebook.', space: 'Galpão', creator: 5 },
+  { day: Days[3], time_start: '16:00', time_end: '18:00', title: 'Troca de sementes', desc: 'Identificação, troca e conservação de sementes tradicionais. Tragam sementes se tiverem!', space: 'Gramado', creator: 0 },
+  { day: Days[3], time_start: '18:00', time_end: '20:00', title: 'Preparo coletivo do jantar', desc: 'Hoje é caldo de abóbora com gengibre! Quem quiser ajudar, aparece na cozinha.', space: 'Cozinha', creator: 2 },
+  { day: Days[3], time_start: '20:30', time_end: '22:00', title: 'Sarau aberto', desc: 'Música, poesia, performance. Tudo vale. Inscrições na hora.', space: 'Área do fogo', creator: 2 },
 
   // Dia 4 (amanhã)
-  { day: Days[4], time_start: '07:00', time_end: '08:00', title: 'Yoga ao nascer do sol', desc: 'Prática leve. Esteira no gramado.', space: 'Gramado' },
-  { day: Days[4], time_start: '10:30', time_end: '12:30', title: 'Rádio livre: montar transmissor', desc: 'Vamos montar um transmissor FM de baixa potência. Solda e eletrônica básica.', space: 'Galpão' },
-  { day: Days[4], time_start: '14:00', time_end: '16:00', title: 'Sementes crioulas', desc: 'Identificação, troca e conservação de sementes tradicionais.', space: 'Gramado' },
-  { day: Days[4], time_start: '19:00', time_end: '21:00', title: 'Cine ao ar livre', desc: 'Filme-documentário + debate depois. Pipoca incluída.', space: 'Área do fogo' },
+  { day: Days[4], time_start: '07:00', time_end: '08:00', title: 'Yoga ao nascer do sol', desc: 'Prática leve. Esteira no gramado.', space: 'Gramado', creator: 0 },
+  { day: Days[4], time_start: '10:30', time_end: '12:30', title: 'Rádio livre: montar transmissor', desc: 'Vamos montar um transmissor FM de baixa potência. Solda e eletrônica básica.', space: 'Galpão', creator: 1 },
+  { day: Days[4], time_start: '14:00', time_end: '16:00', title: 'Sementes crioulas', desc: 'Identificação, troca e conservação de sementes tradicionais.', space: 'Gramado', creator: 0 },
+  { day: Days[4], time_start: '19:00', time_end: '21:00', title: 'Cine ao ar livre', desc: 'Filme-documentário + debate depois. Pipoca incluída.', space: 'Área do fogo', creator: 5 },
 
   // Dia 5 (depois de amanhã)
-  { day: Days[5], time_start: '10:30', time_end: '12:30', title: 'Mapas coletivos', desc: 'Mapeamento participativo do território usando OpenStreetMap.', space: 'Galpão' },
-  { day: Days[5], time_start: '14:00', time_end: '16:00', title: 'Roda de saberes', desc: 'Cada pessoa ensina algo em 15 minutos. Desde receita de bolo até soldar placa.', space: 'Gramado' },
-  { day: Days[5], time_start: '19:00', time_end: '21:00', title: 'Festa de encerramento', desc: 'Jantar especial, música, e muita gratidão.', space: 'Cozinha' },
+  { day: Days[5], time_start: '10:30', time_end: '12:30', title: 'Mapas coletivos', desc: 'Mapeamento participativo do território usando OpenStreetMap.', space: 'Galpão', creator: 5 },
+  { day: Days[5], time_start: '14:00', time_end: '16:00', title: 'Roda de saberes', desc: 'Cada pessoa ensina algo em 15 minutos. Desde receita de bolo até soldar placa.', space: 'Gramado', creator: 3 },
+  { day: Days[5], time_start: '19:00', time_end: '21:00', title: 'Festa de encerramento', desc: 'Jantar especial, música, e muita gratidão.', space: 'Cozinha', creator: 5 },
 
   // Dia 6 (3 dias depois)
-  { day: Days[6], time_start: '09:00', time_end: '11:00', title: 'Café + despedidas', desc: 'Último café juntos. Compartilhar aprendizados e combinar próximos passos.', space: 'Cozinha' },
-  { day: Days[6], time_start: '11:00', time_end: '14:00', title: 'Mutirão de limpeza', desc: 'Deixar o espaço melhor do que encontramos. Muitas mãos, trabalho leve.', space: 'Entrada' },
+  { day: Days[6], time_start: '09:00', time_end: '11:00', title: 'Café + despedidas', desc: 'Último café juntos. Compartilhar aprendizados e combinar próximos passos.', space: 'Cozinha', creator: 5 },
+  { day: Days[6], time_start: '11:00', time_end: '14:00', title: 'Mutirão de limpeza', desc: 'Deixar o espaço melhor do que encontramos. Muitas mãos, trabalho leve.', space: 'Entrada', creator: 4 },
 ];
 
 // Mapa de interesses por pessoa (índices das atividades)
@@ -191,24 +192,26 @@ function normalizeForLogin(s) {
 
 const seed = db.transaction(() => {
   // Limpar seed anterior (para re-runs) — só dados criados pelo seed
-  db.prepare(`DELETE FROM edges WHERE relation = 'located_at' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM edges WHERE relation = 'interested_in' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM edges WHERE relation = 'references' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM edges WHERE relation = 'reply_to' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM edges WHERE relation IN ('member_of', 'admin_of', 'connected_to', 'child_of', 'posted_in', 'shared_in', 'relates_to', 'tagged_with') AND creator_id = 'seed'`).run();
-  db.prepare(`DELETE FROM items WHERE type = 'activity' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'space' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'tag' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type IN ('node', 'link') AND creator_id = 'seed'`).run();
+
+  // Cleanup legado: atividades/edges do seed antigo (creator_id = 'seed')
+  db.prepare(`DELETE FROM edges WHERE relation IN ('located_at', 'presents') AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM items WHERE type = 'activity' AND creator_id = 'seed'`).run();
 
   // Limpar pessoas de teste anteriores (só as do seed, não as reais)
   for (const tp of testPeople) {
     const row = db.prepare(`SELECT person_id FROM passphrases WHERE word1 = ? AND word2 = ?`).get(tp.passphrase[0], tp.passphrase[1]);
     if (row?.person_id) {
-      // Limpar edges e posts/messages dessa pessoa de teste
+      // Limpar edges e posts/messages/activities dessa pessoa de teste
       db.prepare(`DELETE FROM edges WHERE source_id = ? AND relation = 'interested_in'`).run(row.person_id);
-      db.prepare(`DELETE FROM edges WHERE creator_id = ? AND relation IN ('reply_to', 'references', 'sent_to', 'member_of', 'admin_of', 'connected_to', 'child_of', 'posted_in', 'shared_in', 'relates_to', 'tagged_with')`).run(row.person_id);
-      db.prepare(`DELETE FROM items WHERE creator_id = ? AND type IN ('post', 'message')`).run(row.person_id);
+      db.prepare(`DELETE FROM edges WHERE creator_id = ? AND relation IN ('reply_to', 'references', 'sent_to', 'member_of', 'admin_of', 'connected_to', 'child_of', 'posted_in', 'shared_in', 'relates_to', 'tagged_with', 'located_at', 'presents')`).run(row.person_id);
+      db.prepare(`DELETE FROM items WHERE creator_id = ? AND type IN ('post', 'message', 'activity')`).run(row.person_id);
       db.prepare(`DELETE FROM items WHERE id = ?`).run(row.person_id);
       try {
         db.prepare(`UPDATE passphrases SET person_id = NULL, login_name_raw = NULL, login_name_norm = NULL WHERE word1 = ? AND word2 = ?`).run(tp.passphrase[0], tp.passphrase[1]);
@@ -275,10 +278,11 @@ const seed = db.transaction(() => {
       space_id: spaceId,
       day: a.day,
     };
-    insertItem.run(id, 'activity', SEED_CREATOR, JSON.stringify(content), now, now);
+    const actCreatorId = personIds[a.creator];
+    insertItem.run(id, 'activity', actCreatorId, JSON.stringify(content), now, now);
 
     if (spaceId) {
-      insertEdge.run(uuid(), id, spaceId, 'located_at', SEED_CREATOR, now);
+      insertEdge.run(uuid(), id, spaceId, 'located_at', actCreatorId, now);
     }
   }
   console.log(`  ${activities.length} atividades inseridas`);
@@ -295,6 +299,15 @@ const seed = db.transaction(() => {
     }
   }
   console.log(`  ${interestCount} interesses criados`);
+
+  // ── Apresentadores (presents edges) — para testar o fluxo ──
+  // Oficina de compostagem (5): Carlos é creator, Marina co-apresenta
+  insertEdge.run(uuid(), personIds[0], activityIds[5], 'presents', personIds[3], now);
+  // Dados e território (16): Dani é creator, João co-apresenta
+  insertEdge.run(uuid(), personIds[1], activityIds[16], 'presents', personIds[5], now);
+  // Bioconstrução (15): Gabi é creator, Carlos co-apresenta
+  insertEdge.run(uuid(), personIds[3], activityIds[15], 'presents', personIds[4], now);
+  console.log(`  3 edges presents criadas`);
 
   // ── Posts do mural (Registros) ──
   // Gerar timestamps espaçados nos últimos dias

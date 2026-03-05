@@ -441,7 +441,7 @@ Não precisa de cache, paginação ou otimização prematura. SQLite lida com is
 - Cada área marcada com ponto + nome
 
 ### Rodas (grid)
-- Header "Rodas" + subtítulo "Rodas e conexões do acampamento"
+- Header "Rodas" + subtítulo "Conexões do acampamento"
 - Busca: "Buscar roda..."
 - Seções ordenadas:
   1. 📌 Fixados (cards largos com borda dourada)

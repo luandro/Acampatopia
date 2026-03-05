@@ -7,6 +7,8 @@ import Onboard from './pages/Onboard.jsx';
 import Profile from './pages/Profile.jsx';
 import Agenda from './pages/Agenda.jsx';
 import Atividade from './pages/Atividade.jsx';
+import NovaAtividade from './pages/NovaAtividade.jsx';
+import EditarAtividade from './pages/EditarAtividade.jsx';
 import Registros from './pages/Registros.jsx';
 import Thread from './pages/Thread.jsx';
 import Caderno from './pages/Caderno.jsx';
@@ -51,6 +53,8 @@ function AuthenticatedApp() {
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/agenda" element={<Agenda />} />
+          <Route path="/atividade/nova" element={<NovaAtividade />} />
+          <Route path="/atividade/:id/editar" element={<EditarAtividade />} />
           <Route path="/atividade/:id" element={<Atividade />} />
           <Route path="/caderno" element={<Registros />} />
           <Route path="/thread/:postId" element={<Thread />} />

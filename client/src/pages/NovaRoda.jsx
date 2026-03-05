@@ -1,38 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
+import SectionEditor, { DEFAULT_SECTIONS, SECTION_OPTIONS } from '../components/rodas/SectionEditor.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import { useRodas } from '../hooks/useRodas.js';
 import { normalizeTag } from 'shared/normalize.js';
 import s from './NovaRoda.module.css';
 
 const EMOJIS = ['🌱', '💻', '🎵', '📸', '🍳', '🔧', '🎨', '📚', '⚡', '🌍', '🧪', '🤝', '♻️', '🏕️', '💡', '🔍'];
-const DEFAULT_SECTIONS = ['conversas', 'registros', 'atividades', 'links'];
 const DEFAULT_ACTIVE_SECTIONS = ['conversas', 'registros', 'atividades'];
 const DISABLED_CREATE_SECTIONS = new Set(['links']);
-
-const SECTION_OPTIONS = {
-  conversas: {
-    label: 'Conversas',
-    desc: 'Canal aberto para discussão. Posts aparecem em thread.',
-    icon: 'chat',
-  },
-  registros: {
-    label: 'Caderno',
-    desc: 'Registros públicos conectados à roda ou às atividades relacionadas.',
-    icon: 'board',
-  },
-  links: {
-    label: 'Links',
-    desc: 'Lista curada de referências e recursos externos.',
-    icon: 'link',
-  },
-  atividades: {
-    label: 'Atividades',
-    desc: 'Conexões com atividades da agenda e contexto da roda.',
-    icon: 'calendar',
-  },
-};
 
 export default function NovaRoda() {
   const navigate = useNavigate();
@@ -48,7 +25,7 @@ export default function NovaRoda() {
     Object.fromEntries(DEFAULT_SECTIONS.map((id) => [id, 'all']))
   ));
   const [customSections, setCustomSections] = useState([]);
-  const [customSectionName, setCustomSectionName] = useState('');
+  const [openSectionConfigId, setOpenSectionConfigId] = useState('');
   const [selectedTags, setSelectedTags] = useState([]);
   const [tagInput, setTagInput] = useState('');
   const [showTagSuggestions, setShowTagSuggestions] = useState(false);
@@ -128,10 +105,6 @@ export default function NovaRoda() {
   const setSectionPolicy = (id, policy) => {
     if (DISABLED_CREATE_SECTIONS.has(id) || id.startsWith('custom:')) return;
     setSectionWritePolicy((prev) => ({ ...prev, [id]: policy === 'admins' ? 'admins' : 'all' }));
-  };
-
-  const addCustomSection = () => {
-    setError('Seções customizadas estarão disponíveis em breve.');
   };
 
   const addTag = (rawName) => {
@@ -308,110 +281,18 @@ export default function NovaRoda() {
           </div>
         </div>
 
-        <div className={s.block}>
-          <div className={s.label}>Seções da roda</div>
-          <p className={s.hint}>Escolha o que essa roda vai ter. A primeira seção vira a aba padrão. Links e seção customizada ficam disponíveis em breve.</p>
-
-          <div className={s.sectionCards}>
-            {orderedSections.map((sec, idx) => (
-              <div
-                key={sec.id}
-                className={`${s.sectionCard} ${sec.active ? s.sectionCardOn : ''} ${sec.disabled ? s.sectionCardDisabled : ''}`}
-              >
-                <div className={s.orderArrows}>
-                  <button type="button" className={s.arrowBtn} disabled={sec.disabled || idx === 0} onClick={() => moveSection(sec.id, -1)}>▲</button>
-                  <button type="button" className={s.arrowBtn} disabled={sec.disabled || idx === orderedSections.length - 1} onClick={() => moveSection(sec.id, 1)}>▼</button>
-                </div>
-
-                <button
-                  type="button"
-                  className={`${s.checkBtn} ${sec.active ? s.checkBtnOn : ''} ${sec.disabled ? s.checkBtnDisabled : ''}`}
-                  onClick={() => toggleSection(sec.id)}
-                  disabled={sec.disabled}
-                >
-                  {sec.active && <Icon name="check" size={12} color="var(--white)" />}
-                </button>
-
-                <button
-                  type="button"
-                  className={`${s.sectionBody} ${sec.disabled ? s.sectionBodyDisabled : ''}`}
-                  onClick={() => toggleSection(sec.id)}
-                  disabled={sec.disabled}
-                >
-                  <div className={s.sectionHead}>
-                    <Icon
-                      name={sec.icon}
-                      size={14}
-                      color={sec.disabled ? 'var(--ink-light)' : (sec.active ? 'var(--leaf)' : 'var(--ink-muted)')}
-                    />
-                    <span className={`${s.sectionTitle} ${sec.active ? s.sectionTitleOn : ''} ${sec.disabled ? s.sectionTitleDisabled : ''}`}>{sec.label}</span>
-                    {sec.isCustom && <span className={s.customBadge}>custom</span>}
-                    {sec.disabled && <span className={s.sectionSoonBadge}>em breve</span>}
-                  </div>
-                  <span className={s.sectionDesc}>{sec.desc}</span>
-                </button>
-
-                {sec.active && !sec.disabled && (
-                  <div className={s.sectionPolicyWrap}>
-                    <span className={s.sectionPolicyLabel}>Escrita</span>
-                    <div className={s.sectionPolicyBtns}>
-                      <button
-                        type="button"
-                        className={`${s.sectionPolicyBtn} ${
-                          writePolicy !== 'admins' && sectionWritePolicy[sec.id] !== 'admins' ? s.sectionPolicyBtnOn : ''
-                        }`}
-                        onClick={() => setSectionPolicy(sec.id, 'all')}
-                        disabled={writePolicy === 'admins'}
-                      >
-                        Todos
-                      </button>
-                      <button
-                        type="button"
-                        className={`${s.sectionPolicyBtn} ${
-                          writePolicy === 'admins' || sectionWritePolicy[sec.id] === 'admins' ? s.sectionPolicyBtnOn : ''
-                        }`}
-                        onClick={() => setSectionPolicy(sec.id, 'admins')}
-                      >
-                        Admins
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className={`${s.customCreator} ${s.customCreatorDisabled}`}>
-            <div className={s.customHead}>
-              <span className={s.customIcon}>
-                <Icon name="hashtag" size={12} color="var(--ink-light)" />
-              </span>
-              <div className={s.customHeadText}>
-                <div className={s.customLabel}>Seção customizada</div>
-                <div className={s.customHint}>Ainda não está disponível na criação.</div>
-              </div>
-              <span className={s.sectionSoonBadge}>em breve</span>
-            </div>
-            <div className={s.customRow}>
-              <input
-                className={s.customInput}
-                placeholder="Nome da nova seção"
-                value={customSectionName}
-                onChange={(e) => setCustomSectionName(e.target.value.slice(0, 28))}
-                disabled
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addCustomSection();
-                  }
-                }}
-              />
-              <button type="button" className={s.customAdd} onClick={addCustomSection} disabled>
-                Adicionar
-              </button>
-            </div>
-          </div>
-        </div>
+        <SectionEditor
+          orderedSections={orderedSections}
+          onToggle={toggleSection}
+          onMove={moveSection}
+          writePolicy={writePolicy}
+          sectionWritePolicy={sectionWritePolicy}
+          onPolicyChange={setSectionPolicy}
+          openConfigId={openSectionConfigId}
+          onOpenConfigChange={setOpenSectionConfigId}
+          disableCustom
+          hint="Escolha o que essa roda vai ter. A primeira seção vira a aba padrão. Links e seção customizada ficam disponíveis em breve."
+        />
 
         <div className={s.block}>
           <div className={s.label}>Política de escrita</div>

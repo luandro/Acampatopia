@@ -4,6 +4,29 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-03-05 — Pente fino pós-revisão (Fase 2: Atividades)
+
+### Contexto
+Após revisão das mudanças não commitadas da Fase 2 (criar/editar atividade), foram aplicados ajustes de segurança e robustez antes de abrir PR.
+
+### Correções aplicadas
+- **Permissão de tags em atividade (HIGH)**:
+  - `server/src/sync/permissions.js` agora valida `relates_to`/`tagged_with` com source `activity` usando a mesma regra de edição da atividade (`creator` ou `presenter`).
+  - Coberto em **create** e **delete** de edge. Antes, qualquer usuário autenticado podia anexar/remover tags de atividades de terceiros via op direta.
+- **Validação parcial de activity (MEDIUM)**:
+  - `validateActivityContent(content, { allowPartial: true })` não exige mais `title` quando o campo não está presente no payload.
+  - Se `title` vier no payload, continua obrigatório e não-vazio.
+  - Mantém compatibilidade com updates parciais sem afrouxar validação quando o campo é enviado.
+
+### Validação
+- `node --check server/src/sync/permissions.js` (ok)
+- `npm run build` (ok)
+
+### Decisão confirmada
+- Filtro **Facilito** permanece mostrando apenas atividades em que a pessoa está em `presents` (não inclui atividades só por ser criador).
+
+---
+
 ## 2026-03-04 — Fase 1: Núcleo de Uso Diário
 
 ### Contexto

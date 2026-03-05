@@ -1,22 +1,40 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import s from './BootstrapLoader.module.css';
 
-const FLAVOR_LINES = [
-  'A cozinha pediu calma — estamos mexendo o banco em fogo baixo.',
-  'Esticando a lona antes que chova.',
-  'Passando café pro mutirão de dados.',
-  'Tem formiga carregando byte no terreiro.',
-  'A fogueira acendeu e os registros começaram a esquentar.',
-  'Amarrando as pontas entre quem planta e quem programa.',
-  'Afinando o berimbau dos metadados.',
-  'Quem trouxe o violão? Os edges já estão conectados.',
-  'Semeando o banco — cada bit é uma muda.',
-  'A roda tá formando, só falta você sentar.',
+const WELCOME_CARDS = [
+  {
+    title: 'Bem-vindo ao LabLab!',
+    body: 'Este é o aplicativo do acampamento — aqui você encontra a programação, se conecta com outras pessoas e registra suas experiências.',
+  },
+  {
+    title: 'Agenda',
+    body: 'Veja as atividades do dia, descubra o que está acontecendo agora e marque interesse nas que te chamam atenção.',
+  },
+  {
+    title: 'Gente',
+    body: 'Conheça quem participa do acampamento, veja os tópicos de cada pessoa e troque mensagens.',
+  },
+  {
+    title: 'Registros',
+    body: 'Compartilhe ideias, momentos, perguntas e dicas. Seu caderno pessoal guarda suas anotações privadas.',
+  },
+  {
+    title: 'Rodas',
+    body: 'Participe de rodas de conversa, grupos temáticos e espaços colaborativos do acampamento.',
+  },
+  {
+    title: 'Tópicos',
+    body: 'Explore os temas do acampamento, marque seus interesses e encontre atividades e pessoas conectadas.',
+  },
 ];
+
+const CARD_INTERVAL_MS = 4500;
+const FADE_MS = 350;
 
 function clampPercent(value) {
   if (!Number.isFinite(value)) return null;
-  return Math.max(0, Math.min(100, Math.round(value)));
+  // Cap at 99 to avoid flash before unmount
+  return Math.max(0, Math.min(99, Math.round(value)));
 }
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -32,34 +50,26 @@ function isAuthLikeError(error) {
 }
 
 export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
-  const [phraseIndex, setPhraseIndex] = useState(() =>
-    Math.floor(Math.random() * FLAVOR_LINES.length)
-  );
+  const [cardIndex, setCardIndex] = useState(0);
+  const [cardFading, setCardFading] = useState(false);
   const [visualGrow, setVisualGrow] = useState(0.05);
   const startTimeRef = useRef(Date.now());
   const rafRef = useRef(null);
   const targetRef = useRef(0.05);
-  const shownRef = useRef(new Set([phraseIndex]));
 
-  // Rotate flavor lines — random without repeating until all shown
-  useEffect(() => {
-    const id = setInterval(() => {
-      setPhraseIndex((prev) => {
-        if (shownRef.current.size >= FLAVOR_LINES.length) {
-          shownRef.current.clear();
-        }
-        const available = [];
-        for (let i = 0; i < FLAVOR_LINES.length; i++) {
-          if (i !== prev && !shownRef.current.has(i)) available.push(i);
-        }
-        if (available.length === 0) return (prev + 1) % FLAVOR_LINES.length;
-        const next = available[Math.floor(Math.random() * available.length)];
-        shownRef.current.add(next);
-        return next;
-      });
-    }, 3600);
-    return () => clearInterval(id);
+  // Rotate welcome cards with fade transition
+  const advanceCard = useCallback(() => {
+    setCardFading(true);
+    setTimeout(() => {
+      setCardIndex((prev) => (prev + 1) % WELCOME_CARDS.length);
+      setCardFading(false);
+    }, FADE_MS);
   }, []);
+
+  useEffect(() => {
+    const id = setInterval(advanceCard, CARD_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [advanceCard]);
 
   const percent = clampPercent(status?.percent);
   const hasTotal = Number.isFinite(status?.total) && status.total > 0 && Number.isFinite(status?.processed);
@@ -96,9 +106,11 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
     };
   }, [percent]);
 
+  const card = WELCOME_CARDS[cardIndex];
+
   return (
     <div className={s.screen}>
-      {/* ── top: header ── */}
+      {/* -- top: header -- */}
       <div className={s.header}>
         <p className={s.eyebrow}>acampamento</p>
         <h1 className={s.logo}>
@@ -107,15 +119,31 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
         </h1>
       </div>
 
-      {/* ── center: plant + progress bar ── */}
-      <div className={s.center}>
+      {/* -- middle: welcome cards -- */}
+      <div className={s.cardArea}>
+        <div className={`${s.card} ${cardFading ? s.cardFading : ''}`}>
+          <p className={s.cardTitle}>{card.title}</p>
+          <p className={s.cardBody}>{card.body}</p>
+        </div>
+        <div className={s.dots}>
+          {WELCOME_CARDS.map((_, i) => (
+            <span
+              key={i}
+              className={`${s.dot} ${i === cardIndex ? s.dotActive : ''}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* -- bottom: plant + progress + tagline -- */}
+      <div className={s.bottom}>
         <svg
           className={`${s.plant} ${visualGrow > 0.8 ? s.plantSway : ''}`}
           viewBox="0 0 80 100"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          {/* Stem — S-curve from bottom to top */}
+          {/* Stem */}
           <path
             className={s.plantPath}
             d="M40 95 C40 80, 36 65, 38 50 C40 35, 44 25, 40 10"
@@ -124,7 +152,7 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
             strokeLinecap="round"
             style={{ '--path-len': 90, '--draw': clamp01(visualGrow * 1.5) }}
           />
-          {/* Left leaf — branches from ~65% up */}
+          {/* Left leaf */}
           <path
             className={s.plantPath}
             d="M38 42 C30 38, 18 36, 14 42 C10 48, 22 50, 36 46"
@@ -135,7 +163,7 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
             fillOpacity={clamp01((visualGrow - 0.3) * 2.5)}
             style={{ '--path-len': 62, '--draw': clamp01((visualGrow - 0.3) * 2.5) }}
           />
-          {/* Right leaf — branches from ~70% up */}
+          {/* Right leaf */}
           <path
             className={s.plantPath}
             d="M42 36 C50 32, 62 30, 66 36 C70 42, 58 44, 44 40"
@@ -146,7 +174,7 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
             fillOpacity={clamp01((visualGrow - 0.35) * 2.5)}
             style={{ '--path-len': 62, '--draw': clamp01((visualGrow - 0.35) * 2.5) }}
           />
-          {/* Bud — teardrop at the tip */}
+          {/* Bud */}
           <path
             className={s.plantPath}
             d="M40 10 C36 6, 34 2, 40 0 C46 2, 44 6, 40 10Z"
@@ -178,7 +206,6 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
           <div className={s.progress}>
             <div className={s.phaseLabel}>{status?.label || 'Preparando...'}</div>
             <div className={s.trackWrap}>
-              <span className={s.percent}>{percent == null ? '...' : `${percent}%`}</span>
               <div className={s.track}>
                 <div
                   className={`${s.bar} ${percent == null ? s.barIndeterminate : ''}`}
@@ -196,11 +223,7 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
             )}
           </div>
         )}
-      </div>
 
-      {/* ── bottom: flavor + tagline ── */}
-      <div className={s.bottom}>
-        {!error && <p className={s.flavor}>"{FLAVOR_LINES[phraseIndex]}"</p>}
         <p className={s.tagline}>tecnologia · agroecologia · comunidade</p>
       </div>
     </div>

@@ -1,4 +1,4 @@
-/* Full-screen loader — 3 zones: header top, sprout+bar center, flavor bottom */
+/* Full-screen loader — 3 zones: header top, cards center, progress bottom */
 .screen {
   min-height: 100vh;
   min-height: 100dvh;
@@ -9,7 +9,7 @@
   background: var(--bg);
 }
 
-/* ── Top: logo ── */
+/* -- Top: logo -- */
 .header {
   text-align: center;
   padding-top: max(48px, 8vh);
@@ -34,21 +34,81 @@
   letter-spacing: -1px;
 }
 
-/* ── Center: sprout + progress ── */
-.center {
+/* -- Center: welcome cards -- */
+.cardArea {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   width: 100%;
-  gap: 28px;
+  max-width: 320px;
+  gap: 20px;
+  padding: 24px 0;
 }
 
-/* ── Plant SVG ── */
+.card {
+  text-align: center;
+  padding: 0 8px;
+  opacity: 1;
+  transition: opacity 350ms ease;
+}
+
+.cardFading {
+  opacity: 0;
+}
+
+.cardTitle {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--soil);
+  margin: 0 0 10px;
+  line-height: 1.2;
+}
+
+.cardBody {
+  font-size: 14px;
+  color: var(--ink-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sand-mid);
+  transition: background 300ms ease, transform 300ms ease;
+}
+
+.dotActive {
+  background: var(--soil);
+  transform: scale(1.3);
+}
+
+/* -- Bottom: plant + progress + tagline -- */
+.bottom {
+  flex-shrink: 0;
+  text-align: center;
+  padding-bottom: max(28px, 4vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+/* -- Plant SVG -- */
 .plant {
-  width: 80px;
-  height: 100px;
+  width: 56px;
+  height: 70px;
   flex-shrink: 0;
   transform-origin: 50% 95%;
 }
@@ -63,43 +123,35 @@
   animation: plantSway 4s ease-in-out infinite;
 }
 
-/* ── Progress ── */
+/* -- Progress -- */
 .progress {
   width: 100%;
-  max-width: 260px;
+  max-width: 240px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .phaseLabel {
   font-family: var(--font-serif);
-  font-size: 16px;
+  font-size: 14px;
   color: var(--soil);
   line-height: 1.3;
 }
 
-/* Bar wrapper: percent centered above the track */
 .trackWrap {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-}
-
-.percent {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-muted);
+  gap: 4px;
 }
 
 .track {
   width: 100%;
-  height: 14px;
+  height: 10px;
   border-radius: 999px;
   background: rgba(216, 208, 196, 0.45);
   border: 1px solid rgba(181, 153, 110, 0.18);
@@ -111,7 +163,6 @@
   height: 100%;
   width: calc(var(--progress, 0) * 1%);
   border-radius: 999px;
-  /* earthy brown → warm olive → pastel green — watercolor feel */
   background: linear-gradient(90deg,
     #c4a882 0%,
     #b5a07a 18%,
@@ -135,10 +186,9 @@
   font-size: 10px;
   color: var(--ink-light);
   letter-spacing: 0.3px;
-  margin-top: -4px;
 }
 
-/* ── Error ── */
+/* -- Error -- */
 .errorBlock {
   text-align: center;
   display: flex;
@@ -222,26 +272,7 @@
   opacity: 0.85;
 }
 
-/* ── Bottom: flavor + tagline ── */
-.bottom {
-  flex-shrink: 0;
-  text-align: center;
-  padding-bottom: max(32px, 5vh);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.flavor {
-  font-style: italic;
-  font-size: 13px;
-  color: var(--ink-muted);
-  line-height: 1.45;
-  max-width: 28ch;
-  margin: 0;
-}
-
+/* -- Tagline -- */
 .tagline {
   font-family: var(--font-mono);
   font-size: 10px;
@@ -250,7 +281,7 @@
   margin: 0;
 }
 
-/* ── Animations ── */
+/* -- Animations -- */
 @keyframes plantSway {
   0%, 100% { transform: rotate(-1deg); }
   50% { transform: rotate(1.5deg); }
@@ -265,5 +296,8 @@
   .plantSway,
   .barIndeterminate {
     animation: none;
+  }
+  .card {
+    transition: none;
   }
 }

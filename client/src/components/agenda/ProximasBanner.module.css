@@ -6,6 +6,19 @@
   overflow: hidden;
 }
 
+/* Wobble pos-colapso */
+.wobbling {
+  animation: wrapWobble 400ms ease-out;
+}
+
+@keyframes wrapWobble {
+  0%   { transform: scale(1); }
+  20%  { transform: scaleY(0.98) scaleX(1.008); }
+  50%  { transform: scaleY(1.012) scaleX(0.997); }
+  75%  { transform: scaleY(0.995) scaleX(1.002); }
+  100% { transform: scale(1); }
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -82,7 +95,7 @@
   font-size: 11px;
   font-weight: 700;
   color: var(--soil);
-  width: 34px;
+  width: 54px;
   flex-shrink: 0;
 }
 

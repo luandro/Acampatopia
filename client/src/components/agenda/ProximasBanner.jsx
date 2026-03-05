@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../ui/Icon.jsx';
 import s from './ProximasBanner.module.css';
@@ -6,6 +6,21 @@ import s from './ProximasBanner.module.css';
 export default function ProximasBanner({ activities }) {
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(true);
+  const [wobbling, setWobbling] = useState(false);
+  const timerRef = useRef(null);
+
+  const collapse = useCallback(() => {
+    setExpanded(false);
+    setWobbling(true);
+    setTimeout(() => setWobbling(false), 450);
+  }, []);
+
+  // Auto-collapse after 2.5s
+  useEffect(() => {
+    if (!activities?.length || !expanded) return;
+    timerRef.current = setTimeout(collapse, 2500);
+    return () => clearTimeout(timerRef.current);
+  }, [activities, expanded, collapse]);
 
   if (!activities?.length) return null;
 
@@ -21,8 +36,8 @@ export default function ProximasBanner({ activities }) {
   }
 
   return (
-    <div className={s.wrap}>
-      <button className={s.header} onClick={() => setExpanded(v => !v)}>
+    <div className={`${s.wrap} ${wobbling ? s.wobbling : ''}`}>
+      <button className={s.header} onClick={() => expanded ? collapse() : setExpanded(true)}>
         <span className={s.label}>pr&oacute;ximas</span>
         <span className={s.sub}>de interesse</span>
         <span className={s.time}>{timeLabel}</span>
@@ -32,7 +47,7 @@ export default function ProximasBanner({ activities }) {
       </button>
 
       <div className={`${s.list} ${expanded ? s.listOpen : ''}`}>
-        {activities.slice(0, 4).map(a => (
+        {activities.slice(0, 3).map(a => (
           <button key={a.id} className={s.item} onClick={() => navigate(`/atividade/${a.id}`)}>
             <span className={s.itemTime}>{a.dayLabel ? `${a.dayLabel} ${a.time}` : a.time}</span>
             <span className={s.itemTitle}>{a.title}</span>

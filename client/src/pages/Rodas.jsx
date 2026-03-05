@@ -1,8 +1,36 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/layout/TopBar.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import { useRodas } from '../hooks/useRodas.js';
 import s from './Rodas.module.css';
+
+const MAX_TAGS = 3;
+
+function CollapsibleTags({ tags, navigate, max = MAX_TAGS }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!Array.isArray(tags) || tags.length === 0) return null;
+  const visible = expanded ? tags : tags.slice(0, max);
+  const hiddenCount = tags.length - max;
+  return (
+    <div className={s.tagRow}>
+      {visible.map((tag) => (
+        <span
+          key={tag.id}
+          className={s.tagChip}
+          onClick={(e) => { e.stopPropagation(); navigate(`/topicos/${encodeURIComponent(tag.id)}`); }}
+        >
+          {tag.name}
+        </span>
+      ))}
+      {!expanded && hiddenCount > 0 && (
+        <button type="button" className={s.tagMore} onClick={(e) => { e.stopPropagation(); setExpanded(true); }}>
+          +{hiddenCount}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function Rodas() {
   const navigate = useNavigate();
@@ -11,26 +39,9 @@ export default function Rodas() {
   const pinned = mine.filter(n => n.pinned);
   const regular = mine.filter(n => !n.pinned);
 
-  const renderTags = (tags) => {
-    if (!Array.isArray(tags) || tags.length === 0) return null;
-    return (
-      <div className={s.tagRow}>
-        {tags.slice(0, 4).map((tag) => (
-          <span
-            key={tag.id}
-            className={s.tagChip}
-            onClick={(e) => { e.stopPropagation(); navigate(`/topicos/${encodeURIComponent(tag.id)}`); }}
-          >
-            {tag.name}
-          </span>
-        ))}
-      </div>
-    );
-  };
-
   return (
     <>
-      <TopBar title="Rodas" sub="Rodas e conexões do acampamento" />
+      <TopBar title="Rodas" sub="Conexões do acampamento" />
 
       <div className={s.search}>
         <label className={s.searchBox}>
@@ -86,7 +97,7 @@ export default function Rodas() {
                   <span>{n.memberCount}</span>
                 </div>
               </div>
-              {renderTags(n.tags)}
+              <CollapsibleTags tags={n.tags} navigate={navigate} />
             </div>
             <span className={s.personalChevron}>›</span>
           </button>
@@ -116,7 +127,7 @@ export default function Rodas() {
                   </div>
                 </div>
                 <div className={s.exploreDesc}>{n.description}</div>
-                {renderTags(n.tags)}
+                <CollapsibleTags tags={n.tags} navigate={navigate} max={2} />
               </button>
             ))}
 

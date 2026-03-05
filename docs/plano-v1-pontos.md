@@ -62,9 +62,9 @@ As frentes estão separadas para execução incremental: identidade/privacidade,
    - manter "próximas atividades" independente do dia selecionado. precisa corrigir o bug da estimativa de tempo para outros dias 
 
 ## Fase 2 — Colaboração estruturada
-1. UI de criar atividade (`/atividades/nova`) e editar (`/atividade/:id/editar`), mesmo sem botão no menu.
+1. UI de criar atividade (`/atividade/nova`) e editar (`/atividade/:id/editar`), mesmo sem botão no menu.
 2. Relação de apresentador da atividade:
-   - criador vira apresentador inicial;
+   - criador e apresentador são papéis distintos (criador não vira apresentador automaticamente);
    - criador/apresentador pode ajustar apresentadores.
 3. Permissões de atividade no servidor:
    - criador/apresentador pode editar atividade;
@@ -76,13 +76,12 @@ As frentes estão separadas para execução incremental: identidade/privacidade,
    - habilitar escolha de tipo de mensagem (reuso do Composer completo).
 
 ## Fase 3 — Conteúdo, mapa e exportação
-1. Mapa deixa dados estáticos e passa a usar dados reais do banco.
 2. Espaços e pontos:
-   - oficiais (admin);
-   - comunitários (qualquer pessoa).
+   - oficiais (admin); por enquanto podem vir do seed mesmo. podemos deixar um script pronto para adicionar espaço se precisar 
+- pontos comiunitarioos sao pontos no mapa que podem ser linkados com uma atividade. nao sao a mesma logica dos espaços 
 3. Vínculo de ponto com espaço oficial e atividade.
 4. Upload de imagens via MinIO local.
-5. Bloqueio de imagem em conteúdo privado.
+5. sem imagem em conteúdo privado.
 6. Exportação por atividade e tópico para impressão (print-first em HTML/CSS).
 
 ## Fase 4 — Operação de evento

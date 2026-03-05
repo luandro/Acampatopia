@@ -72,11 +72,36 @@
 
 /* Description */
 .description {
-  margin: 0 0 24px;
+  margin: 0 0 32px;
   font-family: var(--font-body);
   font-size: 15px;
   color: var(--ink-soft);
   line-height: 1.65;
+}
+
+/* Topic pills */
+.topicPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.topicPill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--sand);
+  color: var(--soil-mid);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+}
+
+.topicPill:active {
+  background: var(--sand-mid);
 }
 
 /* Label mono */
@@ -93,18 +118,18 @@
 .participants {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 32px;
+  gap: 6px;
+  margin-bottom: 36px;
 }
 
 .participant {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px 6px 6px;
-  background: var(--white);
-  border-radius: 22px;
-  border: 1.5px solid var(--sand);
+  gap: 5px;
+  padding: 4px 10px 4px 4px;
+  background: var(--bg);
+  border-radius: 16px;
+  border: 1px solid var(--sand);
   cursor: pointer;
   transition: border-color 0.15s;
 }
@@ -115,19 +140,22 @@
 
 .participantName {
   font-family: var(--font-body);
-  font-size: 13px;
-  color: var(--ink);
+  font-size: 12px;
+  color: var(--ink-soft);
 }
 
 .overflow {
-  padding: 6px 16px;
+  padding: 4px 12px;
   background: var(--sand);
-  border-radius: 22px;
-  font-family: var(--font-body);
-  font-size: 13px;
+  border-radius: 16px;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
   color: var(--ink-muted);
   display: flex;
   align-items: center;
+  cursor: pointer;
 }
 
 /* Registros header */
@@ -191,7 +219,7 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
   padding-bottom: 2px;
 }
 
@@ -206,7 +234,7 @@
   border: 1px solid var(--sand);
   cursor: pointer;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   width: min(320px, 84vw);
   min-width: 250px;
@@ -246,10 +274,101 @@
   margin-top: 2px;
 }
 
+/* Tags on roda cards */
+.relatedTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.relatedTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: none;
+  background: var(--sand);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--soil-mid);
+  cursor: pointer;
+}
+
+.relatedTag:active {
+  background: var(--sand-mid);
+}
+
+.relatedTagMore {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: none;
+  background: var(--sand);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
 .chevron {
   font-size: 16px;
   color: var(--ink-light);
   flex-shrink: 0;
+}
+
+/* Title row with edit button */
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.titleRow .title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.editBtn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid var(--sand);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.editBtn:active {
+  background: var(--sand);
+}
+
+/* Facilitado por */
+.facilitadoLine {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.facilitadoName {
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.facilitadoName:active {
+  color: var(--soil);
 }
 
 .empty {

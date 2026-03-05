@@ -14,4 +14,5 @@ export const Relation = {
   ADMIN_OF: 'admin_of',
   RELATES_TO: 'relates_to',
   REFERENCES: 'references',
+  PRESENTS: 'presents',
 };

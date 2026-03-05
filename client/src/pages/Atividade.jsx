@@ -3,14 +3,48 @@ import { useParams, useNavigate } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
-import ListRow from '../components/lists/ListRow.jsx';
 import InterestToggle from '../components/agenda/InterestToggle.jsx';
 import Composer from '../components/registros/Composer.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import { useAtividade } from '../hooks/useAgenda.js';
 import { useActivityPosts } from '../hooks/useRegistros.js';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { normalizeTag } from 'shared/normalize.js';
 import s from './Atividade.module.css';
+
+const MAX_TAGS = 3;
+
+function RelatedNodeCard({ node, onNavigate, onTagClick, showTags = false }) {
+  const [tagsExpanded, setTagsExpanded] = useState(false);
+  const tags = node.tags || [];
+  const visibleTags = tagsExpanded ? tags : tags.slice(0, MAX_TAGS);
+  const hiddenCount = tags.length - MAX_TAGS;
+
+  return (
+    <div className={s.relatedCard} onClick={onNavigate}>
+      <div className={s.relatedEmoji}>{node.emoji}</div>
+      <div className={s.relatedInfo}>
+        <div className={s.relatedTitle}>{node.title}</div>
+        {node.description && <div className={s.relatedDesc}>{node.description}</div>}
+        {showTags && tags.length > 0 && (
+          <div className={s.relatedTags}>
+            {visibleTags.map(tag => (
+              <button key={tag} type="button" className={s.relatedTag} onClick={(e) => { e.stopPropagation(); onTagClick(tag); }}>
+                #{tag}
+              </button>
+            ))}
+            {!tagsExpanded && hiddenCount > 0 && (
+              <button type="button" className={s.relatedTagMore} onClick={(e) => { e.stopPropagation(); setTagsExpanded(true); }}>
+                +{hiddenCount}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <span className={s.chevron}>›</span>
+    </div>
+  );
+}
 
 export default function Atividade() {
   const { id } = useParams();
@@ -33,17 +67,41 @@ export default function Atividade() {
     title, description, dayLabel,
     time_start, time_end, spaceName,
     isMine, participants, interestCount,
-    relatedNodes,
+    relatedNodes, tags, canEdit, presenters,
   } = activity;
 
-  const visibleParticipants = participants.slice(0, 6);
-  const overflow = interestCount > 6 ? interestCount - 6 : 0;
+  const MAX_VISIBLE = 8;
+  const [showAllParticipants, setShowAllParticipants] = useState(false);
+  const visibleParticipants = showAllParticipants ? participants : participants.slice(0, MAX_VISIBLE);
+  const hiddenCount = participants.length - MAX_VISIBLE;
 
   return (
     <div className={s.page}>
       <BackButton label="Agenda" />
       <div className={s.content}>
-        <h1 className={s.title}>{title}</h1>
+        {canEdit ? (
+          <div className={s.titleRow}>
+            <h1 className={s.title}>{title}</h1>
+            <button className={s.editBtn} onClick={() => navigate(`/atividade/${id}/editar`)}>
+              <Icon name="edit" size={14} color="var(--ink-muted)" />
+            </button>
+          </div>
+        ) : (
+          <h1 className={s.title}>{title}</h1>
+        )}
+
+        {/* Facilitado por */}
+        {presenters.length > 0 && (
+          <div className={s.facilitadoLine}>
+            Facilitado por{' '}
+            {presenters.map((p, i) => (
+              <span key={p.id}>
+                <span className={s.facilitadoName} onClick={() => navigate(`/gente/${p.id}`)}>{p.name}</span>
+                {i < presenters.length - 1 && (i === presenters.length - 2 ? ' e ' : ', ')}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Info card: quando + onde */}
         <div className={s.infoCard}>
@@ -74,43 +132,44 @@ export default function Atividade() {
           <p className={s.description}>{description}</p>
         )}
 
+        {tags && tags.length > 0 && (
+          <div className={s.topicPills}>
+            {tags.map(tag => (
+              <button
+                key={tag.id}
+                type="button"
+                className={s.topicPill}
+                onClick={() => navigate(`/topicos/${tag.id}`)}
+              >
+                #{tag.name}
+              </button>
+            ))}
+          </div>
+        )}
+
         <InterestToggle active={isMine} onToggle={toggleInterest} />
 
         {/* Interessados */}
-        <div className={s.label}>{interestCount} interessados</div>
+        <div className={s.label}>{interestCount} demonstraram interesse</div>
         <div className={s.participants}>
           {visibleParticipants.map(p => (
             <button key={p.id} className={s.participant} onClick={() => navigate(`/gente/${p.id}`)}>
-              <Avatar size={24} emoji={p.avatar_emoji} />
+              <Avatar size={20} emoji={p.avatar_emoji} />
               <span className={s.participantName}>{p.name}</span>
             </button>
           ))}
-          {overflow > 0 && (
-            <div className={s.overflow}>+{overflow}</div>
+          {!showAllParticipants && hiddenCount > 0 && (
+            <button className={s.overflow} onClick={() => setShowAllParticipants(true)}>+{hiddenCount}</button>
           )}
         </div>
 
-        {/* Rodas conectadas */}
+        {/* Rodas relacionadas */}
         {relatedNodes.length > 0 && (
           <>
-            <div className={s.label}>Rodas conectadas</div>
+            <div className={s.label}>Rodas relacionadas</div>
             <div className={s.relatedRail}>
               {relatedNodes.map(node => (
-                <ListRow
-                  key={node.id}
-                  className={s.relatedCard}
-                  onClick={() => navigate(`/rodas/${node.id}`)}
-                  leading={<div className={s.relatedEmoji}>{node.emoji}</div>}
-                  body={(
-                    <div className={s.relatedInfo}>
-                      <div className={s.relatedTitle}>{node.title}</div>
-                      {node.description && (
-                        <div className={s.relatedDesc}>{node.description}</div>
-                      )}
-                    </div>
-                  )}
-                  trailing={<span className={s.chevron}>›</span>}
-                />
+                <RelatedNodeCard key={node.id} node={node} showTags onNavigate={() => navigate(`/rodas/${node.id}`)} onTagClick={(tag) => navigate(`/topicos/tag-${normalizeTag(tag)}`)} />
               ))}
             </div>
           </>

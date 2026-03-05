@@ -1,35 +1,114 @@
-.row {
+.wrap {
+  margin: 0 20px 10px;
+}
+
+/* ── Rail ── */
+.rail {
   display: flex;
-  gap: 6px;
-  padding: 0 20px 10px;
-  flex-shrink: 0;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  background: var(--sand);
+  border-radius: 10px;
+  padding: 3px;
+  position: relative;
 }
 
-.row::-webkit-scrollbar {
-  display: none;
+/* ── Slider animado ── */
+.slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 8px;
+  background: var(--clay-light);
+  border: 1.5px solid rgba(198, 125, 74, 0.25);
+  pointer-events: none;
+  opacity: 0;
 }
 
-.pill {
-  padding: 6px 14px;
-  border-radius: var(--radius-full);
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 400;
-  cursor: pointer;
+.sliderReady {
+  opacity: 1;
+  animation: wobble 0.5s ease-out;
+}
+
+@keyframes wobble {
+  0%   { transform: scale(1); }
+  15%  { transform: scaleX(1.03) scaleY(0.97); }
+  45%  { transform: scaleX(0.99) scaleY(1.01); }
+  100% { transform: scale(1); }
+}
+
+/* ── Células ── */
+.cell {
+  flex: 1;
+  padding: 7px 0;
+  border: none;
   background: transparent;
-  color: var(--ink-muted);
-  border: 1.5px solid var(--sand-mid);
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: all 0.15s;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.active {
-  background: var(--soil);
-  color: var(--white);
-  border-color: var(--soil);
+.cell:active {
+  transform: scale(0.93, 0.88);
+}
+
+.num {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition: color 0.2s, font-weight 0.2s;
+}
+
+/* Hoje */
+.today .num {
+  color: var(--soil);
+  font-weight: 700;
+}
+
+.todayBar {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--leaf-soft);
+  position: absolute;
+  bottom: 3px;
+  transition: background 0.2s;
+}
+
+/* Ativo */
+.active .num {
+  color: var(--clay);
+  font-weight: 700;
+}
+
+.active .todayBar {
+  background: var(--clay);
+}
+
+/* ── Weekday labels ── */
+.weekdays {
+  display: flex;
+  margin-top: 5px;
+}
+
+.weekday {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  transition: color 0.2s;
+}
+
+.weekdayHighlight {
+  color: var(--soil-mid);
   font-weight: 600;
 }

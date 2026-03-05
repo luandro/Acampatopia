@@ -103,8 +103,11 @@ export function useAgenda() {
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
 
   const [selectedDay, setSelectedDay] = useState(TodayKey);
-  const [onlyMine, setOnlyMine] = useState(false);
   const [spaceFilter, setSpaceFilter] = useState(null);
+  const [scope, setScope] = useState(0); // 0=todas, 1=interesses, 2=facilito, 3=rodas
+  const [topicFilter, setTopicFilter] = useState([]); // tag names
+  const [textFilter, setTextFilter] = useState('');
+  const [personFilter, setPersonFilter] = useState(null); // { id, name } or null
   const [version, setVersion] = useState(0); // bump to re-query after mutations
 
   // Todas atividades do dia selecionado
@@ -141,6 +144,84 @@ export function useAgenda() {
     return counts;
   }, [dayActivities, version, syncVersion]);
 
+  // IDs das atividades que eu apresento
+  const myPresentsIds = useMemo(() => {
+    if (!personId) return new Set();
+    const rows = queryAll(
+      `SELECT target_id FROM edges WHERE source_id = ? AND relation = ?`,
+      [personId, Relation.PRESENTS]
+    );
+    return new Set(rows.map(r => r.target_id));
+  }, [personId, version, syncVersion]);
+
+  // IDs das rodas que sou membro
+  const myNodeIds = useMemo(() => {
+    if (!personId) return new Set();
+    const rows = queryAll(
+      `SELECT target_id FROM edges WHERE source_id = ? AND relation IN (?, ?)`,
+      [personId, Relation.MEMBER_OF, Relation.ADMIN_OF]
+    );
+    return new Set(rows.map(r => r.target_id));
+  }, [personId, version, syncVersion]);
+
+  // Atividades conectadas a rodas (connected_to)
+  const activityNodeMap = useMemo(() => {
+    if (dayActivities.length === 0) return {};
+    const ids = dayActivities.map(a => a.id);
+    const placeholders = ids.map(() => '?').join(',');
+    const rows = queryAll(
+      `SELECT source_id, target_id FROM edges WHERE relation = ? AND (source_id IN (${placeholders}) OR target_id IN (${placeholders}))`,
+      [Relation.CONNECTED_TO, ...ids, ...ids]
+    );
+    const map = {};
+    for (const r of rows) {
+      const actId = ids.includes(r.source_id) ? r.source_id : r.target_id;
+      const nodeId = actId === r.source_id ? r.target_id : r.source_id;
+      if (!map[actId]) map[actId] = new Set();
+      map[actId].add(nodeId);
+    }
+    return map;
+  }, [dayActivities, version, syncVersion]);
+
+  // Tags por atividade (relates_to)
+  const activityTagMap = useMemo(() => {
+    if (dayActivities.length === 0) return {};
+    const ids = dayActivities.map(a => a.id);
+    const placeholders = ids.map(() => '?').join(',');
+    const rows = queryAll(
+      `SELECT e.source_id, i.content FROM edges e JOIN items i ON i.id = e.target_id WHERE e.relation = ? AND e.source_id IN (${placeholders}) AND i.type = 'tag'`,
+      [Relation.RELATES_TO, ...ids]
+    );
+    const map = {};
+    for (const r of rows) {
+      try {
+        const tc = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
+        if (!map[r.source_id]) map[r.source_id] = [];
+        map[r.source_id].push(tc.name);
+      } catch { /* skip */ }
+    }
+    return map;
+  }, [dayActivities, version, syncVersion]);
+
+  // Atividades relacionadas a uma pessoa (presents ou created)
+  const personActivityIds = useMemo(() => {
+    if (!personFilter) return null;
+    const pid = personFilter.id;
+    // Activities where the person presents
+    const presRows = queryAll(
+      `SELECT target_id FROM edges WHERE source_id = ? AND relation = ?`,
+      [pid, Relation.PRESENTS]
+    );
+    // Activities created by the person
+    const createdRows = queryAll(
+      `SELECT id FROM items WHERE type = 'activity' AND creator_id = ? AND deleted_at IS NULL`,
+      [pid]
+    );
+    const ids = new Set(presRows.map(r => r.target_id));
+    for (const r of createdRows) ids.add(r.id);
+    return ids;
+  }, [personFilter, version, syncVersion]);
+
   // Lista de espaços (para dropdown do filtro)
   const spaces = useMemo(() => {
     return queryAll(`SELECT * FROM items WHERE type = 'space' AND deleted_at IS NULL`);
@@ -159,10 +240,31 @@ export function useAgenda() {
   // Aplicar filtros
   const filtered = useMemo(() => {
     let result = activities;
-    if (onlyMine) result = result.filter(a => a.isMine);
-    if (spaceFilter) result = result.filter(a => a.space_id === spaceFilter);
+    // Scope: 1=interesses, 2=facilito, 3=rodas
+    if (scope === 1) result = result.filter(a => a.isMine);
+    if (scope === 2) result = result.filter(a => myPresentsIds.has(a.id));
+    if (scope === 3) result = result.filter(a => {
+      const nodes = activityNodeMap[a.id];
+      return nodes && [...nodes].some(nid => myNodeIds.has(nid));
+    });
+    // Space (by name or id)
+    if (spaceFilter) result = result.filter(a => a.spaceName === spaceFilter || a.space_id === spaceFilter);
+    // Topics
+    if (topicFilter.length > 0) result = result.filter(a => {
+      const tags = activityTagMap[a.id] || [];
+      return topicFilter.some(t => tags.includes(t));
+    });
+    // Text search
+    if (textFilter) {
+      const q = textFilter.toLowerCase();
+      result = result.filter(a => a.title?.toLowerCase().includes(q) || a.description?.toLowerCase().includes(q));
+    }
+    // Person filter (presenter or creator)
+    if (personActivityIds) {
+      result = result.filter(a => personActivityIds.has(a.id));
+    }
     return result;
-  }, [activities, onlyMine, spaceFilter]);
+  }, [activities, spaceFilter, scope, myPresentsIds, myNodeIds, activityNodeMap, topicFilter, activityTagMap, textFilter, personActivityIds]);
 
   // T7: Atividades de hoje (independente do dia selecionado)
   const todayActivities = useMemo(() => {
@@ -246,10 +348,10 @@ export function useAgenda() {
         return { id: a.id, title: a.title, time: a.time_start, loc: a.spaceName, mins: startMin - nowMin, dayLabel: null };
       });
 
-    if (todayUpcoming.length >= 4) return todayUpcoming.slice(0, 4);
+    if (todayUpcoming.length >= 3) return todayUpcoming.slice(0, 3);
 
     // Preencher com dias futuros
-    const remaining = 4 - todayUpcoming.length;
+    const remaining = 3 - todayUpcoming.length;
     const futureUpcoming = [];
     for (const row of futureDaysActivities) {
       if (!myInterestIds.has(row.id)) continue;
@@ -331,10 +433,16 @@ export function useAgenda() {
     // State
     selectedDay,
     setSelectedDay,
-    onlyMine,
-    setOnlyMine,
     spaceFilter,
     setSpaceFilter,
+    scope,
+    setScope,
+    topicFilter,
+    setTopicFilter,
+    textFilter,
+    setTextFilter,
+    personFilter,
+    setPersonFilter,
     // Data
     activities: filtered,
     allDayCount: activities.length,
@@ -403,6 +511,41 @@ export function useAtividade(activityId) {
       ? !!queryOne(`SELECT id FROM edges WHERE source_id = ? AND target_id = ? AND relation = ?`, [personId, activityId, Relation.INTERESTED_IN])
       : false;
 
+    // Apresentadores
+    const presenterRows = queryAll(
+      `SELECT i.id, i.content FROM items i
+       JOIN edges e ON e.source_id = i.id AND e.target_id = ? AND e.relation = ?
+       WHERE i.type = 'person' AND i.deleted_at IS NULL`,
+      [activityId, Relation.PRESENTS]
+    );
+    const presenters = [];
+    for (const pr of presenterRows) {
+      try {
+        const pc = typeof pr.content === 'string' ? JSON.parse(pr.content) : pr.content;
+        presenters.push({ id: pr.id, name: pc.name || 'Sem nome', avatar_emoji: pc.avatar_emoji || undefined });
+      } catch {
+        presenters.push({ id: pr.id, name: 'Sem nome', avatar_emoji: undefined });
+      }
+    }
+
+    // Creator info
+    const creatorId = row.creator_id;
+    let creatorName = null;
+    if (creatorId) {
+      const creatorRow = queryOne(`SELECT content FROM items WHERE id = ? AND type = 'person'`, [creatorId]);
+      if (creatorRow) {
+        try {
+          const cc = typeof creatorRow.content === 'string' ? JSON.parse(creatorRow.content) : creatorRow.content;
+          creatorName = cc.name || null;
+        } catch { /* skip */ }
+      }
+    }
+
+    // Permissions
+    const isCreator = !!personId && creatorId === personId;
+    const isPresenter = !!personId && presenters.some(p => p.id === personId);
+    const canEdit = isCreator || isPresenter;
+
     // Rodas relacionadas
     const relatedNodeRows = queryAll(
       `SELECT i.* FROM items i
@@ -414,10 +557,36 @@ export function useAtividade(activityId) {
     for (const n of relatedNodeRows) {
       try {
         const nc = typeof n.content === 'string' ? JSON.parse(n.content) : n.content;
-        relatedNodes.push({ id: n.id, emoji: nc.emoji, title: nc.title, description: nc.description });
+        // Fetch tags for this node
+        const tagRows = queryAll(
+          `SELECT i.content FROM items i JOIN edges e ON e.target_id = i.id
+           WHERE e.source_id = ? AND e.relation = ? AND i.type = 'tag' AND i.deleted_at IS NULL`,
+          [n.id, Relation.RELATES_TO]
+        );
+        const tags = tagRows.map(r => {
+          try {
+            const tc = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
+            return tc.name;
+          } catch { return null; }
+        }).filter(Boolean);
+        relatedNodes.push({ id: n.id, emoji: nc.emoji, title: nc.title, description: nc.description, tags });
       } catch {
-        relatedNodes.push({ id: n.id, emoji: undefined, title: 'Sem nome', description: '' });
+        relatedNodes.push({ id: n.id, emoji: undefined, title: 'Sem nome', description: '', tags: [] });
       }
+    }
+
+    // Tags da atividade (relates_to → tag)
+    const actTagRows = queryAll(
+      `SELECT i.id, i.content FROM items i JOIN edges e ON e.target_id = i.id
+       WHERE e.source_id = ? AND e.relation = ? AND i.type = 'tag' AND i.deleted_at IS NULL`,
+      [activityId, Relation.RELATES_TO]
+    );
+    const tags = [];
+    for (const r of actTagRows) {
+      try {
+        const tc = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
+        tags.push({ id: r.id, name: tc.name });
+      } catch { /* skip */ }
     }
 
     const dayLabel = DayLabels[content.day];
@@ -436,6 +605,11 @@ export function useAtividade(activityId) {
       participants,
       interestCount: participants.length,
       relatedNodes,
+      tags,
+      canEdit,
+      creatorId,
+      creatorName,
+      presenters,
     };
   }, [activityId, personId, version, syncVersion]);
 

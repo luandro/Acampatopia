@@ -1781,7 +1781,7 @@ const RedeScreen = ({ go }) => {
     <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <div style={{ padding: "0 24px 6px", flexShrink: 0 }}>
         <h1 style={{ margin: 0, fontFamily: serif, fontSize: 22, fontWeight: 700, color: c.soil }}>Rodas</h1>
-        <p style={{ margin: "2px 0 0", fontFamily: body, fontSize: 12, color: c.inkMuted }}>Rodas e conexões do acampamento</p>
+        <p style={{ margin: "2px 0 0", fontFamily: body, fontSize: 12, color: c.inkMuted }}>Conexões do acampamento</p>
       </div>
 
       {/* Search */}

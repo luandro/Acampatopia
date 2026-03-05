@@ -7,8 +7,8 @@ import { normalizeTag } from 'shared/normalize.js';
 import BackButton from '../components/layout/BackButton.jsx';
 import Input from '../components/ui/Input.jsx';
 import Button from '../components/ui/Button.jsx';
-import Tag from '../components/ui/Tag.jsx';
 import s from './Profile.module.css';
+import ts from './NovaRoda.module.css';
 
 const EMOJI_OPTIONS = [
   '🌱', '🌿', '🌻', '🌾', '🌳', '🍃', '🍀', '🌵',
@@ -184,17 +184,29 @@ export default function Profile({ onDone, edit }) {
       </div>
 
       {/* Interesses */}
-      <div className={s.tagsSection} ref={suggestionsRef}>
+      <div className={s.tagsSection}>
         <span className={s.sectionLabel}>Interesses</span>
-        <div className={s.tagsBox}>
-          {myTags.map(tag => (
-            <Tag key={tag.id} onRemove={() => removeTag(tag.id)}>
-              {tag.name}
-            </Tag>
-          ))}
+        <div className={ts.tagsEditor} ref={suggestionsRef}>
+          <div className={ts.tagsList}>
+            {myTags.length === 0 && <span className={ts.tagsEmpty}>Nenhum interesse ainda.</span>}
+            {myTags.map(tag => (
+              <span key={tag.id} className={ts.tagChip}>
+                {tag.name}
+                <button
+                  type="button"
+                  className={ts.tagRemove}
+                  onClick={() => removeTag(tag.id)}
+                  aria-label={`Remover ${tag.name}`}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+
           <input
             ref={inputRef}
-            className={s.tagInput}
+            className={ts.input}
             value={tagInput}
             onChange={e => {
               setTagInput(e.target.value);
@@ -202,30 +214,37 @@ export default function Profile({ onDone, edit }) {
             }}
             onFocus={() => setShowSuggestions(true)}
             onKeyDown={handleTagKeyDown}
-            placeholder="adicionar..."
+            placeholder="Buscar ou criar interesse"
           />
+
+          {showSuggestions && suggestions.length > 0 && (
+            <div className={ts.tagSuggestions}>
+              {suggestions.map(t => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={ts.tagSuggestion}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    handleSelectTag(t.name);
+                  }}
+                >
+                  {t.name}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {tagInput.trim() && !exactMatch && (
+            <button
+              type="button"
+              className={ts.tagCreate}
+              onClick={handleCreateTag}
+            >
+              Criar interesse "{tagInput.trim().toLowerCase()}"
+            </button>
+          )}
         </div>
-        {showSuggestions && (suggestions.length > 0 || (tagInput.trim() && !exactMatch)) && (
-          <div className={s.suggestions}>
-            {suggestions.map(t => (
-              <button
-                key={t.id}
-                className={s.suggestion}
-                onClick={() => handleSelectTag(t.name)}
-              >
-                + {t.name}
-              </button>
-            ))}
-            {!exactMatch && tagInput.trim() && (
-              <button
-                className={`${s.suggestion} ${s.suggestionCreate}`}
-                onClick={handleCreateTag}
-              >
-                + Criar &ldquo;{tagInput.trim().toLowerCase()}&rdquo;
-              </button>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Privacidade */}

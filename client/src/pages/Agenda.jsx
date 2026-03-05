@@ -2,21 +2,30 @@ import { useRef, useCallback, useEffect } from 'react';
 import TopBar from '../components/layout/TopBar.jsx';
 import NowBanner from '../components/agenda/NowBanner.jsx';
 import ProximasBanner from '../components/agenda/ProximasBanner.jsx';
-import FilterRow from '../components/agenda/FilterRow.jsx';
-import DayPills from '../components/agenda/DayPills.jsx';
 import ActivityCard from '../components/agenda/ActivityCard.jsx';
+import { FilterCombo } from './FilterShowcase.jsx';
 import { useAgenda } from '../hooks/useAgenda.js';
 import s from './Agenda.module.css';
+
+const FRASE_STYLE = {
+  font: 'var(--font-mono)', size: 11, baseColor: 'var(--ink-muted)',
+  wordColor: 'var(--ink-soft)', weight: 700, italic: false, underline: 'dotted', lineHeight: 2.4,
+};
 
 export default function Agenda() {
   const {
     selectedDay, setSelectedDay,
-    onlyMine, setOnlyMine,
     spaceFilter, setSpaceFilter,
-    activities, allDayCount,
-    spaces, nowActivities, upcomingActivities,
+    scope, setScope,
+    topicFilter, setTopicFilter,
+    textFilter, setTextFilter,
+    personFilter, setPersonFilter,
+    activities,
+    nowActivities, upcomingActivities,
     dayLabel,
   } = useAgenda();
+
+  // FilterCombo works with space names directly
 
   const timelineRef = useRef(null);
 
@@ -50,17 +59,21 @@ export default function Agenda() {
       <NowBanner activities={nowActivities} onScrollToNow={scrollToNow} />
       <ProximasBanner activities={upcomingActivities} />
 
-      <FilterRow
-        onlyMine={onlyMine}
-        setOnlyMine={setOnlyMine}
-        spaceFilter={spaceFilter}
-        setSpaceFilter={setSpaceFilter}
-        spaces={spaces}
-        filteredCount={activities.length}
-        totalCount={allDayCount}
+      <FilterCombo
+        fraseStyle={FRASE_STYLE}
+        selectedDay={selectedDay}
+        onSelectDay={setSelectedDay}
+        scope={scope}
+        onScopeChange={setScope}
+        spaceName={spaceFilter}
+        onSpaceChange={setSpaceFilter}
+        topicFilter={topicFilter}
+        onTopicChange={setTopicFilter}
+        textFilter={textFilter}
+        onTextFilterChange={setTextFilter}
+        personFilter={personFilter}
+        onPersonFilterChange={setPersonFilter}
       />
-
-      <DayPills selected={selectedDay} onSelect={setSelectedDay} />
 
       <div className={s.timeline} ref={timelineRef}>
         {activities.map((act, i) => (

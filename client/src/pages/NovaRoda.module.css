@@ -124,11 +124,11 @@
 .tagChip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  border-radius: 999px;
+  gap: 5px;
+  border-radius: var(--radius-full);
   background: var(--sand);
   color: var(--soil-mid);
-  padding: 4px 9px;
+  padding: 5px 10px 5px 6px;
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 500;
@@ -137,12 +137,15 @@
 .tagRemove {
   border: none;
   background: transparent;
-  color: inherit;
+  color: var(--ink-light);
   cursor: pointer;
-  opacity: 0.7;
-  padding: 0;
+  padding: 0 0 0 2px;
   line-height: 1;
-  font-size: 13px;
+  font-size: 14px;
+}
+
+.tagRemove:active {
+  color: var(--red);
 }
 
 .tagSuggestions {
@@ -482,6 +485,11 @@
   cursor: pointer;
 }
 
+.customToggleBtnDisabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
 .customToggleText {
   font-family: var(--font-body);
   font-size: 11px;
@@ -690,6 +698,161 @@
   justify-content: center;
   gap: 8px;
   cursor: pointer;
+}
+
+/* ── Activity form extras ── */
+
+.dayPills {
+  display: flex;
+  gap: 5px;
+}
+
+.dayPill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 10px 0;
+  border: 1.5px solid var(--sand);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.dayPill:active {
+  transform: scale(0.96);
+}
+
+.dayPillOn {
+  border-color: var(--soil);
+  background: var(--soil);
+}
+
+.dayPillOn .dayShort {
+  color: var(--white);
+}
+
+.dayPillOn .dayNum {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.dayShort {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.dayNum {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.timeRow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1.5px solid var(--sand);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  overflow: hidden;
+}
+
+.timeRow:focus-within {
+  border-color: var(--sand-mid);
+}
+
+.timeInput {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  padding: 11px 12px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  text-align: center;
+  min-width: 0;
+}
+
+.timeSep {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-light);
+  flex: 0 0 auto;
+  padding: 0 2px;
+}
+
+.select {
+  width: 100%;
+  border: 1.5px solid var(--sand);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  outline: none;
+  padding: 11px 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8278' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+.select:focus {
+  border-color: var(--sand-mid);
+}
+
+/* ── Facilitator autocomplete (above input) ── */
+
+.facWrap {
+  position: relative;
+  margin-top: 8px;
+}
+
+.facSuggestions {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  margin-bottom: 4px;
+  border: 1px solid var(--sand-mid);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.07);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.facSuggestion {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--sand);
+  background: transparent;
+  text-align: left;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.1s;
+}
+
+.facSuggestion:last-child {
+  border-bottom: none;
+}
+
+.facSuggestion:active {
+  background: var(--sand);
 }
 
 @media (max-width: 520px) {

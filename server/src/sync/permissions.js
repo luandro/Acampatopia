@@ -156,6 +156,59 @@ function validateNodeContent(content) {
   return { ok: true };
 }
 
+function getActivityPresenterIds(db, activityId) {
+  const rows = db.prepare(
+    `SELECT source_id FROM edges WHERE relation = 'presents' AND target_id = ?`
+  ).all(activityId);
+  return rows.map((r) => r.source_id);
+}
+
+function canEditActivity(db, activityId, tokenPersonId) {
+  const activity = db.prepare(
+    'SELECT creator_id FROM items WHERE id = ? AND type = ? AND deleted_at IS NULL'
+  ).get(activityId, 'activity');
+  if (!activity) return false;
+  if (activity.creator_id === tokenPersonId) return true;
+  return getActivityPresenterIds(db, activityId).includes(tokenPersonId);
+}
+
+function validateActivityContent(content, { allowPartial = false } = {}) {
+  if (!content || typeof content !== 'object') {
+    return { ok: false, reason: 'activity: content must be an object' };
+  }
+  if (!allowPartial || Object.hasOwn(content, 'title')) {
+    if (typeof content.title !== 'string' || !content.title.trim()) {
+      return { ok: false, reason: 'activity: title is required' };
+    }
+  }
+  if (!allowPartial) {
+    if (!content.day || typeof content.day !== 'string' || !content.day.trim()) {
+      return { ok: false, reason: 'activity: day is required' };
+    }
+  }
+  if (Object.hasOwn(content, 'day') && content.day !== undefined && content.day !== null) {
+    if (typeof content.day !== 'string') {
+      return { ok: false, reason: 'activity: day must be a string' };
+    }
+  }
+  if (Object.hasOwn(content, 'description') && content.description !== undefined && content.description !== null) {
+    if (typeof content.description !== 'string') {
+      return { ok: false, reason: 'activity: description must be a string' };
+    }
+  }
+  if (Object.hasOwn(content, 'time_start') && content.time_start !== undefined && content.time_start !== null) {
+    if (typeof content.time_start !== 'string') {
+      return { ok: false, reason: 'activity: time_start must be a string' };
+    }
+  }
+  if (Object.hasOwn(content, 'time_end') && content.time_end !== undefined && content.time_end !== null) {
+    if (typeof content.time_end !== 'string') {
+      return { ok: false, reason: 'activity: time_end must be a string' };
+    }
+  }
+  return { ok: true };
+}
+
 function resolveEdgeIdentity(db, op, data) {
   let relation = data.relation;
   let sourceId = data.source_id;
@@ -215,6 +268,12 @@ export function validatePermission(op, tokenPersonId, db) {
       if (!v.ok) return v;
     }
 
+    if (data.type === 'activity') {
+      const content = parseJson(data.content, null);
+      const v = validateActivityContent(content, { allowPartial: false });
+      if (!v.ok) return v;
+    }
+
     if (data.type === 'tag') {
       const content = parseJson(typeof data.content === 'string' ? data.content : JSON.stringify(data.content), null);
       const v = validateTagContent(db, content, null);
@@ -231,6 +290,10 @@ export function validatePermission(op, tokenPersonId, db) {
         if (!nodeCtx) return { ok: false, reason: 'update node: target node not found' };
         if (nodeCtx.creatorId !== tokenPersonId && !nodeCtx.isAdmin) {
           return { ok: false, reason: 'update node: only node creator/admin can edit this node' };
+        }
+      } else if (op.type === 'update' && item.type === 'activity') {
+        if (!canEditActivity(db, op.item_id, tokenPersonId)) {
+          return { ok: false, reason: 'update activity: only creator or presenter can edit' };
         }
       } else if (op.type === 'update' && item.type === 'tag') {
         // Tags have collaborative description — anyone can update
@@ -254,6 +317,12 @@ export function validatePermission(op, tokenPersonId, db) {
     if (op.type === 'update' && item?.type === 'node' && data.content) {
       const content = parseJson(data.content, null);
       const v = validateNodeContent(content);
+      if (!v.ok) return v;
+    }
+
+    if (op.type === 'update' && item?.type === 'activity' && data.content) {
+      const content = parseJson(data.content, null);
+      const v = validateActivityContent(content, { allowPartial: true });
       if (!v.ok) return v;
     }
   }
@@ -385,6 +454,10 @@ export function validatePermission(op, tokenPersonId, db) {
         if (sourceCtx.creatorId !== tokenPersonId && !sourceCtx.isAdmin) {
           return { ok: false, reason: `${relation}: only node creator/admin can edit node tags` };
         }
+      } else if (source.type === 'activity') {
+        if (!canEditActivity(db, data.source_id, tokenPersonId)) {
+          return { ok: false, reason: `${relation}: only activity creator/presenter can edit activity tags` };
+        }
       }
     }
 
@@ -457,6 +530,42 @@ export function validatePermission(op, tokenPersonId, db) {
       const tgtItem = db.prepare('SELECT type FROM items WHERE id = ? AND deleted_at IS NULL').get(data.target_id);
       if (!tgtItem || !allowedTypes.includes(tgtItem.type)) {
         return { ok: false, reason: 'references: target must be an existing item of allowed type' };
+      }
+    }
+
+    if (relation === 'presents') {
+      const sourcePerson = db.prepare(
+        'SELECT id FROM items WHERE id = ? AND type = ? AND deleted_at IS NULL'
+      ).get(data.source_id, 'person');
+      if (!sourcePerson) {
+        return { ok: false, reason: 'presents: source must be an existing person' };
+      }
+      const targetActivity = db.prepare(
+        'SELECT id, creator_id FROM items WHERE id = ? AND type = ? AND deleted_at IS NULL'
+      ).get(data.target_id, 'activity');
+      if (!targetActivity) {
+        return { ok: false, reason: 'presents: target must be an existing activity' };
+      }
+      if (!canEditActivity(db, data.target_id, tokenPersonId)) {
+        return { ok: false, reason: 'presents: only creator or presenter can add presenters' };
+      }
+    }
+
+    if (relation === 'located_at') {
+      const srcActivity = db.prepare(
+        'SELECT id, creator_id FROM items WHERE id = ? AND type = ? AND deleted_at IS NULL'
+      ).get(data.source_id, 'activity');
+      if (!srcActivity) {
+        return { ok: false, reason: 'located_at: source must be an existing activity' };
+      }
+      if (!canEditActivity(db, data.source_id, tokenPersonId)) {
+        return { ok: false, reason: 'located_at: only creator or presenter can set location' };
+      }
+      const targetSpace = db.prepare(
+        'SELECT id FROM items WHERE id = ? AND type = ? AND deleted_at IS NULL'
+      ).get(data.target_id, 'space');
+      if (!targetSpace) {
+        return { ok: false, reason: 'located_at: target must be an existing space' };
       }
     }
 
@@ -554,6 +663,22 @@ export function validatePermission(op, tokenPersonId, db) {
       }
     }
 
+    if (relation === 'presents') {
+      if (targetId) {
+        if (!canEditActivity(db, targetId, tokenPersonId)) {
+          return { ok: false, reason: 'delete presents: only creator or presenter can remove presenters' };
+        }
+      }
+    }
+
+    if (relation === 'located_at') {
+      if (sourceId) {
+        if (!canEditActivity(db, sourceId, tokenPersonId)) {
+          return { ok: false, reason: 'delete located_at: only creator or presenter can remove location' };
+        }
+      }
+    }
+
     if (relation === 'relates_to' || relation === 'tagged_with') {
       const source = sourceId
         ? db.prepare('SELECT type FROM items WHERE id = ? AND deleted_at IS NULL').get(sourceId)
@@ -563,6 +688,10 @@ export function validatePermission(op, tokenPersonId, db) {
         if (!sourceCtx) return { ok: false, reason: `delete ${relation}: source node not found` };
         if (sourceCtx.creatorId !== tokenPersonId && !sourceCtx.isAdmin) {
           return { ok: false, reason: `delete ${relation}: only node creator/admin can edit node tags` };
+        }
+      } else if (source && source.type === 'activity') {
+        if (!canEditActivity(db, sourceId, tokenPersonId)) {
+          return { ok: false, reason: `delete ${relation}: only activity creator/presenter can edit activity tags` };
         }
       }
     }
