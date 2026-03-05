@@ -8,7 +8,9 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 36px;
-  transition: all 0.2s;
+  transition:
+    background var(--motion-duration-base) var(--motion-ease-standard),
+    border-color var(--motion-duration-base) var(--motion-ease-standard);
   user-select: none;
   width: 100%;
   text-align: left;
@@ -35,7 +37,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition:
+    background var(--motion-duration-base) var(--motion-ease-standard),
+    transform var(--motion-duration-base) var(--motion-ease-standard);
 }
 
 .circleActive {
@@ -70,7 +74,7 @@
   border-radius: 13px;
   background: var(--sand-mid);
   padding: 3px;
-  transition: all 0.2s;
+  transition: background var(--motion-duration-base) var(--motion-ease-standard);
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -87,5 +91,5 @@
   border-radius: 50%;
   background: var(--white);
   box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-  transition: all 0.2s;
+  transition: box-shadow var(--motion-duration-base) var(--motion-ease-standard);
 }

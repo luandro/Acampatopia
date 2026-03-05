@@ -43,10 +43,11 @@ export default function DayPills({ selected, onSelect, weekdaysOnTop = false }) 
       {weekdaysOnTop && weekdayRow}
       <div className={s.rail} ref={railRef}>
         <div
-          key={selected}
           className={`${s.slider} ${slider.ready ? s.sliderReady : ''}`}
           style={{ left: slider.left, width: slider.width }}
-        />
+        >
+          {slider.ready && <span key={`wobble-${selected}`} className={`${s.sliderPlate} ${s.sliderWobble}`} />}
+        </div>
         {Days.map(day => {
           const label = DayLabels[day];
           const isActive = day === selected;

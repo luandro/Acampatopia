@@ -15,7 +15,9 @@
   gap: 5px;
   background: transparent;
   border: 1.5px solid var(--sand-mid);
-  transition: all 0.15s;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .pillActive {
@@ -89,6 +91,7 @@
   color: var(--ink);
   font-weight: 400;
   text-align: left;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .option:hover {

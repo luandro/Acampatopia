@@ -1,18 +1,18 @@
 /* ── Banner caderno pessoal ── */
 .bannerWrap {
-  padding: 0 20px 10px;
+  padding: 0 20px 8px;
   flex-shrink: 0;
 }
 
 .banner {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 10px 16px;
+  padding: 6px 16px;
   background: var(--clay-light);
-  border-radius: 12px;
-  border: 1.5px solid rgba(198, 125, 74, 0.13);
+  border-radius: 8px;
+  border: 1px solid rgba(198, 125, 74, 0.13);
   cursor: pointer;
   text-align: left;
   transition: background 0.12s;
@@ -26,69 +26,31 @@
   flex: 1;
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
 }
 
 .bannerTitle {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--clay);
 }
 
 .bannerSub {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 11px;
   color: var(--ink-muted);
 }
 
 .bannerPill {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 11px;
   color: var(--clay);
   font-weight: 500;
-  padding: 3px 10px;
+  padding: 2px 8px;
   background: rgba(198, 125, 74, 0.15);
-  border-radius: 8px;
+  border-radius: 6px;
   flex-shrink: 0;
-}
-
-/* ── Filters ── */
-.filterRow {
-  padding: 0 20px 10px;
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.filterRow::-webkit-scrollbar {
-  display: none;
-}
-
-.filterBtn {
-  border: 1px solid var(--sand);
-  border-radius: 999px;
-  background: var(--white);
-  color: var(--ink-muted);
-  font-family: var(--font-body);
-  font-size: 12px;
-  padding: 7px 11px;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-}
-
-.filterBtnOn {
-  background: var(--leaf-bg);
-  border-color: rgba(82, 133, 82, 0.35);
-  color: var(--leaf);
-}
-
-.filterCount {
-  opacity: 0.8;
 }
 
 /* ── Feed ── */

@@ -17,22 +17,30 @@
   top: 3px;
   bottom: 3px;
   border-radius: 8px;
-  background: var(--clay-light);
-  border: 1.5px solid rgba(198, 125, 74, 0.25);
   pointer-events: none;
   opacity: 0;
+  transition:
+    left var(--motion-duration-fast) var(--motion-ease-out),
+    width var(--motion-duration-fast) var(--motion-ease-out),
+    opacity var(--motion-duration-fast) linear;
+  will-change: left, width;
 }
 
 .sliderReady {
   opacity: 1;
-  animation: wobble 0.5s ease-out;
 }
 
-@keyframes wobble {
-  0%   { transform: scale(1); }
-  15%  { transform: scaleX(1.03) scaleY(0.97); }
-  45%  { transform: scaleX(0.99) scaleY(1.01); }
-  100% { transform: scale(1); }
+.sliderPlate {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--clay-light);
+  border: 1.5px solid rgba(198, 125, 74, 0.25);
+}
+
+.sliderWobble {
+  animation: motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble);
+  transform-origin: center center;
 }
 
 /* ── Células ── */
@@ -48,12 +56,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.15s ease;
+  transition: transform var(--motion-duration-press-out) var(--motion-ease-standard);
   -webkit-tap-highlight-color: transparent;
 }
 
 .cell:active {
-  transform: scale(0.93, 0.88);
+  transform: scale(0.96);
 }
 
 .num {
@@ -62,7 +70,9 @@
   line-height: 1;
   font-weight: 500;
   color: var(--ink-muted);
-  transition: color 0.2s, font-weight 0.2s;
+  transition:
+    color var(--motion-duration-base) var(--motion-ease-standard),
+    font-weight var(--motion-duration-base) var(--motion-ease-standard);
 }
 
 /* Hoje */
@@ -78,7 +88,7 @@
   background: var(--leaf-soft);
   position: absolute;
   bottom: 3px;
-  transition: background 0.2s;
+  transition: background var(--motion-duration-base) var(--motion-ease-standard);
 }
 
 /* Ativo */
@@ -105,7 +115,7 @@
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--ink-light);
-  transition: color 0.2s;
+  transition: color var(--motion-duration-base) var(--motion-ease-standard);
 }
 
 .weekdayHighlight {

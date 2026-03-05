@@ -4,6 +4,7 @@ import TopBar from '../components/layout/TopBar.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import Composer from '../components/registros/Composer.jsx';
+import CadernoFilterBar from '../components/registros/CadernoFilterBar.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useRegistros, formatDayHeader } from '../hooks/useRegistros.js';
 import s from './Registros.module.css';
@@ -23,7 +24,16 @@ export default function Registros() {
     updatePost,
     scopeFilter,
     setScopeFilter,
-    filters,
+    typeFilter,
+    setTypeFilter,
+    textFilter,
+    setTextFilter,
+    topicFilter,
+    setTopicFilter,
+    spaceFilter,
+    setSpaceFilter,
+    entityFilter,
+    setEntityFilter,
   } = useRegistros();
 
   const [renderLimit, setRenderLimit] = useState(BATCH_SIZE);
@@ -74,7 +84,7 @@ export default function Registros() {
       {/* Banner caderno pessoal */}
       <div className={s.bannerWrap}>
         <button className={s.banner} onClick={() => navigate('/caderno/pessoal')}>
-          <Icon name="book" size={18} color="var(--clay)" />
+          <Icon name="book" size={14} color="var(--clay)" />
           <div className={s.bannerText}>
             <span className={s.bannerTitle}>Caderno pessoal</span>
             <span className={s.bannerSub}>Só você vê</span>
@@ -86,17 +96,20 @@ export default function Registros() {
       {/* Composer */}
       <Composer mode="root" placeholder="Registrar algo no caderno coletivo..." onSubmit={handlePost} />
 
-      <div className={s.filterRow}>
-        {filters.map((f) => (
-          <button
-            key={f.key}
-            className={`${s.filterBtn} ${scopeFilter === f.key ? s.filterBtnOn : ''}`}
-            onClick={() => setScopeFilter(f.key)}
-          >
-            {f.label} <span className={s.filterCount}>{f.count}</span>
-          </button>
-        ))}
-      </div>
+      <CadernoFilterBar
+        scopeFilter={scopeFilter}
+        setScopeFilter={setScopeFilter}
+        typeFilter={typeFilter}
+        setTypeFilter={setTypeFilter}
+        textFilter={textFilter}
+        setTextFilter={setTextFilter}
+        topicFilter={topicFilter}
+        setTopicFilter={setTopicFilter}
+        spaceFilter={spaceFilter}
+        setSpaceFilter={setSpaceFilter}
+        entityFilter={entityFilter}
+        setEntityFilter={setEntityFilter}
+      />
 
       {/* Feed */}
       <div className={s.feed}>

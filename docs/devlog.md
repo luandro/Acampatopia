@@ -4,6 +4,59 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-03-05 — CadernoFilterBar: filtros multi-eixo para Registros
+
+### Contexto
+Os filtros do Caderno eram 4 pills planos (Global/Rodas/Atividades/Tudo). Adaptado o padrão BarraWobble da Agenda para criar um sistema multi-eixo colapsável com personalidade.
+
+### O que foi feito
+
+**Componentes compartilhados extraídos:**
+- `POST_TYPES` movido para `shared/types.js` (antes duplicado em Composer e PostCard)
+- `Dropdown` extraído de FilterShowcase para `components/ui/Dropdown.jsx` + CSS module
+- Composer.jsx e PostCard.jsx atualizados para importar de `shared/types.js`
+- FilterShowcase.jsx atualizado para importar Dropdown compartilhado
+
+**`useRegistros.js` expandido:**
+- Novo `ScopeFilter = { ALL, MY_ACTIVITIES, MY_NODES }` (exportado)
+- Novos estados: `typeFilter` (Set), `textFilter` (string), `topicFilter` (array), `spaceFilter` (string|null)
+- Batch queries: `postTagMap` (post→tags via references), `postRefMap` (post→activities via references)
+- Space filter via `located_at` edges
+- MY_ACTIVITIES: posts cujas atividades referenciadas intersectam interesses do user
+- MY_NODES: posts com posted_in em nodes do user (member/admin)
+
+**`CadernoFilterBar.jsx` + `.module.css` (novo):**
+- Scope rail com slider medido (useRef + useEffect + offsetLeft/offsetWidth), wobble animation
+- Type pills com wobble por-tipo via `typeKeys` state object (cada tipo tem key independente)
+- Extras row: Space dropdown (roxo terroso `#8B6E99`), Topic dropdown, busca
+- Busca estilo Agenda: overlay na strip com `useReferencePicker`, autocomplete agrupado por tipo
+  - Enter → textFilter, selecionar tag → topicFilter, selecionar space → spaceFilter
+- Colapsado: scope buttons + divider + "filtrar" com dots coloridos + divider + lupa
+- Frase natural abaixo (em ambos os modos) quando há filtros ativos
+- Todas as cores em rgba semi-transparente (sem opacity CSS que esbranquiça)
+
+**Harmonização Agenda ↔ Caderno:**
+- SCOPE_COLORS da Agenda migrados de cores opacas (#F5F0E6) para rgba (rgba(216,208,196,0.55))
+- boxShadow substituído por border com rgba em todos os pills da Agenda
+- Cor do espaço unificada: `#8B6E99` (roxo terroso) em ambos, novo color `"purple"` no Dropdown
+- Tópico pill: TOPICO_BG `#DDD4C6` → `rgba(160,150,135,0.25)` com border
+- Animações usam vars CSS globais: `motion-wobble-settle`, `--motion-duration-wobble`, `--motion-ease-out`
+
+**Banner caderno pessoal compactado:**
+- Padding reduzido (10px 16px → 6px 16px), border-radius 12→8, fontes 1-2px menores, ícone 18→14px
+
+### Decisões
+- `typeFilter` vazio = mostra todos (não "nenhum = nada")
+- Colapsado por padrão, sem chevron no collapsed (mais limpo)
+- Space filter em vez de person filter (mais útil para contexto de acampamento)
+- rgba em vez de opacity CSS para transparência (evita whitewashing de children)
+- Per-type wobble keys (não global) para animação independente de cada pill
+
+### Validação
+- `npm run build` (ok, sem erros)
+
+---
+
 ## 2026-03-05 — Pente fino pós-revisão (Fase 2: Atividades)
 
 ### Contexto

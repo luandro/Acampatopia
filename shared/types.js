@@ -20,6 +20,14 @@ export const PostType = {
   ANNOUNCE: 'announce',
 };
 
+export const POST_TYPES = [
+  { key: 'note', label: 'Nota', icon: 'edit', color: 'var(--ink-muted)', bg: 'var(--sand)' },
+  { key: 'moment', label: 'Momento', icon: 'image', color: 'var(--clay)', bg: 'var(--clay-light)' },
+  { key: 'idea', label: 'Ideia', icon: 'bulb', color: 'var(--gold)', bg: 'var(--gold-bg)' },
+  { key: 'question', label: 'Dúvida', icon: 'question', color: 'var(--blue)', bg: 'var(--blue-bg)' },
+  { key: 'tip', label: 'Dica', icon: 'book', color: 'var(--leaf)', bg: 'var(--leaf-bg)' },
+];
+
 // 7 dias consecutivos: 3 antes de hoje, hoje, 3 depois.
 const ALL_ABBRS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 const FULL_NAMES = {

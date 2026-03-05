@@ -25,7 +25,7 @@
 .icon {
   position: relative;
   opacity: 0.32;
-  transition: opacity 0.2s;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
   display: flex;
   align-items: center;
   justify-content: center;

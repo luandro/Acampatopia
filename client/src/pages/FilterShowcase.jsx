@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../components/ui/Icon.jsx';
+import Dropdown from '../components/ui/Dropdown.jsx';
 import { Days, DayLabels, TodayKey } from 'shared/types.js';
 import { useReferencePicker } from '../hooks/useReferencePicker.js';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
@@ -32,52 +33,19 @@ function useFilterLists() {
   return { spaces: spaces.length ? spaces : FALLBACK_SPACES, topicos: topicos.length ? topicos : FALLBACK_TOPICOS };
 }
 
-/* Cores por scope — paleta quente harmonizada */
+/* Cores por scope — paleta harmonizada com CadernoFilterBar (rgba semi-transparente) */
 const SCOPE_COLORS = [
-  { bg: '#F5F0E6', fg: 'var(--soil)', shadow: '0 1px 3px rgba(0,0,0,0.05)' },         // Todas — creme
-  { bg: '#E8F0E4', fg: '#4A7C59', shadow: '0 1px 3px rgba(74,124,89,0.08)' },          // Interesses — verde suave
-  { bg: '#E4EDF5', fg: '#5B7FA6', shadow: '0 1px 3px rgba(91,127,166,0.08)' },         // Facilito — azul suave
-  { bg: '#F5E8E4', fg: '#B85A45', shadow: '0 1px 3px rgba(184,90,69,0.08)' },          // Rodas — vermelho quente
+  { bg: 'rgba(216,208,196,0.55)', fg: 'var(--soil)', border: 'rgba(0,0,0,0.06)' },         // Todas — creme
+  { bg: 'rgba(74,124,89,0.18)', fg: '#4A7C59', border: 'rgba(74,124,89,0.15)' },           // Interesses — verde suave
+  { bg: 'rgba(91,127,166,0.18)', fg: '#5B7FA6', border: 'rgba(91,127,166,0.15)' },         // Facilito — azul suave
+  { bg: 'rgba(184,90,69,0.16)', fg: '#B85A45', border: 'rgba(184,90,69,0.13)' },           // Rodas — vermelho quente
 ];
 
-/* Cores dos topicos (tom marrom dos pills de topico, mais destacado contra sand) */
-const TOPICO_BG = '#DDD4C6';
+/* Cor fg dos topicos */
 const TOPICO_FG = 'var(--soil-mid)';
 
-/* Dropdown generico */
-function Dropdown({ open, setOpen, items, selected, onSelect, align = 'left', color = 'clay', multi = false }) {
-  if (!open) return null;
-  const colorMap = {
-    leaf: { bg: 'var(--leaf-bg)', fg: 'var(--leaf)' },
-    clay: { bg: 'var(--clay-light)', fg: 'var(--clay)' },
-    blue: { bg: 'var(--blue-bg)', fg: 'var(--blue)' },
-    red: { bg: 'var(--red-bg)', fg: 'var(--red)' },
-    gold: { bg: 'var(--gold-bg)', fg: 'var(--gold)' },
-    sand: { bg: 'var(--sand)', fg: 'var(--soil-mid)' },
-  };
-  const c = colorMap[color] || colorMap.clay;
-  const isSelected = (item) => multi ? (selected || []).includes(item) : selected === item;
-  return <>
-    <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 9 }} />
-    <div style={{
-      position: 'absolute', top: '100%', [align]: 0, marginTop: 6,
-      background: 'var(--white)', borderRadius: 12, padding: 5,
-      border: '1px solid var(--sand)', boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-      zIndex: 10, minWidth: 170, maxHeight: 220, overflowY: 'auto',
-    }}>
-      {items.map(item => (
-        <button key={item} onClick={() => { onSelect(item); if (!multi) setOpen(false); }} style={{
-          width: '100%', padding: '9px 12px', borderRadius: 8, cursor: 'pointer',
-          display: 'flex', alignItems: 'center', gap: 8,
-          background: isSelected(item) ? c.bg : 'transparent',
-          border: 'none', fontFamily: 'var(--font-body)', fontSize: 13,
-          color: isSelected(item) ? c.fg : 'var(--ink)',
-          fontWeight: isSelected(item) ? 600 : 400, textAlign: 'left',
-        }}>{item}</button>
-      ))}
-    </div>
-  </>;
-}
+/* Cor do espaco (roxo terroso, igual ao CadernoFilterBar) */
+const SPACE_COLOR = '#8B6E99';
 
 /* Barra de busca expansivel com autocomplete */
 function SearchBar({ searchText, setSearchText, onSelectItem, onTextSearch, collapsed = false }) {
@@ -137,16 +105,13 @@ function SearchBar({ searchText, setSearchText, onSelectItem, onTextSearch, coll
 
   const searchOverlay = open && (
     <div ref={wrapRef} style={{ position: 'absolute', top: collapsed ? -4 : 0, left: 0, right: 0, zIndex: 20 }}>
-      <style>{`
-        @keyframes searchPop { 0%{transform:scale(1)} 15%{transform:scaleX(1.03) scaleY(0.97)} 45%{transform:scaleX(0.99) scaleY(1.01)} 100%{transform:scale(1)} }
-      `}</style>
       <div style={{
         display: 'flex', alignItems: 'center', height: 38,
         background: 'var(--white)', borderRadius: '0 0 12px 12px',
         padding: '0 12px', gap: 8,
         border: '1px solid var(--sand)',
         boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-        animation: 'searchPop 0.4s ease-out',
+        animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) 50ms',
         transformOrigin: 'center center',
       }}>
         <Icon name="search" size={14} color="var(--ink-light)" />
@@ -294,15 +259,21 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
       borderRadius: '10px 10px 0 0',
       borderBottom: '1px solid rgba(0,0,0,0.04)',
     }}>
-      <style>{`
-        @keyframes dayWobble { 0%{transform:scale(1)} 15%{transform:scaleX(1.03) scaleY(0.97)} 45%{transform:scaleX(0.99) scaleY(1.01)} 100%{transform:scale(1)} }
-      `}</style>
-      {slider.ready && <div key={selectedDay} style={{
+      {slider.ready && <div style={{
         position: 'absolute', top: 2, bottom: 2, left: slider.left, width: slider.width,
-        borderRadius: 8, background: 'var(--clay-light)',
-        border: '1.5px solid rgba(198,125,74,0.25)',
-        pointerEvents: 'none', animation: 'dayWobble 0.5s ease-out',
-      }} />}
+        borderRadius: 8,
+        pointerEvents: 'none',
+        transition: 'left var(--motion-duration-fast) var(--motion-ease-out), width var(--motion-duration-fast) var(--motion-ease-out)',
+        willChange: 'left, width',
+      }}>
+        <span key={`dw-${selectedDay}`} style={{
+          position: 'absolute', inset: 0, borderRadius: 8,
+          background: 'var(--clay-light)',
+          border: '1.5px solid rgba(198,125,74,0.25)',
+          animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble)',
+          transformOrigin: 'center center',
+        }} />
+      </div>}
       {Days.map(day => {
         const label = DayLabels[day];
         const isActive = day === selectedDay;
@@ -334,7 +305,7 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
   if (!expanded) {
     const dots = [];
     if (scope > 0) dots.push({ color: SCOPE_COLORS[scope].fg });
-    if (space) dots.push({ color: 'var(--gold)' });
+    if (space) dots.push({ color: SPACE_COLOR });
     if (topicos.length > 0) dots.push({ color: TOPICO_FG });
 
     return (
@@ -384,10 +355,6 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
     <div style={{ margin: '0 20px' }}>
       {weekdayRow}
       <div style={{ background: 'var(--sand)', borderRadius: 10, padding: '3px 0 0', position: 'relative', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.05)' }}>
-      <style>{`
-        @keyframes bw { 0%{transform:scale(1)} 15%{transform:scaleX(1.04) scaleY(0.96)} 45%{transform:scaleX(0.98) scaleY(1.02)} 100%{transform:scale(1)} }
-        .bw{animation:bw .5s ease-out}
-      `}</style>
       {dayRail}
       {/* Scope pills */}
       <div style={{
@@ -403,9 +370,11 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               borderRight: i < 3 ? '1px solid var(--sand-mid)' : 'none',
             }}>
-              {scope === i && <span key={`sc-${keys.scope}`} className="bw" style={{
+              {scope === i && <span key={`sc-${keys.scope}`} style={{
                 position: 'absolute', inset: 2, borderRadius: 7,
-                background: sc.bg, boxShadow: sc.shadow, zIndex: -1,
+                background: sc.bg, border: `1.5px solid ${sc.border}`, zIndex: -1,
+                animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble)',
+                transformOrigin: 'center center',
               }} />}
               <span style={{
                 fontFamily: 'var(--font-body)', fontSize: 12,
@@ -426,15 +395,17 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
             background: 'transparent', position: 'relative', zIndex: 1,
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
           }}>
-            {space && <span key={`sp-${keys.space}`} className="bw" style={{
+            {space && <span key={`sp-${keys.space}`} style={{
               position: 'absolute', inset: 2, borderRadius: 6,
-              background: 'var(--gold-bg)', boxShadow: '0 1px 3px rgba(200,155,42,0.08)', zIndex: -1,
+              background: 'rgba(139,110,153,0.18)', border: '1.5px solid rgba(139,110,153,0.13)', zIndex: -1,
+              animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble)',
+              transformOrigin: 'center center',
             }} />}
-            <Icon name="pin" size={10} color={space ? 'var(--gold)' : 'var(--ink-light)'} />
-            <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: space ? 'var(--gold)' : 'var(--ink-light)', fontWeight: space ? 600 : 400 }}>{space || 'Espaco'}</span>
-            {space && <span onClick={e => { e.stopPropagation(); setSpace(null); bump('space'); }} style={{ display: 'flex', zIndex: 2 }}><Icon name="x" size={8} color="var(--gold)" /></span>}
+            <Icon name="pin" size={10} color={space ? SPACE_COLOR : 'var(--ink-light)'} />
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: space ? SPACE_COLOR : 'var(--ink-light)', fontWeight: space ? 600 : 400 }}>{space || 'Espaco'}</span>
+            {space && <span onClick={e => { e.stopPropagation(); setSpace(null); bump('space'); }} style={{ display: 'flex', zIndex: 2 }}><Icon name="x" size={8} color={SPACE_COLOR} /></span>}
           </button>
-          <Dropdown open={openSpace} setOpen={setOpenSpace} items={spaceList} selected={space} onSelect={(sp) => { setSpace(sp); bump('space'); }} color="gold" />
+          <Dropdown open={openSpace} setOpen={setOpenSpace} items={spaceList} selected={space} onSelect={(sp) => { setSpace(sp); bump('space'); }} color="purple" />
         </div>
         <div style={{ flex: 1, position: 'relative', borderRight: '1px solid var(--sand-mid)' }}>
           <button onClick={() => setOpenTopico(!openTopico)} style={{
@@ -442,9 +413,11 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
             background: 'transparent', position: 'relative', zIndex: 1,
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
           }}>
-            {topicos.length > 0 && <span key={`tp-${keys.topico}`} className="bw" style={{
+            {topicos.length > 0 && <span key={`tp-${keys.topico}`} style={{
               position: 'absolute', inset: 2, borderRadius: 6,
-              background: TOPICO_BG, boxShadow: '0 1px 3px rgba(92,74,55,0.08)', zIndex: -1,
+              background: 'rgba(160,150,135,0.25)', border: '1.5px solid rgba(160,150,135,0.15)', zIndex: -1,
+              animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble)',
+              transformOrigin: 'center center',
             }} />}
             <Icon name="tag" size={10} color={topicos.length ? TOPICO_FG : 'var(--ink-light)'} />
             <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: topicos.length ? TOPICO_FG : 'var(--ink-light)', fontWeight: topicos.length ? 600 : 400 }}>
@@ -484,7 +457,8 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
       color: active ? fgColor : wordColor,
       fontWeight: weight, cursor: 'pointer', fontStyle: 'normal',
       borderBottom: `1.5px ${underline} ${active ? fgColor : 'var(--sand-mid)'}`,
-      paddingBottom: 1, transition: 'all 0.2s',
+      paddingBottom: 1,
+      transition: 'color var(--motion-duration-base) var(--motion-ease-standard)',
     }}>{text}{extra}</span>
   );
 
@@ -530,12 +504,12 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
         {space && <>
           em{' '}
           <span style={{ position: 'relative', display: 'inline' }}>
-            {word(true, 'var(--gold)', () => setOpenSpace(!openSpace),
+            {word(true, SPACE_COLOR, () => setOpenSpace(!openSpace),
               space,
-              clearX('var(--gold)', () => { setSpace(null); bump('space'); })
+              clearX(SPACE_COLOR, () => { setSpace(null); bump('space'); })
             )}
             <Dropdown open={openSpace} setOpen={setOpenSpace} items={spaceList}
-              selected={space} onSelect={(sp) => { setSpace(sp); bump('space'); }} color="gold" />
+              selected={space} onSelect={(sp) => { setSpace(sp); bump('space'); }} color="purple" />
           </span>
           {' '}
         </>}

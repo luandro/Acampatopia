@@ -5,16 +5,13 @@ import Icon from '../ui/Icon.jsx';
 import ReferenceChip from './ReferenceChip.jsx';
 import Composer from './Composer.jsx';
 import { formatTimeAgo } from '../../hooks/useRegistros.js';
+import { POST_TYPES } from 'shared/types.js';
 import s from './PostCard.module.css';
 
-const TYPE_CONFIG = {
-  note: { icon: 'edit', color: 'var(--ink-muted)', bg: 'var(--sand)', border: 'borderNote' },
-  moment: { icon: 'image', color: 'var(--clay)', bg: 'var(--clay-light)', border: 'borderMoment' },
-  idea: { icon: 'bulb', color: 'var(--gold)', bg: 'var(--gold-bg)', border: 'borderIdea' },
-  question: { icon: 'question', color: 'var(--blue)', bg: 'var(--blue-bg)', border: 'borderQuestion' },
-  tip: { icon: 'book', color: 'var(--leaf)', bg: 'var(--leaf-bg)', border: 'borderTip' },
-  announce: { icon: 'megaphone', color: 'var(--red)', bg: 'var(--red-bg)', border: 'borderAnnounce' },
-};
+const TYPE_CONFIG = Object.fromEntries(
+  POST_TYPES.map(t => [t.key, { icon: t.icon, color: t.color, bg: t.bg, border: `border${t.key[0].toUpperCase()}${t.key.slice(1)}` }])
+);
+TYPE_CONFIG.announce = { icon: 'megaphone', color: 'var(--red)', bg: 'var(--red-bg)', border: 'borderAnnounce' };
 
 const REF_ROUTES = { activity: (id) => `/atividade/${id}`, person: (id) => `/gente/${id}`, node: (id) => `/rodas/${id}`, tag: (id) => `/topicos/${encodeURIComponent(id)}` };
 const REF_ICONS = { activity: 'calendar', person: 'people', node: 'hash', tag: 'hashtag', space: 'pin' };

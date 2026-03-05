@@ -1,0 +1,394 @@
+/* ── Container ── */
+.bar {
+  margin: 0 20px 10px;
+  background: var(--sand);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  overflow: visible;
+  position: relative;
+}
+
+/* ── Scope row (rail with sliding highlight) ── */
+.scopeRow {
+  display: flex;
+  position: relative;
+  height: 36px;
+  padding: 3px;
+  border-bottom: 1px solid var(--sand-mid);
+}
+
+.scopeBtn {
+  flex: 1;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scopeLabel {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-light);
+  position: relative;
+  z-index: 1;
+}
+
+.scopeLabelActive {
+  font-weight: 600;
+}
+
+/* ── Sliding highlight (absolute, measured via JS) ── */
+.scopeSlider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    left var(--motion-duration-fast) var(--motion-ease-out),
+    width var(--motion-duration-fast) var(--motion-ease-out);
+  will-change: left, width;
+}
+
+.scopeSliderPlate {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid transparent;
+}
+
+.scopeSliderWobble {
+  animation: motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble);
+  transform-origin: center center;
+}
+
+/* ── Type pills row ── */
+.typeRow {
+  display: flex;
+  padding: 4px 6px;
+  gap: 3px;
+  border-bottom: 1px solid var(--sand-mid);
+}
+
+.typeBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-light);
+  padding: 0 4px;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.typeBtnActive {
+  font-weight: 600;
+}
+
+.typeHighlight {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  z-index: 0;
+  animation: motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble);
+  transform-origin: center center;
+}
+
+/* ── Extras row (expanded) ── */
+.extrasRow {
+  display: flex;
+  height: 28px;
+  position: relative;
+}
+
+.extraCell {
+  flex: 1;
+  position: relative;
+  border-right: 1px solid var(--sand-mid);
+}
+
+.extraBtn {
+  width: 100%;
+  height: 100%;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.extraLabel {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-light);
+}
+
+.extraHighlight {
+  position: absolute;
+  inset: 2px;
+  border-radius: 6px;
+  z-index: 0;
+  animation: motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble);
+  transform-origin: center center;
+}
+
+.clearBtn {
+  display: flex;
+  z-index: 2;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+}
+
+/* ── Search button cell in extras ── */
+.searchBtnCell {
+  flex: 1;
+  position: relative;
+  border-right: 1px solid var(--sand-mid);
+}
+
+/* ── Search overlay (covers type + extras rows physically) ── */
+.searchOverlay {
+  position: absolute;
+  top: 37px; /* right below scope row (36px + 1px border) */
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+}
+
+.searchOverlayBar {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  background: var(--white);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  padding: 0 12px;
+  gap: 8px;
+  animation: motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) 50ms;
+  transform-origin: center center;
+}
+
+.searchOverlayInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.searchOverlayInput::placeholder {
+  color: var(--ink-light);
+}
+
+.searchOverlayClose {
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.searchOverlayResults {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: var(--white);
+  border-radius: 12px;
+  padding: 6px;
+  border: 1px solid var(--sand);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.searchResultRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 10px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  text-align: left;
+}
+
+.searchResultDivider {
+  height: 1px;
+  background: var(--sand);
+  margin: 4px 8px;
+}
+
+.searchResultGroup {
+  margin-bottom: 4px;
+}
+
+.searchResultGroupLabel {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 6px 8px 3px;
+}
+
+.searchResultName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchResultEmoji {
+  font-size: 15px;
+}
+
+/* ── Collapsed single row ── */
+.collapsedRow {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 36px;
+  padding: 3px;
+}
+
+/* In collapsed mode, "Tudo" gets less space so filter label fits */
+.collapsedRow .scopeBtn:first-of-type {
+  flex: 0.7;
+}
+
+/* ── Collapse/expand button ── */
+.collapseBtn {
+  width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.collapseIcon {
+  transform: rotate(180deg);
+}
+
+/* ── Shared: divider, dots, buttons ── */
+.divider {
+  width: 1px;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.1);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.filterDotsBtn {
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+.dots {
+  display: flex;
+  gap: 3px;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.filterLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: 0.5px;
+}
+
+.collapsedSearchBtn {
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ── Frase ── */
+.frase {
+  padding: 8px 24px 6px;
+}
+
+.fraseText {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 2.4;
+  margin: 0;
+}
+
+.fraseWord {
+  font-weight: 700;
+  cursor: pointer;
+  font-style: normal;
+  padding-bottom: 1px;
+  transition:
+    color var(--motion-duration-base) var(--motion-ease-standard),
+    opacity var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+.fraseClear {
+  margin-left: 2px;
+  font-size: 8px;
+  opacity: 0.5;
+  font-style: normal;
+  cursor: pointer;
+}

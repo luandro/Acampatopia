@@ -8,15 +8,7 @@
 
 /* Wobble pos-colapso */
 .wobbling {
-  animation: wrapWobble 400ms ease-out;
-}
-
-@keyframes wrapWobble {
-  0%   { transform: scale(1); }
-  20%  { transform: scaleY(0.98) scaleX(1.008); }
-  50%  { transform: scaleY(1.012) scaleX(0.997); }
-  75%  { transform: scaleY(0.995) scaleX(1.002); }
-  100% { transform: scale(1); }
+  animation: motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble);
 }
 
 .header {
@@ -59,7 +51,7 @@
 .chevron {
   display: flex;
   flex-shrink: 0;
-  transition: transform 200ms ease;
+  transition: transform var(--motion-duration-base) var(--motion-ease-standard);
 }
 .chevronOpen {
   transform: rotate(180deg);
@@ -70,7 +62,9 @@
   max-height: 0;
   opacity: 0;
   overflow: hidden;
-  transition: max-height 300ms ease, opacity 200ms ease;
+  transition:
+    max-height var(--motion-duration-slow) var(--motion-ease-in-out),
+    opacity var(--motion-duration-base) var(--motion-ease-standard);
 }
 .listOpen {
   max-height: 300px;

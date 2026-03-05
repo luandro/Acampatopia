@@ -3,15 +3,8 @@ import Icon from '../ui/Icon.jsx';
 import ReferencePicker from './ReferencePicker.jsx';
 import ReferenceChip from './ReferenceChip.jsx';
 import { useReferencePicker } from '../../hooks/useReferencePicker.js';
+import { POST_TYPES } from 'shared/types.js';
 import s from './Composer.module.css';
-
-const POST_TYPES = [
-  { key: 'note', label: 'Nota', icon: 'edit', color: 'var(--ink-muted)', bg: 'var(--sand)' },
-  { key: 'moment', label: 'Momento', icon: 'image', color: 'var(--clay)', bg: 'var(--clay-light)' },
-  { key: 'idea', label: 'Ideia', icon: 'bulb', color: 'var(--gold)', bg: 'var(--gold-bg)' },
-  { key: 'question', label: 'Dúvida', icon: 'question', color: 'var(--blue)', bg: 'var(--blue-bg)' },
-  { key: 'tip', label: 'Dica', icon: 'book', color: 'var(--leaf)', bg: 'var(--leaf-bg)' },
-];
 
 /**
  * Composer component for creating/editing posts and replies.

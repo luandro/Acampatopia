@@ -8,11 +8,10 @@ import { Relation } from 'shared/relations.js';
 import { isEffectiveMember } from 'shared/isEffectiveMember.js';
 import { normalizeScope } from 'shared/types.js';
 
-const ScopeFilter = {
-  GLOBAL: 'global',
-  ACTIVITY: 'activity',
-  NODE: 'node',
+export const ScopeFilter = {
   ALL: 'all',
+  MY_ACTIVITIES: 'my_activities',
+  MY_NODES: 'my_nodes',
 };
 
 function hydratePosts(postRows) {
@@ -85,14 +84,19 @@ function hydratePosts(postRows) {
 
 /**
  * Hook para o feed de Registros (mural coletivo).
- * Suporta filtros por escopo: global, atividade, roda e todos.
+ * Suporta filtros: scope (tudo/minhas atividades/minhas rodas), tipo, topico, texto, espaco e referencia semantica.
  */
 export function useRegistros() {
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [localVersion, setLocalVersion] = useState(0);
-  const [scopeFilter, setScopeFilter] = useState(ScopeFilter.GLOBAL);
+  const [scopeFilter, setScopeFilter] = useState(ScopeFilter.ALL);
+  const [typeFilter, setTypeFilter] = useState(() => new Set());
+  const [textFilter, setTextFilter] = useState('');
+  const [topicFilter, setTopicFilter] = useState([]);
+  const [spaceFilter, setSpaceFilter] = useState(null); // space item id
+  const [entityFilter, setEntityFilter] = useState(null); // { id, type, label }
 
   const {
     posts,
@@ -101,7 +105,6 @@ export function useRegistros() {
     refsByPostId,
     refItemsById,
     replyCountByRootId,
-    filters,
   } = useMemo(() => {
     const membershipRows = personId
       ? queryAll(
@@ -114,6 +117,18 @@ export function useRegistros() {
       : [];
     const adminSet = new Set(membershipRows.filter(r => r.relation === 'admin_of').map(r => r.target_id));
     const memberSet = new Set(membershipRows.filter(r => r.relation === 'member_of').map(r => r.target_id));
+    const myNodeIds = new Set([...adminSet, ...memberSet]);
+
+    // Activities the user is interested in
+    const interestRows = personId
+      ? queryAll(
+        `SELECT e.target_id FROM edges e
+         JOIN items i ON i.id = e.target_id AND i.type = 'activity'
+         WHERE e.source_id = ? AND e.relation = 'interested_in'`,
+        [personId]
+      )
+      : [];
+    const myActivityIds = new Set(interestRows.map(r => r.target_id));
 
     const rows = queryAll(
       `SELECT i.*,
@@ -129,13 +144,49 @@ export function useRegistros() {
        ORDER BY i.created_at DESC`
     );
 
+    // Build maps for posts → referenced activity/tag IDs (batch)
+    const allPostIds = rows.map(r => r.id);
+    const postRefMap = {};   // postId → Set of referenced target_ids
+    const postTagMap = {};   // postId → Set of referenced tag names
+    if (allPostIds.length > 0) {
+      const ph = allPostIds.map(() => '?').join(',');
+      const refRows = queryAll(
+        `SELECT e.source_id, e.target_id, i.type AS target_type, i.content AS target_content
+         FROM edges e
+         JOIN items i ON i.id = e.target_id
+         WHERE e.relation = 'references' AND e.source_id IN (${ph})`,
+        allPostIds
+      );
+      for (const r of refRows) {
+        if (!postRefMap[r.source_id]) postRefMap[r.source_id] = new Set();
+        postRefMap[r.source_id].add(r.target_id);
+        if (r.target_type === 'tag') {
+          try {
+            const tc = typeof r.target_content === 'string' ? JSON.parse(r.target_content) : r.target_content;
+            if (tc?.name) {
+              if (!postTagMap[r.source_id]) postTagMap[r.source_id] = new Set();
+              postTagMap[r.source_id].add(tc.name);
+            }
+          } catch { /* skip */ }
+        }
+      }
+    }
+
+    // Build set of activity IDs in the selected space (for space filter)
+    let activitiesInSpace = null;
+    if (spaceFilter) {
+      activitiesInSpace = new Set();
+      try {
+        const spaceRows = queryAll(
+          `SELECT e.source_id FROM edges e
+           WHERE e.relation = 'located_at' AND e.target_id = ?`,
+          [spaceFilter]
+        );
+        for (const sr of spaceRows) activitiesInSpace.add(sr.source_id);
+      } catch { /* skip */ }
+    }
+
     const visible = [];
-    const counts = {
-      [ScopeFilter.GLOBAL]: 0,
-      [ScopeFilter.ACTIVITY]: 0,
-      [ScopeFilter.NODE]: 0,
-      [ScopeFilter.ALL]: 0,
-    };
 
     for (const r of rows) {
       try {
@@ -169,33 +220,62 @@ export function useRegistros() {
           createdAt: r.created_at,
           updatedAt: r.updated_at,
         };
+
+        // Scope filter
+        if (scopeFilter === ScopeFilter.MY_ACTIVITIES) {
+          const refs = postRefMap[post.id];
+          const postedInActivity = scope === 'activity' && nodeId && myActivityIds.has(nodeId);
+          const refsActivity = refs && [...refs].some(id => myActivityIds.has(id));
+          if (!postedInActivity && !refsActivity) continue;
+        } else if (scopeFilter === ScopeFilter.MY_NODES) {
+          if (!nodeId || !myNodeIds.has(nodeId)) continue;
+        }
+
+        // Type filter
+        if (typeFilter.size > 0 && !typeFilter.has(post.postType)) continue;
+
+        // Topic filter
+        if (topicFilter.length > 0) {
+          const tags = postTagMap[post.id];
+          if (!tags || !topicFilter.some(t => tags.has(t))) continue;
+        }
+
+        // Text filter
+        if (textFilter) {
+          const q = textFilter.toLowerCase().trim();
+          if (!post.text.toLowerCase().includes(q)) continue;
+        }
+
+        // Entity filter (search select for activity/person/node)
+        if (entityFilter?.id) {
+          const refs = postRefMap[post.id];
+          const hasRef = refs ? refs.has(entityFilter.id) : false;
+          let matches = hasRef;
+          if (entityFilter.type === 'activity' || entityFilter.type === 'node') {
+            matches = matches || nodeId === entityFilter.id;
+          }
+          if (entityFilter.type === 'person') {
+            matches = matches || post.creatorId === entityFilter.id;
+          }
+          if (!matches) continue;
+        }
+
+        // Space filter (posts referencing activities in selected space)
+        if (activitiesInSpace) {
+          const refs = postRefMap[post.id];
+          const inSpace = (refs && [...refs].some(id => activitiesInSpace.has(id)))
+            || (nodeId && activitiesInSpace.has(nodeId));
+          if (!inSpace) continue;
+        }
+
         visible.push(post);
-        counts[ScopeFilter.ALL] += 1;
-        if (scope === ScopeFilter.ACTIVITY) counts[ScopeFilter.ACTIVITY] += 1;
-        else if (scope === ScopeFilter.NODE) counts[ScopeFilter.NODE] += 1;
-        else counts[ScopeFilter.GLOBAL] += 1;
       } catch (err) {
         console.warn('[useRegistros] content corrompido, pulando post', r.id, err);
       }
     }
 
-    const selected = visible.filter((p) => {
-      if (scopeFilter === ScopeFilter.ALL) return true;
-      if (scopeFilter === ScopeFilter.NODE) return p.scope === ScopeFilter.NODE;
-      if (scopeFilter === ScopeFilter.ACTIVITY) return p.scope === ScopeFilter.ACTIVITY;
-      return p.scope === ScopeFilter.GLOBAL;
-    });
-
-    const hydrated = hydratePosts(selected);
-    const filterDefs = [
-      { key: ScopeFilter.GLOBAL, label: 'Global', count: counts[ScopeFilter.GLOBAL] },
-      { key: ScopeFilter.NODE, label: 'Rodas', count: counts[ScopeFilter.NODE] },
-      { key: ScopeFilter.ACTIVITY, label: 'Atividades', count: counts[ScopeFilter.ACTIVITY] },
-      { key: ScopeFilter.ALL, label: 'Tudo', count: counts[ScopeFilter.ALL] },
-    ];
-
-    return { ...hydrated, filters: filterDefs };
-  }, [personId, scopeFilter, syncVersion, localVersion]);
+    return hydratePosts(visible);
+  }, [personId, scopeFilter, typeFilter, textFilter, topicFilter, spaceFilter, entityFilter, syncVersion, localVersion]);
 
   const createPost = useCallback(({ text, postType = 'note', isPrivate = false, referenceIds = [] }) => {
     if (!personId || !text.trim()) return null;
@@ -330,7 +410,16 @@ export function useRegistros() {
     updatePost,
     scopeFilter,
     setScopeFilter,
-    filters,
+    typeFilter,
+    setTypeFilter,
+    textFilter,
+    setTextFilter,
+    topicFilter,
+    setTopicFilter,
+    spaceFilter,
+    setSpaceFilter,
+    entityFilter,
+    setEntityFilter,
   };
 }
 
