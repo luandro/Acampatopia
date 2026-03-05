@@ -1,15 +1,34 @@
-import { useState, useEffect, useContext, createContext, useCallback } from 'react';
+import { useState, useContext, createContext, useCallback } from 'react';
 import { openDb, resetDb } from '../db/init.js';
+import { buildApiUrl } from '../config/api.js';
 
 const AuthContext = createContext(null);
 
-const API = '/api';
+function createAuthError(message, code, cause) {
+  const err = new Error(message);
+  err.code = code;
+  if (cause) err.cause = cause;
+  return err;
+}
 
-async function parseApiPayload(res) {
+function isHtmlDocument(text) {
+  const sample = String(text || '').trimStart().slice(0, 256).toLowerCase();
+  return sample.startsWith('<!doctype html') || sample.startsWith('<html');
+}
+
+async function parseResponseJson(res, fallbackMessage) {
+  const bodyText = await res.text();
+  if (!bodyText) return null;
   try {
-    return await res.json();
+    return JSON.parse(bodyText);
   } catch {
-    return null;
+    if (isHtmlDocument(bodyText)) {
+      throw createAuthError(
+        'Servidor inválido: recebemos uma página web no lugar da API.',
+        'auth-server-invalid'
+      );
+    }
+    throw createAuthError(fallbackMessage, 'auth-response-invalid');
   }
 }
 
@@ -22,14 +41,24 @@ export function AuthProvider({ children }) {
   const [isNew, setIsNew] = useState(false);
 
   const login = useCallback(async (name, word1, word2) => {
-    const res = await fetch(`${API}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, word1, word2 }),
-    });
-    const payload = await parseApiPayload(res);
+    let res;
+    try {
+      res = await fetch(buildApiUrl('/api/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, word1, word2 }),
+      });
+    } catch (cause) {
+      throw createAuthError(
+        'Não foi possível conectar ao servidor configurado.',
+        'auth-network',
+        cause
+      );
+    }
+
+    const data = await parseResponseJson(res, 'Resposta inválida do servidor ao entrar.');
     if (!res.ok) {
-      throw new Error(payload?.error || 'Erro ao entrar');
+      throw new Error(data?.error || 'Erro ao entrar');
     }
 
     // Garante que o DB local esteja aberto antes de entrar no fluxo autenticado.
@@ -40,9 +69,8 @@ export function AuthProvider({ children }) {
       throw new Error('Não foi possível preparar o armazenamento local. Tente novamente.');
     }
 
-    const data = payload;
     if (!data?.token) {
-      throw new Error('Resposta inválida do servidor ao entrar.');
+      throw createAuthError('Resposta incompleta do servidor ao entrar.', 'auth-response-invalid');
     }
     setToken(data.token);
     setPerson(data.person);
@@ -53,21 +81,30 @@ export function AuthProvider({ children }) {
   }, []);
 
   const updateProfile = useCallback(async (updates) => {
-    const res = await fetch(`${API}/auth/profile`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Token': token,
-      },
-      body: JSON.stringify(updates),
-    });
-    if (!res.ok) {
-      const payload = await parseApiPayload(res);
-      throw new Error(payload?.error || 'Erro ao salvar perfil');
+    let res;
+    try {
+      res = await fetch(buildApiUrl('/api/auth/profile'), {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Token': token,
+        },
+        body: JSON.stringify(updates),
+      });
+    } catch (cause) {
+      throw createAuthError(
+        'Não foi possível conectar ao servidor configurado.',
+        'auth-network',
+        cause
+      );
     }
-    const data = await parseApiPayload(res);
+
+    const data = await parseResponseJson(res, 'Resposta inválida do servidor ao salvar perfil.');
+    if (!res.ok) {
+      throw new Error(data?.error || 'Erro ao salvar perfil');
+    }
     if (!data?.person) {
-      throw new Error('Resposta inválida do servidor ao salvar perfil.');
+      throw createAuthError('Resposta incompleta do servidor ao salvar perfil.', 'auth-response-invalid');
     }
     setPerson(data.person);
     setIsNew(false);

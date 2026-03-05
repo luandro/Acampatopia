@@ -1,12 +1,15 @@
 import Database from 'better-sqlite3';
 import crypto from 'crypto';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { Days, DayLabels } from '../shared/types.js';
 import { normalizeTag } from '../shared/normalize.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = path.join(__dirname, '..', 'server', 'lablab.db');
+const DB_PATH = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.join(__dirname, '..', 'server', 'lablab.db');
 
 if (!process.argv.includes('--force')) {
   console.log('⚠️  Este script apaga e recria dados de seed no banco.');
@@ -14,6 +17,7 @@ if (!process.argv.includes('--force')) {
   process.exit(1);
 }
 
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = Database(DB_PATH);
 db.pragma('journal_mode = WAL');
 

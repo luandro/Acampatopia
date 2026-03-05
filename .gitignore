@@ -10,3 +10,12 @@ dist/
 passphrases.csv
 playwright-report/
 test-results/
+
+# Mobile release secrets
+android/keystore.properties
+*.jks
+*.keystore
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/

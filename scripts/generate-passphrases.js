@@ -4,7 +4,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = path.join(__dirname, '..', 'server', 'lablab.db');
+const DB_PATH = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.join(__dirname, '..', 'server', 'lablab.db');
 const CSV_PATH = path.join(__dirname, '..', 'passphrases.csv');
 
 const flora = [
@@ -24,6 +26,7 @@ const fauna = [
 ];
 
 // Abrir banco (precisa existir — rodar o server antes ou criar aqui)
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = Database(DB_PATH);
 db.pragma('journal_mode = WAL');
 

@@ -1,0 +1,13 @@
+.git
+.gitignore
+
+node_modules
+client/node_modules
+server/node_modules
+shared/node_modules
+
+client/dist
+android
+
+**/build
+**/.DS_Store

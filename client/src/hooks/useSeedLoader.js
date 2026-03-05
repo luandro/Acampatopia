@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getDb, saveDb } from '../db/init.js';
-
-const API = '/api';
+import { buildApiUrl } from '../config/api.js';
 
 /**
  * Carrega dados iniciais do servidor se o banco local estiver vazio.
@@ -15,7 +14,7 @@ export function useSeedLoader() {
   const retry = useCallback(() => {
     setError(null);
     setLoading(true);
-    setAttempt(a => a + 1);
+    setAttempt((a) => a + 1);
   }, []);
 
   useEffect(() => {
@@ -37,7 +36,7 @@ export function useSeedLoader() {
         }
 
         // Buscar bootstrap do servidor
-        const res = await fetch(`${API}/bootstrap`);
+        const res = await fetch(buildApiUrl('/api/bootstrap'));
         if (!res.ok) throw new Error(`Bootstrap falhou: ${res.status}`);
         const data = await res.json();
 

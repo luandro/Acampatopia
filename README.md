@@ -196,6 +196,10 @@ Depois de rodar `npm run db:init`, dá para entrar com qualquer uma destas passp
 npm run dev              # client + server
 npm run dev:client       # só client
 npm run dev:server       # só server
+npm run dev:client:https # client com HTTPS (porta 5173)
+npm run dev:client:http  # client com HTTP (porta 5174)
+npm run dev:client:dual  # sobe os dois clients (HTTPS + HTTP)
+npm run dev:dual         # sobe HTTPS + HTTP + server API
 npm run dev:lan          # client + server acessível na rede local (sem SSL)
 npm run build            # build do client
 npm run preview          # preview do build + server
@@ -211,9 +215,26 @@ npm run e2e:install      # instala Chromium para Playwright
 npm run e2e              # testes e2e
 npm run e2e:headed       # testes e2e com browser visível
 
+# Mobile (Capacitor / Android)
+npm run mobile:setup:android:macos      # instala toolchain Android (macOS)
+npm run mobile:android:keystore:init    # cria keystore local + keystore.properties
+npm run mobile:build:web                # build web para empacotar no app
+npm run mobile:sync:android             # build + sync para projeto Android
+npm run mobile:open:android             # abre Android Studio
+npm run mobile:android:assemble:release # gera APK release
+npm run mobile:android:bundle:release   # gera AAB release
+npm run mobile:android:checksum         # SHA256 do APK release
+
 # Simulação de cenário (load testing com ~200 participantes)
 npm run sim:scenario:dev:full   # prepara cenário completo + sobe dev
 ```
+
+Os scripts `mobile:android:assemble:release` e `mobile:android:bundle:release` carregam automaticamente `~/.android-sdk-env.sh` (quando existir) e exibem `JAVA_HOME`/`ANDROID_SDK_ROOT` no log.
+
+No modo `dev:dual`, use:
+- HTTPS (PWA/navegador): `https://<seu-ip>:5173`
+- HTTP (mobile/híbrido/local): `http://<seu-ip>:5174`
+- API direta: `http://<seu-ip>:3000`
 
 ## Como o modelo de dados funciona (bem resumido)
 
@@ -236,6 +257,8 @@ Mais detalhes em `docs/modelo-dados.md`.
 - `docs/devlog.md`: decisões e correções já feitas
 - `docs/modelo-dados.md`: modelo de dados completo (tipos, relações, arquitetura)
 - `docs/plano-sync.md`: decisões de sync offline-first
+- `docs/plano-mobile-capacitor.md`: plano de empacotamento mobile
+- `docs/guia-apk-evento.md`: passo a passo para gerar APK e distribuir no evento
 
 ## Notas práticas
 

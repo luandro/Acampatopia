@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import fastifyStatic from '@fastify/static';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getDb, closeDb } from './db/index.js';
@@ -9,6 +10,9 @@ import itemsRoutes from './routes/items.js';
 import syncRoutes from './routes/sync.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const UPLOADS_DIR = process.env.UPLOADS_DIR
+  ? path.resolve(process.env.UPLOADS_DIR)
+  : path.join(__dirname, '..', 'uploads');
 
 const app = Fastify({ logger: true });
 
@@ -20,8 +24,9 @@ app.addHook('onClose', () => closeDb());
 await app.register(cors, { origin: true });
 
 // Servir uploads
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 await app.register(fastifyStatic, {
-  root: path.join(__dirname, '..', 'uploads'),
+  root: UPLOADS_DIR,
   prefix: '/uploads/',
   decorateReply: false,
 });

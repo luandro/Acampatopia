@@ -10,8 +10,8 @@ import {
 } from '../db/init.js';
 import { queryAll, queryOne } from '../db/helpers.js';
 import { getDeviceId } from '../db/device.js';
+import { buildApiUrl } from '../config/api.js';
 
-const API = '/api';
 const SEQ_KEY = 'lablab-last-seq';
 const MAX_LOG = 30;
 const INITIAL_CATCHUP_MAX_PULL_ROUNDS = 20;
@@ -43,6 +43,18 @@ async function ensureMinLoaderTime(startedAtMs) {
   const elapsed = Date.now() - startedAtMs;
   if (elapsed >= INITIAL_LOADER_MIN_MS) return;
   await new Promise((resolve) => setTimeout(resolve, INITIAL_LOADER_MIN_MS - elapsed));
+}
+
+function createBootstrapNetworkError(cause, message = 'Não foi possível conectar ao servidor configurado.') {
+  const err = new Error(message);
+  err.code = 'bootstrap-network';
+  err.cause = cause;
+  return err;
+}
+
+function isHtmlDocument(text) {
+  const sample = String(text || '').trimStart().slice(0, 256).toLowerCase();
+  return sample.startsWith('<!doctype html') || sample.startsWith('<html');
 }
 
 function isDbUnavailableError(err) {
@@ -132,7 +144,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     }
     if (pendingOps.length === 0) return 0;
 
-    const res = await fetch(`${API}/sync/push`, {
+    const res = await fetch(buildApiUrl('/api/sync/push'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Token': token },
       body: JSON.stringify({ ops: pendingOps }),
@@ -198,7 +210,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
   const pull = useCallback(async () => {
     const lastSeq = sessionSeqRef.current ?? localStorage.getItem(SEQ_KEY) ?? '0';
 
-    const res = await fetch(`${API}/sync/pull?since=${lastSeq}`, {
+    const res = await fetch(buildApiUrl(`/api/sync/pull?since=${lastSeq}`), {
       headers: { 'X-Token': token },
     });
 
@@ -476,9 +488,14 @@ export function useSync(token, personId, { onPullApplied } = {}) {
           total: 0,
           percent: 0,
         });
-        const res = await fetch(`${API}/bootstrap`, {
-          headers: { 'X-Token': token },
-        });
+        let res;
+        try {
+          res = await fetch(buildApiUrl('/api/bootstrap'), {
+            headers: { 'X-Token': token },
+          });
+        } catch (fetchErr) {
+          throw createBootstrapNetworkError(fetchErr);
+        }
         if (!res.ok) {
           const err = new Error(`Bootstrap falhou: ${res.status}`);
           err.status = res.status;
@@ -536,7 +553,18 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         });
         await yieldToBrowser();
 
-        const data = JSON.parse(bodyText);
+        let data;
+        try {
+          data = JSON.parse(bodyText);
+        } catch (parseErr) {
+          if (isHtmlDocument(bodyText)) {
+            throw createBootstrapNetworkError(
+              parseErr,
+              'Servidor inválido: recebemos uma página web no lugar da API.'
+            );
+          }
+          throw new Error('Resposta inválida do servidor durante o bootstrap.');
+        }
         const items = data.items || [];
         const edges = data.edges || [];
         const totalRows = items.length + edges.length;
