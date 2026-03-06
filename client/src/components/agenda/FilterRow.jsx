@@ -6,6 +6,7 @@ export default function FilterRow({
   onlyMine, setOnlyMine,
   spaceFilter, setSpaceFilter,
   spaces, filteredCount, totalCount,
+  compact = false,
 }) {
   const [showSpaces, setShowSpaces] = useState(false);
 
@@ -25,9 +26,9 @@ export default function FilterRow({
     : null;
 
   return (
-    <div className={s.row}>
+    <div className={`${s.row} ${compact ? s.rowCompact : ''}`}>
       <button
-        className={`${s.pill} ${onlyMine ? s.pillActive : ''}`}
+        className={`${s.pill} ${compact ? s.pillCompact : ''} ${onlyMine ? s.pillActive : ''}`}
         onClick={() => setOnlyMine(!onlyMine)}
       >
         {onlyMine && <Icon name="check" size={14} color="var(--leaf)" />}
@@ -36,7 +37,7 @@ export default function FilterRow({
 
       <div className={s.spaceWrap}>
         <button
-          className={`${s.pill} ${spaceFilter ? s.pillSpace : ''}`}
+          className={`${s.pill} ${compact ? s.pillCompact : ''} ${spaceFilter ? s.pillSpace : ''}`}
           onClick={() => setShowSpaces(!showSpaces)}
         >
           <Icon name="pin" size={14} color={spaceFilter ? 'var(--clay)' : 'var(--ink-light)'} />
@@ -74,7 +75,7 @@ export default function FilterRow({
         )}
       </div>
 
-      {hasFilters && (
+      {hasFilters && !compact && (
         <span className={s.count}>{filteredCount}</span>
       )}
     </div>

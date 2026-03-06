@@ -227,7 +227,49 @@ npm run mobile:android:checksum         # SHA256 do APK release
 
 # Simulação de cenário (load testing com ~200 participantes)
 npm run sim:scenario:dev:full   # prepara cenário completo + sobe dev
+
+# Docker: stack isolado de simulação (usa ./data-sim)
+npm run docker:sim:up           # sobe api+web de simulação (ports 3002/8082)
+npm run docker:sim:run          # inicia o replay (serviço sim) em background
+npm run docker:sim:logs         # acompanha logs da simulação
+npm run docker:sim:down         # derruba stack de simulação
 ```
+
+## Simulação 48h com Docker
+
+Use o compose dedicado `docker-compose.sim.yml` para não misturar com o ambiente normal.
+
+1. Suba API + Web da simulação:
+
+```bash
+npm run docker:sim:up
+```
+
+2. Inicie replay contínuo (padrão: cenário `acampamento-now-hardcore`, dia atual = dia 3):
+
+```bash
+npm run docker:sim:run
+```
+
+3. Veja logs:
+
+```bash
+npm run docker:sim:logs
+```
+
+4. Quando quiser parar:
+
+```bash
+npm run docker:sim:down
+```
+
+Notas:
+
+- API da simulação: `http://127.0.0.1:3002`
+- Web da simulação: `http://127.0.0.1:8082`
+- Banco isolado da simulação: `./data-sim/lablab.db`
+- Para forçar 2 dias mais “cheios”, passe extras no `docker:sim:run`:
+  `SIM_EXTRA_ARGS="--people-total=300 --posts-per-active-person-per-day=40 --reply-mean=6 --chat-peers-per-person=16" npm run docker:sim:run`
 
 Os scripts `mobile:android:assemble:release` e `mobile:android:bundle:release` carregam automaticamente `~/.android-sdk-env.sh` (quando existir) e exibem `JAVA_HOME`/`ANDROID_SDK_ROOT` no log.
 

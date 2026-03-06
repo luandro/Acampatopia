@@ -4,7 +4,7 @@
 }
 
 .header {
-  padding: 14px 24px 28px;
+  padding: 14px 20px 28px;
   text-align: center;
 }
 
@@ -33,7 +33,7 @@
   justify-content: center;
   margin-bottom: 24px;
   flex-wrap: wrap;
-  padding: 0 24px;
+  padding: 0 20px;
 }
 
 .tag {
@@ -49,7 +49,7 @@
 }
 
 .action {
-  padding: 0 24px 28px;
+  padding: 0 20px 28px;
 }
 
 .msgBtn {
@@ -67,15 +67,18 @@
   justify-content: center;
   gap: 8px;
   border: none;
-  transition: opacity 0.15s;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .msgBtn:active {
   opacity: 0.8;
+  transform: scale(0.98);
 }
 
 .section {
-  padding: 0 24px;
+  padding: 0 20px;
   margin-bottom: 20px;
   text-align: left;
 }
@@ -229,7 +232,7 @@
   padding: 0;
   margin: 0;
   font: inherit;
-  color: #88b7a1;
+  color: var(--leaf-soft);
   text-decoration: underline;
   cursor: pointer;
 }

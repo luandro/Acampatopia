@@ -9,6 +9,7 @@ import {
   parseBool,
   parseCsvNumbers,
   parseIntStrict,
+  parseTimeHm,
   parseNum,
   mulberry32,
   poissonTruncated,
@@ -37,38 +38,52 @@ const SPACE_TEMPLATES = [
   { name: 'Horta', size: 'sm', x: 330, y: 170, description: 'Agrofloresta, plantio, compostagem' },
 ];
 
-const FIRST_NAMES = ['Ana', 'Joao', 'Marina', 'Carlos', 'Lia', 'Pedro', 'Aline', 'Rafa', 'Dani', 'Iara', 'Caio', 'Bia', 'Tainara', 'Nina', 'Luiz', 'Maya', 'Igor', 'Paula', 'Gabi', 'Yuri'];
-const LAST_NAMES = ['Silva', 'Souza', 'Rocha', 'Santos', 'Almeida', 'Pereira', 'Oliveira', 'Costa', 'Moura', 'Lima', 'Ferreira', 'Barbosa', 'Teixeira', 'Melo', 'Nogueira'];
-const TAG_WORDS = ['agroecologia', 'permacultura', 'dados', 'mapas', 'radio', 'cozinha', 'fermentacao', 'sementes', 'mutirao', 'madeira', 'bambu', 'argila', 'arduino', 'esp32', 'energia', 'agua', 'residuos', 'compostagem', 'openstreetmap', 'territorio', 'musica', 'sarau', 'poesia', 'cartografia', 'solda', 'hacklab', 'bioconstrucao', 'cultivo', 'educacao', 'saude', 'fitoterapia', 'trilhas', 'video', 'audio', 'documentacao', 'biblioteca', 'comunidade', 'cuidados', 'facilitacao', 'governanca'];
+const FIRST_NAMES = ['Ana', 'Joao', 'Marina', 'Carlos', 'Lia', 'Pedro', 'Aline', 'Rafa', 'Dani', 'Iara', 'Caio', 'Bia', 'Tainara', 'Nina', 'Luiz', 'Maya', 'Igor', 'Paula', 'Gabi', 'Yuri', 'Luca', 'Vitoria', 'Sergio', 'Talita', 'Renan', 'Cris', 'Julia', 'Bruno', 'Milena', 'Nando', 'Bianca', 'Andre', 'Debora', 'Tomas', 'Helena', 'Vini', 'Carla', 'Sueli', 'Thiago', 'Leandro'];
+const LAST_NAMES = ['Silva', 'Souza', 'Rocha', 'Santos', 'Almeida', 'Pereira', 'Oliveira', 'Costa', 'Moura', 'Lima', 'Ferreira', 'Barbosa', 'Teixeira', 'Melo', 'Nogueira', 'Nascimento', 'Mendes', 'Araujo', 'Ribeiro', 'Correia', 'Duarte', 'Machado', 'Lopes', 'Rezende', 'Matos', 'Freitas', 'Campos', 'Vieira', 'Alves', 'Gomes'];
+const MIDDLE_NAMES = ['Maria', 'Jose', 'Clara', 'Rosa', 'Helena', 'Luisa', 'Miguel', 'Mateus', 'Cecilia', 'Noa', 'Iris', 'Sofia', 'Alice', 'Theo', 'Davi', 'Gael', 'Olivia', 'Nara', 'Caetano', 'Cora', 'Yara', 'Tereza', 'Isabel', 'Manuel'];
+const TAG_WORDS = ['agroecologia', 'permacultura', 'dados', 'mapas', 'radio', 'cozinha', 'fermentacao', 'sementes', 'mutirao', 'madeira', 'bambu', 'argila', 'arduino', 'esp32', 'energia', 'agua', 'residuos', 'compostagem', 'openstreetmap', 'territorio', 'musica', 'sarau', 'poesia', 'cartografia', 'solda', 'hacklab', 'bioconstrucao', 'cultivo', 'educacao', 'saude', 'fitoterapia', 'trilhas', 'video', 'audio', 'documentacao', 'biblioteca', 'comunidade', 'cuidados', 'facilitacao', 'governanca', 'acessibilidade', 'cuidado-coletivo', 'economia-solidaria', 'agrofloresta', 'energia-solar', 'captacao-de-agua', 'saneamento', 'media-livre', 'mapeamento-afetivo', 'educacao-popular'];
 const NODE_EMOJIS = ['🔥', '🌱', '🛠️', '📡', '🗺️', '🍲', '🎶', '📚', '🧪', '🪵', '🧵', '🌀'];
 const NODE_TITLES = ['Radio livre', 'Mutirao de cozinha', 'Mapeamento do sitio', 'Grupo de compostagem', 'Roda de musica', 'Cuidado e saude', 'Documentacao coletiva', 'Bioconstrucao', 'Energia e sensores', 'Sementes crioulas'];
-const ACTIVITY_WORDS = [
-  ['Roda', 'de', 'apresentacoes'],
-  ['Oficina', 'de', 'compostagem'],
-  ['Mutirao', 'de', 'cozinha'],
-  ['Pratica', 'de', 'escuta'],
-  ['Mapa', 'coletivo', 'do', 'territorio'],
-  ['Laboratorio', 'de', 'sensores'],
-  ['Troca', 'de', 'sementes'],
-  ['Bioconstrucao', 'com', 'bambu'],
-  ['Roda', 'de', 'cuidados'],
-  ['Sarau', 'aberto'],
-  ['Radio', 'livre'],
-  ['OpenStreetMap', 'na', 'pratica'],
-  ['Trilha', 'e', 'observacao'],
-  ['Agua', 'e', 'infraestrutura'],
-  ['Planejamento', 'do', 'dia'],
+const ACTIVITY_FORMATS = ['Roda', 'Oficina', 'Mutirao', 'Laboratorio aberto', 'Vivencia', 'Clinica', 'Circuito pratico', 'Sessao guiada'];
+const ACTIVITY_THEMES = ['de compostagem', 'de fermentacao', 'de cartografia comunitaria', 'de sensores e dados', 'de escuta e facilitacao', 'de sementes crioulas', 'de bioconstrucao com bambu', 'de radio livre', 'de cuidados coletivos', 'de agua e infraestrutura', 'de documentacao colaborativa', 'de energia solar de baixo custo', 'de trilhas e observacao', 'de cozinha coletiva'];
+const ACTIVITY_CONTEXT = ['com foco em iniciantes', 'com pratica em grupo pequeno', 'com registro para o caderno coletivo', 'com espaco para perguntas no final', 'com materiais compartilhados', 'com exemplos do territorio'];
+const BIO_ROLES = ['Pessoa facilitadora de mutiroes', 'Participante ativa do acampamento', 'Pessoa de referencia em cuidados coletivos', 'Educador popular e documentarista', 'Articuladora de rodas e conversas', 'Pessoa tecnica de infraestrutura leve', 'Pesquisadora comunitaria de territorio', 'Aprendiz de campo e apoio de cozinha'];
+const BIO_VERBS = ['curte', 'atua com', 'pesquisa', 'apoia', 'mobiliza', 'ajuda a puxar'];
+const POST_OPENERS = ['Registro rapido', 'Anotacao do dia', 'Resumo da roda', 'Ponto importante', 'Aprendizado de agora', 'Para nao esquecer', 'Nota de campo', 'Atualizacao curta'];
+const POST_OBSERVATIONS = ['o grupo respondeu super bem', 'a troca foi mais pratica do que teorica', 'deu para testar em condicao real', 'apareceu uma duvida boa para continuar', 'a conversa abriu conexoes entre varias frentes', 'teve participacao de gente nova', 'o combinado ficou claro para geral', 'surgiu uma ideia simples e replicavel'];
+const POST_NEXT_STEPS = ['Amanha vale repetir com mais gente.', 'Vou deixar os detalhes no caderno.', 'Se alguem quiser somar, chama no chat.', 'Podemos virar isso em atividade fixa.', 'Deixo materiais separados no galpao.', 'Levo esse ponto para a roda de fechamento.', 'Posso compartilhar um passo a passo depois.'];
+const POST_FEEL = ['ficou potente', 'foi leve e objetivo', 'rendeu mais do que esperado', 'ajudou a destravar pendencias', 'deu confianca para seguir', 'criou alinhamento rapido'];
+const REPLY_OPENERS = ['boa', 'fechado', 'topo', 'curti', 'faz sentido', 'otimo ponto', 'assino embaixo'];
+const REPLY_BODIES = ['posso ajudar nessa parte', 'vamos testar isso no proximo bloco', 'consigo levar material para apoiar', 'vale chamar mais duas pessoas para fechar', 'anotei aqui para nao se perder', 'se quiser ja marco no calendario'];
+const MESSAGE_INTENTS = ['to no', 'partiu', 'voce consegue colar no', 'to fechando aqui no', 'passa no', 'vamos alinhar no', 'to indo para o'];
+const MESSAGE_PLACES = ['galpao', 'cozinha', 'terreiro', 'bosque', 'fogueira', 'mapa da entrada', 'espaco de cuidados'];
+const MESSAGE_TIMES = ['agora', 'em 5 min', 'em 10 min', 'depois do cafe', 'antes da janta', 'no proximo intervalo'];
+const MESSAGE_FOLLOWUPS = ['traz o caderno se puder', 'quero validar um detalhe', 'preciso de uma segunda opiniao', 'tenho material para mostrar', 'vamos fechar isso rapido', 'depois te atualizo'];
+const POST_HOUR_BANDS = [
+  { from: 0, to: 2, weight: 8 },
+  { from: 3, to: 5, weight: 3 },
+  { from: 6, to: 8, weight: 8 },
+  { from: 9, to: 12, weight: 22 },
+  { from: 13, to: 17, weight: 23 },
+  { from: 18, to: 21, weight: 24 },
+  { from: 22, to: 23, weight: 12 },
 ];
-const POST_PHRASES = [
-  'anotei varios pontos', 'ideia boa para seguir depois', 'isso aqui merece virar roda',
-  'muito potente a conversa de hoje', 'precisamos registrar melhor', 'deu vontade de testar de novo',
-  'funcionou bem com o grupo', 'tem algo aqui para aprofundar', 'vale puxar continuidade amanha',
-  'fica a pergunta para quem topar'
+const CHAT_HOUR_BANDS = [
+  { from: 0, to: 2, weight: 10 },
+  { from: 3, to: 5, weight: 4 },
+  { from: 6, to: 8, weight: 9 },
+  { from: 9, to: 11, weight: 15 },
+  { from: 12, to: 17, weight: 24 },
+  { from: 18, to: 21, weight: 24 },
+  { from: 22, to: 23, weight: 14 },
 ];
-const MESSAGE_PHRASES = [
-  'onde voce ta?', 'vai colar agora?', 'to saindo do galpao', 'traz o caderno por favor',
-  'vamos fechar isso depois da janta?', 'to na cozinha', 'partiu fogueira?', 'manda local',
-  'boa, encontrei aqui', 'chego em 10 min', 'topa puxar uma roda curta?', 'depois me chama'
+const INTEREST_HOUR_BANDS = [
+  { from: 0, to: 2, weight: 9 },
+  { from: 3, to: 6, weight: 4 },
+  { from: 7, to: 11, weight: 20 },
+  { from: 12, to: 16, weight: 22 },
+  { from: 17, to: 21, weight: 30 },
+  { from: 22, to: 23, weight: 15 },
 ];
 
 function usage() {
@@ -136,16 +151,69 @@ function createIdFactory({ seedPrefix, simPrefix, opPrefix }) {
   };
 }
 
+function pickDistinct(rng, arr, count) {
+  if (!arr.length || count <= 0) return [];
+  const picked = new Set();
+  while (picked.size < Math.min(count, arr.length)) {
+    picked.add(randChoice(rng, arr));
+  }
+  return [...picked];
+}
+
+function makePersonBio(rng) {
+  const role = randChoice(rng, BIO_ROLES);
+  const interests = pickDistinct(rng, TAG_WORDS, 3);
+  const verb = randChoice(rng, BIO_VERBS);
+  return `${role}. ${verb} ${interests[0]}, ${interests[1]} e ${interests[2]}.`;
+}
+
+function makeNaturalName(rng, usedNames) {
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const first = randChoice(rng, FIRST_NAMES);
+    const lastA = randChoice(rng, LAST_NAMES);
+    const thirdNameChance = rng();
+
+    let name;
+    if (thirdNameChance < 0.2) {
+      const middle = randChoice(rng, MIDDLE_NAMES);
+      name = `${first} ${middle} ${lastA}`;
+    } else if (thirdNameChance < 0.35) {
+      let lastB = randChoice(rng, LAST_NAMES);
+      if (lastB === lastA) {
+        lastB = LAST_NAMES[(LAST_NAMES.indexOf(lastA) + 1) % LAST_NAMES.length];
+      }
+      name = `${first} ${lastA} ${lastB}`;
+    } else {
+      name = `${first} ${lastA}`;
+    }
+
+    if (!usedNames.has(name)) {
+      usedNames.add(name);
+      return name;
+    }
+  }
+
+  // fallback raro para evitar loop infinito em cenarios muito grandes
+  const first = randChoice(rng, FIRST_NAMES);
+  const middle = randChoice(rng, MIDDLE_NAMES);
+  const lastA = randChoice(rng, LAST_NAMES);
+  const lastB = randChoice(rng, LAST_NAMES);
+  const name = `${first} ${middle} ${lastA} ${lastB}`.replace(/\s+/g, ' ').trim();
+  usedNames.add(name);
+  return name;
+}
+
 function buildPeople(config, rng, ids) {
   const passphrases = takePassphrases(config.peopleTotal);
   const people = [];
   const baseItems = [];
+  const usedNames = new Set();
   for (let i = 0; i < config.peopleTotal; i++) {
     const personId = ids.baseItem('person');
-    const name = `${randChoice(rng, FIRST_NAMES)} ${randChoice(rng, LAST_NAMES)} ${String(i + 1).padStart(3, '0')}`;
+    const name = makeNaturalName(rng, usedNames);
     const content = {
       name,
-      bio: `Pessoa participante do evento. Interesses em ${randChoice(rng, TAG_WORDS)}, ${randChoice(rng, TAG_WORDS)} e ${randChoice(rng, TAG_WORDS)}.`,
+      bio: makePersonBio(rng),
       photo_uri: null,
       contacts: { email: '', phone: '', links: [] },
     };
@@ -209,13 +277,21 @@ function buildDays(config) {
 }
 
 function makeActivityTitle(rng) {
-  const words = randChoice(rng, ACTIVITY_WORDS);
-  return words.join(' ');
+  const format = randChoice(rng, ACTIVITY_FORMATS);
+  const theme = randChoice(rng, ACTIVITY_THEMES);
+  return `${format} ${theme}`;
 }
 
-function buildActivities(config, rng, ids, days, spaces) {
-  const baseItems = [];
-  const baseEdges = [];
+function makeActivityDescription(rng, title) {
+  const context = randChoice(rng, ACTIVITY_CONTEXT);
+  const references = pickDistinct(rng, TAG_WORDS, 2).join(' e ');
+  return `${title}. ${context}. Puxa conexao com ${references}.`;
+}
+
+function buildActivities(config, rng, ids, days, spaces, people) {
+  if (people.length === 0) {
+    return { activitiesByDay: days.map(() => []) };
+  }
   const activitiesByDay = days.map(() => []);
   const sizeBias = { lg: 0.10, md: 0.03, sm: -0.08 };
 
@@ -227,30 +303,52 @@ function buildActivities(config, rng, ids, days, spaces) {
         if (rng() > fill) continue;
         if (rng() < config.gapRate * (sp.size === 'sm' ? 1.2 : 0.8)) continue;
 
-        const id = ids.baseItem('activity');
+        const id = ids.dynItem('activity');
+        const organizer = randChoice(rng, people);
         const title = makeActivityTitle(rng);
+        const { hh, mm } = parseTimeHm(timeStart);
+        const slotStartMs = setTimeOnDate(day.startMs, hh, mm).getTime() - day.startMs;
+        // Publicacao pode acontecer bem antes da atividade (inclusive no dia anterior),
+        // mantendo a acao de criacao na timeline.
+        const publishLeadMs = randInt(rng, 6 * 60, 30 * 60) * 60 * 1000;
+        const slotGlobalMs = day.dayIndex * DAY_MS + slotStartMs;
+        const publishGlobalMs = Math.max(5 * 60 * 1000, slotGlobalMs - publishLeadMs);
+        const publishDayIndex = Math.floor(publishGlobalMs / DAY_MS);
+        const publishOffsetMs = publishGlobalMs - publishDayIndex * DAY_MS;
         const content = {
           title,
-          description: `${title}. Espaco para troca pratica e registro coletivo.`,
+          description: makeActivityDescription(rng, title),
           time_start: timeStart,
           time_end: timeEnd,
           space_id: sp.id,
           day: day.dayKey,
         };
-        baseItems.push({ id, type: 'activity', creator_id: 'seed', content, created_at: day.dateIso, updated_at: day.dateIso });
-        baseEdges.push({ id: ids.baseEdge('located_at'), source_id: id, target_id: sp.id, relation: 'located_at', creator_id: 'seed', position: 0, created_at: day.dateIso });
-        activitiesByDay[day.dayIndex].push({ id, title, space_id: sp.id, dayIndex: day.dayIndex, dayKey: day.dayKey, slotIndex, time_start: timeStart, time_end: timeEnd });
+        activitiesByDay[day.dayIndex].push({
+          id,
+          title,
+          space_id: sp.id,
+          dayIndex: day.dayIndex,
+          dayKey: day.dayKey,
+          slotIndex,
+          time_start: timeStart,
+          time_end: timeEnd,
+          organizer_id: organizer.person_id,
+          content,
+          publish_day_index: publishDayIndex,
+          publish_offset_ms: publishOffsetMs,
+          publish_timestamp: new Date(days[0].startMs + publishGlobalMs).toISOString(),
+        });
       }
     }
   }
 
-  return { baseItems, baseEdges, activitiesByDay };
+  return { activitiesByDay };
 }
 
 function buildNodes(config, rng, ids, days, activitiesByDay) {
-  if (!config.withNodes) return { baseItems: [], baseEdges: [], nodes: [] };
+  if (!config.withNodes) return { baseItems: [], nodes: [], plannedConnections: [] };
   const baseItems = [];
-  const baseEdges = [];
+  const plannedConnections = [];
   const nodes = [];
   for (let i = 0; i < config.nodesTotal; i++) {
     const title = `${randChoice(rng, NODE_TITLES)} ${String(i + 1).padStart(2, '0')}`;
@@ -271,11 +369,16 @@ function buildNodes(config, rng, ids, days, activitiesByDay) {
     const count = Math.min(allActivities.length, Math.max(1, poissonTruncated(rng, 2.2, 1, 6)));
     const picks = sampleWithoutReplacement(rng, allActivities, count);
     for (const act of picks) {
-      baseEdges.push({ id: ids.baseEdge('connected_to'), source_id: node.id, target_id: act.id, relation: 'connected_to', creator_id: 'seed', position: 0, created_at: days[act.dayIndex].dateIso });
+      plannedConnections.push({
+        node_id: node.id,
+        activity_id: act.id,
+        dayIndex: act.dayIndex,
+        created_at: days[act.dayIndex].dateIso,
+      });
     }
   }
 
-  return { baseItems, baseEdges, nodes };
+  return { baseItems, nodes, plannedConnections };
 }
 
 function buildBaseRelations(config, rng, ids, days, people, tags, nodes) {
@@ -346,19 +449,47 @@ function pickPostType(rng, mix) {
 }
 
 function makePostText(rng, personName, context) {
-  const phrase = randChoice(rng, POST_PHRASES);
-  const extra = rng() < 0.25 ? ` Referencia: ${context}.` : '';
+  const opener = randChoice(rng, POST_OPENERS);
+  const observation = randChoice(rng, POST_OBSERVATIONS);
+  const feeling = randChoice(rng, POST_FEEL);
+  const nextStep = randChoice(rng, POST_NEXT_STEPS);
+  const contextualized = rng() < 0.75 ? `${context}` : randChoice(rng, TAG_WORDS).replace(/-/g, ' ');
   const lenClass = weightedChoice(rng, [
-    { value: 'short', weight: 45 },
-    { value: 'mid', weight: 40 },
-    { value: 'long', weight: 15 },
+    { value: 'short', weight: 35 },
+    { value: 'mid', weight: 45 },
+    { value: 'long', weight: 20 },
   ]);
-  if (lenClass === 'short') return `${phrase}.`;
-  if (lenClass === 'mid') return `${phrase}. ${personName} registrando para lembrar depois.${extra}`;
-  return `${phrase}. ${personName} registrando com mais detalhe porque surgiu uma conexao forte no encontro. Tem coisa pratica para testar e tambem uma pergunta para a roda continuar.${extra}`;
+  if (lenClass === 'short') return `${opener}: ${observation}.`;
+  if (lenClass === 'mid') return `${opener}: ${observation} em ${contextualized}; ${feeling}. ${nextStep}`;
+  return `${opener}: ${observation} em ${contextualized}. ${personName} puxou exemplos concretos, o grupo registrou decisoes e ficou combinado um proximo passo. Resultado: ${feeling}. ${nextStep}`;
 }
 
-function buildRootPostOpBundle({ ids, actorId, postId, createdAt, text, postType, isPrivate, refs = [], postedInNodeId = null }) {
+function makeReplyText(rng) {
+  const opener = randChoice(rng, REPLY_OPENERS);
+  const body = randChoice(rng, REPLY_BODIES);
+  return `${opener}, ${body}.`;
+}
+
+function makeMessageText(rng) {
+  const intent = randChoice(rng, MESSAGE_INTENTS);
+  const place = randChoice(rng, MESSAGE_PLACES);
+  const time = randChoice(rng, MESSAGE_TIMES);
+  const followup = randChoice(rng, MESSAGE_FOLLOWUPS);
+  return `${intent} ${place} ${time}; ${followup}.`;
+}
+
+function buildRootPostOpBundle({
+  ids,
+  actorId,
+  postId,
+  createdAt,
+  text,
+  postType,
+  isPrivate,
+  refs = [],
+  postScope = 'global',
+  postedInTargetId = null,
+}) {
   const ops = [];
   ops.push({
     id: ids.op('item_create_post'),
@@ -369,7 +500,7 @@ function buildRootPostOpBundle({ ids, actorId, postId, createdAt, text, postType
       id: postId,
       type: 'post',
       creator_id: actorId,
-      content: { text, post_type: postType, is_private: isPrivate },
+      content: { text, post_type: postType, is_private: isPrivate, scope: postScope },
       created_at: createdAt,
       updated_at: createdAt,
       deleted_at: null,
@@ -401,7 +532,7 @@ function buildRootPostOpBundle({ ids, actorId, postId, createdAt, text, postType
     });
   }
 
-  if (postedInNodeId) {
+  if (postedInTargetId) {
     const edgeId = ids.dynEdge('posted_in');
     ops.push({
       id: ids.op('edge_create_posted_in'),
@@ -411,7 +542,7 @@ function buildRootPostOpBundle({ ids, actorId, postId, createdAt, text, postType
       data: {
         id: edgeId,
         source_id: postId,
-        target_id: postedInNodeId,
+        target_id: postedInTargetId,
         relation: 'posted_in',
         creator_id: actorId,
         position: 0,
@@ -513,6 +644,72 @@ function buildMessageOps({ ids, senderId, recipientId, createdAt, text }) {
   ];
 }
 
+function buildActivityPublishOps({ ids, actorId, activity, createdAt, connectedNodeIds = [] }) {
+  const ops = [];
+  ops.push({
+    id: ids.op('item_create_activity'),
+    type: 'create',
+    table_name: 'items',
+    item_id: activity.id,
+    data: {
+      id: activity.id,
+      type: 'activity',
+      creator_id: actorId,
+      content: activity.content,
+      created_at: createdAt,
+      updated_at: createdAt,
+      deleted_at: null,
+    },
+    author_id: actorId,
+    device_id: `simdev:${actorId}`,
+    timestamp: createdAt,
+  });
+
+  const locatedAtEdgeId = ids.dynEdge('located_at');
+  ops.push({
+    id: ids.op('edge_create_located_at'),
+    type: 'create',
+    table_name: 'edges',
+    item_id: locatedAtEdgeId,
+    data: {
+      id: locatedAtEdgeId,
+      source_id: activity.id,
+      target_id: activity.space_id,
+      relation: 'located_at',
+      creator_id: actorId,
+      position: 0,
+      created_at: createdAt,
+    },
+    author_id: actorId,
+    device_id: `simdev:${actorId}`,
+    timestamp: createdAt,
+  });
+
+  for (const nodeId of connectedNodeIds) {
+    const edgeId = ids.dynEdge('connected_to');
+    ops.push({
+      id: ids.op('edge_create_connected_to'),
+      type: 'create',
+      table_name: 'edges',
+      item_id: edgeId,
+      data: {
+        id: edgeId,
+        source_id: nodeId,
+        target_id: activity.id,
+        relation: 'connected_to',
+        creator_id: actorId,
+        position: 0,
+        created_at: createdAt,
+      },
+      author_id: actorId,
+      device_id: `simdev:${actorId}`,
+      timestamp: createdAt,
+    });
+  }
+
+  return ops;
+}
+
 function buildChatSeenOps({ ids, actorId, otherId, createdAt, existing }) {
   const seenId = `${actorId}-chatseen-${otherId}`;
   const content = { last_seen: createdAt };
@@ -578,6 +775,16 @@ function stochasticCount(rng, value) {
   return base + (rng() < frac ? 1 : 0);
 }
 
+function pickHourByBands(rng, bands) {
+  const band = weightedChoice(rng, bands.map((b) => ({ value: b, weight: b.weight })));
+  return randInt(rng, band.from, band.to);
+}
+
+function actionPriority(actionType) {
+  if (actionType === 'activity_publish') return 0;
+  return 10;
+}
+
 async function buildScenario(config, args) {
   const rng = mulberry32(config.rngSeed);
   const runId = args['run-id'] || makeRunId('scenario');
@@ -591,12 +798,11 @@ async function buildScenario(config, args) {
   const { people, baseItems: personItems } = buildPeople(config, rng, ids);
   const { tags, baseItems: tagItems } = buildTags(config, ids);
   const { spaces, baseItems: spaceItems } = buildSpaces(config, ids);
-  const { baseItems: activityItems, baseEdges: activityEdges, activitiesByDay } = buildActivities(config, rng, ids, days, spaces);
-  const { baseItems: nodeItems, baseEdges: nodeEdges, nodes } = buildNodes(config, rng, ids, days, activitiesByDay);
+  const { activitiesByDay } = buildActivities(config, rng, ids, days, spaces, people);
+  const { baseItems: nodeItems, nodes, plannedConnections } = buildNodes(config, rng, ids, days, activitiesByDay);
   const { baseEdges: socialBaseEdges } = buildBaseRelations(config, rng, ids, days, people, tags, nodes);
-
-  const baseItems = [...personItems, ...tagItems, ...spaceItems, ...activityItems, ...nodeItems];
-  const baseEdges = [...activityEdges, ...nodeEdges, ...socialBaseEdges];
+  const baseItems = [...personItems, ...tagItems, ...spaceItems, ...nodeItems];
+  const baseEdges = [...socialBaseEdges];
 
   ensureDir(outputDir);
   const timelinePath = path.join(outputDir, 'timeline.jsonl');
@@ -612,6 +818,23 @@ async function buildScenario(config, args) {
   const rootPublicPool = [];
   const rootPublicByDay = days.map(() => []);
   const chatSeenState = new Map();
+  const allActivitiesFlat = activitiesByDay.flat().map((act) => ({
+    ...act,
+    publish_global_ms: act.publish_day_index * DAY_MS + act.publish_offset_ms,
+  }));
+  allActivitiesFlat.sort((a, b) => a.publish_global_ms - b.publish_global_ms);
+  const activitiesPublishByDay = days.map(() => []);
+  for (const act of allActivitiesFlat) {
+    if (act.publish_day_index < 0 || act.publish_day_index >= days.length) continue;
+    activitiesPublishByDay[act.publish_day_index].push(act);
+  }
+  const connectionsByActivityId = new Map();
+  for (const connection of plannedConnections) {
+    if (!connectionsByActivityId.has(connection.activity_id)) {
+      connectionsByActivityId.set(connection.activity_id, []);
+    }
+    connectionsByActivityId.get(connection.activity_id).push(connection.node_id);
+  }
   const conversationPairs = buildConversationPairs(config, rng, people);
   const conversationPlans = conversationPairs.map(pair => {
     const totalMsgs = poissonTruncated(rng, config.messagesPerConversationMean, 3, Math.max(8, Math.round(config.messagesPerConversationMean * 4)));
@@ -650,71 +873,109 @@ async function buildScenario(config, args) {
     };
 
     const activePeople = activeByDay[day.dayIndex];
-    const activities = activitiesByDay[day.dayIndex];
+    const activitiesToPublish = activitiesPublishByDay[day.dayIndex];
+    const dayGlobalOffset = day.dayIndex * DAY_MS;
+    const getAvailableActivitiesAt = (localSimMs) => {
+      const globalMs = dayGlobalOffset + localSimMs;
+      return allActivitiesFlat.filter((activity) => activity.publish_global_ms <= globalMs);
+    };
 
     const dayStartPos = eventIndex;
     const dayStat = { first: null, last: null, at1400: null };
 
+    for (const act of activitiesToPublish) {
+      const createdAt = new Date(day.startMs + act.publish_offset_ms).toISOString();
+      const connectedNodeIds = connectionsByActivityId.get(act.id) || [];
+      const ops = buildActivityPublishOps({
+        ids,
+        actorId: act.organizer_id,
+        activity: act,
+        createdAt,
+        connectedNodeIds,
+      });
+      pushDayEvent({
+        simTimeMs: act.publish_offset_ms,
+        actorId: act.organizer_id,
+        actionType: 'activity_publish',
+        ops,
+        tags: { activity_id: act.id, space_id: act.space_id },
+      });
+    }
+
     for (const p of activePeople) {
-      if (activities.length > 0) {
-        const interestCount = Math.min(activities.length, poissonTruncated(rng, config.activityInterestsPerActivePersonPerDayMean, 0, 8));
-        const picks = sampleWithoutReplacement(rng, activities, interestCount);
-        for (const act of picks) {
-          const tsOffset = randInt(rng, 30 * 60 * 1000, 18 * 60 * 60 * 1000);
-          const createdAt = new Date(day.startMs + tsOffset).toISOString();
-          const edgeId = ids.dynEdge('activity_interest');
-          pushDayEvent({
-            simTimeMs: tsOffset,
-            actorId: p.person_id,
-            actionType: 'activity_interest',
-            ops: [{
-              id: ids.op('edge_create_interest_activity'),
-              type: 'create',
-              table_name: 'edges',
-              item_id: edgeId,
-              data: {
-                id: edgeId,
-                source_id: p.person_id,
-                target_id: act.id,
-                relation: 'interested_in',
-                creator_id: p.person_id,
-                position: 0,
-                created_at: createdAt,
-              },
-              author_id: p.person_id,
-              device_id: `simdev:${p.person_id}`,
-              timestamp: createdAt,
-            }],
-            tags: { activity_id: act.id },
-          });
-        }
+      const interestCount = Math.min(allActivitiesFlat.length, poissonTruncated(rng, config.activityInterestsPerActivePersonPerDayMean, 0, 8));
+      const pickedActivityIds = new Set();
+      for (let i = 0; i < interestCount; i++) {
+        const hour = pickHourByBands(rng, INTEREST_HOUR_BANDS);
+        const minute = randInt(rng, 0, 59);
+        const tsOffset = setTimeOnDate(day.startMs, hour, minute).getTime() - day.startMs;
+        const availableActivities = getAvailableActivitiesAt(tsOffset).filter((act) => !pickedActivityIds.has(act.id));
+        if (availableActivities.length === 0) continue;
+        const act = randChoice(rng, availableActivities);
+        pickedActivityIds.add(act.id);
+        const createdAt = new Date(day.startMs + tsOffset).toISOString();
+        const edgeId = ids.dynEdge('activity_interest');
+        pushDayEvent({
+          simTimeMs: tsOffset,
+          actorId: p.person_id,
+          actionType: 'activity_interest',
+          ops: [{
+            id: ids.op('edge_create_interest_activity'),
+            type: 'create',
+            table_name: 'edges',
+            item_id: edgeId,
+            data: {
+              id: edgeId,
+              source_id: p.person_id,
+              target_id: act.id,
+              relation: 'interested_in',
+              creator_id: p.person_id,
+              position: 0,
+              created_at: createdAt,
+            },
+            author_id: p.person_id,
+            device_id: `simdev:${p.person_id}`,
+            timestamp: createdAt,
+          }],
+          tags: { activity_id: act.id },
+        });
       }
     }
+
     for (const p of activePeople) {
       const count = stochasticCount(rng, config.postsPerActivePersonPerDay);
       for (let i = 0; i < count; i++) {
-        const slotBand = weightedChoice(rng, [
-          { value: [8, 11], weight: 25 },
-          { value: [11, 15], weight: 20 },
-          { value: [14, 18], weight: 28 },
-          { value: [18, 23], weight: 27 },
-        ]);
-        const hour = randInt(rng, slotBand[0], slotBand[1]);
+        const hour = pickHourByBands(rng, POST_HOUR_BANDS);
         const minute = randInt(rng, 0, 59);
         const createdAt = setTimeOnDate(day.startMs, hour, minute).toISOString();
         const simTimeMs = new Date(createdAt).getTime() - day.startMs;
         const isPrivate = rng() > config.publicPostRatio;
         const postType = pickPostType(rng, config.postMix);
         const postId = ids.dynItem('post_root');
+        const availableActivities = getAvailableActivitiesAt(simTimeMs);
 
         const refCount = poissonTruncated(rng, config.referencesPerRootMean, 0, 4);
         const refs = refCount > 0
-          ? chooseReferenceTargets(rng, refCount, { activities, tags, spaces, people: activePeople, nodes })
+          ? chooseReferenceTargets(rng, refCount, { activities: availableActivities, tags, spaces, people: activePeople, nodes })
           : [];
-        const postedInNodeId = config.withPostedIn && nodes.length > 0 && !isPrivate && rng() < 0.20 ? randChoice(rng, nodes).id : null;
+        const postedInTargetId = config.withPostedIn && nodes.length > 0 && !isPrivate && rng() < 0.20
+          ? randChoice(rng, nodes).id
+          : null;
+        const postScope = postedInTargetId ? 'node' : 'global';
 
-        const text = makePostText(rng, p.name, activities.length ? randChoice(rng, activities).title : 'o encontro do dia');
-        const ops = buildRootPostOpBundle({ ids, actorId: p.person_id, postId, createdAt, text, postType, isPrivate, refs, postedInNodeId });
+        const text = makePostText(rng, p.name, availableActivities.length ? randChoice(rng, availableActivities).title : 'o encontro do dia');
+        const ops = buildRootPostOpBundle({
+          ids,
+          actorId: p.person_id,
+          postId,
+          createdAt,
+          text,
+          postType,
+          isPrivate,
+          refs,
+          postScope,
+          postedInTargetId,
+        });
 
         pushDayEvent({ simTimeMs, actorId: p.person_id, actionType: isPrivate ? 'post_root_private' : 'post_root_public', ops, tags: { private: isPrivate } });
 
@@ -740,7 +1001,7 @@ async function buildScenario(config, args) {
         const ts = randInt(rng, lower, upper);
         const createdAt = new Date(ts).toISOString();
         const simTimeMs = ts - day.startMs;
-        const text = `reply ${i + 1}: ${randChoice(rng, POST_PHRASES)}.`;
+        const text = makeReplyText(rng);
         const { ops } = buildReplyOps({ ids, actorId: actor.person_id, rootPostId: root.id, createdAt, text });
         pushDayEvent({ simTimeMs, actorId: actor.person_id, actionType: 'reply', ops, tags: { root: root.id } });
       }
@@ -758,15 +1019,11 @@ async function buildScenario(config, args) {
         const recipientId = senderIsA ? conv.bId : conv.aId;
         senderIsA = rng() < 0.45 ? !senderIsA : senderIsA;
 
-        const hour = weightedChoice(rng, [
-          { value: randInt(rng, 8, 11), weight: 20 },
-          { value: randInt(rng, 12, 17), weight: 40 },
-          { value: randInt(rng, 18, 23), weight: 40 },
-        ]);
+        const hour = pickHourByBands(rng, CHAT_HOUR_BANDS);
         const minute = randInt(rng, 0, 59);
         const createdAt = setTimeOnDate(day.startMs, hour, minute).toISOString();
         const simTimeMs = new Date(createdAt).getTime() - day.startMs;
-        const msgOps = buildMessageOps({ ids, senderId, recipientId, createdAt, text: randChoice(rng, MESSAGE_PHRASES) });
+        const msgOps = buildMessageOps({ ids, senderId, recipientId, createdAt, text: makeMessageText(rng) });
         pushDayEvent({ simTimeMs, actorId: senderId, actionType: 'chat_message', ops: msgOps, tags: { peer: recipientId } });
         if (senderId === conv.aId) lastForB = createdAt; else lastForA = createdAt;
       }
@@ -793,6 +1050,9 @@ async function buildScenario(config, args) {
 
     dayEvents.sort((a, b) => {
       if (a.sim_time_ms !== b.sim_time_ms) return a.sim_time_ms - b.sim_time_ms;
+      if (actionPriority(a.action_type) !== actionPriority(b.action_type)) {
+        return actionPriority(a.action_type) - actionPriority(b.action_type);
+      }
       if (a.actor_id !== b.actor_id) return String(a.actor_id).localeCompare(String(b.actor_id));
       return a.action_type.localeCompare(b.action_type);
     });

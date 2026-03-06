@@ -5,9 +5,11 @@ import PostCard from '../components/registros/PostCard.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useCaderno } from '../hooks/useCaderno.js';
 import { formatDayHeader } from '../hooks/useRegistros.js';
+import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import s from './Caderno.module.css';
 
 export default function Caderno() {
+  useNavAlwaysHidden();
   const { person } = useAuth();
   const { groupedByDay, refsByPostId, refItemsById, createPost, updatePost } = useCaderno();
 
@@ -18,7 +20,7 @@ export default function Caderno() {
   return (
     <>
       <BackButton label="Caderno" />
-      <TopBar title="Caderno" sub="Só você vê" compact />
+      <TopBar title="Caderno" sub="Só você vê" />
 
       <Composer
         mode="root"

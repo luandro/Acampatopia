@@ -1,0 +1,28 @@
+name: acampamento-full
+default_action: prepare
+build:
+  profile: custom
+  rng-seed: 42
+  days: 5
+  people-total: 200
+  daily-attendance: [100, 130, 160, 200, 200]
+  spaces: 5
+  posts-per-active-person-per-day: 6
+  reply-max: 10
+  reply-mean: 2
+  chat-peers-per-person: 8
+  messages-per-conversation-mean: 18
+prepare:
+  reset: true
+  until: day4:start
+materialize:
+  until: end
+replay:
+  mode: api-scripted
+  host: http://127.0.0.1:3000
+  from: day4:start
+  until: end
+  time-model: replay
+  replay-duration-sec: 300
+  prepare-db: true
+  prepare-until-from: true

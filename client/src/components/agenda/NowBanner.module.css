@@ -90,7 +90,7 @@
   padding: 9px 10px;
   margin: 2px 14px 0;
   background: var(--white);
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   border: none;
   cursor: pointer;
   width: calc(100% - 28px);

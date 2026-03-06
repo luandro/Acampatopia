@@ -6,7 +6,7 @@ const colorMap = {
   blue: { bg: 'var(--blue-bg)', fg: 'var(--blue)' },
   red: { bg: 'var(--red-bg)', fg: 'var(--red)' },
   gold: { bg: 'var(--gold-bg)', fg: 'var(--gold)' },
-  purple: { bg: 'rgba(139,110,153,0.15)', fg: '#8B6E99' },
+  purple: { bg: 'var(--purple-bg)', fg: 'var(--purple)' },
   sand: { bg: 'var(--sand)', fg: 'var(--soil-mid)' },
 };
 

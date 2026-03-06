@@ -18,6 +18,21 @@ const WRAPPER_KEYS = new Set([
   'profile',
   'mode',
   'time-model',
+  'timestamp-mode',
+  'actors',
+  'duration-sec',
+  'replay-duration-sec',
+  'warmup-sec',
+  'cooldown-sec',
+  'bootstrap-policy',
+  'bootstrap-sample-size',
+  'pull-interval-ms',
+  'max-inflight-push',
+  'max-inflight-pull',
+  'verify-final-state',
+  'report-json',
+  'timeline-json',
+  'db-path',
   'prepare-db',
   'prepare-until-from',
   'force',
@@ -31,9 +46,10 @@ function usage() {
     '  day-now=<days do cenario>\n' +
     '  profile=custom (preset grande/usavel)\n' +
     '  time-model=burst (tempo real)\n' +
+    '  timestamp-mode=wall-clock (evita registros "do futuro" no feed)\n' +
     '  until=end\n\n' +
     'Wrapper flags:\n' +
-    '  --day-now=<int>           (default: 3)\n' +
+    '  --day-now=<int>           (default: <days do cenario>)\n' +
     '  --reset=true|false        (default: true)\n' +
     '  --host=http://127.0.0.1:3000\n' +
     '  --scenario-name=<name>    (default: acampamento-now)\n' +
@@ -105,20 +121,20 @@ async function resolveFromCursorByNow(pack, nowMs) {
   return { cursor: 'start', match: null, firstTs, lastTs };
 }
 
-function buildDefaultCustomArgs() {
-  return [
-    '--profile=custom',
-    '--rng-seed=42',
-    '--days=5',
-    '--people-total=200',
-    '--daily-attendance=100,130,160,200,200',
-    '--spaces=5',
-    '--posts-per-active-person-per-day=6',
-    '--reply-max=10',
-    '--reply-mean=1.0',
-    '--chat-peers-per-person=8',
-    '--messages-per-conversation-mean=18',
-  ];
+function buildDefaultCustomConfig() {
+  return {
+    profile: 'custom',
+    'rng-seed': 42,
+    days: 5,
+    'people-total': 200,
+    'daily-attendance': '100,130,160,200,200',
+    spaces: 5,
+    'posts-per-active-person-per-day': 6,
+    'reply-max': 10,
+    'reply-mean': 1.0,
+    'chat-peers-per-person': 8,
+    'messages-per-conversation-mean': 18,
+  };
 }
 
 async function main() {
@@ -140,6 +156,7 @@ async function main() {
   const scenarioName = String(args['scenario-name'] || 'acampamento-now');
   const scenarioDir = pickScenarioDir(args, scenarioName);
   const until = String(args.until || 'end');
+  const timestampMode = String(args['timestamp-mode'] || 'wall-clock');
 
   const startDateIso = args['start-date']
     ? String(args['start-date'])
@@ -148,7 +165,13 @@ async function main() {
   const buildUserArgs = buildArgTokens(args, { exclude: new Set([...WRAPPER_KEYS]) });
   const buildArgs = [];
   if (profile === 'custom') {
-    buildArgs.push(...buildDefaultCustomArgs());
+    buildArgs.push('--profile=custom');
+    const defaults = buildDefaultCustomConfig();
+    for (const [key, value] of Object.entries(defaults)) {
+      if (key === 'profile') continue;
+      if (args[key] !== undefined) continue;
+      buildArgs.push(`--${key}=${String(value)}`);
+    }
   } else {
     buildArgs.push(`--profile=${profile}`);
     if (args['rng-seed'] === undefined) buildArgs.push('--rng-seed=42');
@@ -188,6 +211,7 @@ async function main() {
     `--until=${replayFrom}`,
     '--force',
   ]);
+  runNodeScript('tools/scenario-sim/accounts-report.js', ['--limit-existing=12', '--limit-free=12']);
 
   const replayArgs = [
     `--scenario=${scenarioDir}`,
@@ -196,6 +220,7 @@ async function main() {
     `--until=${until}`,
     '--mode=api-scripted',
     '--time-model=burst',
+    `--timestamp-mode=${timestampMode}`,
     '--prepare-db=false',
     '--prepare-until-from=false',
     '--force',

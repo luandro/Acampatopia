@@ -83,7 +83,8 @@ export function useRodaRegistros(nodeId, { canView = false, onlyMine = false, wr
       ? `AND i.creator_id = ?`
       : `AND json_extract(i.content, '$.is_private') = 0`;
 
-    const queryParams = [];
+    const nowIso = new Date().toISOString();
+    const queryParams = [nowIso];
     if (onlyMine && personId) queryParams.push(personId);
     queryParams.push(nodeId, nodeId);
 
@@ -93,6 +94,7 @@ export function useRodaRegistros(nodeId, { canView = false, onlyMine = false, wr
        JOIN edges ref ON ref.source_id = i.id AND ref.relation = 'references'
        WHERE i.type = 'post'
          AND i.deleted_at IS NULL
+         AND i.created_at <= ?
          AND COALESCE(json_extract(i.content, '$.scope'), 'global') NOT IN ('node', 'forum')
          ${privacyFilter}
          AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')

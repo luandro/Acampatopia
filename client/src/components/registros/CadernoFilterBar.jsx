@@ -15,7 +15,7 @@ const SCOPE_ITEMS = [
 ];
 
 const TOPICO_FG = 'var(--soil-mid)';
-const SPACE_COLOR = '#8B6E99';
+const SPACE_COLOR = 'var(--purple)';
 const ENTITY_COLORS = {
   activity: '#4A7C59',
   person: '#5B7FA6',
@@ -44,7 +44,7 @@ export default function CadernoFilterBar({
   const [openSpace, setOpenSpace] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [localSearchText, setLocalSearchText] = useState('');
-  const [scopeKey, setScopeKey] = useState(0);
+  const [scopeWobbleKey, setScopeWobbleKey] = useState(0);
   const [typeKeys, setTypeKeys] = useState({});
   const scopeRailRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -230,7 +230,7 @@ export default function CadernoFilterBar({
         key={si.key}
         data-scopecell
         className={s.scopeBtn}
-        onClick={() => { setScopeFilter(si.key); setScopeKey(k => k + 1); }}
+        onClick={() => setScopeFilter(si.key)}
       >
         <span
           className={`${s.scopeLabel} ${active ? s.scopeLabelActive : ''}`}
@@ -247,10 +247,15 @@ export default function CadernoFilterBar({
         left: slider.left,
         width: slider.width,
       }}
+      onTransitionEnd={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.propertyName !== 'left') return;
+        setScopeWobbleKey(k => k + 1);
+      }}
     >
       <span
-        key={`sc-${scopeKey}`}
-        className={`${s.scopeSliderPlate} ${s.scopeSliderWobble}`}
+        key={`sc-${scopeWobbleKey}`}
+        className={`${s.scopeSliderPlate} ${scopeWobbleKey > 0 ? s.scopeSliderWobble : ''}`}
         style={{
           background: activeScopeItem.bg,
           borderColor: activeScopeItem.border,

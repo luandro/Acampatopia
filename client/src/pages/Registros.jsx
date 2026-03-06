@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/layout/TopBar.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -7,6 +7,9 @@ import Composer from '../components/registros/Composer.jsx';
 import CadernoFilterBar from '../components/registros/CadernoFilterBar.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useRegistros, formatDayHeader } from '../hooks/useRegistros.js';
+import { useScrollBehavior } from '../hooks/useScrollBehavior.js';
+import { useNavHiddenOnScroll } from '../hooks/useShellNav.js';
+import { SCROLL_HIDE_PRESETS } from '../config/scroll.js';
 import s from './Registros.module.css';
 
 const BATCH_SIZE = 20;
@@ -37,7 +40,17 @@ export default function Registros() {
   } = useRegistros();
 
   const [renderLimit, setRenderLimit] = useState(BATCH_SIZE);
+  const [composerFocusSignal, setComposerFocusSignal] = useState(null);
   const observerRef = useRef(null);
+  const feedRef = useRef(null);
+  const {
+    collapsed,
+    onScroll,
+    expand,
+    reset,
+  } = useScrollBehavior(SCROLL_HIDE_PRESETS.registros);
+  const { setNavHidden } = useNavHiddenOnScroll(collapsed);
+  useEffect(() => () => reset(), [reset]);
 
   // Flatten to count for lazy render
   const totalPosts = groupedByDay.reduce((sum, g) => sum + g.posts.length, 0);
@@ -61,6 +74,13 @@ export default function Registros() {
     }
   };
 
+  const handleFabClick = () => {
+    expand();
+    setNavHidden?.(false);
+    feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    setComposerFocusSignal(v => (typeof v === 'number' ? v + 1 : 1));
+  };
+
   // Render posts up to the limit, grouped by day
   let rendered = 0;
   const visibleGroups = [];
@@ -78,11 +98,11 @@ export default function Registros() {
   }
 
   return (
-    <>
-      <TopBar title="Caderno" sub="Diário coletivo do acampamento" compact />
+    <div className={s.page}>
+      <TopBar title="Caderno" sub="Diário coletivo do acampamento" collapsed={collapsed} />
 
       {/* Banner caderno pessoal */}
-      <div className={s.bannerWrap}>
+      <div className={`${s.bannerWrap} ${collapsed ? s.chromeHidden : ''}`}>
         <button className={s.banner} onClick={() => navigate('/caderno/pessoal')}>
           <Icon name="book" size={14} color="var(--clay)" />
           <div className={s.bannerText}>
@@ -94,7 +114,14 @@ export default function Registros() {
       </div>
 
       {/* Composer */}
-      <Composer mode="root" placeholder="Registrar algo no caderno coletivo..." onSubmit={handlePost} />
+      <div className={`${s.composerWrap} ${collapsed ? s.chromeHidden : ''}`}>
+        <Composer
+          mode="root"
+          placeholder="Registrar algo no caderno coletivo..."
+          onSubmit={handlePost}
+          openAndFocusSignal={composerFocusSignal}
+        />
+      </div>
 
       <CadernoFilterBar
         scopeFilter={scopeFilter}
@@ -112,7 +139,7 @@ export default function Registros() {
       />
 
       {/* Feed */}
-      <div className={s.feed}>
+      <div className={s.feed} ref={feedRef} onScroll={onScroll}>
         {visibleGroups.length === 0 ? (
           <div className={s.empty}>
             Nenhum registro encontrado.
@@ -146,6 +173,15 @@ export default function Registros() {
           <div ref={sentinelRef} className={s.sentinel} />
         )}
       </div>
-    </>
+
+      <button
+        type="button"
+        className={`${s.fab} ${collapsed ? s.fabVisible : ''}`}
+        onClick={handleFabClick}
+        aria-label="Abrir compositor"
+      >
+        <Icon name="edit" size={20} color="var(--bg)" />
+      </button>
+    </div>
   );
 }

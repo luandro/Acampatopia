@@ -15,11 +15,15 @@
   border-radius: 14px;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.15s;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .collapsed:active {
   background: var(--bg);
+  transform: scale(0.995);
 }
 
 .collapsedText {
@@ -52,7 +56,9 @@
   border-radius: 14px;
   border: 1.5px solid var(--soil);
   padding: 14px 16px;
-  transition: all 0.15s;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 /* ── Type pills ── */
@@ -82,7 +88,15 @@
   font-size: 11px;
   color: var(--ink-muted);
   font-weight: 400;
-  transition: all 0.15s;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.typeBtn:active {
+  transform: scale(0.98);
 }
 
 .typeBtnActive {
@@ -98,7 +112,7 @@
   border: none;
   font-family: var(--font-body);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: var(--leading-relaxed);
   color: var(--ink);
   resize: none;
   outline: none;
@@ -136,7 +150,16 @@
   font-family: var(--font-body);
   font-size: 11px;
   color: var(--ink-light);
-  transition: all 0.12s;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.linkBtn:active {
+  background: var(--sand);
+  transform: scale(0.98);
 }
 
 /* ── Ref search inline (replaces linkBtn when open) ── */
@@ -147,9 +170,9 @@
   flex: 1;
   min-width: 0;
   padding: 4px 8px;
-  border: 1.5px solid #5E7A5E;
+  border: 1.5px solid var(--ref-fg);
   border-radius: 8px;
-  background: #E8EFE5;
+  background: var(--ref-bg);
 }
 
 
@@ -191,9 +214,9 @@
   gap: 8px;
   padding: 8px 14px;
   margin: 6px 16px 10px;
-  background: #E8EFE5;
+  background: var(--ref-bg);
   border-radius: 10px;
-  border: 1.5px solid #5E7A5E;
+  border: 1.5px solid var(--ref-fg);
 }
 
 .actionsRight {
@@ -214,11 +237,17 @@
   margin: -8px -10px 10px auto;
   padding: 3px 10px;
   border-radius: 8px;
-  background: #E8EFE5;
+  background: var(--ref-bg);
   border: none;
   cursor: pointer;
   font-family: var(--font-body);
-  transition: background 0.12s;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.visibilityRow:active {
+  transform: scale(0.99);
 }
 
 .visibilityRowPrivate {
@@ -241,12 +270,19 @@
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 500;
-  transition: all 0.12s;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.visibilityBtn:active {
+  transform: scale(0.98);
 }
 
 .visibilityPublic {
-  background: #E8EFE5;
-  color: #5E7A5E;
+  background: var(--ref-bg);
+  color: var(--ref-fg);
 }
 
 .visibilityPrivate {
@@ -287,7 +323,13 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: opacity 0.15s;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.submitBtn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .submitBtn:disabled {
@@ -315,11 +357,14 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  transition: background 0.12s;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .replyLinkBtn:active {
   background: var(--sand);
+  transform: scale(0.95);
 }
 
 .replyInput {
@@ -333,9 +378,9 @@
   color: var(--ink);
   outline: none;
   resize: none;
-  line-height: 1.4;
+  line-height: var(--leading-snug);
   max-height: 120px;
-  transition: border-color 0.15s;
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .replyInput::placeholder {
@@ -357,7 +402,13 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: opacity 0.15s;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.sendBtn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .sendBtn:disabled {

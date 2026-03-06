@@ -16,7 +16,19 @@ import s from './Composer.module.css';
  * onCancel — callback for edit mode cancel
  * hideTypePills — hide type selector (e.g. for replies)
  */
-export default function Composer({ mode = 'root', onSubmit, onCancel, placeholder, forcePrivate = false, defaultPrivate = false, initialValues, hideTypePills = false, noPadding = false, collapseOnBlur }) {
+export default function Composer({
+  mode = 'root',
+  onSubmit,
+  onCancel,
+  placeholder,
+  forcePrivate = false,
+  defaultPrivate = false,
+  initialValues,
+  hideTypePills = false,
+  noPadding = false,
+  collapseOnBlur,
+  openAndFocusSignal,
+}) {
   const isEdit = mode === 'edit';
   const shouldCollapseOnBlur = collapseOnBlur ?? (mode === 'root');
   const [expanded, setExpanded] = useState(isEdit);
@@ -44,6 +56,21 @@ export default function Composer({ mode = 'root', onSubmit, onCancel, placeholde
       textareaRef.current.focus();
     }
   }, [expanded, isEdit]);
+
+  // Allow parent pages (e.g. FAB action) to open and focus composer programmatically.
+  useEffect(() => {
+    if (mode !== 'root' || isEdit || isReply || openAndFocusSignal == null) return;
+    setExpanded(true);
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      try {
+        el.focus({ preventScroll: true });
+      } catch {
+        el.focus();
+      }
+    });
+  }, [openAndFocusSignal, mode, isEdit, isReply]);
 
   // Focus ref input when opening picker
   useEffect(() => {
@@ -153,7 +180,7 @@ export default function Composer({ mode = 'root', onSubmit, onCancel, placeholde
               <ReferencePicker results={results} selectedRefs={selectedRefs} addRef={addRef} />
             </div>
             <div className={s.refSearchRow} ref={refSearchRef}>
-              <Icon name="link" size={14} color="#5E7A5E" />
+              <Icon name="link" size={14} color="var(--ref-fg)" />
               <input
                 ref={refInputRef}
                 className={s.refInput}
@@ -176,7 +203,7 @@ export default function Composer({ mode = 'root', onSubmit, onCancel, placeholde
             onClick={() => setShowRefs(v => !v)}
             aria-label="Conectar"
           >
-            <Icon name="link" size={16} color={showRefs ? '#5E7A5E' : 'var(--ink-light)'} />
+            <Icon name="link" size={16} color={showRefs ? 'var(--ref-fg)' : 'var(--ink-light)'} />
           </button>
           <textarea
             ref={textareaRef}
@@ -245,8 +272,8 @@ export default function Composer({ mode = 'root', onSubmit, onCancel, placeholde
           className={`${s.visibilityRow} ${isPrivate ? s.visibilityRowPrivate : ''}`}
           onClick={() => setIsPrivate(v => !v)}
         >
-          <Icon name="eye" size={11} color={isPrivate ? 'var(--clay)' : '#5E7A5E'} />
-          <span className={s.visibilityText} style={{ color: isPrivate ? 'var(--clay)' : '#5E7A5E' }}>
+          <Icon name="eye" size={11} color={isPrivate ? 'var(--clay)' : 'var(--ref-fg)'} />
+          <span className={s.visibilityText} style={{ color: isPrivate ? 'var(--clay)' : 'var(--ref-fg)' }}>
             {isPrivate ? 'Só você vê (caderno)' : 'Visível para todos'}
           </span>
           <span className={s.visibilitySwap}>⇄</span>
@@ -274,7 +301,7 @@ export default function Composer({ mode = 'root', onSubmit, onCancel, placeholde
       <div className={s.actions}>
         {showRefs ? (
           <div className={s.refSearchInline} ref={refSearchRef}>
-            <Icon name="link" size={13} color="#5E7A5E" />
+            <Icon name="link" size={13} color="var(--ref-fg)" />
             <input
               ref={refInputRef}
               className={s.refInput}

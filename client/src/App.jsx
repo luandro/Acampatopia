@@ -21,6 +21,7 @@ import Pessoa from './pages/Pessoa.jsx';
 import Chat from './pages/Chat.jsx';
 import Mapa from './pages/Mapa.jsx';
 import Topico from './pages/Topico.jsx';
+import DesignShowcase from './pages/DesignShowcase.jsx';
 import BootstrapLoader from './components/ui/BootstrapLoader.jsx';
 
 function AppRoutes() {
@@ -51,6 +52,7 @@ function AuthenticatedApp() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/design" element={<DesignShowcase />} />
         <Route element={<AppShell />}>
           <Route path="/agenda" element={<Agenda />} />
           <Route path="/atividade/nova" element={<NovaAtividade />} />

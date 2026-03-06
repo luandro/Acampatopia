@@ -129,6 +129,7 @@ export function useRegistros() {
       )
       : [];
     const myActivityIds = new Set(interestRows.map(r => r.target_id));
+    const nowIso = new Date().toISOString();
 
     const rows = queryAll(
       `SELECT i.*,
@@ -139,9 +140,11 @@ export function useRegistros() {
        LEFT JOIN items n ON n.id = pi.target_id AND n.type = 'node'
        WHERE i.type = 'post'
          AND i.deleted_at IS NULL
+         AND i.created_at <= ?
          AND json_extract(i.content, '$.is_private') = 0
          AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')
-       ORDER BY i.created_at DESC`
+       ORDER BY i.created_at DESC`,
+      [nowIso]
     );
 
     // Build maps for posts → referenced activity/tag IDs (batch)
@@ -441,13 +444,15 @@ export function useActivityPosts(activityId, { onlyMine = false } = {}) {
     const privacyFilter = onlyMine && personId
       ? `AND i.creator_id = ?`
       : `AND json_extract(i.content, '$.is_private') = 0`;
-    const params = onlyMine && personId ? [activityId, personId] : [activityId];
+    const nowIso = new Date().toISOString();
+    const params = onlyMine && personId ? [activityId, nowIso, personId] : [activityId, nowIso];
 
     const rows = queryAll(
       `SELECT i.* FROM items i
        JOIN edges e ON e.source_id = i.id AND e.target_id = ? AND e.relation = 'references'
        WHERE i.type = 'post'
          AND i.deleted_at IS NULL
+         AND i.created_at <= ?
          ${privacyFilter}
          AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')
        ORDER BY i.created_at DESC`,
@@ -633,17 +638,19 @@ export function useTopicoPosts(tagId) {
     if (!tagId) {
       return { posts: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {} };
     }
+    const nowIso = new Date().toISOString();
 
     const rows = queryAll(
       `SELECT i.* FROM items i
        JOIN edges e ON e.source_id = i.id AND e.target_id = ? AND e.relation = 'references'
        WHERE i.type = 'post'
          AND i.deleted_at IS NULL
+         AND i.created_at <= ?
          AND (json_extract(i.content, '$.is_private') = 0 OR i.creator_id = ?)
          AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')
        ORDER BY i.created_at DESC
        LIMIT 30`,
-      [tagId, personId || '']
+      [tagId, nowIso, personId || '']
     );
 
     // Build set of unlisted nodes where current user is NOT a member

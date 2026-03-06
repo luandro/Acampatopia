@@ -6,9 +6,11 @@ import ListRow from '../components/lists/ListRow.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { usePessoa } from '../hooks/usePessoa.js';
+import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import s from './Pessoa.module.css';
 
 export default function Pessoa() {
+  useNavAlwaysHidden();
   const { personId } = useParams();
   const navigate = useNavigate();
   const { person: me } = useAuth();

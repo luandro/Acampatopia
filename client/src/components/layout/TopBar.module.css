@@ -1,10 +1,20 @@
 .topbar {
-  padding: 2px 24px 16px;
+  --topbar-current-pad-top: var(--topbar-pad-top);
+  --topbar-current-pad-bottom: var(--topbar-pad-bottom);
+  --topbar-current-title-size: var(--topbar-title-size);
+  --topbar-current-sub-size: var(--topbar-sub-size);
+  --topbar-current-sub-margin-top: var(--topbar-sub-margin-top);
+  padding: var(--topbar-current-pad-top) var(--topbar-pad-x) var(--topbar-current-pad-bottom);
   flex-shrink: 0;
+  transition: padding var(--topbar-transition-duration) var(--topbar-transition-ease);
 }
 
 .compact {
-  padding: 0 24px 8px;
+  --topbar-current-pad-top: var(--topbar-pad-top-compact);
+  --topbar-current-pad-bottom: var(--topbar-pad-bottom-compact);
+  --topbar-current-title-size: var(--topbar-title-size-compact);
+  --topbar-current-sub-size: var(--topbar-sub-size-compact);
+  --topbar-current-sub-margin-top: var(--topbar-sub-margin-top-compact);
 }
 
 .row {
@@ -13,22 +23,60 @@
   align-items: flex-end;
 }
 
+.left {
+  min-width: 0;
+}
+
 .title {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: var(--topbar-current-title-size);
   font-weight: 700;
   color: var(--soil);
   letter-spacing: -0.3px;
-}
-
-.compact .title {
-  font-size: 22px;
+  transition: font-size var(--topbar-transition-duration) var(--topbar-transition-ease);
 }
 
 .sub {
-  margin: 2px 0 0;
+  margin: var(--topbar-current-sub-margin-top) 0 0;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--topbar-current-sub-size);
   color: var(--ink-muted);
+  transition:
+    font-size var(--topbar-transition-duration) var(--topbar-transition-ease),
+    margin var(--topbar-transition-duration) var(--topbar-transition-ease);
+}
+
+.collapsed {
+  padding: var(--topbar-collapsed-pad-top) var(--topbar-collapsed-pad-x) var(--topbar-collapsed-pad-bottom);
+}
+
+.collapsed .row {
+  align-items: center;
+}
+
+.collapsed .left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.collapsed .title {
+  font-size: var(--topbar-collapsed-title-size);
+}
+
+.collapsed .sub {
+  margin: 0;
+  font-size: var(--topbar-collapsed-sub-size);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar,
+  .title,
+  .sub {
+    transition: none;
+  }
 }

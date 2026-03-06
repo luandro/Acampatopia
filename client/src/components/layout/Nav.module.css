@@ -20,12 +20,20 @@
   padding: 4px 0;
   background: none;
   border: none;
+  transition: transform var(--motion-duration-press-out) var(--motion-ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab:active {
+  transform: scale(0.97);
 }
 
 .icon {
   position: relative;
   opacity: 0.32;
-  transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+  transition:
+    opacity var(--motion-duration-base) var(--motion-ease-standard),
+    transform var(--motion-duration-base) var(--motion-ease-out);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -34,6 +42,7 @@
 
 .active .icon {
   opacity: 1;
+  transform: scale(1.06);
 }
 
 .dot {
@@ -52,6 +61,7 @@
   letter-spacing: 0.2px;
   color: var(--ink-light);
   font-weight: 500;
+  transition: color var(--motion-duration-base) var(--motion-ease-standard);
 }
 
 .active .label {

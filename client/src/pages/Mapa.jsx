@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import TopBar from '../components/layout/TopBar.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import s from './Mapa.module.css';
@@ -48,12 +48,16 @@ const addPointEmojis = ['📍', '⭐', '🔌', '📶', '🍄', '🌺', '🦜', '
 
 export default function Mapa() {
   const [tab, setTab] = useState('camp');
+  const [tabWobbleKey, setTabWobbleKey] = useState(0);
+  const [tabSlider, setTabSlider] = useState({ left: 0, width: 0, ready: false });
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [showAddPoint, setShowAddPoint] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [focused, setFocused] = useState(null);
   const [hidden, setHidden] = useState(new Set());
   const [sheetPhase, setSheetPhase] = useState(1);
+  const tabsRef = useRef(null);
+  const wobbleTimerRef = useRef(null);
 
   const toggleHidden = (id) => setHidden(prev => {
     const next = new Set(prev);
@@ -73,16 +77,68 @@ export default function Mapa() {
   const pinnedCols = collections.filter(c => c.pinned);
   const otherCols = collections.filter(c => !c.pinned);
 
+  useEffect(() => {
+    const rail = tabsRef.current;
+    if (!rail) return;
+    const active = rail.querySelector(`[data-maptab="${tab}"]`);
+    if (!active) return;
+    setTabSlider({ left: active.offsetLeft, width: active.offsetWidth, ready: true });
+  }, [tab]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const rail = tabsRef.current;
+      if (!rail) return;
+      const active = rail.querySelector(`[data-maptab="${tab}"]`);
+      if (!active) return;
+      setTabSlider({ left: active.offsetLeft, width: active.offsetWidth, ready: true });
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [tab]);
+
+  useEffect(() => () => {
+    if (wobbleTimerRef.current) window.clearTimeout(wobbleTimerRef.current);
+  }, []);
+
+  const triggerPostSlideWobble = () => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--motion-duration-lens-slide').trim();
+    let delayMs = 140;
+    if (raw.endsWith('ms')) delayMs = Number.parseFloat(raw);
+    else if (raw.endsWith('s')) delayMs = Number.parseFloat(raw) * 1000;
+    if (wobbleTimerRef.current) window.clearTimeout(wobbleTimerRef.current);
+    wobbleTimerRef.current = window.setTimeout(() => {
+      setTabWobbleKey(k => k + 1);
+    }, Math.max(30, Number.isFinite(delayMs) ? delayMs + 12 : 152));
+  };
+
+  const handleTabChange = (nextTab) => {
+    if (nextTab === tab) return;
+    setTab(nextTab);
+    triggerPostSlideWobble();
+  };
+
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <TopBar title="Mapa" compact />
+      <TopBar title="Mapa" />
 
       {/* SubTabs */}
-      <div className={s.tabs}>
-        <button className={`${s.tab} ${tab === 'camp' ? s.tabActive : ''}`} onClick={() => setTab('camp')}>
+      <div className={s.tabs} ref={tabsRef}>
+        {tabSlider.ready && (
+          <div
+            className={s.tabSlider}
+            style={{ left: tabSlider.left, width: tabSlider.width }}
+          >
+            <span
+              key={`mapa-tab-wobble-${tabWobbleKey}`}
+              className={`${s.tabSliderPlate} ${tabWobbleKey > 0 ? s.tabSliderWobble : ''}`}
+            />
+          </div>
+        )}
+        <button data-maptab="camp" className={`${s.tab} ${tab === 'camp' ? s.tabActive : ''}`} onClick={() => handleTabChange('camp')}>
           Acampamento
         </button>
-        <button className={`${s.tab} ${tab === 'world' ? s.tabActive : ''}`} onClick={() => setTab('world')}>
+        <button data-maptab="world" className={`${s.tab} ${tab === 'world' ? s.tabActive : ''}`} onClick={() => handleTabChange('world')}>
           Mundo
         </button>
       </div>

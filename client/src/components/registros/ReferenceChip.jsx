@@ -32,7 +32,7 @@ export default function ReferenceChip({ item, removable, onRemove }) {
   const label = getLabel(item);
   const routeFn = TYPE_ROUTE[item.type];
   const clickable = !!routeFn;
-  const iconColor = isTag ? 'var(--soil-mid)' : '#5E7A5E';
+  const iconColor = isTag ? 'var(--soil-mid)' : 'var(--ref-fg)';
 
   const handleClick = (e) => {
     e.stopPropagation();

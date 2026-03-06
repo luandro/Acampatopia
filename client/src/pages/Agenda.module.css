@@ -3,10 +3,31 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  min-height: 0;
+}
+
+.proximasWrap {
+  flex-shrink: 0;
+  max-height: 230px;
+  opacity: 1;
+  transform: translateY(0);
+  overflow: hidden;
+  transition:
+    max-height var(--scroll-chrome-size-duration) var(--scroll-chrome-ease),
+    opacity var(--scroll-chrome-fade-duration) var(--scroll-chrome-ease),
+    transform var(--scroll-chrome-move-duration) var(--scroll-chrome-ease);
+}
+
+.chromeHidden {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
 }
 
 .timeline {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 10px 20px 16px;
   -webkit-overflow-scrolling: touch;
@@ -19,4 +40,10 @@
   font-size: 14px;
   color: var(--ink-light);
   line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proximasWrap {
+    transition: none;
+  }
 }

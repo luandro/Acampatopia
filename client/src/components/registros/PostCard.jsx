@@ -145,7 +145,7 @@ export default function PostCard({
             const icon = item && (REF_ICONS[item.type] || 'link');
             const isTag = item?.type === 'tag';
             const pillCls = `${s.feedRefPill} ${isTag ? s.feedRefTag : ''}`;
-            const iconColor = isTag ? 'var(--soil-mid)' : '#5E7A5E';
+            const iconColor = isTag ? 'var(--soil-mid)' : 'var(--ref-fg)';
             return route ? (
               <button key={r.targetId} type="button" className={pillCls} onClick={(e) => { e.stopPropagation(); navigate(route); }}>
                 <Icon name={icon} size={10} color={iconColor} />

@@ -1,0 +1,54 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DB_PATH: /data/lablab.db
+      CORS_ORIGIN: ${SIM_CORS_ORIGIN:-http://localhost:8082}
+    volumes:
+      - ./data-sim:/data
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3002:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8082:80"
+    restart: unless-stopped
+
+  sim:
+    build:
+      context: .
+      dockerfile: docker/sim.Dockerfile
+    environment:
+      SIM_SCENARIO_NAME: ${SIM_SCENARIO_NAME:-acampamento-now-hardcore}
+      SIM_ACTION: ${SIM_ACTION:-replay-now}
+      SIM_HOST: ${SIM_HOST:-http://api:3000}
+      SIM_DAY_NOW: ${SIM_DAY_NOW:-3}
+      SIM_EXTRA_ARGS: ${SIM_EXTRA_ARGS:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./data-sim:/data
+      - ./tools/scenario-sim/.tmp:/app/tools/scenario-sim/.tmp
+    restart: "no"
+    profiles:
+      - sim

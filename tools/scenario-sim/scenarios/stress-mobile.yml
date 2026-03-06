@@ -1,0 +1,26 @@
+name: stress-mobile
+default_action: prepare
+build:
+  profile: custom
+  rng-seed: 77
+  days: 4
+  people-total: 120
+  daily-attendance: [80, 95, 110, 120]
+  spaces: 4
+  posts-per-active-person-per-day: 4
+  reply-max: 6
+  reply-mean: 0.8
+  chat-peers-per-person: 5
+  messages-per-conversation-mean: 12
+prepare:
+  reset: true
+  until: day3:start
+replay:
+  mode: api-scripted
+  host: http://127.0.0.1:3000
+  from: day3:start
+  until: end
+  time-model: replay
+  replay-duration-sec: 180
+  prepare-db: true
+  prepare-until-from: true

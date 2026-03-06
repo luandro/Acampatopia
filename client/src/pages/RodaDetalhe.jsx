@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Icon from '../components/ui/Icon.jsx';
+import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import ListRow from '../components/lists/ListRow.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import Composer from '../components/registros/Composer.jsx';
@@ -43,6 +44,7 @@ function buildActivitySearchLabel(activity) {
 }
 
 export default function RodaDetalhe() {
+  useNavAlwaysHidden();
   const navigate = useNavigate();
   const { nodeId } = useParams();
   const { person } = useAuth();
@@ -56,6 +58,7 @@ export default function RodaDetalhe() {
   const [linkDescription, setLinkDescription] = useState('');
   const [activitySearchText, setActivitySearchText] = useState('');
   const [selectedActivityId, setSelectedActivityId] = useState('');
+  const [showActivityConnect, setShowActivityConnect] = useState(false);
   const [showActivitySuggestions, setShowActivitySuggestions] = useState(false);
   const activitySearchWrapRef = useRef(null);
   const [nodeSearchText, setNodeSearchText] = useState('');
@@ -325,6 +328,7 @@ export default function RodaDetalhe() {
     setActivitySearchText('');
     setSelectedActivityId('');
     setShowActivitySuggestions(false);
+    setShowActivityConnect(false);
     setActionError('');
   };
 
@@ -524,29 +528,26 @@ export default function RodaDetalhe() {
                       </div>
                       <div className={s.actInterested}>
                         <span className={s.actInterestedText}>{a.interestedCount} interessados</span>
+                        {canWriteAtividades && (
+                          <button
+                            type="button"
+                            className={s.actDisconnectBtn}
+                            onClick={(e) => { e.stopPropagation(); handleDisconnectActivity(a.id); }}
+                          >
+                            Desconectar
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}
                   trailing={<span className={s.actChevron}>›</span>}
                 />
-                {canWriteAtividades && (
-                  <div className={s.actFooter}>
-                    <button
-                      type="button"
-                      className={s.actDisconnectBtn}
-                      onClick={() => handleDisconnectActivity(a.id)}
-                    >
-                      Desconectar
-                    </button>
-                  </div>
-                )}
               </div>
             ))}
 
-            {canWriteAtividades && (
-              <div className={s.activityConnectBox}>
-                <div className={s.activityConnectLabel}>Conectar atividade</div>
-                {availableActivities.length > 0 ? (
+            {canWriteAtividades && availableActivities.length > 0 && (
+              showActivityConnect ? (
+                <div className={s.activityConnectBox}>
                   <div className={s.activityConnectRow}>
                     <div className={s.activitySearchWrap} ref={activitySearchWrapRef}>
                       <input
@@ -590,10 +591,16 @@ export default function RodaDetalhe() {
                       Conectar
                     </button>
                   </div>
-                ) : (
-                  <div className={s.activityConnectHint}>Todas as atividades já estão conectadas.</div>
-                )}
-              </div>
+                  <button type="button" className={s.activityCancelBtn} onClick={() => { setShowActivityConnect(false); setActivitySearchText(''); setSelectedActivityId(''); }}>
+                    Cancelar
+                  </button>
+                </div>
+              ) : (
+                <button type="button" className={s.activityAddDashed} onClick={() => setShowActivityConnect(true)}>
+                  <Icon name="plus" size={16} color="var(--ink-muted)" />
+                  <span className={s.activityAddLabel}>Conectar atividade</span>
+                </button>
+              )
             )}
           </>
         )}

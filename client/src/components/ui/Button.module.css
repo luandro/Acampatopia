@@ -6,12 +6,18 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition:
+    opacity var(--motion-duration-base) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .primary {

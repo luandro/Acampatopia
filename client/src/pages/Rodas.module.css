@@ -15,6 +15,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .searchInput {
@@ -41,7 +42,7 @@
 /* ── Section label ── */
 .sectionLabel {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--ink-light);
@@ -61,7 +62,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 13px 14px;
+  padding: 12px 16px;
   background: var(--white);
   border-radius: 10px;
   border: 1px solid var(--sand);
@@ -69,6 +70,13 @@
   width: 100%;
   text-align: left;
   font: inherit;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.officialCard:active {
+  transform: scale(0.995);
 }
 
 .officialEmoji {
@@ -102,7 +110,7 @@
 
 .officialBadge {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-2xs);
   color: var(--ink-light);
   letter-spacing: 0.5px;
   background: var(--sand);
@@ -130,10 +138,18 @@
   border-right: none;
   border-top: none;
   font: inherit;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .personalItem:last-child {
   border-bottom: none;
+}
+
+.personalItem:active {
+  background: var(--bg);
+  transform: scale(0.996);
 }
 
 .personalEmoji {
@@ -155,13 +171,13 @@
 
 .personalTitleRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
 }
 
 .personalTitle {
   font-family: var(--font-body);
-  font-size: 14.5px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--ink);
   min-width: 0;
@@ -185,7 +201,7 @@
 }
 
 .peopleMetaCompact {
-  font-size: 9px;
+  font-size: var(--text-2xs);
   gap: 4px;
 }
 
@@ -202,10 +218,15 @@
   color: var(--soil-mid);
   background: var(--sand);
   padding: 2px 7px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
   line-height: 1.3;
   cursor: pointer;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.tagChip:active {
+  background: var(--sand-mid);
 }
 
 .tagMore {
@@ -215,11 +236,16 @@
   color: var(--ink-muted);
   background: var(--sand);
   padding: 2px 7px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
   white-space: nowrap;
   line-height: 1.3;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.tagMore:active {
+  background: var(--sand-mid);
 }
 
 .personalChevron {
@@ -248,11 +274,18 @@
   width: 100%;
   text-align: left;
   font: inherit;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.exploreCard:active {
+  transform: scale(0.99);
 }
 
 .exploreHeader {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   margin-bottom: 4px;
 }
@@ -260,7 +293,7 @@
 .exploreEmoji {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: var(--radius-xs);
   background: var(--leaf-bg);
   display: flex;
   align-items: center;
@@ -304,6 +337,13 @@
   background: none;
   width: 100%;
   cursor: pointer;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.newCard:active {
+  transform: scale(0.99);
 }
 
 .emptyBlock {

@@ -1,0 +1,568 @@
+file,line,snippet
+android/app/src/main/res/values/strings.xml,3,"<string name=""app_name"">LabLab</string>"
+android/app/src/main/res/values/strings.xml,4,"<string name=""title_activity_main"">LabLab</string>"
+android/app/src/main/res/values/strings.xml,5,"<string name=""package_name"">com.acampatopia.app</string>"
+android/app/src/main/res/values/strings.xml,6,"<string name=""custom_url_scheme"">com.acampatopia.app</string>"
+client/index.html,2,"<html lang=""pt-BR"">"
+client/index.html,10,<title>LabLab</title>
+client/src/components/agenda/ActivityCard.jsx,43,<div className={s.nowBadge}>● acontecendo agora</div>
+client/src/components/agenda/FilterRow.jsx,34,<span className={s.pillLabel}>Minha agenda</span>
+client/src/components/agenda/FilterRow.jsx,42,"<Icon name=""pin"" size={14} color={spaceFilter ? 'var(--clay)' : 'var(--ink-light)'} />"
+client/src/components/agenda/FilterRow.jsx,67,"<Icon name=""pin"" size={14} color={isSelected ? 'var(--leaf)' : 'var(--ink-light)'} />"
+client/src/components/agenda/InterestToggle.jsx,9,"aria-label=""Tenho interesse"""
+client/src/components/agenda/InterestToggle.jsx,18,color={active ? 'var(--white)' : 'var(--ink-light)'}
+client/src/components/agenda/InterestToggle.jsx,19,fill={active ? 'var(--white)' : 'none'}
+client/src/components/agenda/InterestToggle.jsx,23,<div className={s.label}>Tenho interesse</div>
+client/src/components/agenda/InterestToggle.jsx,24,<div className={s.sub}>{active ? 'Aparece na sua agenda' : 'Toque para marcar'}</div>
+client/src/components/agenda/NowBanner.jsx,25,<span className={s.label}>Agora:</span>
+client/src/components/agenda/ProximasBanner.jsx,41,<span className={s.label}>pr&oacute;ximas</span>
+client/src/components/agenda/ProximasBanner.jsx,42,<span className={s.sub}>de interesse</span>
+client/src/components/gente/ConversationRow.jsx,12,if (diffMin < 1) return 'agora';
+client/src/components/layout/BackButton.jsx,5,export default function BackButton({ label = 'Voltar' }) {
+client/src/components/layout/Nav.jsx,7,"{ path: '/rodas', icon: 'hash', label: 'Rodas' },"
+client/src/components/layout/Nav.jsx,8,"{ path: '/caderno', icon: 'board', label: 'Caderno' },"
+client/src/components/layout/Nav.jsx,9,"{ path: '/agenda', icon: 'calendar', label: 'Agenda' },"
+client/src/components/layout/Nav.jsx,10,"{ path: '/gente', icon: 'people', label: 'Gente' },"
+client/src/components/layout/Nav.jsx,11,"{ path: '/mapa', icon: 'map', label: 'Mapa' },"
+client/src/components/layout/Nav.jsx,44,<Icon name={t.icon} size={22} color={on ? 'var(--soil)' : 'var(--ink)'} />
+client/src/components/registros/CadernoFilterBar.jsx,12,"{ key: ScopeFilter.ALL, label: 'Tudo', bg: 'rgba(216,208,196,0.55)', fg: 'var(--soil)', border: 'rgba(0,0,0,0.06)' },"
+client/src/components/registros/CadernoFilterBar.jsx,13,"{ key: ScopeFilter.MY_ACTIVITIES, label: 'Atividades', bg: 'rgba(74,124,89,0.18)', fg: '#4A7C59', border: 'rgba(74,124,89,0.15)' },"
+client/src/components/registros/CadernoFilterBar.jsx,14,"{ key: ScopeFilter.MY_NODES, label: 'Rodas', bg: 'rgba(184,90,69,0.16)', fg: '#B85A45', border: 'rgba(184,90,69,0.13)' },"
+client/src/components/registros/CadernoFilterBar.jsx,192,"placeholder=""Termo, atividade, #topico, etc"""
+client/src/components/registros/CadernoFilterBar.jsx,203,"<span>Buscar por ""<strong>{localSearchText}</strong>""</span>"
+client/src/components/registros/CadernoFilterBar.jsx,272,<span className={s.filterLabel}>filtrar</span>
+client/src/components/registros/CadernoFilterBar.jsx,283,"<Icon name=""search"" size={13} color={textFilter || entityFilter ? 'var(--leaf)' : 'var(--ink-muted)'} />"
+client/src/components/registros/CadernoFilterBar.jsx,492,<span className={s.fraseClear} style={{ color: scopeColors[scopeFilter] }} onClick={e => { e.stopPropagation(); setScopeFilter(ScopeFilter.ALL); }}>x</span>
+client/src/components/registros/CadernoFilterBar.jsx,507,<span className={s.fraseClear} style={{ color: SPACE_COLOR }}>x</span>
+client/src/components/registros/CadernoFilterBar.jsx,524,"<span className={s.fraseClear} style={{ color: t.color }} onClick={e => { e.stopPropagation(); toggleTypeInSet(t.key, setTypeFilter); }}>x</span>"
+client/src/components/registros/CadernoFilterBar.jsx,541,<span className={s.fraseClear} style={{ color: TOPICO_FG }}>x</span>
+client/src/components/registros/CadernoFilterBar.jsx,559,<span className={s.fraseClear} style={{ color: ENTITY_COLORS[entityFilter.type] || 'var(--blue)' }}>x</span>
+client/src/components/registros/Composer.jsx,161,"placeholder=""Atividade, pessoa, roda, #tópico..."""
+client/src/components/registros/Composer.jsx,165,"<button type=""button"" className={s.refCloseBtn} onClick={closeRefs} aria-label=""Fechar"">"
+client/src/components/registros/Composer.jsx,177,"aria-label=""Conectar"""
+client/src/components/registros/Composer.jsx,179,"<Icon name=""link"" size={16} color={showRefs ? '#5E7A5E' : 'var(--ink-light)'} />"
+client/src/components/registros/Composer.jsx,240,<span className={s.visibilityText} style={{ color: 'var(--clay)' }}>Só você vê (caderno)</span>
+client/src/components/registros/Composer.jsx,248,"<Icon name=""eye"" size={11} color={isPrivate ? 'var(--clay)' : '#5E7A5E'} />"
+client/src/components/registros/Composer.jsx,249,<span className={s.visibilityText} style={{ color: isPrivate ? 'var(--clay)' : '#5E7A5E' }}>
+client/src/components/registros/Composer.jsx,250,{isPrivate ? 'Só você vê (caderno)' : 'Visível para todos'}
+client/src/components/registros/Composer.jsx,282,"placeholder=""Atividade, pessoa, roda, #tópico..."""
+client/src/components/registros/Composer.jsx,286,"<button type=""button"" className={s.refCloseBtn} onClick={closeRefs} aria-label=""Fechar"">"
+client/src/components/registros/Composer.jsx,331,<button className={s.submitBtn} onClick={handleSubmit} disabled={!text.trim()} aria-label={isEdit ? 'Salvar' : 'Registrar'}>
+client/src/components/registros/PostCard.jsx,85,{wasEdited && <span className={s.edited}>editado</span>}
+client/src/components/registros/PostCard.jsx,116,{wasEdited && <span className={s.feedEdited}>(editado)</span>}
+client/src/components/registros/PostCard.jsx,120,<span>caderno pessoal</span>
+client/src/components/registros/PostCard.jsx,130,<span className={s.announceBadgeText}>anúncio</span>
+client/src/components/registros/PostCard.jsx,148,const iconColor = isTag ? 'var(--soil-mid)' : '#5E7A5E';
+client/src/components/registros/PostCard.jsx,222,<span className={s.time}>{hideAuthor ? formatTimeAgo(post.createdAt) : `· ${formatTimeAgo(post.createdAt)}`}{wasEdited && <span className={s.edited}> · editado</span>}</span>
+client/src/components/registros/PostCard.jsx,232,<span className={s.announceBadgeText}>anúncio</span>
+client/src/components/registros/ReferenceChip.jsx,35,const iconColor = isTag ? 'var(--soil-mid)' : '#5E7A5E';
+client/src/components/registros/ReferenceChip.jsx,54,"aria-label=""Remover"""
+client/src/components/rodas/SectionEditor.jsx,8,"label: 'Conversas',"
+client/src/components/rodas/SectionEditor.jsx,9,"desc: 'Canal aberto para discussão. Posts aparecem em thread.',"
+client/src/components/rodas/SectionEditor.jsx,13,"label: 'Caderno',"
+client/src/components/rodas/SectionEditor.jsx,14,"desc: 'Registros públicos conectados à roda ou às atividades relacionadas.',"
+client/src/components/rodas/SectionEditor.jsx,18,"label: 'Links',"
+client/src/components/rodas/SectionEditor.jsx,19,"desc: 'Lista curada de referências e recursos externos.',"
+client/src/components/rodas/SectionEditor.jsx,23,"label: 'Atividades',"
+client/src/components/rodas/SectionEditor.jsx,24,"desc: 'Conexões com atividades da agenda e contexto da roda.',"
+client/src/components/rodas/SectionEditor.jsx,48,<div className={s.label}>Seções da roda</div>
+client/src/components/rodas/SectionEditor.jsx,81,color={sec.disabled ? 'var(--ink-light)' : (sec.active ? 'var(--leaf)' : 'var(--ink-muted)')}
+client/src/components/rodas/SectionEditor.jsx,84,{sec.isCustom && <span className={s.customBadge}>custom</span>}
+client/src/components/rodas/SectionEditor.jsx,85,{sec.disabled && <span className={s.sectionSoonBadge}>em breve</span>}
+client/src/components/rodas/SectionEditor.jsx,96,{openConfigId === sec.id ? 'Fechar' : 'Configurar'}
+client/src/components/rodas/SectionEditor.jsx,104,<div className={s.sectionConfigTitle}>Configuração da seção</div>
+client/src/components/rodas/SectionEditor.jsx,105,<div className={s.sectionConfigHint}>Esse espaço vai receber mais opções em breve.</div>
+client/src/components/rodas/SectionEditor.jsx,109,<span className={s.sectionPolicyInlineLabel}>Política de escrita</span>
+client/src/components/rodas/SectionEditor.jsx,147,<span className={s.customToggleText}>Adicionar seção customizada</span>
+client/src/components/rodas/SectionEditor.jsx,148,<span className={s.sectionSoonBadge}>em breve</span>
+client/src/components/rodas/SectionEditor.jsx,159,<span className={s.customToggleText}>Adicionar seção customizada</span>
+client/src/components/rodas/SectionEditor.jsx,170,<div className={s.customLabel}>Criar seção customizada</div>
+client/src/components/rodas/SectionEditor.jsx,171,<div className={s.customHint}>A aba aparece na roda agora. O conteúdo detalhado entra em breve.</div>
+client/src/components/rodas/SectionEditor.jsx,187,"placeholder=""Nome da nova seção"""
+client/src/components/ui/BootstrapLoader.jsx,6,"title: 'Bem-vindo ao LabLab!',"
+client/src/components/ui/BootstrapLoader.jsx,7,"body: 'Este é o aplicativo do acampamento — aqui você encontra a programação, se conecta com outras pessoas e registra suas experiências.',"
+client/src/components/ui/BootstrapLoader.jsx,10,"title: 'Agenda',"
+client/src/components/ui/BootstrapLoader.jsx,11,"body: 'Veja as atividades do dia, descubra o que está acontecendo agora e marque interesse nas que te chamam atenção.',"
+client/src/components/ui/BootstrapLoader.jsx,14,"title: 'Gente',"
+client/src/components/ui/BootstrapLoader.jsx,15,"body: 'Conheça quem participa do acampamento, veja os tópicos de cada pessoa e troque mensagens.',"
+client/src/components/ui/BootstrapLoader.jsx,18,"title: 'Registros',"
+client/src/components/ui/BootstrapLoader.jsx,19,"body: 'Compartilhe ideias, momentos, perguntas e dicas. Seu caderno pessoal guarda suas anotações privadas.',"
+client/src/components/ui/BootstrapLoader.jsx,22,"title: 'Rodas',"
+client/src/components/ui/BootstrapLoader.jsx,23,"body: 'Participe de rodas de conversa, grupos temáticos e espaços colaborativos do acampamento.',"
+client/src/components/ui/BootstrapLoader.jsx,26,"title: 'Tópicos',"
+client/src/components/ui/BootstrapLoader.jsx,27,"body: 'Explore os temas do acampamento, marque seus interesses e encontre atividades e pessoas conectadas.',"
+client/src/components/ui/BootstrapLoader.jsx,115,<p className={s.eyebrow}>acampamento</p>
+client/src/components/ui/BootstrapLoader.jsx,117,"<span className=""color-leaf"">Lab</span>"
+client/src/components/ui/BootstrapLoader.jsx,118,"<span className=""color-clay"">Lab</span>"
+client/src/components/ui/BootstrapLoader.jsx,192,<p className={s.errorTitle}>{authError ? 'Sessão expirada' : 'Não foi possível carregar'}</p>
+client/src/components/ui/BootstrapLoader.jsx,200,<button className={s.logoutBtn} onClick={onLogout}>Sair e entrar de novo</button>
+client/src/components/ui/BootstrapLoader.jsx,202,<button className={authError ? s.retryGhostBtn : s.retryBtn} onClick={onRetry}>Tentar de novo</button>
+client/src/components/ui/BootstrapLoader.jsx,227,<p className={s.tagline}>tecnologia · agroecologia · comunidade</p>
+client/src/components/ui/SyncIndicator.jsx,44,<span>Acesso perdido</span>
+client/src/components/ui/SyncIndicator.jsx,60,<span>Desconectado</span>
+client/src/components/ui/SyncIndicator.jsx,91,"<button className={`${s.btn} ${s.disconnectedBadge}`} onClick={handleClick} aria-label=""Desconectado"">"
+client/src/components/ui/SyncIndicator.jsx,92,<span>Desconectado</span>
+client/src/components/ui/SyncIndicator.jsx,104,"<button className={`${s.btn} ${s.errorBadge}`} onClick={handleClick} aria-label=""Acesso perdido"">"
+client/src/components/ui/SyncIndicator.jsx,105,<span>Acesso perdido</span>
+client/src/components/ui/SyncIndicator.jsx,122,"<button className={`${s.btn} ${s.errorBadge}`} onClick={handleClick} aria-label=""Erro de conexão"">"
+client/src/components/ui/SyncIndicator.jsx,123,<span>Erro</span>
+client/src/components/ui/SyncIndicator.jsx,136,<button className={s.btn} onClick={handleClick} aria-label={isSyncing ? 'Atualizando' : 'Conectado'}>
+client/src/components/ui/SyncIndicator.jsx,162,<button className={s.confirmCancel} onClick={onCancel}>Cancelar</button>
+client/src/components/ui/SyncIndicator.jsx,163,<button className={s.confirmLogout} onClick={onConfirm}>Sair</button>
+client/src/components/ui/SyncIndicator.jsx,176,<span>Sincronização</span>
+client/src/components/ui/SyncIndicator.jsx,177,"<button className={s.panelClose} onClick={onClose} aria-label=""Fechar"">"
+client/src/components/ui/SyncIndicator.jsx,188,<div className={s.logEmpty}>Nenhuma atividade ainda</div>
+client/src/components/ui/Tag.jsx,8,"<button type=""button"" className={s.remove} onClick={onRemove} aria-label=""Remover"">"
+client/src/config/api.js,11,throw new Error('Protocolo inválido. Use http:// ou https://.');
+client/src/config/api.js,18,if (!value) throw new Error('Informe uma URL de servidor.');
+client/src/config/api.js,24,throw new Error('URL inválida. Exemplo: http://192.168.0.10:3000');
+client/src/config/api.js,28,throw new Error('Protocolo inválido. Use http:// ou https://.');
+client/src/config/api.js,75,if (!canUseStorage()) throw new Error('Não foi possível salvar no dispositivo.');
+client/src/contexts/SyncContext.jsx,36,"label: 'Preparando',"
+client/src/db/init.js,43,req.onerror = () => reject(req.error || new Error('IndexedDB request failed'));
+client/src/db/init.js,50,tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+client/src/db/init.js,51,tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction error'));
+client/src/db/init.js,68,req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+client/src/db/init.js,69,req.onblocked = () => reject(new Error('IndexedDB open blocked'));
+client/src/db/init.js,273,if (!db) throw new Error('Database not initialized. Call openDb() first.');
+client/src/hooks/useAgenda.js,33,if (nowMinutes >= startMin && nowMinutes < endMin) return 'now';
+client/src/hooks/useAgenda.js,574,"relatedNodes.push({ id: n.id, emoji: undefined, title: 'Sem nome', description: '', tags: [] });"
+client/src/hooks/useAuth.jsx,64,throw new Error('Não foi possível preparar o armazenamento local. Tente novamente.');
+client/src/hooks/useAuth.jsx,132,if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+client/src/hooks/useDb.jsx,19,setError(err);
+client/src/hooks/useDb.jsx,57,if (!db) throw new Error('useDb must be used within DbProvider');
+client/src/hooks/usePessoa.js,12,"prefix: 'Postado em roda',"
+client/src/hooks/usePessoa.js,20,"prefix: 'Postado em atividade',"
+client/src/hooks/useReferencePicker.js,7,"activity: 'Atividades',"
+client/src/hooks/useReferencePicker.js,8,"person: 'Pessoas',"
+client/src/hooks/useReferencePicker.js,9,"node: 'Rodas',"
+client/src/hooks/useReferencePicker.js,10,"tag: '#Tópicos',"
+client/src/hooks/useReferencePicker.js,11,"space: 'Espaços',"
+client/src/hooks/useRegistros.js,830,"const dayNames = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];"
+client/src/hooks/useRegistros.js,831,"const monthNames = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];"
+client/src/hooks/useRegistros.js,844,if (mins < 1) return 'agora';
+client/src/hooks/useRodaBase.js,328,const normalizedWritePolicy = draft?.writePolicy === 'admins' ? 'admins' : 'all';
+client/src/hooks/useRodas.js,194,const normalizedWritePolicy = writePolicy === 'admins' ? 'admins' : 'all';
+client/src/hooks/useSync.js,76,"label: 'Preparando',"
+client/src/hooks/useSync.js,332,"label: 'Sincronizando novidades',"
+client/src/hooks/useSync.js,344,"label: 'Sincronizacao em dia',"
+client/src/hooks/useSync.js,446,"label: 'Carregando do dispositivo',"
+client/src/hooks/useSync.js,480,"label: 'Buscando o acampamento',"
+client/src/hooks/useSync.js,522,"label: 'Buscando o acampamento',"
+client/src/hooks/useSync.js,543,"label: 'Processando dados',"
+client/src/hooks/useSync.js,561,throw new Error('Resposta inválida do servidor durante o bootstrap.');
+client/src/hooks/useSync.js,655,"label: 'Guardando no dispositivo',"
+client/src/hooks/useSync.js,675,"label: 'Pronto',"
+client/src/hooks/useSync.js,701,"label: 'Falha ao carregar',"
+client/src/hooks/useSync.js,705,setError(err);
+client/src/hooks/useThread.js,184,const globalWritePolicy = nodeContent.write_policy === 'admins' ? 'admins' : 'all';
+client/src/hooks/useThread.js,188,const conversaWritePolicy = sectionWritePolicy.conversas === 'admins' ? 'admins' : 'all';
+client/src/pages/Agenda.jsx,57,"<TopBar title=""Agenda"" sub={dayLabel?.full} compact />"
+client/src/pages/Atividade.jsx,60,"<BackButton label=""Agenda"" />"
+client/src/pages/Atividade.jsx,61,<div className={s.empty}>Atividade não encontrada.</div>
+client/src/pages/Atividade.jsx,80,"<BackButton label=""Agenda"" />"
+client/src/pages/Atividade.jsx,169,<div className={s.label}>Rodas relacionadas</div>
+client/src/pages/Atividade.jsx,180,<div className={s.label}>Registros desta atividade</div>
+client/src/pages/Atividade.jsx,200,"placeholder=""Registrar algo sobre esta atividade..."""
+client/src/pages/Caderno.jsx,20,"<BackButton label=""Caderno"" />"
+client/src/pages/Caderno.jsx,21,"<TopBar title=""Caderno"" sub=""Só você vê"" compact />"
+client/src/pages/Caderno.jsx,27,"placeholder=""Anotar algo rápido..."""
+client/src/pages/Chat.jsx,73,"<button type=""button"" className={s.backBtn} onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/gente')} aria-label=""Voltar"">"
+client/src/pages/Chat.jsx,76,<span className={s.headerName}>Pessoa não encontrada</span>
+client/src/pages/Chat.jsx,85,"<button type=""button"" className={s.backBtn} onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/gente')} aria-label=""Voltar"">"
+client/src/pages/Chat.jsx,95,<p>Nenhuma mensagem ainda</p>
+client/src/pages/Chat.jsx,125,"aria-label=""Emojis"""
+client/src/pages/Chat.jsx,136,"placeholder=""Mensagem..."""
+client/src/pages/DayPickerShowcase.jsx,19,"color: active || today ? 'var(--soil-mid)' : 'var(--ink-light)',"
+client/src/pages/DayPickerShowcase.jsx,43,"background: active ? 'var(--leaf-bg)' : 'transparent',"
+client/src/pages/DayPickerShowcase.jsx,45,"boxShadow: active ? '0 1px 3px rgba(74,124,89,0.1)' : 'none',"
+client/src/pages/DayPickerShowcase.jsx,52,"color: active ? 'var(--leaf)' : today ? 'var(--soil)' : 'var(--ink-muted)',"
+client/src/pages/DayPickerShowcase.jsx,84,"background: active ? 'var(--clay-light)' : 'transparent',"
+client/src/pages/DayPickerShowcase.jsx,86,"boxShadow: active ? '0 1px 3px rgba(198,125,74,0.1)' : 'none',"
+client/src/pages/DayPickerShowcase.jsx,93,"color: active ? 'var(--clay)' : today ? 'var(--soil)' : 'var(--ink-muted)',"
+client/src/pages/DayPickerShowcase.jsx,125,"background: active ? 'var(--gold-bg)' : 'transparent',"
+client/src/pages/DayPickerShowcase.jsx,127,"boxShadow: active ? '0 1px 3px rgba(200,155,42,0.1)' : 'none',"
+client/src/pages/DayPickerShowcase.jsx,134,"color: active ? 'var(--gold)' : today ? 'var(--soil)' : 'var(--ink-muted)',"
+client/src/pages/DayPickerShowcase.jsx,165,"flex: 1, padding: '6px 0', border: active ? '1.5px solid var(--leaf-soft)' : '1.5px solid transparent',"
+client/src/pages/DayPickerShowcase.jsx,166,"background: active ? 'var(--white)' : 'transparent',"
+client/src/pages/DayPickerShowcase.jsx,174,"color: active ? 'var(--leaf)' : today ? 'var(--soil)' : 'var(--ink-muted)',"
+client/src/pages/DayPickerShowcase.jsx,205,"flex: 1, padding: '6px 0', border: active ? '1.5px solid var(--leaf-soft)' : '1.5px solid transparent',"
+client/src/pages/DayPickerShowcase.jsx,206,"background: active ? 'var(--leaf-bg)' : 'transparent',"
+client/src/pages/DayPickerShowcase.jsx,214,"color: active ? 'var(--leaf)' : today ? 'var(--soil)' : 'var(--ink-muted)',"
+client/src/pages/DayPickerShowcase.jsx,245,"flex: 1, padding: '6px 0', border: active ? '1.5px solid var(--clay)' : '1.5px solid transparent',"
+client/src/pages/DayPickerShowcase.jsx,246,"background: active ? 'var(--clay-light)' : 'transparent',"
+client/src/pages/DayPickerShowcase.jsx,254,"color: active ? 'var(--clay)' : today ? 'var(--soil)' : 'var(--ink-muted)',"
+client/src/pages/DayPickerShowcase.jsx,285,}}>Seletor de dias</h1>
+client/src/pages/DayPickerShowcase.jsx,288,<span style={lbl}>1 — Verde pastel (leaf-bg)</span>
+client/src/pages/DayPickerShowcase.jsx,292,<span style={lbl}>2 — Terracota pastel (clay-light)</span>
+client/src/pages/DayPickerShowcase.jsx,296,<span style={lbl}>3 — Dourado pastel (gold-bg)</span>
+client/src/pages/DayPickerShowcase.jsx,300,<span style={lbl}>4 — Branco + borda leaf</span>
+client/src/pages/DayPickerShowcase.jsx,304,<span style={lbl}>5 — Verde pastel + borda leaf</span>
+client/src/pages/DayPickerShowcase.jsx,308,<span style={lbl}>6 — Terracota pastel + borda clay</span>
+client/src/pages/EditarAtividade.jsx,116,setError('Digite um título para a atividade.');
+client/src/pages/EditarAtividade.jsx,120,setError('Selecione um dia.');
+client/src/pages/EditarAtividade.jsx,124,setError('Informe o horário de início.');
+client/src/pages/EditarAtividade.jsx,138,if (result?.reason === 'forbidden') setError('Você não tem permissão para editar esta atividade.');
+client/src/pages/EditarAtividade.jsx,139,else if (result?.reason === 'not-found') setError('Atividade não encontrada.');
+client/src/pages/EditarAtividade.jsx,140,else setError('Não foi possível salvar as alterações.');
+client/src/pages/EditarAtividade.jsx,151,"<BackButton label=""Agenda"" />"
+client/src/pages/EditarAtividade.jsx,153,<div className={s.error}>Atividade não encontrada.</div>
+client/src/pages/EditarAtividade.jsx,163,"<BackButton label=""Atividade"" />"
+client/src/pages/EditarAtividade.jsx,165,<h1 className={s.title}>Editar atividade</h1>
+client/src/pages/EditarAtividade.jsx,166,<div className={s.error}>Só o criador ou facilitadores podem editar esta atividade.</div>
+client/src/pages/EditarAtividade.jsx,174,"<BackButton label=""Atividade"" />"
+client/src/pages/EditarAtividade.jsx,177,<h1 className={s.title}>Editar atividade</h1>
+client/src/pages/EditarAtividade.jsx,178,<p className={s.sub}>Atualize os detalhes e gerencie a facilitação.</p>
+client/src/pages/EditarAtividade.jsx,181,<div className={s.label}>Título</div>
+client/src/pages/EditarAtividade.jsx,184,"placeholder=""Ex.: Roda de conversa sobre agroecologia"""
+client/src/pages/EditarAtividade.jsx,191,<div className={s.label}>Descrição <span className={s.optional}>(opcional)</span></div>
+client/src/pages/EditarAtividade.jsx,195,"placeholder=""O que vai acontecer nessa atividade?"""
+client/src/pages/EditarAtividade.jsx,202,<div className={s.label}>Dia</div>
+client/src/pages/EditarAtividade.jsx,222,<div className={s.label}>Horário</div>
+client/src/pages/EditarAtividade.jsx,242,<div className={s.label}>Local <span className={s.optional}>(opcional)</span></div>
+client/src/pages/EditarAtividade.jsx,248,"<option value="""">Nenhum</option>"
+client/src/pages/EditarAtividade.jsx,258,<div className={s.label}>Facilitação <span className={s.optional}>(opcional)</span></div>
+client/src/pages/EditarAtividade.jsx,302,"placeholder=""Buscar pessoa"""
+client/src/pages/EditarAtividade.jsx,315,<div className={s.label}>Tópicos <span className={s.optional}>(opcional)</span></div>
+client/src/pages/EditarAtividade.jsx,316,<p className={s.hint}>Conecte a atividade a temas para facilitar a descoberta.</p>
+client/src/pages/EditarAtividade.jsx,320,{activityTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico ainda.</span>}
+client/src/pages/EditarAtividade.jsx,338,"placeholder=""Buscar ou criar tópico"""
+client/src/pages/EditarRoda.jsx,48,const globalPolicy = node?.writePolicy === 'admins' ? 'admins' : 'all';
+client/src/pages/EditarRoda.jsx,129,setWritePolicy(node.writePolicy === 'admins' ? 'admins' : 'all');
+client/src/pages/EditarRoda.jsx,165,"desc: 'Seção personalizada (em breve).',"
+client/src/pages/EditarRoda.jsx,210,"setSectionWritePolicy((prev) => ({ ...prev, [id]: policy === 'admins' ? 'admins' : 'all' }));"
+client/src/pages/EditarRoda.jsx,230,setError('Digite um nome para a roda.');
+client/src/pages/EditarRoda.jsx,236,setError('Selecione pelo menos uma seção.');
+client/src/pages/EditarRoda.jsx,248,"writePolicy === 'admins' || sectionWritePolicy[id] === 'admins' ? 'admins' : 'all',"
+client/src/pages/EditarRoda.jsx,263,if (result?.reason === 'not-admin') setError('Só admins podem editar esta roda.');
+client/src/pages/EditarRoda.jsx,264,else setError('Não foi possível salvar as alterações agora.');
+client/src/pages/EditarRoda.jsx,274,if (result?.reason === 'forbidden') setError('Só admins podem editar tópicos desta roda.');
+client/src/pages/EditarRoda.jsx,275,else setError('Não foi possível adicionar esse tópico agora.');
+client/src/pages/EditarRoda.jsx,286,if (result?.reason === 'forbidden') setError('Só admins podem editar tópicos desta roda.');
+client/src/pages/EditarRoda.jsx,287,else setError('Não foi possível remover esse tópico agora.');
+client/src/pages/EditarRoda.jsx,296,"<BackButton label=""Rodas"" />"
+client/src/pages/EditarRoda.jsx,298,<div className={s.error}>Roda não encontrada.</div>
+client/src/pages/EditarRoda.jsx,307,"<BackButton label=""Rodas"" />"
+client/src/pages/EditarRoda.jsx,309,<div className={s.error}>Essa roda é privada e não está disponível para você.</div>
+client/src/pages/EditarRoda.jsx,320,<h1 className={s.title}>Editar roda</h1>
+client/src/pages/EditarRoda.jsx,321,<div className={s.error}>Só admins podem editar a configuração desta roda.</div>
+client/src/pages/EditarRoda.jsx,332,<h1 className={s.title}>Editar roda</h1>
+client/src/pages/EditarRoda.jsx,333,"<p className={s.sub}>Atualize nome, seções e política de escrita desta roda.</p>"
+client/src/pages/EditarRoda.jsx,336,<div className={s.label}>Ícone</div>
+client/src/pages/EditarRoda.jsx,352,<div className={s.label}>Nome da roda</div>
+client/src/pages/EditarRoda.jsx,355,"placeholder=""Ex.: Agroecologia"""
+client/src/pages/EditarRoda.jsx,362,<div className={s.label}>Descrição <span className={s.optional}>(opcional)</span></div>
+client/src/pages/EditarRoda.jsx,366,"placeholder=""Sobre o que é essa roda?"""
+client/src/pages/EditarRoda.jsx,373,<div className={s.label}>Tópicos da roda</div>
+client/src/pages/EditarRoda.jsx,374,<p className={s.hint}>Esses tópicos ajudam na descoberta e na organização por tema.</p>
+client/src/pages/EditarRoda.jsx,378,{nodeTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico ainda.</span>}
+client/src/pages/EditarRoda.jsx,396,"placeholder=""Buscar ou criar tópico"""
+client/src/pages/EditarRoda.jsx,458,"hint=""Escolha o que essa roda vai ter. A primeira seção vira a aba padrão."""
+client/src/pages/EditarRoda.jsx,462,<div className={s.label}>Política de escrita</div>
+client/src/pages/EditarRoda.jsx,470,"<Icon name=""edit"" size={14} color={writePolicy === 'all' ? 'var(--leaf)' : 'var(--ink-muted)'} />"
+client/src/pages/EditarRoda.jsx,471,<span className={s.policyTitle}>Todas as pessoas</span>
+client/src/pages/EditarRoda.jsx,473,<span className={s.policyDesc}>Quem participa da roda pode publicar.</span>
+client/src/pages/EditarRoda.jsx,482,"<Icon name=""star"" size={14} color={writePolicy === 'admins' ? 'var(--leaf)' : 'var(--ink-muted)'} />"
+client/src/pages/EditarRoda.jsx,483,<span className={s.policyTitle}>Só admins</span>
+client/src/pages/EditarRoda.jsx,485,<span className={s.policyDesc}>Apenas admins podem publicar nesta roda.</span>
+client/src/pages/EditarRoda.jsx,491,<div className={s.label}>Entrada e visibilidade</div>
+client/src/pages/EditarRoda.jsx,494,<span>Descoberta:</span>
+client/src/pages/EditarRoda.jsx,495,<strong>listada</strong>
+client/src/pages/EditarRoda.jsx,498,<span>Política de entrada:</span>
+client/src/pages/EditarRoda.jsx,499,<strong>aberta</strong>
+client/src/pages/FilterShowcase.jsx,124,"placeholder=""Atividade, pessoa, roda, #topico..."""
+client/src/pages/FilterShowcase.jsx,151,"<span>Buscar por ""<strong>{searchText}</strong>""</span>"
+client/src/pages/FilterShowcase.jsx,171,<Icon name={item.type === 'activity' ? 'chevron' : 'plus'} size={13} color={item.type === 'activity' ? 'var(--ink-light)' : 'var(--leaf)'} />
+client/src/pages/FilterShowcase.jsx,189,"<Icon name=""search"" size={13} color={searchText ? 'var(--leaf)' : 'var(--ink-muted)'} />"
+client/src/pages/FilterShowcase.jsx,202,"<Icon name=""search"" size={13} color={searchText ? 'var(--leaf)' : 'var(--ink-light)'} />"
+client/src/pages/FilterShowcase.jsx,248,"color: highlight ? 'var(--soil)' : 'var(--ink-soft)',"
+client/src/pages/FilterShowcase.jsx,291,"color: isActive ? 'var(--clay)' : isToday ? 'var(--soil)' : 'var(--ink-muted)',"
+client/src/pages/FilterShowcase.jsx,295,"background: isActive ? 'var(--clay)' : 'var(--leaf-soft)',"
+client/src/pages/FilterShowcase.jsx,336,}}>filtrar</span>
+client/src/pages/FilterShowcase.jsx,346,"<Icon name=""search"" size={14} color={searchText ? 'var(--leaf)' : 'var(--ink-muted)'} />"
+client/src/pages/FilterShowcase.jsx,371,"borderRight: i < 3 ? '1px solid var(--sand-mid)' : 'none',"
+client/src/pages/FilterShowcase.jsx,469,}}>x</span>
+client/src/pages/FilterShowcase.jsx,491,"lineHeight, margin: 0, fontStyle: italic ? 'italic' : 'normal',"
+client/src/pages/FilterShowcase.jsx,542,"<span style={{ marginLeft: 2, fontSize: size * 0.75, opacity: 0.5, fontStyle: 'normal', cursor: 'pointer', color: 'var(--leaf)' }}>x</span>"
+client/src/pages/FilterShowcase.jsx,704,}}>Frase + Barra</h1>
+client/src/pages/FilterShowcase.jsx,707,<span style={lbl}>Dias + Filtros unificados</span>
+client/src/pages/Gente.jsx,47,"<TopBar title=""Gente"" sub={`${totalCount} participantes`} />"
+client/src/pages/Gente.jsx,96,<div className={s.suggestionsLabel}>Filtrar por interesse</div>
+client/src/pages/Gente.jsx,120,<span className={s.myProfileSub}>Meu perfil</span>
+client/src/pages/Gente.jsx,122,<span className={s.myProfilePill}>Ver →</span>
+client/src/pages/Gente.jsx,127,<p>Nenhuma pessoa encontrada</p>
+client/src/pages/Gente.jsx,141,<p>Nenhuma conversa ainda</p>
+client/src/pages/Mapa.jsx,10,"origins: [{ label: 'Organização' }] },"
+client/src/pages/Mapa.jsx,12,"origins: [{ emoji: '🌻', label: 'Dani' }, { emoji: '🌱', label: 'Agroecologia' }] },"
+client/src/pages/Mapa.jsx,14,"origins: [{ emoji: '🎸', label: 'Carlos' }] },"
+client/src/pages/Mapa.jsx,16,"origins: [{ emoji: '🦋', label: 'Ana' }] },"
+client/src/pages/Mapa.jsx,18,"origins: [{ emoji: '🎨', label: 'Gabi' }, { emoji: '🌱', label: 'Agroecologia' }] },"
+client/src/pages/Mapa.jsx,20,"origins: [{ emoji: '🎵', label: 'Música no acampamento' }] },"
+client/src/pages/Mapa.jsx,22,"origins: [{ emoji: '🦋', label: 'Ana' }] },"
+client/src/pages/Mapa.jsx,24,"origins: [{ emoji: '🌻', label: 'Dani' }] },"
+client/src/pages/Mapa.jsx,26,"origins: [{ emoji: '📸', label: 'Melhores fotos' }, { emoji: '🔧', label: 'Felipe' }] },"
+client/src/pages/Mapa.jsx,30,"{ id: 'o1', emoji: '🏕️', label: 'Camping', top: '12%', left: '18%', desc: 'Área de barracas', colId: 'espaços', creator: 'Organização', activity: null, roda: null },"
+client/src/pages/Mapa.jsx,31,"{ id: 'o2', emoji: '🔥', label: 'Fogueira', top: '33%', left: '52%', desc: 'Roda noturna, violão', colId: 'espaços', creator: 'Organização', activity: 'Roda de violão', roda: null },"
+client/src/pages/Mapa.jsx,32,"{ id: 'o3', emoji: '🍳', label: 'Cozinha', top: '52%', left: '22%', desc: 'Refeições coletivas', colId: 'espaços', creator: 'Organização', activity: 'Café coletivo', roda: null },"
+client/src/pages/Mapa.jsx,33,"{ id: 'o4', emoji: '🔧', label: 'Galpão', top: '28%', left: '10%', desc: 'Oficinas e workshops', colId: 'espaços', creator: 'Organização', activity: 'Hack session: sensores', roda: null },"
+client/src/pages/Mapa.jsx,34,"{ id: 'o5', emoji: '💧', label: 'Cachoeira', top: '68%', left: '68%', desc: 'Trilha de 15min', colId: 'espaços', creator: 'Organização', activity: null, roda: null },"
+client/src/pages/Mapa.jsx,35,"{ id: 'o6', emoji: '🧘', label: 'Gramado', top: '15%', left: '62%', desc: 'Yoga, alongamento, descanso', colId: 'espaços', creator: 'Organização', activity: 'Yoga ao nascer do sol', roda: null },"
+client/src/pages/Mapa.jsx,36,"{ id: 'o7', emoji: '🚩', label: 'Entrada', top: '85%', left: '38%', desc: 'Recepção e check-in', colId: 'espaços', creator: 'Organização', activity: null, roda: null },"
+client/src/pages/Mapa.jsx,37,"{ id: 'o8', emoji: '🌱', label: 'Horta', top: '48%', left: '72%', desc: 'Canteiros e composteira', colId: 'espaços', creator: 'Organização', activity: null, roda: 'Agroecologia' },"
+client/src/pages/Mapa.jsx,38,"{ id: 'u1', emoji: '🔌', label: 'Tomada externa', top: '40%', left: '15%', desc: 'Funciona! 3 entradas.', colId: 'tomada', creator: 'Carlos', activity: null, roda: null },"
+client/src/pages/Mapa.jsx,39,"{ id: 'u2', emoji: '📶', label: 'Melhor sinal', top: '22%', left: '45%', desc: 'Aqui pega 4G às vezes', colId: 'vistas', creator: 'Ana', activity: null, roda: null },"
+client/src/pages/Mapa.jsx,40,"{ id: 'u3', emoji: '🍄', label: 'Cogumelos!', top: '60%', left: '55%', desc: 'Encontrei uns cogumelos bonitos na trilha', colId: 'achados', creator: 'Dani', activity: null, roda: 'Agroecologia' },"
+client/src/pages/Mapa.jsx,41,"{ id: 'u4', emoji: '🌺', label: 'Orquídea roxa', top: '72%', left: '42%', desc: 'Linda orquídea no tronco caído', colId: 'achados', creator: 'Gabi', activity: null, roda: null },"
+client/src/pages/Mapa.jsx,42,"{ id: 'u5', emoji: '🔌', label: 'Tomada galpão', top: '30%', left: '14%', desc: 'Dentro, atrás da porta', colId: 'tomada', creator: 'Felipe', activity: null, roda: null },"
+client/src/pages/Mapa.jsx,78,"<TopBar title=""Mapa"" compact />"
+client/src/pages/Mapa.jsx,98,<span className={s.bannerText}>Mapa ainda não está implementado — em breve!</span>
+client/src/pages/Mapa.jsx,130,<span className={s.worldSub}>Mesma lógica de pontos e coleções</span>
+client/src/pages/Mapa.jsx,144,<span className={s.sheetTitle}>Coleções</span>
+client/src/pages/Mapa.jsx,150,>Limpar</span>
+client/src/pages/Mapa.jsx,154,<span className={s.sheetNewLabel}>Nova</span>
+client/src/pages/Mapa.jsx,185,<span className={s.sheetHandleLabel}>{sheetPhase === 2 ? 'Recolher' : 'Ver todas'}</span>
+client/src/pages/Mapa.jsx,200,{sel.colId === 'espaços' && <span className={s.pointDetailOfficial}>oficial</span>}
+client/src/pages/Mapa.jsx,240,<span className={s.addPointTitle}>Novo ponto</span>
+client/src/pages/Mapa.jsx,250,<div className={s.addPointInput}>Nome do ponto</div>
+client/src/pages/Mapa.jsx,251,<div className={s.addPointTextarea}>Descrição (opcional)</div>
+client/src/pages/Mapa.jsx,255,<span>Vincular atividade</span>
+client/src/pages/Mapa.jsx,259,<span>Coleção</span>
+client/src/pages/Mapa.jsx,262,<button className={s.addPointSave}>Salvar ponto</button>
+client/src/pages/Mapa.jsx,327,{col.pinned && <span className={s.colPinned}>fixo</span>}
+client/src/pages/NovaAtividade.jsx,109,setError('Digite um título para a atividade.');
+client/src/pages/NovaAtividade.jsx,113,setError('Selecione um dia.');
+client/src/pages/NovaAtividade.jsx,117,setError('Informe o horário de início.');
+client/src/pages/NovaAtividade.jsx,133,setError('Não foi possível criar a atividade.');
+client/src/pages/NovaAtividade.jsx,141,"<BackButton label=""Agenda"" />"
+client/src/pages/NovaAtividade.jsx,144,<h1 className={s.title}>Nova atividade</h1>
+client/src/pages/NovaAtividade.jsx,145,<p className={s.sub}>Proponha uma atividade para a programação do encontro.</p>
+client/src/pages/NovaAtividade.jsx,148,<div className={s.label}>Título</div>
+client/src/pages/NovaAtividade.jsx,151,"placeholder=""Ex.: Roda de conversa sobre agroecologia"""
+client/src/pages/NovaAtividade.jsx,158,<div className={s.label}>Descrição <span className={s.optional}>(opcional)</span></div>
+client/src/pages/NovaAtividade.jsx,162,"placeholder=""O que vai acontecer nessa atividade?"""
+client/src/pages/NovaAtividade.jsx,169,<div className={s.label}>Dia</div>
+client/src/pages/NovaAtividade.jsx,189,<div className={s.label}>Horário</div>
+client/src/pages/NovaAtividade.jsx,196,"placeholder=""Início"""
+client/src/pages/NovaAtividade.jsx,204,"placeholder=""Fim"""
+client/src/pages/NovaAtividade.jsx,211,<div className={s.label}>Local <span className={s.optional}>(opcional)</span></div>
+client/src/pages/NovaAtividade.jsx,217,"<option value="""">Nenhum</option>"
+client/src/pages/NovaAtividade.jsx,227,<div className={s.label}>Facilitação <span className={s.optional}>(opcional)</span></div>
+client/src/pages/NovaAtividade.jsx,228,<p className={s.hint}>Quem vai facilitar ou apresentar essa atividade?</p>
+client/src/pages/NovaAtividade.jsx,270,"placeholder=""Buscar pessoa"""
+client/src/pages/NovaAtividade.jsx,283,<div className={s.label}>Tópicos <span className={s.optional}>(opcional)</span></div>
+client/src/pages/NovaAtividade.jsx,284,<p className={s.hint}>Conecte a atividade a temas para facilitar a descoberta.</p>
+client/src/pages/NovaAtividade.jsx,288,{selectedTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico selecionado.</span>}
+client/src/pages/NovaAtividade.jsx,306,"placeholder=""Buscar ou criar tópico"""
+client/src/pages/NovaRoda.jsx,54,"desc: 'Seção personalizada (em breve).',"
+client/src/pages/NovaRoda.jsx,107,"setSectionWritePolicy((prev) => ({ ...prev, [id]: policy === 'admins' ? 'admins' : 'all' }));"
+client/src/pages/NovaRoda.jsx,132,setError('Digite um nome para a roda.');
+client/src/pages/NovaRoda.jsx,143,"writePolicy === 'admins' || sectionWritePolicy[id] === 'admins' ? 'admins' : 'all',"
+client/src/pages/NovaRoda.jsx,147,setError('Selecione pelo menos uma seção.');
+client/src/pages/NovaRoda.jsx,162,setError('Não foi possível criar a roda agora.');
+client/src/pages/NovaRoda.jsx,170,"<BackButton label=""Rodas"" />"
+client/src/pages/NovaRoda.jsx,173,<h1 className={s.title}>Nova roda</h1>
+client/src/pages/NovaRoda.jsx,174,"<p className={s.sub}>Crie um espaço para organizar conversas, links e conteúdo sobre um tema.</p>"
+client/src/pages/NovaRoda.jsx,177,<div className={s.label}>Ícone</div>
+client/src/pages/NovaRoda.jsx,192,<div className={s.label}>Nome da roda</div>
+client/src/pages/NovaRoda.jsx,195,"placeholder=""Ex.: Agroecologia"""
+client/src/pages/NovaRoda.jsx,202,<div className={s.label}>Descrição <span className={s.optional}>(opcional)</span></div>
+client/src/pages/NovaRoda.jsx,206,"placeholder=""Sobre o que é essa roda?"""
+client/src/pages/NovaRoda.jsx,213,<div className={s.label}>Tópicos da roda</div>
+client/src/pages/NovaRoda.jsx,214,<p className={s.hint}>Escolha tópicos para facilitar descoberta e organização.</p>
+client/src/pages/NovaRoda.jsx,218,{selectedTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico selecionado.</span>}
+client/src/pages/NovaRoda.jsx,236,"placeholder=""Buscar ou criar tópico"""
+client/src/pages/NovaRoda.jsx,294,"hint=""Escolha o que essa roda vai ter. A primeira seção vira a aba padrão. Links e seção customizada ficam disponíveis em breve."""
+client/src/pages/NovaRoda.jsx,298,<div className={s.label}>Política de escrita</div>
+client/src/pages/NovaRoda.jsx,306,"<Icon name=""edit"" size={14} color={writePolicy === 'all' ? 'var(--leaf)' : 'var(--ink-muted)'} />"
+client/src/pages/NovaRoda.jsx,307,<span className={s.policyTitle}>Todas as pessoas</span>
+client/src/pages/NovaRoda.jsx,309,<span className={s.policyDesc}>Quem participa da roda pode publicar.</span>
+client/src/pages/NovaRoda.jsx,318,"<Icon name=""star"" size={14} color={writePolicy === 'admins' ? 'var(--leaf)' : 'var(--ink-muted)'} />"
+client/src/pages/NovaRoda.jsx,319,<span className={s.policyTitle}>Só admins</span>
+client/src/pages/NovaRoda.jsx,321,<span className={s.policyDesc}>Apenas admins podem publicar nesta roda.</span>
+client/src/pages/NovaRoda.jsx,327,<div className={s.label}>Entrada e visibilidade</div>
+client/src/pages/NovaRoda.jsx,330,<span>Descoberta:</span>
+client/src/pages/NovaRoda.jsx,331,<strong>listada</strong>
+client/src/pages/NovaRoda.jsx,334,<span>Política de entrada:</span>
+client/src/pages/NovaRoda.jsx,335,<strong>aberta</strong>
+client/src/pages/Onboard.jsx,58,setError(err instanceof Error ? err : new Error('Erro ao entrar'));
+client/src/pages/Onboard.jsx,104,<p className={s.eyebrow}>acampamento</p>
+client/src/pages/Onboard.jsx,106,"<span className=""color-leaf"">Lab</span>"
+client/src/pages/Onboard.jsx,107,"<span className=""color-clay"">Lab</span>"
+client/src/pages/Onboard.jsx,112,<p className={s.instructions}>Digite seu nome e as 2 palavras que você recebeu</p>
+client/src/pages/Onboard.jsx,116,<span className={s.fieldLabel}>seu nome</span>
+client/src/pages/Onboard.jsx,122,"placeholder=""seu nome"""
+client/src/pages/Onboard.jsx,162,"placeholder=""http://192.168.0.10:3000"""
+client/src/pages/Onboard.jsx,185,{loading ? 'Entrando...' : 'Entrar'}
+client/src/pages/Onboard.jsx,190,<p className={s.tagline}>tecnologia · agroecologia · comunidade</p>
+client/src/pages/Pessoa.jsx,20,"<BackButton label=""Gente"" />"
+client/src/pages/Pessoa.jsx,22,<p>Pessoa não encontrada</p>
+client/src/pages/Pessoa.jsx,34,"if (contacts.email) contactItems.push({ icon: '✉️', label: 'Email', value: contacts.email, href: `mailto:${contacts.email}` });"
+client/src/pages/Pessoa.jsx,35,"if (contacts.phone) contactItems.push({ icon: '📱', label: 'Telefone', value: contacts.phone, href: `tel:${contacts.phone}` });"
+client/src/pages/Pessoa.jsx,44,"<BackButton label=""Gente"" />"
+client/src/pages/Pessoa.jsx,80,<div className={s.label}>Contatos</div>
+client/src/pages/Pessoa.jsx,101,<p className={s.privacyHintText}>Só você está vendo estas seções por causa das suas configurações de privacidade.</p>
+client/src/pages/Pessoa.jsx,108,<div className={s.label}>Participa de</div>
+client/src/pages/Pessoa.jsx,124,<div className={s.label}>Tem interesse em</div>
+client/src/pages/Pessoa.jsx,139,<div className={s.label}>Seus registros</div>
+client/src/pages/Pessoa.jsx,140,<p className={s.recordsHint}>Só você pode ver estes registros.</p>
+client/src/pages/Pessoa.jsx,142,<div className={s.recordsEmpty}>Você ainda não escreveu registros.</div>
+client/src/pages/Profile.jsx,22,"{ mode: MOTION_MODES.NORMAL, label: 'Normal' },"
+client/src/pages/Profile.jsx,23,"{ mode: MOTION_MODES.MORE, label: 'Mais' },"
+client/src/pages/Profile.jsx,24,"{ mode: MOTION_MODES.OFF, label: 'Sem' },"
+client/src/pages/Profile.jsx,135,"{edit && <BackButton label=""Gente"" />}"
+client/src/pages/Profile.jsx,137,<h1 className={s.title}>{edit ? 'Editar perfil' : 'Seu perfil'}</h1>
+client/src/pages/Profile.jsx,138,{!edit && <p className={s.subtitle}>Preencha o que quiser.</p>}
+client/src/pages/Profile.jsx,149,<span className={s.emojiChangeLabel}>trocar avatar</span>
+client/src/pages/Profile.jsx,168,"<Input label=""Nome *"" value={name} onChange={e => setName(e.target.value)} placeholder=""Seu nome"" />"
+client/src/pages/Profile.jsx,169,"<Input label=""Bio curta"" value={bio} onChange={e => setBio(e.target.value)} placeholder=""Ex: planto código e colho feijão"" />"
+client/src/pages/Profile.jsx,170,"<Input label=""Email"" value={email} onChange={e => setEmail(e.target.value)} placeholder=""Opcional"" type=""email"" />"
+client/src/pages/Profile.jsx,171,"<Input label=""Telefone / Signal / WhatsApp"" value={phone} onChange={e => setPhone(e.target.value)} placeholder=""Opcional"" type=""tel"" />"
+client/src/pages/Profile.jsx,175,<span className={s.sectionLabel}>Outros links</span>
+client/src/pages/Profile.jsx,181,"<button type=""button"" className={s.linkRemove} onClick={() => setLinks(links.filter((_, idx) => idx !== i))} aria-label=""Remover link"">✕</button>"
+client/src/pages/Profile.jsx,190,"placeholder=""Adicionar link (site, portfólio, etc.)"""
+client/src/pages/Profile.jsx,201,<span className={s.sectionLabel}>Interesses</span>
+client/src/pages/Profile.jsx,204,{myTags.length === 0 && <span className={ts.tagsEmpty}>Nenhum interesse ainda.</span>}
+client/src/pages/Profile.jsx,230,"placeholder=""Buscar ou criar interesse"""
+client/src/pages/Profile.jsx,265,<span className={s.sectionLabel}>Privacidade</span>
+client/src/pages/Profile.jsx,274,<span className={s.privacyLabel}>Mostrar atividades e rodas</span>
+client/src/pages/Profile.jsx,275,<span className={s.privacyHint}>Outros veem em quais atividades e rodas você participa</span>
+client/src/pages/Profile.jsx,286,<span className={s.privacyLabel}>Mostrar registros</span>
+client/src/pages/Profile.jsx,287,<span className={s.privacyHint}>Em breve</span>
+client/src/pages/Profile.jsx,294,<span className={s.sectionLabel}>Movimento</span>
+client/src/pages/Profile.jsx,295,"<div className={s.motionOptions} role=""radiogroup"" aria-label=""Preferência de animação"">"
+client/src/pages/Profile.jsx,309,<span className={s.motionHint}>Preferência salva neste aparelho.</span>
+client/src/pages/Profile.jsx,314,{saving ? 'Salvando...' : edit ? 'Salvar' : 'Continuar'}
+client/src/pages/Registros.jsx,82,"<TopBar title=""Caderno"" sub=""Diário coletivo do acampamento"" compact />"
+client/src/pages/Registros.jsx,89,<span className={s.bannerTitle}>Caderno pessoal</span>
+client/src/pages/Registros.jsx,90,<span className={s.bannerSub}>Só você vê</span>
+client/src/pages/Registros.jsx,92,<span className={s.bannerPill}>Abrir →</span>
+client/src/pages/Registros.jsx,97,"<Composer mode=""root"" placeholder=""Registrar algo no caderno coletivo..."" onSubmit={handlePost} />"
+client/src/pages/RodaDetalhe.jsx,90,) ? 'admins' : 'all';
+client/src/pages/RodaDetalhe.jsx,93,) ? 'admins' : 'all';
+client/src/pages/RodaDetalhe.jsx,96,) ? 'admins' : 'all';
+client/src/pages/RodaDetalhe.jsx,99,) ? 'admins' : 'all';
+client/src/pages/RodaDetalhe.jsx,256,"<BackButton label=""Rodas"" />"
+client/src/pages/RodaDetalhe.jsx,258,<div className={s.emptyState}>Roda não encontrada.</div>
+client/src/pages/RodaDetalhe.jsx,267,"<BackButton label=""Rodas"" />"
+client/src/pages/RodaDetalhe.jsx,269,<div className={s.emptyState}>Essa roda é privada e não está disponível para você.</div>
+client/src/pages/RodaDetalhe.jsx,279,if (result?.reason === 'invite-only') setActionError('Entrada por convite ainda não está disponível no app.');
+client/src/pages/RodaDetalhe.jsx,280,else if (result?.reason === 'admin-cannot-leave') setActionError('Admins não podem sair por este fluxo.');
+client/src/pages/RodaDetalhe.jsx,281,else if (result?.reason === 'all-participants') setActionError('Essa roda inclui automaticamente todas as pessoas.');
+client/src/pages/RodaDetalhe.jsx,282,else setActionError('Não foi possível atualizar sua participação agora.');
+client/src/pages/RodaDetalhe.jsx,290,if (result?.reason === 'admins-only') setActionError('Só admins podem escrever nesta seção.');
+client/src/pages/RodaDetalhe.jsx,291,else setActionError('Não foi possível publicar agora.');
+client/src/pages/RodaDetalhe.jsx,304,setActionError('Não foi possível adicionar o link agora.');
+client/src/pages/RodaDetalhe.jsx,316,setActionError('Escolha uma atividade sugerida para conectar.');
+client/src/pages/RodaDetalhe.jsx,321,if (result?.reason === 'forbidden') setActionError('Só admins podem conectar atividades nesta seção.');
+client/src/pages/RodaDetalhe.jsx,322,else setActionError('Não foi possível conectar essa atividade agora.');
+client/src/pages/RodaDetalhe.jsx,334,if (result?.reason === 'forbidden') setActionError('Só admins podem desconectar atividades nesta seção.');
+client/src/pages/RodaDetalhe.jsx,335,else setActionError('Não foi possível desconectar essa atividade agora.');
+client/src/pages/RodaDetalhe.jsx,343,setActionError('Escolha uma roda sugerida para conectar.');
+client/src/pages/RodaDetalhe.jsx,348,if (result?.reason === 'forbidden') setActionError('Só admins podem conectar rodas.');
+client/src/pages/RodaDetalhe.jsx,349,else setActionError('Não foi possível conectar essa roda agora.');
+client/src/pages/RodaDetalhe.jsx,366,if (result?.reason === 'forbidden') setActionError('Só admins podem desconectar rodas.');
+client/src/pages/RodaDetalhe.jsx,367,else setActionError('Não foi possível desconectar essa roda agora.');
+client/src/pages/RodaDetalhe.jsx,399,if (result?.reason === 'admins-only') setActionError('Só admins podem escrever nesta seção.');
+client/src/pages/RodaDetalhe.jsx,400,else setActionError('Não foi possível publicar no caderno agora.');
+client/src/pages/RodaDetalhe.jsx,406,setActionError('Não foi possível publicar no caderno agora.');
+client/src/pages/RodaDetalhe.jsx,415,if (result?.reason === 'admins-only') setActionError('Só admins podem escrever nesta seção.');
+client/src/pages/RodaDetalhe.jsx,416,else setActionError('Não foi possível salvar este registro agora.');
+client/src/pages/RodaDetalhe.jsx,422,setActionError('Não foi possível salvar este registro agora.');
+client/src/pages/RodaDetalhe.jsx,428,"<BackButton label=""Rodas"" />"
+client/src/pages/RodaDetalhe.jsx,445,<span className={`${s.followLabel} ${s.followLabelOn}`}>Admin</span>
+client/src/pages/RodaDetalhe.jsx,450,<span className={`${s.followLabel} ${s.followLabelOn}`}>Participando</span>
+client/src/pages/RodaDetalhe.jsx,457,<Icon name={isMember ? 'check' : 'plus'} size={14} color={isMember ? 'var(--gold)' : 'var(--ink-light)'} />
+client/src/pages/RodaDetalhe.jsx,459,{isMember ? 'Sair' : 'Entrar'}
+client/src/pages/RodaDetalhe.jsx,485,<div className={s.emptyState}>Ainda não há conversas nesta roda.</div>
+client/src/pages/RodaDetalhe.jsx,504,{activities.length === 0 && <div className={s.emptyState}>Nenhuma atividade conectada ainda.</div>}
+client/src/pages/RodaDetalhe.jsx,548,<div className={s.activityConnectLabel}>Conectar atividade</div>
+client/src/pages/RodaDetalhe.jsx,554,"placeholder=""Buscar atividade por nome, dia ou horário"""
+client/src/pages/RodaDetalhe.jsx,594,<div className={s.activityConnectHint}>Todas as atividades já estão conectadas.</div>
+client/src/pages/RodaDetalhe.jsx,605,<span className={s.registroHintText}>Registros públicos conectados à roda ou às suas atividades relacionadas.</span>
+client/src/pages/RodaDetalhe.jsx,631,"placeholder=""Registrar algo para esta roda..."""
+client/src/pages/RodaDetalhe.jsx,639,<div className={s.lockedHint}>Só admins podem escrever nesta seção.</div>
+client/src/pages/RodaDetalhe.jsx,643,<div className={s.emptyState}>Nenhum registro conectado por enquanto.</div>
+client/src/pages/RodaDetalhe.jsx,663,{links.length === 0 && <div className={s.emptyState}>Nenhum link nessa roda ainda.</div>}
+client/src/pages/RodaDetalhe.jsx,680,<span className={s.addLabel}>Adicionar link</span>
+client/src/pages/RodaDetalhe.jsx,688,"placeholder=""URL"""
+client/src/pages/RodaDetalhe.jsx,694,"placeholder=""Título"""
+client/src/pages/RodaDetalhe.jsx,700,"placeholder=""Descrição (opcional)"""
+client/src/pages/RodaDetalhe.jsx,706,<button className={s.linkCancel} onClick={() => setShowLinkForm(false)}>Cancelar</button>
+client/src/pages/RodaDetalhe.jsx,707,<button className={s.linkSubmit} onClick={handleAddLink}>Salvar</button>
+client/src/pages/RodaDetalhe.jsx,733,<span className={s.infoAdminTitle}>Editar roda</span>
+client/src/pages/RodaDetalhe.jsx,734,"<span className={s.infoAdminHint}>Ajuste nome, seções e política de escrita</span>"
+client/src/pages/RodaDetalhe.jsx,743,<div className={s.infoLabel}>Tópicos</div>
+client/src/pages/RodaDetalhe.jsx,761,<div className={s.infoLabel}>Rodas relacionadas</div>
+client/src/pages/RodaDetalhe.jsx,766,aria-label={isRelatedEditMode ? 'Sair da edição de conexões' : 'Editar conexões de rodas'}
+client/src/pages/RodaDetalhe.jsx,774,{relatedNodes.length === 0 && <span className={s.infoEmpty}>Nenhuma conexão entre rodas ainda.</span>}
+client/src/pages/RodaDetalhe.jsx,809,<div className={s.infoConnectLabel}>Conectar roda</div>
+client/src/pages/RodaDetalhe.jsx,816,"placeholder=""Buscar roda por nome"""
+client/src/pages/RodaDetalhe.jsx,852,"aria-label=""Tipo de relação"""
+client/src/pages/RodaDetalhe.jsx,867,<div className={s.infoConnectHint}>Todas as rodas listadas já estão conectadas.</div>
+client/src/pages/RodaDetalhe.jsx,878,{showNodeConnectForm ? 'Ocultar conexão de roda' : 'Conectar roda'}
+client/src/pages/RodaDetalhe.jsx,886,<div className={s.infoReverseLabel}>Sugestões (conexão reversa)</div>
+client/src/pages/RodaDetalhe.jsx,922,trailing={m.isAdmin ? <span className={s.memberBadge}>admin</span> : null}
+client/src/pages/RodaDetalhe.jsx,934,"<Composer mode=""reply"" onSubmit={handleForumSend} placeholder=""Escrever na roda..."" />"
+client/src/pages/RodaDetalhe.jsx,937,<div className={s.lockedHint}>Só admins podem escrever nesta seção.</div>
+client/src/pages/Rodas.jsx,44,"<TopBar title=""Rodas"" sub=""Conexões do acampamento"" />"
+client/src/pages/Rodas.jsx,52,"placeholder=""Buscar roda..."""
+client/src/pages/Rodas.jsx,60,<div className={s.sectionLabel}>Participando</div>
+client/src/pages/Rodas.jsx,78,<span className={s.officialBadge}>GERAL</span>
+client/src/pages/Rodas.jsx,113,<div className={s.sectionLabel}>Explorar</div>
+client/src/pages/Rodas.jsx,136,<span className={s.newLabel}>Nova roda</span>
+client/src/pages/Rodas.jsx,140,<div className={s.emptyExplore}>Nenhuma roda nova encontrada.</div>
+client/src/pages/Thread.jsx,30,"<BackButton label=""Voltar"" />"
+client/src/pages/Thread.jsx,32,<p>Post não encontrado</p>
+client/src/pages/Thread.jsx,41,if (result?.reason === 'admins-only') setReplyError('Só admins podem comentar nesta thread.');
+client/src/pages/Thread.jsx,42,else if (result?.reason === 'restricted-node') setReplyError('Você precisa entrar na roda para comentar.');
+client/src/pages/Thread.jsx,43,else if (result?.reason === 'private-post') setReplyError('Este post é privado e não permite comentários para você.');
+client/src/pages/Thread.jsx,44,else setReplyError('Não foi possível enviar seu comentário agora.');
+client/src/pages/Thread.jsx,52,"<BackButton label=""Voltar"" />"
+client/src/pages/Thread.jsx,101,"<Composer mode=""reply"" onSubmit={handleReply} placeholder=""Comentar..."" />"
+client/src/pages/Topico.jsx,32,"<BackButton label=""Voltar"" />"
+client/src/pages/Topico.jsx,33,<div className={s.empty}><p>Tópico não encontrado</p></div>
+client/src/pages/Topico.jsx,56,"<BackButton label=""Voltar"" />"
+client/src/pages/Topico.jsx,65,<span className={s.badge}>tópico</span>
+client/src/pages/Topico.jsx,79,<span>Editar</span>
+client/src/pages/Topico.jsx,89,"placeholder=""Descreva este tópico..."""
+client/src/pages/Topico.jsx,96,<button className={s.cancelBtn} onClick={() => setEditing(false)}>Cancelar</button>
+client/src/pages/Topico.jsx,97,<button className={s.saveBtn} onClick={saveDesc}>Salvar</button>
+client/src/pages/Topico.jsx,108,name={isInterested ? 'check' : 'plus'}
+client/src/pages/Topico.jsx,110,color={isInterested ? 'var(--leaf)' : 'var(--ink-muted)'}
+client/src/pages/Topico.jsx,112,<span>Tenho interesse</span>
+client/src/pages/Topico.jsx,128,"title=""Rodas"""
+client/src/pages/Topico.jsx,152,"title=""Atividades"""
+client/src/pages/Topico.jsx,187,"title=""Pessoas"""
+client/src/pages/Topico.jsx,228,"title=""Registros"""
+client/src/pages/Topico.jsx,235,"placeholder=""Registrar algo sobre este tópico..."""
+client/src/pages/Topico.jsx,260,<p className={s.emptyPosts}>Nenhum registro conectado a este tópico ainda.</p>
+client/src/pages/Topico.jsx,265,<p className={s.emptySection}>Nenhuma conexão ainda.</p>
+client/vite.config.js,30,"short_name: 'LabLab',"
+client/vite.config.js,32,"description: 'Acampamento — tecnologia · agroecologia · comunidade',"
+server/src/routes/auth.js,28,"if (!row) return { error: 'Combinação não encontrada.', status: 401 };"
+server/src/routes/auth.js,37,"return { error: 'Nome não confere com o cadastro.', status: 401 };"
+server/src/routes/auth.js,47,"return { error: 'Nome não confere com o cadastro.', status: 401 };"
+server/src/routes/auth.js,117,"return { error: 'Erro ao vincular passphrase.', status: 500 };"
+server/src/routes/auth.js,134,return reply.status(400).send({ error: 'Formato inválido. Nome e palavras devem ser texto.' });
+server/src/routes/auth.js,137,return reply.status(400).send({ error: 'Nome é obrigatório.' });
+server/src/routes/auth.js,140,return reply.status(400).send({ error: 'Duas palavras são necessárias.' });
+server/src/routes/auth.js,161,if (!token) return reply.status(401).send({ error: 'Token necessário.' });
+server/src/routes/auth.js,164,if (!person) return reply.status(401).send({ error: 'Pessoa não encontrada.' });
+server/src/routes/auth.js,172,return reply.status(400).send({ error: 'Nome inválido.' });
+server/src/routes/auth.js,181,return reply.status(400).send({ error: 'avatar_emoji inválido.' });
+server/src/routes/items.js,10,if (!token) return reply.status(401).send({ error: 'Token necessário.' });
+server/src/routes/items.js,13,if (!person) return reply.status(401).send({ error: 'Pessoa não encontrada.' });
+server/src/routes/sync.js,11,if (!token) return reply.status(401).send({ error: 'Token necessario.' });
+server/src/routes/sync.js,14,if (!person) return reply.status(401).send({ error: 'Pessoa nao encontrada.' });
+server/src/routes/sync.js,23,if (!token) return reply.status(401).send({ error: 'Token necessário.' });
+server/src/routes/sync.js,26,if (!person) return reply.status(401).send({ error: 'Pessoa não encontrada.' });
+server/src/routes/sync.js,59,if (!token) return reply.status(401).send({ error: 'Token necessário.' });
+server/src/routes/sync.js,62,if (!person) return reply.status(401).send({ error: 'Pessoa não encontrada.' });
+shared/types.js,24,"{ key: 'note', label: 'Nota', icon: 'edit', color: 'var(--ink-muted)', bg: 'var(--sand)' },"
+shared/types.js,25,"{ key: 'moment', label: 'Momento', icon: 'image', color: 'var(--clay)', bg: 'var(--clay-light)' },"
+shared/types.js,26,"{ key: 'idea', label: 'Ideia', icon: 'bulb', color: 'var(--gold)', bg: 'var(--gold-bg)' },"
+shared/types.js,27,"{ key: 'question', label: 'Dúvida', icon: 'question', color: 'var(--blue)', bg: 'var(--blue-bg)' },"
+shared/types.js,28,"{ key: 'tip', label: 'Dica', icon: 'book', color: 'var(--leaf)', bg: 'var(--leaf-bg)' },"
+shared/types.js,91,const fallback = fallbackWritePolicy === 'admins' ? 'admins' : 'all';
+tests/e2e/smoke.spec.js,25,"const entrar = page.getByRole('button', { name: 'Entrar' });"
+tests/e2e/smoke.spec.js,41,"await page.getByRole('button', { name: 'Entrar' }).click();"

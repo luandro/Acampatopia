@@ -1,7 +1,24 @@
+.page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
 /* ── Banner caderno pessoal ── */
 .bannerWrap {
   padding: 0 20px 8px;
   flex-shrink: 0;
+  max-height: 86px;
+  opacity: 1;
+  transform: translateY(0);
+  overflow: hidden;
+  transition:
+    max-height var(--scroll-chrome-size-duration) var(--scroll-chrome-ease),
+    opacity var(--scroll-chrome-fade-duration) var(--scroll-chrome-ease),
+    transform var(--scroll-chrome-move-duration) var(--scroll-chrome-ease);
 }
 
 .banner {
@@ -15,11 +32,14 @@
   border: 1px solid rgba(198, 125, 74, 0.13);
   cursor: pointer;
   text-align: left;
-  transition: background 0.12s;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .banner:active {
   background: #f0ddd0;
+  transform: scale(0.995);
 }
 
 .bannerText {
@@ -53,11 +73,33 @@
   flex-shrink: 0;
 }
 
+.composerWrap {
+  flex-shrink: 0;
+  max-height: 360px;
+  opacity: 1;
+  transform: translateY(0);
+  overflow: hidden;
+  transition:
+    max-height var(--scroll-chrome-size-duration) var(--scroll-chrome-ease),
+    opacity var(--scroll-chrome-fade-duration) var(--scroll-chrome-ease),
+    transform var(--scroll-chrome-move-duration) var(--scroll-chrome-ease);
+}
+
+.chromeHidden {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
 /* ── Feed ── */
 .feed {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 0 20px 16px;
+  padding: 0 20px 92px;
 }
 
 /* ── Day header ── */
@@ -107,4 +149,41 @@
 /* ── Lazy load sentinel ── */
 .sentinel {
   height: 40px;
+}
+
+.fab {
+  position: absolute;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 999px;
+  background: var(--soil);
+  color: var(--bg);
+  box-shadow: 0 10px 24px rgba(61, 46, 31, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px) scale(0.95);
+  pointer-events: none;
+  transition:
+    opacity var(--scroll-fab-duration) var(--motion-ease-standard),
+    transform var(--scroll-fab-duration) var(--motion-ease-standard);
+}
+
+.fabVisible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bannerWrap,
+  .composerWrap,
+  .fab {
+    transition: none;
+  }
 }

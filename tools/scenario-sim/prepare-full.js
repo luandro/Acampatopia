@@ -8,6 +8,7 @@ const WRAPPER_ONLY_KEYS = new Set([
   'h',
   'until',
   'reset',
+  'dry-run',
   'scenario-name',
   'scenario-dir',
 ]);
@@ -20,6 +21,7 @@ function usage() {
     'Wrapper flags:\n' +
     '  --until=<cursor>          (default: day4:start)\n' +
     '  --reset=true|false        (default: true)\n' +
+    '  --dry-run                 (so imprime comandos, sem escrever no DB)\n' +
     '  --scenario-name=<name>    (default: acampamento-full)\n' +
     '  --scenario-dir=<path>     (override do output-dir)\n\n' +
     'Exemplos:\n' +
@@ -29,8 +31,12 @@ function usage() {
   );
 }
 
-function runNodeScript(scriptRelPath, args = []) {
+function runNodeScript(scriptRelPath, args = [], dryRun = false) {
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
+  if (dryRun) {
+    console.log(`[dry-run] node ${path.relative(REPO_ROOT, scriptPath)} ${args.join(' ')}`);
+    return;
+  }
   const result = spawnSync(process.execPath, [scriptPath, ...args], {
     cwd: REPO_ROOT,
     stdio: 'inherit',
@@ -62,6 +68,7 @@ function main() {
   const profile = String(args.profile || 'custom');
   const until = String(args.until || 'day4:start');
   const doReset = parseBool(args.reset, true);
+  const dryRun = parseBool(args['dry-run'], false);
   const scenarioName = String(args['scenario-name'] || 'acampamento-full');
   const outputDir = args['scenario-dir']
     ? path.resolve(String(args['scenario-dir']))
@@ -102,20 +109,25 @@ function main() {
   console.log(`Scenario dir: ${args['output-dir'] || outputDir}`);
 
   if (doReset) {
-    runNodeScript('tools/scenario-sim/db-reset.js', ['--force']);
+    runNodeScript('tools/scenario-sim/db-reset.js', [dryRun ? '--dry-run' : '--force'], dryRun);
   } else {
     console.log('Skipping DB reset (--reset=false)');
   }
 
-  runNodeScript('tools/scenario-sim/scenario-build.js', buildArgs);
+  runNodeScript('tools/scenario-sim/scenario-build.js', buildArgs, dryRun);
 
   const materializeScenarioArg = `--scenario=${args['output-dir'] || outputDir}`;
-  runNodeScript('tools/scenario-sim/scenario-materialize.js', [
+  const materializeArgs = [
     materializeScenarioArg,
     `--until=${until}`,
-    '--force',
-  ]);
+  ];
+  if (dryRun) {
+    materializeArgs.push('--dry-run');
+  } else {
+    materializeArgs.push('--force');
+  }
+  runNodeScript('tools/scenario-sim/scenario-materialize.js', materializeArgs, dryRun);
+  runNodeScript('tools/scenario-sim/accounts-report.js', ['--limit-existing=12', '--limit-free=12'], dryRun);
 }
 
 main();
-

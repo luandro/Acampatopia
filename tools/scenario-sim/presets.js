@@ -1,4 +1,6 @@
 export const DEFAULT_SLOTS = [
+  ['00:30', '02:00'],
+  ['06:30', '07:30'],
   ['08:00', '09:30'],
   ['10:00', '11:30'],
   ['12:00', '13:30'],
@@ -6,6 +8,7 @@ export const DEFAULT_SLOTS = [
   ['16:00', '17:30'],
   ['18:00', '19:30'],
   ['20:00', '21:30'],
+  ['22:00', '23:30'],
 ];
 
 export const PRESETS = {
@@ -31,7 +34,7 @@ export const PRESETS = {
     nodesTotal: 30,
     withNodes: true,
     withPostedIn: true,
-    postMix: { note: 0.56, photo: 0.18, idea: 0.16, announce: 0.10 },
+    postMix: { note: 0.56, moment: 0.18, idea: 0.16, announce: 0.10 },
   },
   projected: {
     profile: 'projected',
@@ -55,7 +58,7 @@ export const PRESETS = {
     nodesTotal: 30,
     withNodes: true,
     withPostedIn: true,
-    postMix: { note: 0.60, photo: 0.15, idea: 0.15, announce: 0.10 },
+    postMix: { note: 0.60, moment: 0.15, idea: 0.15, announce: 0.10 },
   },
 };
 

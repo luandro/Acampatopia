@@ -5,6 +5,10 @@ import ProximasBanner from '../components/agenda/ProximasBanner.jsx';
 import ActivityCard from '../components/agenda/ActivityCard.jsx';
 import { FilterCombo } from './FilterShowcase.jsx';
 import { useAgenda } from '../hooks/useAgenda.js';
+import { useScrollBehavior } from '../hooks/useScrollBehavior.js';
+import { useNavHiddenOnScroll } from '../hooks/useShellNav.js';
+import { SCROLL_HIDE_PRESETS } from '../config/scroll.js';
+import { Days } from 'shared/types.js';
 import s from './Agenda.module.css';
 
 const FRASE_STYLE = {
@@ -25,9 +29,29 @@ export default function Agenda() {
     dayLabel,
   } = useAgenda();
 
-  // FilterCombo works with space names directly
-
   const timelineRef = useRef(null);
+  const { collapsed, onScroll, reset, sync, expand } = useScrollBehavior(SCROLL_HIDE_PRESETS.agenda);
+  const { setNavHidden } = useNavHiddenOnScroll(collapsed);
+
+  useEffect(() => () => reset(), [reset]);
+  const touchRef = useRef({ x: 0, y: 0 });
+
+  const handleTouchStart = useCallback((e) => {
+    touchRef.current.x = e.touches[0].clientX;
+    touchRef.current.y = e.touches[0].clientY;
+  }, []);
+
+  const handleTouchEnd = useCallback((e) => {
+    const dx = e.changedTouches[0].clientX - touchRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchRef.current.y;
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+    if (absDx < 50 || absDy > absDx * 0.6) return;
+    const idx = Days.indexOf(selectedDay);
+    if (idx === -1) return;
+    if (dx < 0 && idx < Days.length - 1) setSelectedDay(Days[idx + 1]);
+    else if (dx > 0 && idx > 0) setSelectedDay(Days[idx - 1]);
+  }, [selectedDay, setSelectedDay]);
 
   const scrollToNow = useCallback(() => {
     const container = timelineRef.current;
@@ -49,15 +73,22 @@ export default function Agenda() {
       didAutoScroll.current = true;
       const mid = nowCards[Math.floor(nowCards.length / 2)];
       mid.scrollIntoView({ block: 'center' });
+      requestAnimationFrame(() => {
+        expand();
+        sync(container.scrollTop);
+        setNavHidden?.(false);
+      });
     }
-  }, [activities]);
+  }, [activities, expand, setNavHidden, sync]);
 
   return (
     <div className={s.page}>
-      <TopBar title="Agenda" sub={dayLabel?.full} compact />
+      <TopBar title="Agenda" sub={dayLabel?.full} collapsed={collapsed} />
 
       <NowBanner activities={nowActivities} onScrollToNow={scrollToNow} />
-      <ProximasBanner activities={upcomingActivities} />
+      <div className={`${s.proximasWrap} ${collapsed ? s.chromeHidden : ''}`}>
+        <ProximasBanner activities={upcomingActivities} />
+      </div>
 
       <FilterCombo
         fraseStyle={FRASE_STYLE}
@@ -75,7 +106,13 @@ export default function Agenda() {
         onPersonFilterChange={setPersonFilter}
       />
 
-      <div className={s.timeline} ref={timelineRef}>
+      <div
+        className={s.timeline}
+        ref={timelineRef}
+        onScroll={onScroll}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {activities.map((act, i) => (
           <ActivityCard
             key={act.id}

@@ -2,7 +2,9 @@ import { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Avatar from '../components/ui/Avatar.jsx';
 import Icon from '../components/ui/Icon.jsx';
+import { canNavigateBack } from '../components/layout/BackButton.jsx';
 import { useChat } from '../hooks/useChat.js';
+import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import s from './Chat.module.css';
 
 function formatTime(isoStr) {
@@ -18,6 +20,7 @@ const EMOJIS = [
 ];
 
 export default function Chat() {
+  useNavAlwaysHidden();
   const { personId } = useParams();
   const navigate = useNavigate();
   const { messages, sendMessage, otherPerson } = useChat(personId);
@@ -58,6 +61,14 @@ export default function Chat() {
     inputRef.current?.focus();
   };
 
+  const handleBack = () => {
+    if (canNavigateBack()) {
+      navigate(-1);
+      return;
+    }
+    navigate('/gente');
+  };
+
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -70,7 +81,7 @@ export default function Chat() {
     return (
       <div className={s.page}>
         <div className={s.header}>
-          <button type="button" className={s.backBtn} onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/gente')} aria-label="Voltar">
+          <button type="button" className={s.backBtn} onClick={handleBack} aria-label="Voltar">
             <Icon name="back" size={20} color="var(--ink-muted)" />
           </button>
           <span className={s.headerName}>Pessoa não encontrada</span>
@@ -82,7 +93,7 @@ export default function Chat() {
   return (
     <div className={s.page}>
       <div className={s.header}>
-        <button type="button" className={s.backBtn} onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/gente')} aria-label="Voltar">
+        <button type="button" className={s.backBtn} onClick={handleBack} aria-label="Voltar">
           <Icon name="back" size={20} color="var(--ink-muted)" />
         </button>
         <Avatar size={34} emoji={otherPerson.avatar_emoji} />

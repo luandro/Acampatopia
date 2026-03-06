@@ -73,6 +73,7 @@ export function useRodaConversas(nodeId, { canView = false, writePolicy = 'all',
     if (!nodeId || !canView) {
       return { posts: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {} };
     }
+    const nowIso = new Date().toISOString();
 
     const rows = queryAll(
       `SELECT DISTINCT i.* FROM items i
@@ -81,9 +82,10 @@ export function useRodaConversas(nodeId, { canView = false, writePolicy = 'all',
          AND e.relation IN ('posted_in', 'shared_in')
          AND i.type = 'post'
          AND i.deleted_at IS NULL
+         AND i.created_at <= ?
          AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')
        ORDER BY i.created_at DESC`,
-      [nodeId]
+      [nodeId, nowIso]
     );
 
     const posts = [];

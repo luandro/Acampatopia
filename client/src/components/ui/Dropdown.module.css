@@ -12,11 +12,13 @@
   border-radius: 12px;
   padding: 5px;
   border: 1px solid var(--sand);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-lg);
   z-index: 10;
   min-width: 170px;
   max-height: 220px;
   overflow-y: auto;
+  animation: dropdownReveal var(--motion-duration-fast) var(--motion-ease-out);
+  transform-origin: top center;
 }
 
 .alignLeft {
@@ -42,8 +44,24 @@
   background: transparent;
   color: var(--ink);
   font-weight: 400;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .itemActive {
   font-weight: 600;
+}
+
+.item:active {
+  background: var(--sand);
+}
+
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

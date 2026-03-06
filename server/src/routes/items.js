@@ -64,10 +64,16 @@ export default async function itemsRoutes(app) {
 
     // latest_seq para o client guardar como ponto de partida do pull incremental
     const seqRow = db.prepare('SELECT COALESCE(MAX(seq), 0) AS latest_seq FROM ops').get();
+    const firstOpRow = db.prepare('SELECT id FROM ops ORDER BY seq ASC LIMIT 1').get();
 
     // Serialize manually so Content-Length is set before streaming starts,
     // allowing the client to show download progress.
-    const body = JSON.stringify({ items, edges, latest_seq: seqRow.latest_seq });
+    const body = JSON.stringify({
+      items,
+      edges,
+      latest_seq: seqRow.latest_seq,
+      first_op_id: firstOpRow?.id ?? null,
+    });
     return reply
       .header('Content-Length', Buffer.byteLength(body))
       .type('application/json')

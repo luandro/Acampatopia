@@ -9,7 +9,12 @@ import ConversationRow from '../components/gente/ConversationRow.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useGente } from '../hooks/useGente.js';
 import { useConversas } from '../hooks/useConversas.js';
+import { useScrollBehavior } from '../hooks/useScrollBehavior.js';
+import { useNavHiddenOnScroll } from '../hooks/useShellNav.js';
+import { SCROLL_HIDE_PRESETS } from '../config/scroll.js';
 import s from './Gente.module.css';
+
+let lastSubTab = 'pessoas';
 
 export default function Gente() {
   const navigate = useNavigate();
@@ -19,10 +24,16 @@ export default function Gente() {
     selectedTags, toggleTag, clearFilters, totalCount,
   } = useGente();
   const { conversations, totalUnread } = useConversas();
-  const [subTab, setSubTab] = useState('pessoas');
+  const [subTab, setSubTab] = useState(lastSubTab);
+  const [tabWobbleKey, setTabWobbleKey] = useState(0);
+  const [tabSlider, setTabSlider] = useState({ left: 0, width: 0, ready: false });
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const tabsRef = useRef(null);
+  const wobbleTimerRef = useRef(null);
   const inputRef = useRef(null);
   const wrapRef = useRef(null);
+  const { collapsed, onScroll, expand } = useScrollBehavior(SCROLL_HIDE_PRESETS.gente);
+  useNavHiddenOnScroll(collapsed);
 
   // Fechar sugestões ao clicar fora
   useEffect(() => {
@@ -35,6 +46,34 @@ export default function Gente() {
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
+  useEffect(() => {
+    const rail = tabsRef.current;
+    if (!rail) return;
+    const active = rail.querySelector(`[data-subtab="${subTab}"]`);
+    if (!active) return;
+    setTabSlider({ left: active.offsetLeft, width: active.offsetWidth, ready: true });
+  }, [subTab, totalUnread]);
+
+  useEffect(() => {
+    expand();
+  }, [subTab, expand]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const rail = tabsRef.current;
+      if (!rail) return;
+      const active = rail.querySelector(`[data-subtab="${subTab}"]`);
+      if (!active) return;
+      setTabSlider({ left: active.offsetLeft, width: active.offsetWidth, ready: true });
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [subTab, totalUnread]);
+
+  useEffect(() => () => {
+    if (wobbleTimerRef.current) window.clearTimeout(wobbleTimerRef.current);
+  }, []);
+
   // Filtrar tags sugeridas pelo texto digitado (accent-insensitive)
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const filteredTags = allTags.filter(tag =>
@@ -42,20 +81,51 @@ export default function Gente() {
     (searchText.length === 0 || normalize(tag.name).includes(normalize(searchText)))
   );
 
+  const triggerPostSlideWobble = () => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--motion-duration-lens-slide').trim();
+    let delayMs = 140;
+    if (raw.endsWith('ms')) delayMs = Number.parseFloat(raw);
+    else if (raw.endsWith('s')) delayMs = Number.parseFloat(raw) * 1000;
+    if (wobbleTimerRef.current) window.clearTimeout(wobbleTimerRef.current);
+    wobbleTimerRef.current = window.setTimeout(() => {
+      setTabWobbleKey(k => k + 1);
+    }, Math.max(30, Number.isFinite(delayMs) ? delayMs + 12 : 152));
+  };
+
+  const handleSubTabChange = (nextTab) => {
+    if (nextTab === subTab) return;
+    lastSubTab = nextTab;
+    setSubTab(nextTab);
+    triggerPostSlideWobble();
+  };
+
   return (
     <>
-      <TopBar title="Gente" sub={`${totalCount} participantes`} />
+      <TopBar title="Gente" sub={`${totalCount} participantes`} collapsed={collapsed} />
 
-      <div className={s.tabs}>
+      <div className={s.tabs} ref={tabsRef}>
+        {tabSlider.ready && (
+          <div
+            className={s.tabSlider}
+            style={{ left: tabSlider.left, width: tabSlider.width }}
+          >
+            <span
+              key={`gente-tab-wobble-${tabWobbleKey}`}
+              className={`${s.tabSliderPlate} ${tabWobbleKey > 0 ? s.tabSliderWobble : ''}`}
+            />
+          </div>
+        )}
         <button
+          data-subtab="pessoas"
           className={`${s.tab} ${subTab === 'pessoas' ? s.tabActive : ''}`}
-          onClick={() => setSubTab('pessoas')}
+          onClick={() => handleSubTabChange('pessoas')}
         >
           Pessoas
         </button>
         <button
+          data-subtab="conversas"
           className={`${s.tab} ${subTab === 'conversas' ? s.tabActive : ''}`}
-          onClick={() => setSubTab('conversas')}
+          onClick={() => handleSubTabChange('conversas')}
         >
           Conversas
           <span className={`${s.tabBadge} ${totalUnread > 0 ? '' : s.tabBadgeHidden}`}>{totalUnread || 0}</span>
@@ -111,7 +181,7 @@ export default function Gente() {
             )}
           </div>
 
-          <div className={s.list}>
+          <div className={s.list} onScroll={onScroll}>
             {selectedTags.size === 0 && !searchText.trim() && (
               <button className={s.myProfile} onClick={() => navigate(`/gente/${person?.id}`)}>
                 <Avatar size={44} emoji={person?.avatar_emoji} />
@@ -134,7 +204,7 @@ export default function Gente() {
       )}
 
       {subTab === 'conversas' && (
-        <div className={s.list}>
+        <div className={s.list} onScroll={onScroll}>
           {conversations.length === 0 ? (
             <div className={s.empty}>
               <Icon name="chat" size={32} color="var(--ink-light)" />

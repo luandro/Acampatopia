@@ -1,0 +1,20 @@
+name: acampamento-now
+default_action: replay-now
+build:
+  profile: custom
+  rng-seed: 42
+  days: 5
+  people-total: 200
+  daily-attendance: [100, 130, 160, 200, 200]
+  spaces: 5
+  posts-per-active-person-per-day: 6
+  reply-max: 10
+  reply-mean: 1
+  chat-peers-per-person: 8
+  messages-per-conversation-mean: 18
+replay_now:
+  reset: true
+  host: http://127.0.0.1:3000
+  until: end
+  time-model: burst
+  timestamp-mode: wall-clock

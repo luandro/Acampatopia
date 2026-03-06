@@ -24,8 +24,8 @@
 
 .label {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 1px;
+  font-size: var(--text-2xs);
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--ink);
   font-weight: 700;
@@ -33,7 +33,7 @@
 
 .sub {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.5px;
   color: var(--ink-muted);
   margin-left: 6px;
@@ -95,7 +95,7 @@
 
 .itemTitle {
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink);
   flex: 1;

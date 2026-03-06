@@ -2,14 +2,24 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '../ui/Icon.jsx';
 import s from './BackButton.module.css';
 
-export default function BackButton({ label = 'Voltar' }) {
+const DEFAULT_FALLBACK = '/agenda';
+
+export function canNavigateBack() {
+  if (typeof window === 'undefined') return false;
+  const idx = window.history?.state?.idx;
+  if (typeof idx === 'number') return idx > 0;
+  return window.history.length > 1;
+}
+
+export default function BackButton({ to, label = 'Voltar' }) {
   const navigate = useNavigate();
+
   const handleClick = () => {
-    if (window.history.length > 1) {
+    if (canNavigateBack()) {
       navigate(-1);
-    } else {
-      navigate('/agenda');
+      return;
     }
+    navigate(to || DEFAULT_FALLBACK);
   };
   return (
     <button className={s.back} onClick={handleClick}>

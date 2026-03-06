@@ -13,11 +13,17 @@ import { getDeviceId } from '../db/device.js';
 import { buildApiUrl, isHtmlDocument } from '../config/api.js';
 
 const SEQ_KEY = 'lablab-last-seq';
+const EPOCH_KEY = 'lablab-sync-epoch';
 const MAX_LOG = 30;
 const INITIAL_CATCHUP_MAX_PULL_ROUNDS = 20;
 const BOOTSTRAP_CHUNK_SIZE = 250;
 const BOOTSTRAP_SAVEPOINT = 'bootstrap_load';
 const INITIAL_LOADER_MIN_MS = import.meta.env.DEV ? 6000 : 0;
+const DEFAULT_SYNC_POLL_MS = import.meta.env.DEV ? 5000 : 30000;
+const SYNC_POLL_MS = (() => {
+  const raw = Number(import.meta.env.VITE_SYNC_POLL_MS ?? DEFAULT_SYNC_POLL_MS);
+  return Number.isFinite(raw) && raw >= 1000 ? raw : DEFAULT_SYNC_POLL_MS;
+})();
 
 let initialLoadQueue = Promise.resolve();
 
@@ -64,6 +70,15 @@ function isAuthError(err) {
   return msg.includes('401');
 }
 
+function isSeqResetError(err) {
+  return err?.code === 'sync-seq-reset';
+}
+
+function deriveServerEpoch(payload) {
+  const firstOpId = payload?.first_op_id;
+  return firstOpId ? `first-op:${String(firstOpId)}` : null;
+}
+
 
 /**
  * Hook de sync: initial load (bootstrap) e sync incremental (push/pull).
@@ -89,6 +104,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
   const bootstrapRunning = useRef(false);
   const syncStateRef = useRef(syncState);
   const sessionSeqRef = useRef(null);
+  const sessionEpochRef = useRef(null);
   const durableCursorRef = useRef(true);
 
   const addLog = useCallback((entry) => {
@@ -204,6 +220,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
   // ── Pull: recebe ops novas ──
   const pull = useCallback(async () => {
     const lastSeq = sessionSeqRef.current ?? localStorage.getItem(SEQ_KEY) ?? '0';
+    const lastSeqNum = Number(lastSeq);
+    const knownEpoch = sessionEpochRef.current ?? localStorage.getItem(EPOCH_KEY);
 
     const res = await fetch(buildApiUrl(`/api/sync/pull?since=${encodeURIComponent(lastSeq)}`), {
       headers: { 'X-Token': token },
@@ -215,7 +233,29 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       throw err;
     }
 
-    const { ops, latest_seq } = await res.json();
+    const payload = await res.json();
+    const ops = payload?.ops || [];
+    const latest_seq = payload?.latest_seq ?? 0;
+    const serverEpoch = deriveServerEpoch(payload);
+    const latestSeqNum = Number(latest_seq);
+
+    if (knownEpoch && serverEpoch && knownEpoch !== serverEpoch) {
+      const err = new Error('Servidor reiniciado; recarregando base local.');
+      err.code = 'sync-seq-reset';
+      err.client_epoch = knownEpoch;
+      err.server_epoch = serverEpoch;
+      err.client_seq = lastSeqNum;
+      err.server_seq = latestSeqNum;
+      throw err;
+    }
+
+    if (Number.isFinite(lastSeqNum) && Number.isFinite(latestSeqNum) && latestSeqNum < lastSeqNum) {
+      const err = new Error('Servidor reiniciado; recarregando base local.');
+      err.code = 'sync-seq-reset';
+      err.client_seq = lastSeqNum;
+      err.server_seq = latestSeqNum;
+      throw err;
+    }
 
     if (ops.length > 0) {
       let db;
@@ -312,14 +352,28 @@ export function useSync(token, personId, { onPullApplied } = {}) {
 
     // Atualizar cursor da sessão sempre; persistir em localStorage só se snapshot persistido.
     sessionSeqRef.current = String(latest_seq);
+    sessionEpochRef.current = serverEpoch;
     if (durableCursorRef.current) {
       localStorage.setItem(SEQ_KEY, String(latest_seq));
+      if (serverEpoch) localStorage.setItem(EPOCH_KEY, serverEpoch);
+      else localStorage.removeItem(EPOCH_KEY);
     } else {
       try { localStorage.removeItem(SEQ_KEY); } catch {}
+      try { localStorage.removeItem(EPOCH_KEY); } catch {}
     }
 
     return ops.length;
   }, [token, onPullApplied, addLog]);
+
+  const restartFromBootstrap = useCallback(() => {
+    try { localStorage.removeItem(SEQ_KEY); } catch {}
+    try { localStorage.removeItem(EPOCH_KEY); } catch {}
+    sessionSeqRef.current = null;
+    sessionEpochRef.current = null;
+    setError(null);
+    setInitialLoading(true);
+    setAttempt((a) => a + 1);
+  }, []);
 
   // ── Catch-up inicial: drena pulls até zerar (com limite) ──
   const drainPullUntilIdle = useCallback(async () => {
@@ -377,6 +431,10 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     } catch (err) {
       if (isDbUnavailableError(err)) {
         setSyncState('idle');
+      } else if (isSeqResetError(err)) {
+        setSyncState('syncing');
+        addLog({ type: 'error', message: 'Servidor resetado; recarregando dados...' });
+        restartFromBootstrap();
       } else if (isAuthError(err)) {
         setSyncState('auth-error');
         addLog({ type: 'auth-error' });
@@ -393,7 +451,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       syncingRef.current = false;
       updatePendingCount();
     }
-  }, [push, pull, updatePendingCount, addLog]);
+  }, [push, pull, updatePendingCount, addLog, restartFromBootstrap]);
 
   // ── schedulePush: debounce 1s antes de sync ──
   const pushTimerRef = useRef(null);
@@ -417,7 +475,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       if (navigator.onLine && !syncingRef.current) {
         doSync().catch(() => {});
       }
-    }, 30_000);
+    }, SYNC_POLL_MS);
     return () => clearInterval(id);
   }, [initialLoading, token, doSync, syncState]);
 
@@ -434,12 +492,14 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         const db = await openDb();
         if (cancelled) return;
         const lastSeq = localStorage.getItem(SEQ_KEY);
+        const storedEpoch = localStorage.getItem(EPOCH_KEY);
         const hasSavedDb = hasPersistedDbSnapshot();
 
         sessionSeqRef.current = lastSeq;
+        sessionEpochRef.current = storedEpoch;
         durableCursorRef.current = true;
 
-        if (lastSeq !== null && hasSavedDb) {
+        if (lastSeq !== null && hasSavedDb && storedEpoch) {
           // Snapshot local existe: fazer catch-up imediato antes de liberar a UI.
           setLoadStatus({
             phase: 'catchup',
@@ -466,9 +526,20 @@ export function useSync(token, personId, { onPullApplied } = {}) {
           return;
         }
 
+        if (lastSeq !== null && hasSavedDb && !storedEpoch) {
+          // Migração de clientes antigos: força bootstrap completo uma vez para
+          // inicializar epoch e evitar mix de dados após reset/reseed do servidor.
+          try { localStorage.removeItem(SEQ_KEY); } catch {}
+          try { localStorage.removeItem(EPOCH_KEY); } catch {}
+          sessionSeqRef.current = null;
+          sessionEpochRef.current = null;
+        }
+
         if (lastSeq !== null && !hasSavedDb) {
           // Evita estado inconsistente: cursor existe, mas snapshot local sumiu (ex.: quota).
           try { localStorage.removeItem(SEQ_KEY); } catch {}
+          try { localStorage.removeItem(EPOCH_KEY); } catch {}
+          sessionEpochRef.current = null;
         }
 
         // Primeiro acesso — bootstrap
@@ -661,11 +732,16 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         saveDb();
         const persisted = await flushDbSave();
         durableCursorRef.current = persisted;
+        const serverEpoch = deriveServerEpoch(data);
         sessionSeqRef.current = String(data.latest_seq ?? 0);
+        sessionEpochRef.current = serverEpoch;
         if (persisted) {
           localStorage.setItem(SEQ_KEY, String(data.latest_seq ?? 0));
+          if (serverEpoch) localStorage.setItem(EPOCH_KEY, serverEpoch);
+          else localStorage.removeItem(EPOCH_KEY);
         } else {
           try { localStorage.removeItem(SEQ_KEY); } catch {}
+          try { localStorage.removeItem(EPOCH_KEY); } catch {}
         }
 
         await ensureMinLoaderTime(initialLoadStartedAt);
@@ -683,13 +759,12 @@ export function useSync(token, personId, { onPullApplied } = {}) {
           // Let the user see the full bar at 100% before dismissing
           await new Promise(r => setTimeout(r, 600));
           if (!cancelled) {
+            // Sync pending ops (e.g. from onboarding) before unlocking UI
+            await doSync().catch(() => {});
             setInitialLoading(false);
             updatePendingCount();
           }
         }
-
-        // Sync silencioso após bootstrap
-        doSync().catch(() => {});
       } catch (err) {
         if (cancelled) return;
         if (!isAuthError(err) && !isDbUnavailableError(err)) {

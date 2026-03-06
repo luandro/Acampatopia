@@ -70,14 +70,14 @@
 }
 
 .dotOk {
-  background: #5a9e6a;
+  background: var(--leaf);
   box-shadow: 0 0 5px 1.5px rgba(90, 158, 106, 0.4);
 }
 
 /* ── Ripple mais forte quando tem ops pendentes ── */
 .dotRingPending::before,
 .dotRingPending::after {
-  border-color: #5a9e6a;
+  border-color: var(--leaf);
 }
 
 .dotRingPending::after {
@@ -149,7 +149,7 @@
   background: var(--white);
   border: 1px solid var(--sand);
   border-radius: var(--radius-md);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  box-shadow: var(--shadow-md);
   padding: 14px;
 }
 
@@ -201,7 +201,7 @@
   background: var(--white);
   border: 1px solid var(--sand);
   border-radius: var(--radius-md);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 

@@ -35,7 +35,7 @@ const testPeople = [
       photo_uri: null,
       contacts: { email: 'marina@teste.com', phone: '', links: [] },
     },
-    tags: ['agroecologia', 'permacultura', 'sementes', 'fermentação'],
+    tags: ['agroecologia', 'permacultura', 'sementes', 'agrofloresta'],
   },
   {
     passphrase: ['aroeira', 'sabiá'],
@@ -75,7 +75,7 @@ const testPeople = [
       photo_uri: null,
       contacts: { email: '', phone: '', links: [] },
     },
-    tags: ['bioconstrução', 'marcenaria', 'permacultura'],
+    tags: ['bioconstrução', 'marcenaria', 'permacultura', 'saneamento ecológico'],
   },
   {
     passphrase: ['pequi', 'coruja'],
@@ -87,6 +87,80 @@ const testPeople = [
     },
     tags: ['dados abertos', 'cartografia', 'programação', 'território'],
   },
+  {
+    passphrase: ['jacarandá', 'tamanduá'],
+    content: {
+      name: 'Lucas Nascimento',
+      bio: 'Documentarista comunitário. Grava, edita e cuida da memória dos processos.',
+      photo_uri: null,
+      contacts: { email: '', phone: '', links: [{ url: 'https://peertube.tv', label: 'Canal' }] },
+    },
+    tags: ['audiovisual', 'documentação', 'rádio livre', 'facilitação'],
+  },
+  {
+    passphrase: ['embaúba', 'garça'],
+    content: {
+      name: 'Rafaela Menezes',
+      bio: 'Facilitadora de grupos e cuidadora. Atua com escuta, mediação e práticas integrativas.',
+      photo_uri: null,
+      contacts: { email: '', phone: '', links: [] },
+    },
+    tags: ['cuidado coletivo', 'fitoterapia', 'facilitação', 'acessibilidade'],
+  },
+  {
+    passphrase: ['araucária', 'lobo-guará'],
+    content: {
+      name: 'Tiago Alves',
+      bio: 'Técnico em energias renováveis. Trabalha com captação de água e infraestrutura de baixo custo.',
+      photo_uri: null,
+      contacts: { email: '', phone: '', links: [] },
+    },
+    tags: ['energia solar', 'captação de água', 'saneamento ecológico', 'economia solidária'],
+  },
+  {
+    passphrase: ['copaíba', 'beija-flor'],
+    content: {
+      name: 'Bia Fernandes',
+      bio: 'Educadora popular. Gosta de organizar mutirões e facilitar acordos de convivência.',
+      photo_uri: null,
+      contacts: { email: '', phone: '', links: [] },
+    },
+    tags: ['governança', 'educação', 'agrofloresta', 'território'],
+  },
+];
+
+// Catálogo base para o app iniciar com mais tópicos reais (~30)
+const baseSeedTags = [
+  'agroecologia',
+  'permacultura',
+  'sementes',
+  'fermentação',
+  'programação',
+  'arduino',
+  'sensores',
+  'dados abertos',
+  'bioconstrução',
+  'culinária',
+  'música',
+  'compostagem',
+  'educação',
+  'cogumelos',
+  'marcenaria',
+  'cartografia',
+  'território',
+  'facilitação',
+  'cuidado coletivo',
+  'fitoterapia',
+  'agrofloresta',
+  'rádio livre',
+  'energia solar',
+  'captação de água',
+  'saneamento ecológico',
+  'documentação',
+  'audiovisual',
+  'governança',
+  'economia solidária',
+  'acessibilidade',
 ];
 
 // ── Espaços ──
@@ -101,7 +175,8 @@ const spaces = [
 // ── Atividades (29, distribuídas em 7 dias dinâmicos) ──
 // Days[0..6] = 3 dias antes de hoje, hoje, 3 dias depois
 const activities = [
-  // creator = índice no testPeople (0=Marina, 1=João, 2=Ana, 3=Carlos, 4=Gabi, 5=Dani)
+  // creator = índice no testPeople
+  // 0=Marina, 1=João, 2=Ana, 3=Carlos, 4=Gabi, 5=Dani, 6=Lucas, 7=Rafaela, 8=Tiago, 9=Bia
   // Dia 0 (3 dias atrás)
   { day: Days[0], time_start: '14:00', time_end: '16:00', title: 'Chegada e acolhimento', desc: 'Recepção dos participantes. Conheça o espaço e as pessoas.', space: 'Entrada', creator: 5 },
   { day: Days[0], time_start: '16:30', time_end: '18:00', title: 'Roda de apresentações', desc: 'Cada pessoa compartilha quem é e o que traz. Sem pressa.', space: 'Gramado', creator: 5 },
@@ -128,22 +203,22 @@ const activities = [
   { day: Days[3], time_start: '14:00', time_end: '16:00', title: 'Dados e território', desc: 'Como usar dados abertos pra mapear e defender territórios. Leve notebook.', space: 'Galpão', creator: 5 },
   { day: Days[3], time_start: '16:00', time_end: '18:00', title: 'Troca de sementes', desc: 'Identificação, troca e conservação de sementes tradicionais. Tragam sementes se tiverem!', space: 'Gramado', creator: 0 },
   { day: Days[3], time_start: '18:00', time_end: '20:00', title: 'Preparo coletivo do jantar', desc: 'Hoje é caldo de abóbora com gengibre! Quem quiser ajudar, aparece na cozinha.', space: 'Cozinha', creator: 2 },
-  { day: Days[3], time_start: '20:30', time_end: '22:00', title: 'Sarau aberto', desc: 'Música, poesia, performance. Tudo vale. Inscrições na hora.', space: 'Área do fogo', creator: 2 },
+  { day: Days[3], time_start: '20:30', time_end: '22:00', title: 'Sarau aberto', desc: 'Música, poesia, performance. Tudo vale. Inscrições na hora.', space: 'Área do fogo', creator: 6 },
 
   // Dia 4 (amanhã)
-  { day: Days[4], time_start: '07:00', time_end: '08:00', title: 'Yoga ao nascer do sol', desc: 'Prática leve. Esteira no gramado.', space: 'Gramado', creator: 0 },
-  { day: Days[4], time_start: '10:30', time_end: '12:30', title: 'Rádio livre: montar transmissor', desc: 'Vamos montar um transmissor FM de baixa potência. Solda e eletrônica básica.', space: 'Galpão', creator: 1 },
+  { day: Days[4], time_start: '07:00', time_end: '08:00', title: 'Yoga ao nascer do sol', desc: 'Prática leve. Esteira no gramado.', space: 'Gramado', creator: 7 },
+  { day: Days[4], time_start: '10:30', time_end: '12:30', title: 'Rádio livre: montar transmissor', desc: 'Vamos montar um transmissor FM de baixa potência. Solda e eletrônica básica.', space: 'Galpão', creator: 6 },
   { day: Days[4], time_start: '14:00', time_end: '16:00', title: 'Sementes crioulas', desc: 'Identificação, troca e conservação de sementes tradicionais.', space: 'Gramado', creator: 0 },
-  { day: Days[4], time_start: '19:00', time_end: '21:00', title: 'Cine ao ar livre', desc: 'Filme-documentário + debate depois. Pipoca incluída.', space: 'Área do fogo', creator: 5 },
+  { day: Days[4], time_start: '19:00', time_end: '21:00', title: 'Cine ao ar livre', desc: 'Filme-documentário + debate depois. Pipoca incluída.', space: 'Área do fogo', creator: 6 },
 
   // Dia 5 (depois de amanhã)
-  { day: Days[5], time_start: '10:30', time_end: '12:30', title: 'Mapas coletivos', desc: 'Mapeamento participativo do território usando OpenStreetMap.', space: 'Galpão', creator: 5 },
+  { day: Days[5], time_start: '10:30', time_end: '12:30', title: 'Mapas coletivos', desc: 'Mapeamento participativo do território usando OpenStreetMap.', space: 'Galpão', creator: 9 },
   { day: Days[5], time_start: '14:00', time_end: '16:00', title: 'Roda de saberes', desc: 'Cada pessoa ensina algo em 15 minutos. Desde receita de bolo até soldar placa.', space: 'Gramado', creator: 3 },
-  { day: Days[5], time_start: '19:00', time_end: '21:00', title: 'Festa de encerramento', desc: 'Jantar especial, música, e muita gratidão.', space: 'Cozinha', creator: 5 },
+  { day: Days[5], time_start: '19:00', time_end: '21:00', title: 'Festa de encerramento', desc: 'Jantar especial, música, e muita gratidão.', space: 'Cozinha', creator: 6 },
 
   // Dia 6 (3 dias depois)
-  { day: Days[6], time_start: '09:00', time_end: '11:00', title: 'Café + despedidas', desc: 'Último café juntos. Compartilhar aprendizados e combinar próximos passos.', space: 'Cozinha', creator: 5 },
-  { day: Days[6], time_start: '11:00', time_end: '14:00', title: 'Mutirão de limpeza', desc: 'Deixar o espaço melhor do que encontramos. Muitas mãos, trabalho leve.', space: 'Entrada', creator: 4 },
+  { day: Days[6], time_start: '09:00', time_end: '11:00', title: 'Café + despedidas', desc: 'Último café juntos. Compartilhar aprendizados e combinar próximos passos.', space: 'Cozinha', creator: 9 },
+  { day: Days[6], time_start: '11:00', time_end: '14:00', title: 'Mutirão de limpeza', desc: 'Deixar o espaço melhor do que encontramos. Muitas mãos, trabalho leve.', space: 'Entrada', creator: 8 },
 ];
 
 // Mapa de interesses por pessoa (índices das atividades)
@@ -165,6 +240,14 @@ const interestMap = [
   [0, 11, 15, 25, 28],
   // Dani (cartografia, dados) → + hoje: dados, troca sementes
   [7, 16, 17, 21, 24, 25],
+  // Lucas (audiovisual, radio, memoria) → + hoje/noite: sarau
+  [2, 7, 13, 16, 19, 21, 23, 26],
+  // Rafaela (cuidado, facilitação) → + hoje/amanhã: café, cuidados, cine
+  [1, 8, 10, 14, 18, 20, 22, 27],
+  // Tiago (energia, agua, infra) → + hoje/finais: dados, mapas, mutirão
+  [6, 7, 10, 16, 21, 24, 26, 28],
+  // Bia (governança, território, agrofloresta) → + finais: mapas e roda de saberes
+  [0, 3, 5, 11, 17, 22, 24, 25, 27],
 ];
 
 // ── Inserir no banco ──
@@ -202,7 +285,7 @@ const seed = db.transaction(() => {
   db.prepare(`DELETE FROM edges WHERE relation IN ('member_of', 'admin_of', 'connected_to', 'child_of', 'posted_in', 'shared_in', 'relates_to', 'tagged_with') AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'space' AND creator_id = 'seed'`).run();
   db.prepare(`DELETE FROM items WHERE type = 'tag' AND creator_id = 'seed'`).run();
-  db.prepare(`DELETE FROM items WHERE type IN ('node', 'link') AND creator_id = 'seed'`).run();
+  db.prepare(`DELETE FROM items WHERE type = 'node' AND creator_id = 'seed'`).run();
 
   // Cleanup legado: atividades/edges do seed antigo (creator_id = 'seed')
   db.prepare(`DELETE FROM edges WHERE relation IN ('located_at', 'presents') AND creator_id = 'seed'`).run();
@@ -237,7 +320,7 @@ const seed = db.transaction(() => {
   console.log(`  ${testPeople.length} pessoas de teste criadas`);
 
   // ── Criar tag items ──
-  const allTagNames = new Set();
+  const allTagNames = new Set(baseSeedTags);
   for (const tp of testPeople) {
     for (const t of tp.tags) {
       allTagNames.add(t);
@@ -311,7 +394,11 @@ const seed = db.transaction(() => {
   insertEdge.run(uuid(), personIds[1], activityIds[16], 'presents', personIds[5], now);
   // Bioconstrução (15): Gabi é creator, Carlos co-apresenta
   insertEdge.run(uuid(), personIds[3], activityIds[15], 'presents', personIds[4], now);
-  console.log(`  3 edges presents criadas`);
+  // Rádio livre (21): Lucas é creator, Tiago co-apresenta
+  insertEdge.run(uuid(), personIds[8], activityIds[21], 'presents', personIds[6], now);
+  // Mapas coletivos (24): Bia é creator, Dani co-apresenta
+  insertEdge.run(uuid(), personIds[5], activityIds[24], 'presents', personIds[9], now);
+  console.log(`  5 edges presents criadas`);
 
   // ── Posts do mural (Registros) ──
   // Gerar timestamps espaçados nos últimos dias
@@ -327,7 +414,6 @@ const seed = db.transaction(() => {
   const forumPostsByNode = {};
   let nodeCount = 0;
   let nodeEdgeCount = 0;
-  let nodeLinkCount = 0;
   let nodeForumCount = 0;
   let nodeTagCount = 0;
 
@@ -348,16 +434,13 @@ const seed = db.transaction(() => {
         invite_code: null,
         custom_tabs: [],
       },
-      members: [],
+      members: [6, 7, 8, 9],
       connectedActivities: [],
       tags: ['território', 'dados abertos'],
-      links: [
-        { url: 'https://example.com/regras-acampamento', title: 'Regras do acampamento', description: 'Convivência, horários e combinados gerais.' },
-        { url: 'https://example.com/contatos-emergencia', title: 'Contatos de emergência', description: 'Telefones úteis durante o evento.' },
-      ],
       forumPosts: [
         { person: 5, type: 'announce', text: 'Bem-vindas e bem-vindos! Qualquer mudança de horário vai aparecer por aqui.', time: postTime(1, 8, 0) },
         { person: 5, type: 'announce', text: 'Hoje às 18h: mutirão rápido de organização da cozinha. Quem puder, cola junto.', time: postTime(0, 15, 30) },
+        { person: 9, type: 'note', text: 'Se alguém precisar de apoio com acessibilidade ou mobilidade, chama por aqui.', time: postTime(0, 16, 10) },
       ],
     },
     {
@@ -376,16 +459,13 @@ const seed = db.transaction(() => {
         invite_code: null,
         custom_tabs: [],
       },
-      members: [0, 3, 5],
+      members: [0, 3, 5, 9],
       connectedActivities: [5, 12], // compostagem, fermentados
       tags: ['agroecologia', 'compostagem', 'sementes', 'permacultura'],
-      links: [
-        { url: 'https://embrapa.br/compostagem', title: 'Manual Embrapa: Compostagem', description: 'Guia técnico de compostagem e manejo de resíduos.' },
-        { url: 'https://example.com/agrofloresta-basico', title: 'Agrofloresta para iniciantes', description: 'Resumo prático para começar sistemas agroflorestais.' },
-      ],
       forumPosts: [
         { person: 3, type: 'note', text: 'Abrindo tópico: quem testou bokashi em casa? Conta o que funcionou.', time: postTime(1, 11, 10) },
         { person: 0, type: 'question', text: 'Alguém topa montar um canteiro demonstrativo amanhã cedo?', time: postTime(0, 9, 5) },
+        { person: 9, type: 'idea', text: 'Posso facilitar uma roda curta sobre acordos de cuidado do solo e mutirão.', time: postTime(0, 13, 40) },
       ],
     },
     {
@@ -404,16 +484,13 @@ const seed = db.transaction(() => {
         invite_code: null,
         custom_tabs: [],
       },
-      members: [1, 4, 5],
+      members: [1, 4, 5, 8],
       connectedActivities: [7, 16], // hack session, dados e territorio
       tags: ['programação', 'sensores', 'dados abertos', 'cartografia'],
-      links: [
-        { url: 'https://arduino.cc', title: 'Arduino', description: 'Documentação oficial da plataforma Arduino.' },
-        { url: 'https://esphome.io', title: 'ESPHome', description: 'Automação e sensores com ESP32/ESP8266.' },
-      ],
       forumPosts: [
         { person: 1, type: 'idea', text: 'Thread técnica: padrões de alimentação solar para ESP32 em campo.', time: postTime(1, 14, 20) },
         { person: 5, type: 'tip', text: 'Posso ajudar com visualização de dados. Quem já tem CSV dos sensores?', time: postTime(0, 10, 40) },
+        { person: 8, type: 'tip', text: 'Tenho material de captação de água de chuva para integrar nos protótipos.', time: postTime(0, 11, 20) },
       ],
     },
     {
@@ -432,16 +509,13 @@ const seed = db.transaction(() => {
         invite_code: null,
         custom_tabs: [],
       },
-      members: [0, 2, 4],
+      members: [0, 2, 4, 7],
       connectedActivities: [],
       tags: ['culinária', 'fermentação', 'música'],
-      links: [
-        { url: 'https://example.com/caldo-abobora', title: 'Caldo de abóbora com gengibre', description: 'Receita base do jantar coletivo.' },
-        { url: 'https://example.com/fermentados-basicos', title: 'Fermentados básicos', description: 'Guia rápido de kombucha, kefir e chucrute.' },
-      ],
       forumPosts: [
         { person: 2, type: 'note', text: 'Vamos centralizar aqui as receitas da semana. Comecei com o caldo de hoje.', time: postTime(0, 12, 5) },
         { person: 4, type: 'tip', text: 'Pra panela grande: ajustar sal só no final, depois de reduzir o caldo.', time: postTime(0, 18, 0) },
+        { person: 7, type: 'tip', text: 'Se alguém tiver restrição alimentar, me chama para adaptarmos as receitas.', time: postTime(0, 18, 25) },
       ],
     },
   ];
@@ -481,21 +555,6 @@ const seed = db.transaction(() => {
       nodeEdgeCount += 1;
     }
 
-    for (const link of def.links) {
-      const linkId = uuid();
-      insertItem.run(
-        linkId,
-        'link',
-        personIds[def.creator],
-        JSON.stringify({ url: link.url, title: link.title, description: link.description }),
-        now,
-        now
-      );
-      insertEdge.run(uuid(), linkId, nodeId, 'child_of', personIds[def.creator], now);
-      nodeLinkCount += 1;
-      nodeEdgeCount += 1;
-    }
-
     for (const fp of def.forumPosts) {
       const forumId = uuid();
       insertItem.run(
@@ -527,7 +586,6 @@ const seed = db.transaction(() => {
 
   console.log(`  ${nodeCount} rodas inseridas`);
   console.log(`  ${nodeTagCount} tags conectadas às rodas`);
-  console.log(`  ${nodeLinkCount} links em rodas inseridos`);
   console.log(`  ${nodeForumCount} posts de rodas inseridos`);
   console.log(`  ${nodeEdgeCount} edges de rodas criadas`);
 
@@ -572,6 +630,18 @@ const seed = db.transaction(() => {
     { person: 5, type: 'announce', text: 'O mapa do sítio tá atualizado no app! Agora com os nomes dos espaços e trilhas. Se acharem erro, me avisem.', private: false, time: postTime(1, 18, 0) },
     // Post 19 — Ana, question, 1 dia atrás
     { person: 2, type: 'question', text: 'Galera da cozinha: amanhã é dia de quê? Pensei em fazer um caldo de abóbora com gengibre pro jantar. Alguém mais quer cozinhar junto?', private: false, time: postTime(1, 19, 30) },
+    // Post 20 — Lucas, note, hoje, ref: atividade "Sarau aberto"
+    { person: 6, type: 'note', text: 'Gravei depoimentos curtinhos no sarau e ficou lindo. Vou subir os trechos e colocar legenda para facilitar compartilhamento.', private: false, time: postTime(0, 21, 40), postedInActivityIdx: 19 },
+    // Post 21 — Rafaela, tip, hoje
+    { person: 7, type: 'tip', text: 'No espaço de cuidados temos faixa de alongamento, chá e ponto de escuta. Se alguém estiver sobrecarregado, chega sem cerimônia.', private: false, time: postTime(0, 10, 50) },
+    // Post 22 — Tiago, idea, 1 dia atrás, ref: atividade "Hack session: sensores"
+    { person: 8, type: 'idea', text: 'Podemos montar uma estação simples de água da chuva com sensor de nível e painel solar. Custo baixo e manutenção fácil.', private: false, time: postTime(1, 16, 10), postedInActivityIdx: 7 },
+    // Post 23 — Bia, announce, hoje, ref: atividade "Mapas coletivos"
+    { person: 9, type: 'announce', text: 'Mapa coletivo confirmado para sábado cedo. Vamos registrar trilhas, espaços de cuidado e pontos de água.', private: false, time: postTime(0, 9, 5), postedInActivityIdx: 24 },
+    // Post 24 — Lucas, private note (caderno pessoal)
+    { person: 6, type: 'note', text: 'Separar cartões de memória e organizar release dos vídeos por tema: agro, cozinha, cuidado, infraestrutura.', private: true, time: postTime(0, 23, 15) },
+    // Post 25 — Tiago, note, hoje, ref: atividade "Mutirão de limpeza"
+    { person: 8, type: 'note', text: 'Checklist de saída: revisar captação da cozinha, recolher mangueiras e deixar filtro limpo para o próximo grupo.', private: false, time: postTime(0, 17, 45), postedInActivityIdx: 28 },
   ];
 
   const postIds = [];
@@ -616,6 +686,16 @@ const seed = db.transaction(() => {
     { person: 4, text: 'Tenho umas ervas frescas que peguei na horta. Levo pra vocês.', replyTo: 19, time: postTime(1, 20, 30) },
     // Reply to post 14 (Ana's kombucha)
     { person: 5, text: 'Quero um SCOBY! Nunca fiz kombucha mas sempre quis. Amanhã passo lá.', replyTo: 14, time: postTime(0, 12, 0) },
+    // Reply to post 20 (Lucas no sarau)
+    { person: 2, text: 'Me marca quando subir os vídeos, quero compartilhar com o pessoal da cozinha.', replyTo: 20, time: postTime(0, 22, 5) },
+    // Reply to post 21 (Rafaela cuidados)
+    { person: 9, text: 'Valeu por abrir esse espaço. Vou passar lá depois do almoço com uma pessoa nova.', replyTo: 21, time: postTime(0, 11, 20) },
+    // Reply to post 22 (Tiago agua + energia)
+    { person: 1, text: 'Se topar, eu te ajudo a montar o firmware de leitura do sensor de nível.', replyTo: 22, time: postTime(1, 16, 40) },
+    // Reply to post 23 (Bia mapas)
+    { person: 5, text: 'Fechado. Já deixo as camadas de trilhas e espaços em aberto pra edição coletiva.', replyTo: 23, time: postTime(0, 9, 20) },
+    // Reply to post 25 (Tiago checklist)
+    { person: 7, text: 'Posso puxar uma dupla para fechar essa checklist no fim do dia.', replyTo: 25, time: postTime(0, 18, 5) },
   ];
 
   const replyIds = [];
@@ -667,6 +747,22 @@ const seed = db.transaction(() => {
     // Post 17 (Gabi) → atividade "Bioconstrução: adobe e bambu" (index 15) + tag "bioconstrução"
     { postIdx: 17, targetId: activityIds[15], person: 4 },
     { postIdx: 17, targetId: `tag-${normalizeTag('bioconstrução')}`, person: 4 },
+    // Post 20 (Lucas) → atividade "Sarau aberto" (index 19) + tag "audiovisual"
+    { postIdx: 20, targetId: activityIds[19], person: 6 },
+    { postIdx: 20, targetId: `tag-${normalizeTag('audiovisual')}`, person: 6 },
+    // Post 21 (Rafaela) → tags de cuidado
+    { postIdx: 21, targetId: `tag-${normalizeTag('cuidado coletivo')}`, person: 7 },
+    { postIdx: 21, targetId: `tag-${normalizeTag('acessibilidade')}`, person: 7 },
+    // Post 22 (Tiago) → atividade "Hack session: sensores" (index 7) + tags de infra
+    { postIdx: 22, targetId: activityIds[7], person: 8 },
+    { postIdx: 22, targetId: `tag-${normalizeTag('captação de água')}`, person: 8 },
+    { postIdx: 22, targetId: `tag-${normalizeTag('energia solar')}`, person: 8 },
+    // Post 23 (Bia) → atividade "Mapas coletivos" (index 24) + tag "território"
+    { postIdx: 23, targetId: activityIds[24], person: 9 },
+    { postIdx: 23, targetId: `tag-${normalizeTag('território')}`, person: 9 },
+    // Post 25 (Tiago) → atividade "Mutirão de limpeza" (index 28) + espaço Entrada
+    { postIdx: 25, targetId: activityIds[28], person: 8 },
+    { postIdx: 25, targetId: spaceMap['Entrada'], person: 8 },
   ];
 
   for (const sr of seedRefs) {
@@ -687,6 +783,15 @@ const seed = db.transaction(() => {
     // João ↔ Dani (sobre dados abertos)
     { from: 1, to: 5, text: 'Dani, vi que você mapeou a trilha no OSM. Quer juntar com o projeto da estação meteorológica? Dados de clima + mapa do território.', time: postTime(0, 11, 30) },
     { from: 5, to: 1, text: 'Sim! A gente pode fazer um painel com os dados de sensores + mapa. Tenho experiência com Leaflet. Vamos combinar.', time: postTime(0, 11, 45) },
+    // Lucas ↔ Ana (documentacao da cozinha)
+    { from: 6, to: 2, text: 'Ana, posso gravar um passo a passo da kombucha com você? Queria deixar em formato curto para o app.', time: postTime(0, 11, 15) },
+    { from: 2, to: 6, text: 'Super topo. Depois do almoço a gente monta na bancada da cozinha.', time: postTime(0, 11, 35) },
+    // Rafaela ↔ Bia (facilitacao e acolhimento)
+    { from: 7, to: 9, text: 'Bia, vamos alinhar uma roda de acolhimento para quem chegou hoje mais tarde?', time: postTime(0, 9, 50) },
+    { from: 9, to: 7, text: 'Perfeito. Posso conduzir abertura e você fecha com os combinados de cuidado.', time: postTime(0, 10, 0) },
+    // Tiago ↔ João (infra e sensores)
+    { from: 8, to: 1, text: 'Tenho sensor de nível aqui. Você consegue me ajudar com leitura no ESP32 antes da oficina?', time: postTime(0, 13, 15) },
+    { from: 1, to: 8, text: 'Consigo sim. Te encontro no Galpão em 20 minutos.', time: postTime(0, 13, 20) },
   ];
 
   let msgCount = 0;

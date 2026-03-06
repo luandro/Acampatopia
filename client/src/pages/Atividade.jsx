@@ -9,6 +9,7 @@ import PostCard from '../components/registros/PostCard.jsx';
 import { useAtividade } from '../hooks/useAgenda.js';
 import { useActivityPosts } from '../hooks/useRegistros.js';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import { normalizeTag } from 'shared/normalize.js';
 import s from './Atividade.module.css';
 
@@ -47,6 +48,7 @@ function RelatedNodeCard({ node, onNavigate, onTagClick, showTags = false }) {
 }
 
 export default function Atividade() {
+  useNavAlwaysHidden();
   const { id } = useParams();
   const navigate = useNavigate();
   const { person } = useAuth();

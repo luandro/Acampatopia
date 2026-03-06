@@ -1,0 +1,32 @@
+name: acampamento-now-hardcore
+default_action: replay-now
+build:
+  profile: custom
+  rng-seed: 77
+  days: 6
+  people-total: 250
+  daily-attendance: [70, 150, 150, 200, 250, 120]
+  spaces: 5
+  slot-fill-rate: 0.9
+  gap-rate: 0.04
+  posts-per-active-person-per-day: 48
+  public-post-ratio: 0.93
+  reply-max: 20
+  reply-mean: 4.5
+  references-per-root-mean: 1.4
+  chat-peers-per-person: 8
+  messages-per-conversation-mean: 20
+  tags-total: 40
+  tags-per-person-mean: 10
+  activity-interests-per-active-person-per-day-mean: 6
+  nodes-total: 70
+  with-nodes: true
+  with-posted-in: true
+replay_now:
+  reset: true
+  host: http://127.0.0.1:3000
+  day-now: 4
+  until: end
+  time-model: burst
+  timestamp-mode: wall-clock
+  pull-interval-ms: 1500

@@ -9,4 +9,11 @@
   font-family: var(--font-body);
   font-size: 13px;
   color: var(--ink-muted);
+  transition:
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.back:active {
+  transform: translateX(-1px) scale(0.99);
 }

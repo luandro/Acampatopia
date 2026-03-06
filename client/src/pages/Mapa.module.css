@@ -35,6 +35,54 @@
   border-radius: 12px;
   padding: 3px;
   flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.tabSlider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    left var(--motion-duration-lens-slide) var(--motion-ease-out),
+    width var(--motion-duration-lens-slide) var(--motion-ease-out);
+  will-change: left, width;
+}
+
+.tabSliderPlate {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--white);
+}
+
+.tabSliderWobble {
+  animation: tabSliderSettle var(--motion-duration-wobble) var(--motion-ease-out);
+  transform-origin: center center;
+}
+
+@keyframes tabSliderSettle {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  20% {
+    transform: scaleX(var(--motion-wobble-x-up)) scaleY(var(--motion-wobble-y-down)) translateY(-0.6px);
+  }
+  42% {
+    transform: scaleX(var(--motion-wobble-x-down)) scaleY(var(--motion-wobble-y-up)) translateY(0.3px);
+  }
+  64% {
+    transform: scaleX(var(--motion-wobble-x-up-2)) scaleY(var(--motion-wobble-y-down-2)) translateY(-0.25px);
+  }
+  84% {
+    transform: scaleX(var(--motion-wobble-x-down-2)) scaleY(var(--motion-wobble-y-up-2)) translateY(0.15px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
 }
 
 .tab {
@@ -49,14 +97,20 @@
   cursor: pointer;
   border: none;
   background: none;
-  transition: all 0.15s;
+  position: relative;
+  z-index: 1;
+  transition:
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tab:active {
+  transform: scale(0.985);
 }
 
 .tabActive {
-  background: var(--white);
   color: var(--soil);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 /* ── Map area ── */
@@ -92,7 +146,11 @@
   gap: 3px;
   cursor: pointer;
   z-index: 1;
-  transition: all 0.3s;
+  transition:
+    top var(--motion-duration-slow) var(--motion-ease-in-out),
+    left var(--motion-duration-slow) var(--motion-ease-in-out),
+    opacity var(--motion-duration-base) var(--motion-ease-standard),
+    transform var(--motion-duration-base) var(--motion-ease-standard);
 }
 
 .pointSelected {
@@ -264,9 +322,10 @@
   display: flex;
   flex-direction: column;
   z-index: 6;
-  transition: height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-              border-radius 0.35s,
-              box-shadow 0.35s;
+  transition:
+    height var(--motion-duration-slow) var(--motion-ease-in-out),
+    border-radius var(--motion-duration-slow) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-slow) var(--motion-ease-standard);
 }
 
 .sheetPeek {
@@ -379,7 +438,7 @@
   padding: 10px 0;
   border-bottom: 1px solid var(--sand);
   cursor: pointer;
-  transition: opacity 0.25s;
+  transition: opacity var(--motion-duration-slow) var(--motion-ease-standard);
 }
 
 .colCardOff {
@@ -396,7 +455,10 @@
   justify-content: center;
   font-size: 18px;
   flex-shrink: 0;
-  transition: all 0.2s;
+  transition:
+    background var(--motion-duration-base) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-base) var(--motion-ease-standard),
+    transform var(--motion-duration-base) var(--motion-ease-standard);
 }
 
 .colEmojiFocused {
@@ -470,7 +532,7 @@
   border-radius: 13px;
   cursor: pointer;
   position: relative;
-  transition: background 0.25s;
+  transition: background var(--motion-duration-slow) var(--motion-ease-standard);
   flex-shrink: 0;
   border: none;
 }
@@ -490,7 +552,7 @@
   background: var(--white);
   position: absolute;
   top: 3px;
-  transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: left var(--motion-duration-slow) var(--motion-ease-in-out);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 

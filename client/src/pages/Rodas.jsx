@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/layout/TopBar.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import { useRodas } from '../hooks/useRodas.js';
+import { useScrollBehavior } from '../hooks/useScrollBehavior.js';
+import { useNavHiddenOnScroll } from '../hooks/useShellNav.js';
+import { SCROLL_HIDE_PRESETS } from '../config/scroll.js';
 import s from './Rodas.module.css';
 
 const MAX_TAGS = 3;
@@ -35,13 +38,15 @@ function CollapsibleTags({ tags, navigate, max = MAX_TAGS }) {
 export default function Rodas() {
   const navigate = useNavigate();
   const { mine, explore, searchText, setSearchText } = useRodas();
+  const { collapsed, onScroll } = useScrollBehavior(SCROLL_HIDE_PRESETS.rodas);
+  useNavHiddenOnScroll(collapsed);
 
   const pinned = mine.filter(n => n.pinned);
   const regular = mine.filter(n => !n.pinned);
 
   return (
     <>
-      <TopBar title="Rodas" sub="Conexões do acampamento" />
+      <TopBar title="Rodas" sub="Conexões do acampamento" collapsed={collapsed} />
 
       <div className={s.search}>
         <label className={s.searchBox}>
@@ -56,7 +61,7 @@ export default function Rodas() {
         </label>
       </div>
 
-      <div className={s.content}>
+      <div className={s.content} onScroll={onScroll}>
         <div className={s.sectionLabel}>Participando</div>
 
         {pinned.length > 0 && (

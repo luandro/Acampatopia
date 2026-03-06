@@ -40,7 +40,8 @@ export default async function authRoutes(app) {
         // Conta pré-migração: validar contra nome do perfil se existir
         const person = db.prepare('SELECT * FROM items WHERE id = ?').get(row.person_id);
         if (person) {
-          const pc = JSON.parse(person.content);
+          let pc;
+          try { pc = JSON.parse(person.content); } catch { return { error: 'Dados de perfil corrompidos.', status: 500 }; }
           if (pc.name) {
             // Perfil já tem nome — validar contra ele
             if (nameNorm !== normalize(pc.name)) {
@@ -62,15 +63,18 @@ export default async function authRoutes(app) {
           }
         }
         // Fixar login_name usando o nome validado (do perfil ou do input)
-        const finalName = person ? (JSON.parse(person.content).name || nameRaw.trim()) : nameRaw.trim();
+        let finalName = nameRaw.trim();
+        if (person) { try { finalName = JSON.parse(person.content).name || finalName; } catch { /* keep nameRaw */ } }
         db.prepare('UPDATE passphrases SET login_name_raw = ?, login_name_norm = ? WHERE word1 = ? AND word2 = ?')
           .run(finalName, normalize(finalName), row.word1, row.word2);
       }
 
       const person = db.prepare('SELECT * FROM items WHERE id = ?').get(row.person_id);
+      let personData = null;
+      if (person) { try { personData = { id: person.id, ...JSON.parse(person.content) }; } catch { personData = { id: person.id }; } }
       return {
         token: row.person_id,
-        person: person ? { id: person.id, ...JSON.parse(person.content) } : null,
+        person: personData,
         isNew: false,
       };
     }
@@ -108,9 +112,11 @@ export default async function authRoutes(app) {
 
       if (updated?.person_id) {
         const person = db.prepare('SELECT * FROM items WHERE id = ?').get(updated.person_id);
+        let personData = null;
+        if (person) { try { personData = { id: person.id, ...JSON.parse(person.content) }; } catch { personData = { id: person.id }; } }
         return {
           token: updated.person_id,
-          person: person ? { id: person.id, ...JSON.parse(person.content) } : null,
+          person: personData,
           isNew: false,
         };
       }
@@ -163,7 +169,9 @@ export default async function authRoutes(app) {
     const person = db.prepare('SELECT * FROM items WHERE id = ? AND type = ?').get(token, 'person');
     if (!person) return reply.status(401).send({ error: 'Pessoa não encontrada.' });
 
-    const current = JSON.parse(person.content);
+    let current;
+    try { current = JSON.parse(person.content); }
+    catch { return reply.status(400).send({ error: 'Dados de perfil corrompidos.' }); }
     const updates = request.body && typeof request.body === 'object' ? { ...request.body } : {};
 
     if (updates.name !== undefined) {

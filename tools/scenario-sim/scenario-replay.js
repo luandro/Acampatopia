@@ -19,21 +19,85 @@ import { applyOp } from '../../server/src/sync/apply.js';
 import { validatePermission } from '../../server/src/sync/permissions.js';
 
 function usage() {
-  console.log(`Usage: node tools/scenario-sim/scenario-replay.js --scenario=<dir> --mode=api-scripted|api-push-only|db-direct --time-model=burst|replay --force`);
+  console.log(`Usage: node tools/scenario-sim/scenario-replay.js --scenario=<dir> --mode=api-scripted|api-push-only|db-direct --time-model=burst|replay [--timestamp-mode=event|wall-clock] --force`);
 }
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+function parseIsoOrNull(value) {
+  const ts = Date.parse(String(value || ''));
+  return Number.isFinite(ts) ? ts : null;
+}
+
+function retimeDataPayload(data, op, timestampIso) {
+  if (!data || typeof data !== 'object') return data;
+  const out = { ...data };
+
+  if (op.table_name === 'items') {
+    if (op.type === 'create') {
+      if ('created_at' in out) out.created_at = timestampIso;
+      if ('updated_at' in out) out.updated_at = timestampIso;
+      if ('deleted_at' in out && out.deleted_at) out.deleted_at = timestampIso;
+    } else if (op.type === 'update') {
+      if ('updated_at' in out) out.updated_at = timestampIso;
+    } else if (op.type === 'delete') {
+      if ('deleted_at' in out) out.deleted_at = timestampIso;
+      if ('updated_at' in out) out.updated_at = timestampIso;
+    }
+  } else if (op.table_name === 'edges') {
+    if (op.type === 'create' && 'created_at' in out) out.created_at = timestampIso;
+  }
+
+  return out;
+}
+
+function retimeOpForReplay(rawOp, timestampIso) {
+  const parsed = typeof rawOp.data === 'string' ? JSON.parse(rawOp.data) : rawOp.data;
+  const data = retimeDataPayload(parsed, rawOp, timestampIso);
+  return {
+    ...rawOp,
+    data: JSON.stringify(data),
+    timestamp: timestampIso,
+  };
+}
+
+function wireOpsForEvent(event, cfg, plannedWallMs) {
+  if (cfg.timestampMode !== 'wall-clock') {
+    return (event.ops || []).map((op) => ({
+      ...op,
+      data: typeof op.data === 'string' ? op.data : JSON.stringify(op.data),
+    }));
+  }
+
+  const plannedIso = new Date(Math.max(Date.now(), plannedWallMs || Date.now())).toISOString();
+  const eventIsoMs = parseIsoOrNull(event.sim_timestamp);
+  const eventBaseMs = Number.isFinite(eventIsoMs) ? eventIsoMs : null;
+
+  return (event.ops || []).map((op) => {
+    const opIsoMs = parseIsoOrNull(op.timestamp);
+    if (!Number.isFinite(eventBaseMs) || !Number.isFinite(opIsoMs)) {
+      return retimeOpForReplay(op, plannedIso);
+    }
+    const deltaMs = opIsoMs - eventBaseMs;
+    const retimedMs = Math.max(Date.now(), (plannedWallMs || Date.now()) + deltaMs);
+    return retimeOpForReplay(op, new Date(retimedMs).toISOString());
+  });
+}
+
 function parseConfig(args, pack) {
   const mode = args.mode || 'api-scripted';
   const timeModel = args['time-model'] || 'replay';
+  const timestampMode = args['timestamp-mode'] || 'event';
   if (!['api-scripted', 'api-push-only', 'db-direct'].includes(mode)) {
     throw new Error(`Unsupported --mode: ${mode}`);
   }
   if (!['burst', 'replay'].includes(timeModel)) {
     throw new Error(`Invalid --time-model: ${timeModel}`);
+  }
+  if (!['event', 'wall-clock'].includes(timestampMode)) {
+    throw new Error(`Invalid --timestamp-mode: ${timestampMode}`);
   }
 
   const actorsRequested = parseIntStrict(args.actors, pack.manifest.people.length);
@@ -43,6 +107,7 @@ function parseConfig(args, pack) {
   return {
     mode,
     timeModel,
+    timestampMode,
     host: String(args.host || 'http://localhost:3000').replace(/\/$/, ''),
     from: args.from || 'start',
     until: args.until || 'end',
@@ -76,15 +141,39 @@ async function loadTimelineSlice(pack, fromCursor, untilCursor, actorIds) {
   const untilPos = untilCursor.position ?? ((untilCursor.event_index ?? -1) + 1);
   const selected = [];
   let scanned = 0;
+  let fromCursorEvent = null;
+  let untilCursorEvent = null;
   await forEachJsonl(pack.timelinePath, async (event) => {
     scanned++;
+    if (
+      fromCursorEvent == null &&
+      Number.isFinite(fromCursor?.event_index) &&
+      event.event_index === fromCursor.event_index
+    ) {
+      fromCursorEvent = {
+        event_index: event.event_index,
+        sim_time_ms: event.sim_time_ms,
+        sim_timestamp: event.sim_timestamp,
+      };
+    }
+    if (
+      untilCursorEvent == null &&
+      Number.isFinite(untilCursor?.event_index) &&
+      event.event_index === untilCursor.event_index
+    ) {
+      untilCursorEvent = {
+        event_index: event.event_index,
+        sim_time_ms: event.sim_time_ms,
+        sim_timestamp: event.sim_timestamp,
+      };
+    }
     const pos = event.event_index + 1;
     if (pos <= fromPos) return;
     if (pos > untilPos) return;
     if (actorIds && !actorIds.has(event.actor_id)) return;
     selected.push(event);
   });
-  return { events: selected, scanned, fromPos, untilPos };
+  return { events: selected, scanned, fromPos, untilPos, fromCursorEvent, untilCursorEvent };
 }
 
 function makeMetrics() {
@@ -225,13 +314,28 @@ async function runReplayApi(pack, cfg) {
   }
 
   if (events.length === 0) {
-    return { metrics, actors, fromCursor, untilCursor, slice, statusAvailable, wallElapsedMs: 0 };
+    const now = Date.now();
+    return {
+      metrics,
+      actors,
+      fromCursor,
+      untilCursor,
+      slice,
+      statusAvailable,
+      wallElapsedMs: 0,
+      endWallPlanned: now,
+      speed: 0,
+    };
   }
 
   const fromPos = slice.fromPos;
   const untilPos = slice.untilPos;
-  const fromSimMs = Number.isFinite(fromCursor.sim_time_ms) ? fromCursor.sim_time_ms : events[0].sim_time_ms;
-  const untilSimMs = Number.isFinite(untilCursor.sim_time_ms) ? untilCursor.sim_time_ms : events[events.length - 1].sim_time_ms;
+  const fromSimMs = Number.isFinite(fromCursor.sim_time_ms)
+    ? fromCursor.sim_time_ms
+    : (Number.isFinite(slice.fromCursorEvent?.sim_time_ms) ? slice.fromCursorEvent.sim_time_ms : events[0].sim_time_ms);
+  const untilSimMs = Number.isFinite(untilCursor.sim_time_ms)
+    ? untilCursor.sim_time_ms
+    : (Number.isFinite(slice.untilCursorEvent?.sim_time_ms) ? slice.untilCursorEvent.sim_time_ms : events[events.length - 1].sim_time_ms);
   const segmentSpanMs = Math.max(1, untilSimMs - fromSimMs);
 
   let targetWallSpanMs;
@@ -289,14 +393,11 @@ async function runReplayApi(pack, cfg) {
     return true;
   };
 
-  const schedulePush = (event) => {
+  const schedulePush = (event, eventWallMs) => {
     if (pushInFlight.size >= cfg.maxInflightPush) return false;
     const actor = actorById.get(event.actor_id);
     if (!actor) return false;
-    const wireOps = (event.ops || []).map(op => ({
-      ...op,
-      data: typeof op.data === 'string' ? op.data : JSON.stringify(op.data),
-    }));
+    const wireOps = wireOpsForEvent(event, cfg, eventWallMs);
 
     const p = (async () => {
       metrics.push_requests_total++;
@@ -374,7 +475,7 @@ async function runReplayApi(pack, cfg) {
       const event = events[nextEventIdx];
       const eventWall = startWall + Math.floor((event.sim_time_ms - fromSimMs) / speed);
       if (eventWall > now) break;
-      if (!schedulePush(event)) break;
+      if (!schedulePush(event, eventWall)) break;
       nextEventIdx++;
     }
 
@@ -419,10 +520,12 @@ async function runReplayDbDirect(pack, cfg) {
     const rejected = [];
 
     for (const rawOp of (event.ops || [])) {
-      const op = {
-        ...rawOp,
-        data: typeof rawOp.data === 'string' ? rawOp.data : JSON.stringify(rawOp.data),
-      };
+      const op = cfg.timestampMode === 'wall-clock'
+        ? retimeOpForReplay(rawOp, new Date().toISOString())
+        : {
+            ...rawOp,
+            data: typeof rawOp.data === 'string' ? rawOp.data : JSON.stringify(rawOp.data),
+          };
       metrics.ops_sent_total += 1;
       metrics.timeline_ops_replayed += 1;
 
@@ -462,8 +565,12 @@ async function runReplayDbDirect(pack, cfg) {
   let endWallPlanned = startWall;
 
   if (events.length > 0) {
-    fromSimMs = Number.isFinite(fromCursor.sim_time_ms) ? fromCursor.sim_time_ms : events[0].sim_time_ms;
-    untilSimMs = Number.isFinite(untilCursor.sim_time_ms) ? untilCursor.sim_time_ms : events[events.length - 1].sim_time_ms;
+    fromSimMs = Number.isFinite(fromCursor.sim_time_ms)
+      ? fromCursor.sim_time_ms
+      : (Number.isFinite(slice.fromCursorEvent?.sim_time_ms) ? slice.fromCursorEvent.sim_time_ms : events[0].sim_time_ms);
+    untilSimMs = Number.isFinite(untilCursor.sim_time_ms)
+      ? untilCursor.sim_time_ms
+      : (Number.isFinite(slice.untilCursorEvent?.sim_time_ms) ? slice.untilCursorEvent.sim_time_ms : events[events.length - 1].sim_time_ms);
     segmentSpanMs = Math.max(1, untilSimMs - fromSimMs);
     if (cfg.timeModel === 'replay') {
       targetWallSpanMs = Math.max(1, Math.round(cfg.replayDurationSec * 1000));
@@ -601,6 +708,7 @@ async function main() {
   const report = {
     mode: cfg.mode,
     time_model: cfg.timeModel,
+    timestamp_mode: cfg.timestampMode,
     host: cfg.host,
     scenario_dir: pack.dir,
     scenario_run_id: pack.manifest.run_id,

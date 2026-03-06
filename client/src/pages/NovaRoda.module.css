@@ -76,7 +76,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.emojiBtn:active {
+  transform: scale(0.95);
 }
 
 .emojiBtnOn {
@@ -207,7 +214,14 @@
   border: 1.5px solid var(--sand);
   border-radius: 14px;
   background: var(--white);
-  transition: all 0.15s;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.sectionCard:active {
+  transform: scale(0.995);
 }
 
 .sectionCardOn {
@@ -322,7 +336,7 @@
 
 .sectionPolicyLabel {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.02em;
   color: var(--ink-light);
 }
@@ -441,7 +455,7 @@
   border-radius: 999px;
   padding: 1px 6px;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--leaf);
   text-transform: uppercase;
@@ -454,7 +468,7 @@
   border-radius: 999px;
   padding: 1px 6px;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--ink-light);
   text-transform: lowercase;
@@ -617,7 +631,14 @@
   padding: 12px;
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.policyCard:active {
+  transform: scale(0.995);
 }
 
 .policyCardOn {
@@ -718,7 +739,10 @@
   border-radius: var(--radius-md);
   background: var(--white);
   cursor: pointer;
-  transition: all 0.15s;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .dayPill:active {
@@ -844,7 +868,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  transition: background 0.1s;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .facSuggestion:last-child {

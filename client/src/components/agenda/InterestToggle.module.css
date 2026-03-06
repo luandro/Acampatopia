@@ -46,6 +46,17 @@
   background: var(--leaf);
 }
 
+.iconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconPulse {
+  animation: interestStarPulse var(--motion-duration-pulse) var(--motion-ease-out);
+  transform-origin: center center;
+}
+
 .label {
   font-family: var(--font-body);
   font-size: 15px;
@@ -90,6 +101,18 @@
   height: 20px;
   border-radius: 50%;
   background: var(--white);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  box-shadow: var(--shadow-sm);
   transition: box-shadow var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+@keyframes interestStarPulse {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(var(--motion-pulse-scale));
+  }
+  100% {
+    transform: scale(1);
+  }
 }

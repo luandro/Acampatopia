@@ -14,7 +14,12 @@ export default async function syncRoutes(app) {
     if (!person) return reply.status(401).send({ error: 'Pessoa nao encontrada.' });
 
     const row = db.prepare('SELECT COALESCE(MAX(seq), 0) AS latest_seq FROM ops').get();
-    return { latest_seq: row.latest_seq, server_time: new Date().toISOString() };
+    const firstOpRow = db.prepare('SELECT id FROM ops ORDER BY seq ASC LIMIT 1').get();
+    return {
+      latest_seq: row.latest_seq,
+      first_op_id: firstOpRow?.id ?? null,
+      server_time: new Date().toISOString(),
+    };
   });
 
   // ── Push ──────────────────────────────────────────────────
@@ -65,17 +70,13 @@ export default async function syncRoutes(app) {
 
     // Query base — capturar latest_seq ANTES de filtrar
     const allOps = db.prepare('SELECT * FROM ops WHERE seq > ? ORDER BY seq ASC').all(since);
+    const latestSeqRow = db.prepare('SELECT COALESCE(MAX(seq), 0) AS latest_seq FROM ops').get();
+    const firstOpRow = db.prepare('SELECT id FROM ops ORDER BY seq ASC LIMIT 1').get();
     const { hiddenItemIds } = buildRestrictedVisibility(db, token);
 
-    // latest_seq é o maior seq da query base (avança mesmo que tudo seja filtrado)
-    // LIMITAÇÃO CONHECIDA: se acesso a um node unlisted for revogado, o client
-    // avança o cursor mas nunca recebe a op de delete do member_of/admin_of
-    // (filtrada por hiddenItemIds). O client fica com dados stale até novo bootstrap.
-    // Risco baixo no MVP: quase tudo é listed+open, e escritas são bloqueadas server-side.
-    // Correção futura: enviar tombstones para conteúdo previamente visível.
-    const latestSeq = allOps.length > 0
-      ? allOps[allOps.length - 1].seq
-      : since;
+    // latest_seq precisa refletir o cursor global do servidor (e nao o since do client),
+    // para detectar rewind de seq quando o DB foi resetado/reseedado.
+    const latestSeq = latestSeqRow.latest_seq || 0;
 
     // Build set of private post IDs by others (for edge filtering)
     const privatePostIds = new Set();
@@ -195,6 +196,10 @@ export default async function syncRoutes(app) {
       filtered.push(op);
     }
 
-    return { ops: filtered, latest_seq: latestSeq };
+    return {
+      ops: filtered,
+      latest_seq: latestSeq,
+      first_op_id: firstOpRow?.id ?? null,
+    };
   });
 }

@@ -7,6 +7,9 @@ import { normalizeTag } from 'shared/normalize.js';
 import BackButton from '../components/layout/BackButton.jsx';
 import Input from '../components/ui/Input.jsx';
 import Button from '../components/ui/Button.jsx';
+import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
+import { MOTION_MODES, readMotionMode, setMotionMode } from '../config/motion.js';
+import { HEADER_SIZES, readHeaderSize, setHeaderSize } from '../config/header.js';
 import s from './Profile.module.css';
 import ts from './NovaRoda.module.css';
 
@@ -17,7 +20,20 @@ const EMOJI_OPTIONS = [
   '⭐', '🌙', '☀️', '🔥', '💧', '🎶', '🛠️', '💡',
 ];
 
+const MOTION_OPTIONS = [
+  { mode: MOTION_MODES.NORMAL, label: 'Normal' },
+  { mode: MOTION_MODES.MORE, label: 'Mais' },
+  { mode: MOTION_MODES.OFF, label: 'Sem' },
+];
+
+const HEADER_SIZE_OPTIONS = [
+  { size: HEADER_SIZES.LARGE, label: 'Grande' },
+  { size: HEADER_SIZES.MEDIUM, label: 'Médio' },
+  { size: HEADER_SIZES.COMPACT, label: 'Compacto' },
+];
+
 export default function Profile({ onDone, edit }) {
+  useNavAlwaysHidden();
   const navigate = useNavigate();
   const { person, updateProfile, logout } = useAuth();
   const { doSync } = useSyncContext();
@@ -31,10 +47,13 @@ export default function Profile({ onDone, edit }) {
   const [tagInput, setTagInput] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [avatarEmoji, setAvatarEmoji] = useState(person?.avatar_emoji || '🌱');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showActivities, setShowActivities] = useState(person?.privacy_show_activities !== false);
   const [showRecords, setShowRecords] = useState(person?.privacy_show_records !== false);
+  const [motionMode, setMotionModeState] = useState(() => readMotionMode());
+  const [headerSize, setHeaderSizeState] = useState(() => readHeaderSize());
   const suggestionsRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -91,6 +110,7 @@ export default function Profile({ onDone, edit }) {
   const handleSave = async () => {
     if (!name.trim()) return;
     setSaving(true);
+    setSaveError('');
     try {
       await updateProfile({
         name: name.trim(),
@@ -104,6 +124,7 @@ export default function Profile({ onDone, edit }) {
       handleDone();
     } catch (err) {
       console.error('Erro ao salvar perfil:', err);
+      setSaveError('Não foi possível salvar. Tente novamente.');
     } finally {
       setSaving(false);
     }
@@ -117,9 +138,20 @@ export default function Profile({ onDone, edit }) {
     }
   };
 
+  const handleMotionChange = (mode) => {
+    const next = setMotionMode(mode);
+    setMotionModeState(next);
+  };
+
+  const handleHeaderSizeChange = (size) => {
+    const next = setHeaderSize(size);
+    setHeaderSizeState(next);
+  };
+
   return (
-    <div className={s.page}>
+    <>
       {edit && <BackButton label="Gente" />}
+      <div className={s.page}>
       <div className={s.header}>
         <h1 className={s.title}>{edit ? 'Editar perfil' : 'Seu perfil'}</h1>
         {!edit && <p className={s.subtitle}>Preencha o que quiser.</p>}
@@ -276,6 +308,49 @@ export default function Profile({ onDone, edit }) {
         </label>
       </div>
 
+      {edit && (
+        <div className={s.motionBox}>
+          <span className={s.sectionLabel}>Animações</span>
+          <div className={s.motionOptions} role="radiogroup" aria-label="Preferência de animações">
+            {MOTION_OPTIONS.map((option) => (
+              <button
+                key={option.mode}
+                type="button"
+                role="radio"
+                aria-checked={motionMode === option.mode}
+                className={`${s.motionOption} ${motionMode === option.mode ? s.motionOptionActive : ''}`}
+                onClick={() => handleMotionChange(option.mode)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <span className={s.motionHint}>Preferência salva neste aparelho.</span>
+        </div>
+      )}
+
+      {edit && (
+        <div className={s.motionBox}>
+          <span className={s.sectionLabel}>Cabeçalho</span>
+          <div className={s.motionOptions} role="radiogroup" aria-label="Tamanho padrão de cabeçalho">
+            {HEADER_SIZE_OPTIONS.map((option) => (
+              <button
+                key={option.size}
+                type="button"
+                role="radio"
+                aria-checked={headerSize === option.size}
+                className={`${s.motionOption} ${headerSize === option.size ? s.motionOptionActive : ''}`}
+                onClick={() => handleHeaderSizeChange(option.size)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <span className={s.motionHint}>Padrão aplicado em todas as telas; no scroll ele recolhe.</span>
+        </div>
+      )}
+
+      {saveError && <div className={s.saveError}>{saveError}</div>}
       <Button full onClick={handleSave} disabled={!name.trim() || saving}>
         {saving ? 'Salvando...' : edit ? 'Salvar' : 'Continuar'}
       </Button>
@@ -291,6 +366,7 @@ export default function Profile({ onDone, edit }) {
           Sair da conta
         </button>
       )}
-    </div>
+      </div>
+    </>
   );
 }

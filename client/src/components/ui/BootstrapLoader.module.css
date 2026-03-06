@@ -223,11 +223,14 @@
   font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .retryBtn:active {
   opacity: 0.85;
+  transform: scale(0.98);
 }
 
 .errorActions {
@@ -248,11 +251,14 @@
   font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .logoutBtn:active {
   opacity: 0.85;
+  transform: scale(0.98);
 }
 
 .retryGhostBtn {
@@ -265,11 +271,14 @@
   font-weight: 600;
   border: 1px solid var(--sand-mid);
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .retryGhostBtn:active {
   opacity: 0.85;
+  transform: scale(0.98);
 }
 
 /* -- Tagline -- */

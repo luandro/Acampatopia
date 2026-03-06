@@ -23,6 +23,7 @@ Implementado e funcionando:
 - `scenario-replay --mode=db-direct` (sem HTTP, usando `validatePermission()` + `applyOp()`)
 - `GET /api/sync/status` no backend (cursor leve)
 - verificacao opcional de equivalencia de estado final (`--verify-final-state=true`)
+- cenarios declarativos por YAML (`tools/scenario-sim/scenarios/*.yml`) com runner unico
 
 Ainda nao implementado:
 
@@ -44,6 +45,7 @@ Isso permite:
 - materializar ate `x`
 - replay do mesmo cenario de `x -> y`
 - validar se `materialize(end)` == `replay(start->end)` em `items/edges`
+- manter `base` leve; atividades entram por timeline (`activity_publish`) e podem apontar para horarios futuros
 
 ## Comandos npm (adicionados)
 
@@ -52,11 +54,49 @@ Disponiveis no `package.json` da worktree:
 - `npm run db:scenario:build`
 - `npm run db:scenario:materialize`
 - `npm run db:scenario:materialize:final`
+- `npm run db:accounts` (lista usuarios existentes e tokens livres)
+- `npm run sim:scenario` (carrega YAML por nome e executa `build|materialize|prepare|replay|replay-now`)
 - `npm run sim:scenario:replay` (modo default = `api-scripted`)
 - `npm run sim:scenario:push-only`
 - `npm run sim:scenario:db-direct`
 
 Todos aceitam flags adicionais com `--`.
+
+## Cenarios YAML (por nome)
+
+Arquivos em:
+
+- `tools/scenario-sim/scenarios/<nome>.yml`
+
+Listar cenarios:
+
+```bash
+npm run sim:scenario -- --list
+```
+
+Executar por nome:
+
+```bash
+npm run sim:scenario -- --name=acampamento-full --action=prepare
+npm run sim:scenario -- --name=acampamento-full --action=replay --from=day4:start --until=end
+npm run sim:scenario -- --name=acampamento-now --action=replay-now
+```
+
+Prioridade de parametros:
+
+- flags da CLI sobrescrevem o YAML (ex.: `--people-total=260`)
+
+## Contas de teste e tokens livres
+
+Para ver quem ja existe e quais codigos ainda podem criar usuario novo:
+
+```bash
+npm run db:accounts
+```
+
+Observacao:
+
+- `prepare` (wrapper antigo e via `sim:scenario`) e `replay-now` agora imprimem esse resumo automaticamente no final do bootstrap/materialize.
 
 ## Quickstart
 
@@ -102,6 +142,7 @@ npm run sim:scenario:replay -- \
   --from=day3:14:00 \
   --until=end \
   --time-model=replay \
+  --timestamp-mode=wall-clock \
   --replay-duration-sec=120 \
   --force
 ```
@@ -159,6 +200,7 @@ Flags:
 
 - `--from=<cursor>` (default: `start`)
 - `--until=<cursor>` (default: `end`)
+- `--timestamp-mode=event|wall-clock` (use `wall-clock` para evitar itens com timestamp "no futuro" durante replay acelerado)
 
 ## `scenario-build` (gerar cenario)
 
@@ -455,4 +497,3 @@ npm run sim:scenario:db-direct -- \
 - `materialize` escreve `items/edges` direto (rapido), nao `ops`
 - `replay` grava `ops` reais nos modos API e `db-direct`
 - “mesmos dados” significa **mesmo estado final em `items/edges`**, nao mesma tabela `ops`/`seq`
-

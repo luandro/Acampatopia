@@ -1136,3 +1136,78 @@ Review externa identificou 6 issues (2 P1, 2 P2, 2 P3). Todas corrigidas:
   - `api-scripted` ✅
   - verificação de estado final (`materialize(end)` == replay) ✅
 - Fluxo com cenário grande e bootstrap em browser ✅ (após ajustes de chunking + loader + persistência)
+
+---
+
+### Revisão e correções V1.1 (simulação + cenários YAML)
+
+**Resumo do objetivo desta rodada:**
+- corrigir gaps de fidelidade do simulador
+- impedir que `dry-run` altere o DB
+- eliminar “dados do futuro” em materialização parcial
+- permitir execução por cenário nomeado em YAML
+
+**1) `dry-run` realmente seco (`prepare-full`)**
+- `tools/scenario-sim/prepare-full.js`
+  - `--dry-run` agora é flag de wrapper (não é repassada para build)
+  - em dry-run, o script **só imprime** comandos (`[dry-run] node ...`)
+  - `db-reset` roda com `--dry-run` (sem `--force`)
+  - `scenario-materialize` usa `--dry-run`
+- validação:
+  - hash de `server/lablab.db` antes/depois de `npm run sim:scenario:prepare:full -- --dry-run` permaneceu igual
+
+**2) Fidelidade do replay (ops válidas)**
+- `tools/scenario-sim/presets.js`
+  - `postMix.photo` substituído por `postMix.moment` (tipo válido)
+- `tools/scenario-sim/scenario-build.js`
+  - posts agora incluem `scope`
+  - quando há `posted_in`, o post sai com `scope=node` (compatível com permissões)
+- validação:
+  - replay `db-direct` com fatias grandes: `ops_rejected_total = 0`
+
+**3) Timeline-first para atividades (sem futuro no `base`)**
+- `tools/scenario-sim/scenario-build.js`
+  - atividades deixaram de ser criadas no `base`
+  - relações `located_at` e `connected_to` também saíram do `base`
+  - nova ação de timeline: `activity_publish` (cria `activity` + `located_at` + `connected_to`)
+  - `activity_interest` e `references` passam a escolher apenas atividades já publicadas no timestamp do evento
+  - ordenação de eventos prioriza `activity_publish` em empate de tempo
+- validação:
+  - `manifest.base.items` sem `activity`
+  - `manifest.base.edges` sem `located_at`/`connected_to`
+  - `materialize --until=day3:14:00` não materializa dias futuros
+
+**4) Runner por YAML (cenário por nome)**
+- novos arquivos:
+  - `tools/scenario-sim/scenario-config.js` (loader YAML subset)
+  - `tools/scenario-sim/scenario-cli.js` (ação única: `build|materialize|prepare|replay|replay-now`)
+  - `tools/scenario-sim/scenarios/acampamento-full.yml`
+  - `tools/scenario-sim/scenarios/acampamento-now.yml`
+  - `tools/scenario-sim/scenarios/stress-mobile.yml`
+- `package.json`
+  - novo script: `sim:scenario`
+- `tools/scenario-sim/README.md`
+  - seção de uso por YAML/nome
+
+**5) Fix de robustez no replay vazio**
+- `tools/scenario-sim/scenario-replay.js`
+  - corrigido caminho `events.length === 0` para sempre preencher `endWallPlanned` e `speed`
+  - evita `RangeError: Invalid time value` em `--from=end --until=end`
+
+**Comandos validados nesta rodada:**
+- `npm run sim:scenario -- --list`
+- `npm run sim:scenario -- --name=acampamento-full --action=build`
+- `npm run sim:scenario -- --name=acampamento-full --action=materialize --until=day3:14:00 --db-path=/tmp/scenario-cli-mat.db --force`
+- `npm run sim:scenario -- --name=acampamento-now --action=replay-now --dry-run`
+- `npm run sim:scenario:db-direct -- --scenario=... --from=end --until=end --prepare-db=false --force`
+
+**6) Visibilidade de contas/codigos de login**
+- novo utilitario: `tools/scenario-sim/accounts-report.js`
+  - mostra resumo de passphrases (`total/vinculadas/livres`)
+  - imprime amostra de usuarios existentes (`nome + word1 + word2`)
+  - imprime amostra de tokens livres
+- novo script npm:
+  - `npm run db:accounts`
+- integracao:
+  - `prepare-full` e `replay-now` passam a imprimir esse resumo automaticamente
+  - `sim:scenario --action=prepare` tambem imprime no final

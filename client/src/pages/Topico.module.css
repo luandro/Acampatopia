@@ -6,7 +6,7 @@
 }
 
 .empty {
-  padding: 40px 24px;
+  padding: 40px 20px;
   text-align: center;
   color: var(--ink-muted);
 }
@@ -14,7 +14,7 @@
 /* ── Header ── */
 
 .header {
-  padding: 6px 24px 14px;
+  padding: 6px 20px 14px;
 }
 
 .headerRow {
@@ -41,8 +41,8 @@
 
 .badge {
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.8px;
+  font-size: var(--text-2xs);
+  letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--ink-light);
   background: var(--sand);
@@ -53,7 +53,7 @@
 .title {
   margin: 2px 0;
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: var(--text-2xl);
   font-weight: 700;
   color: var(--soil);
   letter-spacing: -0.3px;
@@ -181,7 +181,16 @@
   font-size: 13px;
   font-weight: 600;
   width: 100%;
-  transition: all 0.2s;
+  transition:
+    background var(--motion-duration-base) var(--motion-ease-standard),
+    border-color var(--motion-duration-base) var(--motion-ease-standard),
+    color var(--motion-duration-base) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.interestActive:active,
+.interestInactive:active {
+  transform: scale(0.99);
 }
 
 .interestActive {
@@ -235,7 +244,7 @@
   color: var(--ink-light);
   background: var(--sand);
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
 }
 
 /* ── Person row ── */

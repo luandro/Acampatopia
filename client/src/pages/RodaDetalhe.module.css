@@ -54,7 +54,7 @@
 
 .headerTitleWrap {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   min-width: 0;
   flex: 1;
@@ -63,10 +63,10 @@
 .headerTitle {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--soil);
-  line-height: 1.2;
+  line-height: var(--leading-heading);
   min-width: 0;
 }
 
@@ -79,8 +79,16 @@
   cursor: pointer;
   flex-shrink: 0;
   margin-left: 8px;
-  transition: all 0.15s;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
   border: none;
+}
+
+.followBtn:active {
+  transform: scale(0.98);
 }
 
 .followBtnOn {
@@ -120,6 +128,7 @@
   align-items: center;
   gap: 6px;
   margin-left: 6px;
+  margin-top: 5px;
   padding-left: 2px;
   opacity: 0.85;
   flex-shrink: 0;
@@ -163,12 +172,19 @@
   cursor: pointer;
   padding: 9px 14px 8px;
   margin-bottom: -1.5px;
-  transition: all 0.15s;
+  transition:
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    border-bottom-color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
   white-space: nowrap;
   flex-shrink: 0;
   background: none;
   border: none;
   border-bottom: 2.5px solid transparent;
+}
+
+.tab:active {
+  transform: scale(0.98);
 }
 
 .tabActive {
@@ -215,16 +231,19 @@
 }
 
 .actDisconnectBtn {
-  border: 1px solid rgba(187, 77, 77, 0.24);
-  background: var(--red-bg);
-  color: var(--red);
-  border-radius: 999px;
-  padding: 5px 10px;
+  border: none;
+  background: none;
+  color: var(--ink-light);
+  margin-left: auto;
+  padding: 0;
   font-family: var(--font-body);
   font-size: 10px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--sand-mid);
 }
 
 .activityConnectBox {
@@ -233,6 +252,8 @@
   border-radius: 12px;
   padding: 10px;
   margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
 }
 
 .activityConnectLabel {
@@ -276,7 +297,7 @@
   border: 1px solid var(--sand-mid);
   border-radius: 10px;
   background: var(--white);
-  box-shadow: 0 8px 20px rgba(28, 33, 28, 0.08);
+  box-shadow: var(--shadow-lg);
   max-height: 220px;
   overflow-y: auto;
 }
@@ -335,6 +356,44 @@
   color: var(--ink-light);
 }
 
+.activityAddDashed {
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1.5px dashed var(--sand-mid);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  transition: transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.activityAddDashed:active {
+  transform: scale(0.99);
+}
+
+.activityAddLabel {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.activityCancelBtn {
+  border: none;
+  background: none;
+  color: var(--ink-light);
+  font-family: var(--font-body);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 6px 0 0;
+  align-self: flex-end;
+}
+
 .actIcon {
   width: 42px;
   height: 42px;
@@ -352,7 +411,7 @@
 
 .actTitle {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--ink);
   margin-bottom: 4px;
@@ -462,12 +521,15 @@
   font-weight: 500;
   color: var(--ink-light);
   cursor: pointer;
-  transition: all 0.15s;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .registrosFilterOptionAll {
-  background: #E8EFE5;
-  color: #5E7A5E;
+  background: var(--ref-bg);
+  color: var(--ref-fg);
   border-color: rgba(94, 122, 94, 0.35);
 }
 
@@ -487,7 +549,7 @@
   gap: 3px;
   padding: 2px 8px;
   background: var(--leaf-bg);
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   margin-bottom: 6px;
 }
 
@@ -607,7 +669,7 @@
   width: 22px;
   height: 22px;
   border: 1px solid var(--sand-mid);
-  border-radius: 7px;
+  border-radius: var(--radius-xs);
   background: var(--white);
   display: inline-flex;
   align-items: center;
@@ -633,7 +695,7 @@
   color: var(--soil-mid);
   background: var(--sand);
   padding: 4px 10px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
   white-space: nowrap;
@@ -778,7 +840,7 @@
   border: 1px solid var(--sand-mid);
   border-radius: 10px;
   background: var(--white);
-  box-shadow: 0 8px 20px rgba(28, 33, 28, 0.08);
+  box-shadow: var(--shadow-lg);
   max-height: 220px;
   overflow-y: auto;
 }
@@ -932,7 +994,7 @@
 
 .memberBadge {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   color: var(--clay);
   padding: 2px 6px;
   background: var(--clay-light);

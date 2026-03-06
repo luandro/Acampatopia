@@ -33,11 +33,32 @@
   --motion-duration-fast: 140ms;
   --motion-duration-base: 200ms;
   --motion-duration-slow: 280ms;
-  --motion-duration-wobble: 360ms;
-  --motion-delay-wobble: 90ms;
+  --motion-duration-lens-slide: 128ms;
+  --motion-duration-wobble: 400ms;
+  --motion-duration-pulse: 280ms;
+  --motion-delay-wobble: 72ms;
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-pulse-scale: 1.08;
+  --motion-wobble-x-up: 1.058;
+  --motion-wobble-y-down: 0.942;
+  --motion-wobble-x-down: 0.982;
+  --motion-wobble-y-up: 1.018;
+  --motion-wobble-x-up-2: 1.028;
+  --motion-wobble-y-down-2: 0.972;
+  --motion-wobble-x-down-2: 0.992;
+  --motion-wobble-y-up-2: 1.008;
+  --topbar-transition-duration: 220ms;
+  --topbar-transition-ease: var(--motion-ease-standard);
+  --shell-nav-opacity-duration: var(--motion-duration-base);
+  --shell-nav-transform-duration: 240ms;
+  --shell-nav-transition-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --scroll-chrome-size-duration: 220ms;
+  --scroll-chrome-fade-duration: 180ms;
+  --scroll-chrome-move-duration: 220ms;
+  --scroll-chrome-ease: ease;
+  --scroll-fab-duration: var(--motion-duration-base);
 }
 
 *, *::before, *::after {
@@ -49,6 +70,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
 }
 
 body {
@@ -58,6 +80,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: contain;
 }
 
 input, textarea, button {
@@ -75,17 +98,175 @@ img {
   display: block;
 }
 
+/* ── Tipografia ── */
+:root {
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+}
+
+/* ── Line-heights ── */
+:root {
+  --leading-tight: 1.15;
+  --leading-heading: 1.25;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+}
+
 /* ── Spacing ── */
 :root {
+  --space-2xs: 2px;
   --space-xs: 4px;
   --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
+  --space-md: 12px;
+  --space-base: 16px;
+  --space-lg: 20px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 40px;
+  --page-pad-x: 20px;
+}
+
+/* ── Radius ── */
+:root {
+  --radius-xs: 6px;
   --radius-sm: 8px;
+  --radius-pill: 10px;
   --radius-md: 12px;
-  --radius-lg: 14px;
+  --radius-lg: 16px;
   --radius-full: 9999px;
+}
+
+/* ── Sombras ── */
+:root {
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.1);
+  --shadow-inset: inset 0 1px 2px rgba(0,0,0,0.05);
+}
+
+/* ── Cores extras ── */
+:root {
+  --ref-bg: #E8EFE5;
+  --ref-fg: #5E7A5E;
+  --ref-bg-active: #DCE6D8;
+  --purple: #8B6E99;
+  --purple-bg: rgba(139,110,153,0.15);
+  --red-border: rgba(191, 78, 58, 0.2);
+  --clay-border: rgba(198, 125, 74, 0.25);
+  --leaf-border: rgba(74, 124, 89, 0.27);
+
+  /* ── Header sizing (default: medium) ── */
+  --topbar-pad-top: 1px;
+  --topbar-pad-x: 24px;
+  --topbar-pad-bottom: 12px;
+  --topbar-title-size: 24px;
+  --topbar-sub-size: 12px;
+  --topbar-sub-margin-top: 2px;
+  --topbar-pad-top-compact: 0px;
+  --topbar-pad-bottom-compact: 8px;
+  --topbar-title-size-compact: 22px;
+  --topbar-sub-size-compact: 11px;
+  --topbar-sub-margin-top-compact: 2px;
+  --topbar-collapsed-pad-top: 6px;
+  --topbar-collapsed-pad-x: 20px;
+  --topbar-collapsed-pad-bottom: 6px;
+  --topbar-collapsed-title-size: 18px;
+  --topbar-collapsed-sub-size: 11px;
+}
+
+:root[data-header-size='large'] {
+  --topbar-pad-top: 3px;
+  --topbar-pad-bottom: 18px;
+  --topbar-title-size: 27px;
+  --topbar-sub-size: 12px;
+}
+
+:root[data-header-size='compact'] {
+  --topbar-pad-top: 0px;
+  --topbar-pad-bottom: 8px;
+  --topbar-title-size: 22px;
+  --topbar-sub-size: 11px;
+}
+
+/* ── Motion Modes ── */
+:root[data-motion='normal'] {
+  --motion-duration-press-in: 90ms;
+  --motion-duration-press-out: 140ms;
+  --motion-duration-fast: 140ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 280ms;
+  --motion-duration-lens-slide: 128ms;
+  --motion-duration-wobble: 400ms;
+  --motion-duration-pulse: 280ms;
+  --motion-delay-wobble: 72ms;
+  --motion-pulse-scale: 1.08;
+  --motion-wobble-x-up: 1.058;
+  --motion-wobble-y-down: 0.942;
+  --motion-wobble-x-down: 0.982;
+  --motion-wobble-y-up: 1.018;
+  --motion-wobble-x-up-2: 1.028;
+  --motion-wobble-y-down-2: 0.972;
+  --motion-wobble-x-down-2: 0.992;
+  --motion-wobble-y-up-2: 1.008;
+}
+
+:root[data-motion='more'] {
+  --motion-duration-press-in: 90ms;
+  --motion-duration-press-out: 140ms;
+  --motion-duration-fast: 140ms;
+  --motion-duration-base: 235ms;
+  --motion-duration-slow: 340ms;
+  --motion-duration-lens-slide: 150ms;
+  --motion-duration-wobble: 700ms;
+  --motion-duration-pulse: 430ms;
+  --motion-delay-wobble: 60ms;
+  --motion-pulse-scale: 1.16;
+  --motion-wobble-x-up: 1.13;
+  --motion-wobble-y-down: 0.87;
+  --motion-wobble-x-down: 0.95;
+  --motion-wobble-y-up: 1.05;
+  --motion-wobble-x-up-2: 1.055;
+  --motion-wobble-y-down-2: 0.955;
+  --motion-wobble-x-down-2: 0.985;
+  --motion-wobble-y-up-2: 1.015;
+}
+
+:root[data-motion='off'] {
+  --motion-duration-press-in: 1ms;
+  --motion-duration-press-out: 1ms;
+  --motion-duration-fast: 1ms;
+  --motion-duration-base: 1ms;
+  --motion-duration-slow: 1ms;
+  --motion-duration-lens-slide: 1ms;
+  --motion-duration-wobble: 1ms;
+  --motion-duration-pulse: 1ms;
+  --motion-delay-wobble: 0ms;
+  --motion-pulse-scale: 1;
+  --motion-wobble-x-up: 1;
+  --motion-wobble-y-down: 1;
+  --motion-wobble-x-down: 1;
+  --motion-wobble-y-up: 1;
+  --motion-wobble-x-up-2: 1;
+  --motion-wobble-y-down-2: 1;
+  --motion-wobble-x-down-2: 1;
+  --motion-wobble-y-up-2: 1;
+}
+
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation: none !important;
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
 }
 
 /* ── Utilitários de layout ── */
@@ -135,6 +316,16 @@ img {
 .color-red { color: var(--red); }
 .color-gold { color: var(--gold); }
 
+/* ── Section label ── */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-sm);
+}
+
 /* ── Botões utilitários ── */
 .btn-retry {
   padding: 10px 24px;
@@ -153,10 +344,16 @@ img {
     transform: scale(1);
   }
   22% {
-    transform: scaleX(1.035) scaleY(0.965);
+    transform: scaleX(var(--motion-wobble-x-up)) scaleY(var(--motion-wobble-y-down));
   }
-  58% {
-    transform: scaleX(0.992) scaleY(1.008);
+  44% {
+    transform: scaleX(var(--motion-wobble-x-down)) scaleY(var(--motion-wobble-y-up));
+  }
+  66% {
+    transform: scaleX(var(--motion-wobble-x-up-2)) scaleY(var(--motion-wobble-y-down-2));
+  }
+  84% {
+    transform: scaleX(var(--motion-wobble-x-down-2)) scaleY(var(--motion-wobble-y-up-2));
   }
   100% {
     transform: scale(1);
@@ -164,19 +361,30 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root:not([data-motion]) {
     --motion-duration-press-in: 1ms;
     --motion-duration-press-out: 1ms;
     --motion-duration-fast: 1ms;
     --motion-duration-base: 1ms;
     --motion-duration-slow: 1ms;
+    --motion-duration-lens-slide: 1ms;
     --motion-duration-wobble: 1ms;
+    --motion-duration-pulse: 1ms;
     --motion-delay-wobble: 0ms;
+    --motion-pulse-scale: 1;
+    --motion-wobble-x-up: 1;
+    --motion-wobble-y-down: 1;
+    --motion-wobble-x-down: 1;
+    --motion-wobble-y-up: 1;
+    --motion-wobble-x-up-2: 1;
+    --motion-wobble-y-down-2: 1;
+    --motion-wobble-x-down-2: 1;
+    --motion-wobble-y-up-2: 1;
   }
 
-  *,
-  *::before,
-  *::after {
+  :root:not([data-motion]) *,
+  :root:not([data-motion]) *::before,
+  :root:not([data-motion]) *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;

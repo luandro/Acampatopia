@@ -4,6 +4,7 @@
   height: 100vh;
   height: 100dvh;
   background: var(--bg);
+  --nav-slot-size: calc(72px + env(safe-area-inset-bottom, 0px));
 }
 
 .syncBar {
@@ -22,4 +23,31 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.navSlot {
+  max-height: var(--nav-slot-size);
+  overflow: hidden;
+  transition:
+    opacity var(--shell-nav-opacity-duration) var(--shell-nav-transition-ease),
+    transform var(--shell-nav-transform-duration) var(--shell-nav-transition-ease);
+  opacity: 1;
+  transform: translateY(0);
+  will-change: opacity, transform;
+}
+
+.navSlotHidden {
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
+}
+
+.navSlotCollapsed {
+  max-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navSlot {
+    transition: none;
+  }
 }

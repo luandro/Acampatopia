@@ -3,11 +3,11 @@
   align-items: center;
   gap: 3px;
   padding: 2px 8px;
-  background: #E8EFE5;
-  border-radius: 5px;
+  background: var(--ref-bg);
+  border-radius: var(--radius-xs);
   font-family: var(--font-body);
   font-size: 10px;
-  color: #5E7A5E;
+  color: var(--ref-fg);
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
@@ -22,11 +22,11 @@
 
 .clickable {
   cursor: pointer;
-  transition: background 0.12s;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .clickable:active {
-  background: #DCE6D8;
+  background: var(--ref-bg-active);
 }
 
 .tag.clickable:active {
@@ -47,7 +47,7 @@
   align-items: center;
   flex-shrink: 0;
   opacity: 0.6;
-  transition: opacity 0.12s;
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .remove:hover {

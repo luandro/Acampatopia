@@ -9,11 +9,14 @@
 
 .clickable {
   cursor: pointer;
-  transition: background 0.12s;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .clickable:active {
   background: var(--bg);
+  transform: scale(0.995);
 }
 
 /* ── Feed variant: type badge + author in footer ── */
@@ -45,7 +48,7 @@
   background: var(--clay-light);
   border-radius: 6px;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 500;
   color: var(--clay);
 }
@@ -65,7 +68,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   margin-top: 10px;
 }
 
@@ -74,23 +77,23 @@
   align-items: center;
   gap: 3px;
   padding: 3px 9px;
-  background: #E8EFE5;
-  border-radius: 10px;
+  background: var(--ref-bg);
+  border-radius: var(--radius-pill);
   border: none;
   font-family: var(--font-body);
   font-size: 10px;
   font-weight: 500;
-  color: #5E7A5E;
+  color: var(--ref-fg);
   white-space: nowrap;
   max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
-  transition: background 0.12s;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .feedRefPill:active {
-  background: #DCE6D8;
+  background: var(--ref-bg-active);
 }
 
 .feedRefTag {
@@ -108,12 +111,12 @@
   padding: 3px 8px;
   background: none;
   border: 1px dashed var(--sand-mid);
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
   font-family: var(--font-body);
   font-size: 10px;
   color: var(--ink-light);
-  transition: border-color 0.12s;
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .feedRefMore:active {
@@ -223,10 +226,10 @@
 
 .announceBadgeText {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   color: var(--red);
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
@@ -236,7 +239,7 @@
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--ink);
-  line-height: 1.6;
+  line-height: var(--leading-relaxed);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -246,7 +249,7 @@
   font-family: var(--font-body);
   font-size: 13px;
   color: var(--ink);
-  line-height: 1.5;
+  line-height: var(--leading-normal);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -255,7 +258,7 @@
 .refs {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   margin-top: 10px;
   margin-bottom: 4px;
 }
@@ -344,7 +347,7 @@
   font-family: var(--font-body);
   font-size: 11px;
   color: var(--ink-light);
-  transition: color 0.12s;
+  transition: color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .editBtn:active {

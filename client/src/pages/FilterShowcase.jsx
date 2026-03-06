@@ -45,7 +45,7 @@ const SCOPE_COLORS = [
 const TOPICO_FG = 'var(--soil-mid)';
 
 /* Cor do espaco (roxo terroso, igual ao CadernoFilterBar) */
-const SPACE_COLOR = '#8B6E99';
+const SPACE_COLOR = 'var(--purple)';
 
 /* Barra de busca expansivel com autocomplete */
 function SearchBar({ searchText, setSearchText, onSelectItem, onTextSearch, collapsed = false }) {
@@ -224,7 +224,9 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
 
   // Day slider
   const railRef = useRef(null);
+  const scopeRailRef = useRef(null);
   const [slider, setSlider] = useState({ left: 0, width: 0, ready: false });
+  const [scopeSlider, setScopeSlider] = useState({ left: 0, width: 0, ready: false });
   useEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
@@ -234,6 +236,15 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
     if (!cell) return;
     setSlider({ left: cell.offsetLeft, width: cell.offsetWidth, ready: true });
   }, [selectedDay]);
+
+  useEffect(() => {
+    const rail = scopeRailRef.current;
+    if (!rail) return;
+    const cells = rail.querySelectorAll('[data-scopecell]');
+    const cell = cells[scope];
+    if (!cell) return;
+    setScopeSlider({ left: cell.offsetLeft, width: cell.offsetWidth, ready: true });
+  }, [scope, expanded]);
 
   const weekdayRow = (
     <div style={{ display: 'flex', padding: '6px 6px 3px' }}>
@@ -357,25 +368,33 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
       <div style={{ background: 'var(--sand)', borderRadius: 10, padding: '3px 0 0', position: 'relative', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.05)' }}>
       {dayRail}
       {/* Scope pills */}
-      <div style={{
+      <div ref={scopeRailRef} style={{
         display: 'flex', height: 28,
+        position: 'relative',
         borderBottom: '1px solid var(--sand-mid)',
       }}>
+        {scopeSlider.ready && <div style={{
+          position: 'absolute', top: 2, bottom: 2, left: scopeSlider.left, width: scopeSlider.width,
+          borderRadius: 7, pointerEvents: 'none', zIndex: 0,
+          transition: 'left var(--motion-duration-lens-slide) var(--motion-ease-out), width var(--motion-duration-lens-slide) var(--motion-ease-out)',
+          willChange: 'left, width',
+        }}>
+          <span key={`sc-${keys.scope}`} style={{
+            position: 'absolute', inset: 0, borderRadius: 7,
+            background: sc.bg, border: `1.5px solid ${sc.border}`,
+            animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble)',
+            transformOrigin: 'center center',
+          }} />
+        </div>}
         {scopeLabels.map((label, i) => {
           const sc = SCOPE_COLORS[i];
           return (
-            <button key={i} onClick={() => { setScope(i === scope ? 0 : i); bump('scope'); }} style={{
+            <button key={i} data-scopecell onClick={() => { setScope(i === scope ? 0 : i); bump('scope'); }} style={{
               flex: 1, border: 'none', cursor: 'pointer', position: 'relative', zIndex: 1,
               background: 'transparent',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              borderRight: i < 3 ? '1px solid var(--sand-mid)' : 'none',
+              borderRight: i < scopeLabels.length - 1 ? '1px solid var(--sand-mid)' : 'none',
             }}>
-              {scope === i && <span key={`sc-${keys.scope}`} style={{
-                position: 'absolute', inset: 2, borderRadius: 7,
-                background: sc.bg, border: `1.5px solid ${sc.border}`, zIndex: -1,
-                animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble)',
-                transformOrigin: 'center center',
-              }} />}
               <span style={{
                 fontFamily: 'var(--font-body)', fontSize: 12,
                 color: scope === i ? sc.fg : 'var(--ink-light)',

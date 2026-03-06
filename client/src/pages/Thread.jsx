@@ -5,9 +5,11 @@ import PostCard from '../components/registros/PostCard.jsx';
 import Composer from '../components/registros/Composer.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useThread } from '../hooks/useThread.js';
+import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import s from './Thread.module.css';
 
 export default function Thread() {
+  useNavAlwaysHidden();
   const { postId } = useParams();
   const { person } = useAuth();
   const [replyError, setReplyError] = useState('');
