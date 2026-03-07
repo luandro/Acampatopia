@@ -5,7 +5,7 @@ import s from './ProximasBanner.module.css';
 
 export default function ProximasBanner({ activities }) {
   const navigate = useNavigate();
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [wobbling, setWobbling] = useState(false);
   const timerRef = useRef(null);
 

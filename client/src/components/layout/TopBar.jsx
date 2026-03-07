@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { HEADER_SIZES, HEADER_SIZE_CHANGE_EVENT, readHeaderSize } from '../../config/header.js';
 import s from './TopBar.module.css';
 
-export default function TopBar({ title, sub, right, compact, collapsed }) {
+export default function TopBar({ title, sub, right, compact, collapsed, onTitleClick }) {
   const [headerSize, setHeaderSize] = useState(() => readHeaderSize());
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function TopBar({ title, sub, right, compact, collapsed }) {
     <div className={cls}>
       <div className={s.row}>
         <div className={s.left}>
-          <h1 className={s.title}>{title}</h1>
+          <h1 className={s.title} onClick={onTitleClick}>{title}</h1>
           {sub && <p className={s.sub}>{sub}</p>}
         </div>
         {right}

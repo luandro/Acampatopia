@@ -104,7 +104,7 @@ export function useAgenda() {
 
 
   const [selectedDay, setSelectedDay] = useState(TodayKey);
-  const [spaceFilter, setSpaceFilter] = useState(null);
+  const [spaceFilter, setSpaceFilter] = useState([]);
   const [scope, setScope] = useState(0); // 0=todas, 1=interesses, 2=facilito, 3=rodas
   const [topicFilter, setTopicFilter] = useState([]); // tag names
   const [textFilter, setTextFilter] = useState('');
@@ -249,7 +249,7 @@ export function useAgenda() {
       return nodes && [...nodes].some(nid => myNodeIds.has(nid));
     });
     // Space (by name or id)
-    if (spaceFilter) result = result.filter(a => a.spaceName === spaceFilter || a.space_id === spaceFilter);
+    if (spaceFilter.length > 0) result = result.filter(a => spaceFilter.includes(a.spaceName) || spaceFilter.includes(a.space_id));
     // Topics
     if (topicFilter.length > 0) result = result.filter(a => {
       const tags = activityTagMap[a.id] || [];

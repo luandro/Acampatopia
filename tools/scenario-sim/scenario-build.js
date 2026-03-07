@@ -29,13 +29,13 @@ import { takePassphrases } from './passphrases.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const SPACE_TEMPLATES = [
-  { name: 'Terreiro', size: 'lg', x: 120, y: 80, description: 'Area aberta grande para rodas e praticas' },
-  { name: 'Galpao', size: 'md', x: 280, y: 90, description: 'Oficinas tecnicas, ferramentas e mutiroes' },
-  { name: 'Cozinha', size: 'md', x: 180, y: 170, description: 'Cozinha coletiva e experimentos de fermentacao' },
-  { name: 'Bosque', size: 'sm', x: 90, y: 230, description: 'Encontros menores, meditacao e conversa' },
-  { name: 'Fogueira', size: 'sm', x: 260, y: 250, description: 'Noite, sarau, historias e bate papo' },
-  { name: 'Entrada', size: 'sm', x: 40, y: 150, description: 'Ponto de encontro e saida para trilhas' },
-  { name: 'Horta', size: 'sm', x: 330, y: 170, description: 'Agrofloresta, plantio, compostagem' },
+  { name: 'Comedoria', size: 'md', x: 80, y: 180, description: 'Refeitorio e refeicoes coletivas' },
+  { name: 'Quintal', size: 'lg', x: 100, y: 260, description: 'Area aberta, encontros e convivio' },
+  { name: 'Tenda Casa', size: 'lg', x: 280, y: 170, description: 'Tenda principal, rodas e plenarias' },
+  { name: 'Tenda Cafe', size: 'md', x: 180, y: 270, description: 'Cafe, conversas e descanso' },
+  { name: 'Tenda Agrofloresta', size: 'md', x: 280, y: 60, description: 'Praticas de agrofloresta e plantio' },
+  { name: 'Cozinha', size: 'sm', x: 180, y: 150, description: 'Preparo coletivo de refeicoes' },
+  { name: 'A decidir', size: 'sm', x: 0, y: 0, description: 'Local a ser definido na reuniao da manha' },
 ];
 
 const FIRST_NAMES = ['Ana', 'Joao', 'Marina', 'Carlos', 'Lia', 'Pedro', 'Aline', 'Rafa', 'Dani', 'Iara', 'Caio', 'Bia', 'Tainara', 'Nina', 'Luiz', 'Maya', 'Igor', 'Paula', 'Gabi', 'Yuri', 'Luca', 'Vitoria', 'Sergio', 'Talita', 'Renan', 'Cris', 'Julia', 'Bruno', 'Milena', 'Nando', 'Bianca', 'Andre', 'Debora', 'Tomas', 'Helena', 'Vini', 'Carla', 'Sueli', 'Thiago', 'Leandro'];

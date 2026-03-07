@@ -58,6 +58,11 @@ export default function Registros() {
   const { setNavHidden } = useNavHiddenOnScroll(collapsed);
   useEffect(() => () => reset(), [reset]);
 
+  // Scroll to top when filters change
+  useEffect(() => {
+    feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [scopeFilter, typeFilter, textFilter, topicFilter, spaceFilter, entityFilter]);
+
   const handlePost = ({ text, postType, isPrivate, referenceIds }) => {
     const postId = createPost({ text, postType, isPrivate, referenceIds });
     if (isPrivate && postId) {

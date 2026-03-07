@@ -25,13 +25,21 @@
   pointer-events: none;
 }
 
-.timeline {
+.timelineWrap {
   flex: 1;
   min-height: 0;
+  position: relative;
+  margin-top: 4px;
+}
+
+
+.timeline {
+  height: 100%;
   overflow-y: auto;
   overflow-anchor: none;
-  padding: 10px 20px 16px;
   -webkit-overflow-scrolling: touch;
+  border-radius: 40px 40px 0 0;
+  padding: 24px 20px 16px;
 }
 
 .empty {
@@ -41,6 +49,101 @@
   font-size: 14px;
   color: var(--ink-light);
   line-height: 1.6;
+}
+
+/* ── Time groups ── */
+
+.groupPast {
+  opacity: 0.8;
+}
+
+.nowGroup {
+  padding-bottom: 12px;
+}
+
+.timeHeader {
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+.nowGroup .timeHeader {
+  margin-top: 22px;
+  margin-bottom: 10px;
+}
+
+.nowLine {
+  height: 1px;
+  background: rgba(191, 78, 58, 0.18);
+  border-radius: 1px;
+  margin-bottom: 6px;
+}
+
+.timeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeText {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--soil);
+  letter-spacing: -0.5px;
+}
+
+.agoraLabel {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: white;
+  background: var(--red);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.slotCount {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-light);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.redDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow:
+    0 0 4px rgba(191, 78, 58, 0.6),
+    0 0 10px rgba(191, 78, 58, 0.35);
+  flex-shrink: 0;
+  margin-right: 18px;
+}
+
+.subTime {
+  margin-top: 4px;
+}
+
+.subTimeLabel {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--soil);
+  margin-bottom: 4px;
+}
+
+.actGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {

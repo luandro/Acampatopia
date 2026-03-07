@@ -41,14 +41,14 @@
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-pulse-scale: 1.08;
-  --motion-wobble-x-up: 1.058;
-  --motion-wobble-y-down: 0.942;
-  --motion-wobble-x-down: 0.982;
-  --motion-wobble-y-up: 1.018;
-  --motion-wobble-x-up-2: 1.028;
-  --motion-wobble-y-down-2: 0.972;
-  --motion-wobble-x-down-2: 0.992;
-  --motion-wobble-y-up-2: 1.008;
+  --motion-wobble-x-up: 1.035;
+  --motion-wobble-y-down: 0.965;
+  --motion-wobble-x-down: 0.988;
+  --motion-wobble-y-up: 1.012;
+  --motion-wobble-x-up-2: 1.016;
+  --motion-wobble-y-down-2: 0.984;
+  --motion-wobble-x-down-2: 0.995;
+  --motion-wobble-y-up-2: 1.005;
   --topbar-transition-duration: 220ms;
   --topbar-transition-ease: var(--motion-ease-standard);
   --shell-nav-opacity-duration: var(--motion-duration-base);
@@ -219,14 +219,14 @@ img {
   --motion-duration-pulse: 280ms;
   --motion-delay-wobble: 72ms;
   --motion-pulse-scale: 1.08;
-  --motion-wobble-x-up: 1.058;
-  --motion-wobble-y-down: 0.942;
-  --motion-wobble-x-down: 0.982;
-  --motion-wobble-y-up: 1.018;
-  --motion-wobble-x-up-2: 1.028;
-  --motion-wobble-y-down-2: 0.972;
-  --motion-wobble-x-down-2: 0.992;
-  --motion-wobble-y-up-2: 1.008;
+  --motion-wobble-x-up: 1.035;
+  --motion-wobble-y-down: 0.965;
+  --motion-wobble-x-down: 0.988;
+  --motion-wobble-y-up: 1.012;
+  --motion-wobble-x-up-2: 1.016;
+  --motion-wobble-y-down-2: 0.984;
+  --motion-wobble-x-down-2: 0.995;
+  --motion-wobble-y-up-2: 1.005;
 }
 
 :root[data-motion='more'] {
@@ -240,14 +240,14 @@ img {
   --motion-duration-pulse: 430ms;
   --motion-delay-wobble: 60ms;
   --motion-pulse-scale: 1.16;
-  --motion-wobble-x-up: 1.13;
-  --motion-wobble-y-down: 0.87;
-  --motion-wobble-x-down: 0.95;
-  --motion-wobble-y-up: 1.05;
-  --motion-wobble-x-up-2: 1.055;
-  --motion-wobble-y-down-2: 0.955;
-  --motion-wobble-x-down-2: 0.985;
-  --motion-wobble-y-up-2: 1.015;
+  --motion-wobble-x-up: 1.08;
+  --motion-wobble-y-down: 0.92;
+  --motion-wobble-x-down: 0.97;
+  --motion-wobble-y-up: 1.03;
+  --motion-wobble-x-up-2: 1.035;
+  --motion-wobble-y-down-2: 0.965;
+  --motion-wobble-x-down-2: 0.99;
+  --motion-wobble-y-up-2: 1.01;
 }
 
 :root[data-motion='off'] {

@@ -60,6 +60,14 @@
 }
 
 .tabSliderWobble {
+  --motion-wobble-x-up: 1.02;
+  --motion-wobble-y-down: 0.98;
+  --motion-wobble-x-down: 0.993;
+  --motion-wobble-y-up: 1.007;
+  --motion-wobble-x-up-2: 1.008;
+  --motion-wobble-y-down-2: 0.992;
+  --motion-wobble-x-down-2: 0.997;
+  --motion-wobble-y-up-2: 1.003;
   animation: tabSliderSettle var(--motion-duration-wobble) var(--motion-ease-out);
   transform-origin: center center;
 }
@@ -127,10 +135,7 @@
 }
 
 .mapCamp {
-  background:
-    radial-gradient(ellipse at 30% 40%, #D4E8C8 0%, transparent 50%),
-    radial-gradient(ellipse at 70% 70%, #C8D8C0 0%, transparent 40%),
-    linear-gradient(180deg, #EAE4DA 0%, #DDD5C4 100%);
+  background: url('/camp-mapa.jpg') center / cover no-repeat;
 }
 
 .mapWorld {

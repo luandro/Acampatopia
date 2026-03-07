@@ -3,6 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '../components/ui/Icon.jsx';
 import Dropdown from '../components/ui/Dropdown.jsx';
 import { Days, DayLabels, TodayKey } from 'shared/types.js';
+
+function formatList(list) {
+  if (list.length === 0) return '';
+  if (list.length === 1) return list[0];
+  return list.slice(0, -1).join(', ') + ' e ' + list[list.length - 1];
+}
 import { useReferencePicker } from '../hooks/useReferencePicker.js';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll } from '../db/helpers.js';
@@ -214,12 +220,16 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
   const [openSpace, setOpenSpace] = useState(false);
   const [openTopico, setOpenTopico] = useState(false);
   const scopeLabels = ['Todas', 'Interesses', 'Facilito', 'Rodas'];
+  const toggleSpace = (sp) => {
+    setSpace(prev => prev.includes(sp) ? prev.filter(x => x !== sp) : [...prev, sp]);
+    bump('space');
+  };
   const toggleTopico = (t) => {
     setTopicos(prev => prev.includes(t) ? prev.filter(x => x !== t) : [...prev, t]);
     bump('topico');
   };
 
-  const hasFilters = scope > 0 || space || topicos.length > 0;
+  const hasFilters = scope > 0 || space.length > 0 || topicos.length > 0;
   const sc = SCOPE_COLORS[scope];
 
   // Day slider
@@ -279,8 +289,8 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
       }}>
         <span key={`dw-${selectedDay}`} style={{
           position: 'absolute', inset: 0, borderRadius: 8,
-          background: 'var(--clay-light)',
-          border: '1.5px solid rgba(198,125,74,0.25)',
+          background: 'rgba(191, 58, 48, 0.12)',
+          border: '1.5px solid rgba(191, 58, 48, 0.22)',
           animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble)',
           transformOrigin: 'center center',
         }} />
@@ -299,11 +309,11 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
             <span style={{
               fontFamily: 'var(--font-body)', fontSize: 14, lineHeight: 1,
               fontWeight: isActive || isToday ? 700 : 500,
-              color: isActive ? 'var(--clay)' : isToday ? 'var(--soil)' : 'var(--ink-muted)',
+              color: isActive ? 'var(--red)' : isToday ? 'var(--soil)' : 'var(--ink-muted)',
             }}>{label.num}</span>
             {isToday && <span style={{
               width: 12, height: 2, borderRadius: 1,
-              background: isActive ? 'var(--clay)' : 'var(--leaf-soft)',
+              background: isActive ? 'var(--red)' : 'var(--leaf-soft)',
               position: 'absolute', bottom: 3,
             }} />}
           </button>
@@ -316,7 +326,6 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
   if (!expanded) {
     const dots = [];
     if (scope > 0) dots.push({ color: SCOPE_COLORS[scope].fg });
-    if (space) dots.push({ color: SPACE_COLOR });
     if (topicos.length > 0) dots.push({ color: TOPICO_FG });
 
     return (
@@ -325,6 +334,28 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
         <div style={{ background: 'var(--sand)', borderRadius: 10, padding: '3px 0 0', position: 'relative', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.05)' }}>
         {dayRail}
         <div style={{ display: 'flex', alignItems: 'center', height: 28, position: 'relative' }}>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+            <button onClick={() => setOpenSpace(!openSpace)} style={{
+              height: 30, border: 'none', cursor: 'pointer',
+              background: 'transparent',
+              borderRadius: 8, position: 'relative',
+              display: 'flex', alignItems: 'center', gap: 5,
+              padding: '0 16px 0 20px',
+            }}>
+              {space.length > 0 && <span key={`sp-c-${keys.space}`} style={{
+                position: 'absolute', inset: 0, borderRadius: 8,
+                background: 'rgba(139,110,153,0.18)', border: '1.5px solid rgba(139,110,153,0.18)', zIndex: 0,
+                animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble)',
+                transformOrigin: 'center center',
+              }} />}
+              <span style={{ position: 'relative', zIndex: 1, display: 'flex' }}><Icon name="pin" size={11} color={space.length > 0 ? SPACE_COLOR : 'var(--ink-light)'} /></span>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: space.length > 0 ? SPACE_COLOR : 'var(--ink-light)', fontWeight: space.length > 0 ? 600 : 500, position: 'relative', zIndex: 1 }}>
+                {space.length > 0 ? (space.length === 1 ? space[0] : `${space.length} espacos`) : 'Espaço'}
+              </span>
+              {space.length > 0 && <span onClick={e => { e.stopPropagation(); setSpace([]); bump('space'); }} style={{ display: 'flex', position: 'relative', zIndex: 2 }}><Icon name="x" size={9} color={SPACE_COLOR} /></span>}
+            </button>
+            <Dropdown open={openSpace} setOpen={setOpenSpace} items={spaceList} selected={space} onSelect={toggleSpace} color="purple" multi />
+          </div>
           <span style={{ flex: 1 }} />
           <button onClick={() => setExpanded(true)} style={{
             height: '100%', border: 'none', cursor: 'pointer',
@@ -414,17 +445,19 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
             background: 'transparent', position: 'relative', zIndex: 1,
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
           }}>
-            {space && <span key={`sp-${keys.space}`} style={{
+            {space.length > 0 && <span key={`sp-${keys.space}`} style={{
               position: 'absolute', inset: 2, borderRadius: 6,
               background: 'rgba(139,110,153,0.18)', border: '1.5px solid rgba(139,110,153,0.13)', zIndex: -1,
               animation: 'motion-wobble-settle var(--motion-duration-wobble) var(--motion-ease-out) var(--motion-delay-wobble)',
               transformOrigin: 'center center',
             }} />}
-            <Icon name="pin" size={10} color={space ? SPACE_COLOR : 'var(--ink-light)'} />
-            <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: space ? SPACE_COLOR : 'var(--ink-light)', fontWeight: space ? 600 : 400 }}>{space || 'Espaco'}</span>
-            {space && <span onClick={e => { e.stopPropagation(); setSpace(null); bump('space'); }} style={{ display: 'flex', zIndex: 2 }}><Icon name="x" size={8} color={SPACE_COLOR} /></span>}
+            <Icon name="pin" size={10} color={space.length > 0 ? SPACE_COLOR : 'var(--ink-light)'} />
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: space.length > 0 ? SPACE_COLOR : 'var(--ink-light)', fontWeight: space.length > 0 ? 600 : 400 }}>
+              {space.length > 0 ? (space.length === 1 ? space[0] : `${space.length} espacos`) : 'Espaco'}
+            </span>
+            {space.length > 0 && <span onClick={e => { e.stopPropagation(); setSpace([]); bump('space'); }} style={{ display: 'flex', zIndex: 2 }}><Icon name="x" size={8} color={SPACE_COLOR} /></span>}
           </button>
-          <Dropdown open={openSpace} setOpen={setOpenSpace} items={spaceList} selected={space} onSelect={(sp) => { setSpace(sp); bump('space'); }} color="purple" />
+          <Dropdown open={openSpace} setOpen={setOpenSpace} items={spaceList} selected={space} onSelect={toggleSpace} color="purple" multi />
         </div>
         <div style={{ flex: 1, position: 'relative', borderRight: '1px solid var(--sand-mid)' }}>
           <button onClick={() => setOpenTopico(!openTopico)} style={{
@@ -493,13 +526,14 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
     bump('topico');
   };
 
-  const formatTopicos = (list) => {
-    if (list.length <= 1) return list.join('');
-    return list.slice(0, -1).join(', ') + ' e ' + list[list.length - 1];
-  };
-  const topicosText = formatTopicos(topicos);
+  const topicosText = formatList(topicos);
 
-  const hasAny = scope > 0 || space || topicos.length > 0 || searchText || personFilter;
+  const toggleSpace = (sp) => {
+    setSpace(prev => prev.includes(sp) ? prev.filter(x => x !== sp) : [...prev, sp]);
+    bump('space');
+  };
+
+  const hasAny = scope > 0 || space.length > 0 || topicos.length > 0 || searchText || personFilter;
 
   if (!hasAny) return null;
 
@@ -520,15 +554,15 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
         </>}
 
         {/* Espaco */}
-        {space && <>
+        {space.length > 0 && <>
           em{' '}
           <span style={{ position: 'relative', display: 'inline' }}>
             {word(true, SPACE_COLOR, () => setOpenSpace(!openSpace),
-              space,
-              clearX(SPACE_COLOR, () => { setSpace(null); bump('space'); })
+              formatList(space),
+              clearX(SPACE_COLOR, () => { setSpace([]); bump('space'); })
             )}
             <Dropdown open={openSpace} setOpen={setOpenSpace} items={spaceList}
-              selected={space} onSelect={(sp) => { setSpace(sp); bump('space'); }} color="purple" />
+              selected={space} onSelect={toggleSpace} color="purple" multi />
           </span>
           {' '}
         </>}
@@ -613,7 +647,7 @@ function Combo({ fraseStyle, selectedDay: extSel, onSelectDay: extOnSelect, extS
   const scope = extScope ?? intScope;
   const setScope = onScopeChange ?? setIntScope;
 
-  const [intSpace, setIntSpace] = useState(null);
+  const [intSpace, setIntSpace] = useState([]);
   const space = extSpace ?? intSpace;
   const setSpace = onSpaceChange ?? setIntSpace;
 

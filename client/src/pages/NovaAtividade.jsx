@@ -206,21 +206,23 @@ export default function NovaAtividade() {
           </div>
         </div>
 
-        {spaces.length > 0 && (
-          <div className={s.block}>
-            <div className={s.label}>Local <span className={s.optional}>(opcional)</span></div>
-            <select
-              className={s.select}
-              value={spaceId}
-              onChange={(e) => setSpaceId(e.target.value)}
-            >
-              <option value="">Nenhum</option>
-              {spaces.map((sp) => (
-                <option key={sp.id} value={sp.id}>{sp.name}</option>
-              ))}
-            </select>
-          </div>
-        )}
+        {spaces.length > 0 && (() => {
+          const aDecidir = spaces.find(sp => sp.name === 'A decidir');
+          return (
+            <div className={s.block}>
+              <div className={s.label}>Local <span className={s.optional}>(opcional)</span></div>
+              <select
+                className={s.select}
+                value={spaceId}
+                onChange={(e) => setSpaceId(e.target.value)}
+              >
+                <option value="">Nenhum</option>
+                {aDecidir && <option value={aDecidir.id}>{aDecidir.name}</option>}
+              </select>
+              <p className={s.hint}>A agenda dos espaços é decidida em conjunto toda manhã na reunião geral.</p>
+            </div>
+          );
+        })()}
 
         {/* Facilitação */}
         <div className={s.block}>

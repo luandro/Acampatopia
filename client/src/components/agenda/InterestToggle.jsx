@@ -26,7 +26,7 @@ export default function InterestToggle({ active, onToggle }) {
           <span key={active ? `pulse-${pulseKey}` : 'idle'} className={`${s.iconWrap} ${active && pulseKey > 0 ? s.iconPulse : ''}`}>
             <Icon
               name="star"
-              size={18}
+              size={14}
               color={active ? 'var(--white)' : 'var(--ink-light)'}
               fill={active ? 'var(--white)' : 'none'}
             />
