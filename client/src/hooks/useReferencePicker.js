@@ -1,7 +1,9 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { queryAll } from '../db/helpers.js';
 
 const ALLOWED_TYPES = ['activity', 'person', 'node', 'tag', 'space'];
+const PICKER_DEBOUNCE_MS = 250;
+const MAX_RESULTS = 30;
 
 const TYPE_LABELS = {
   activity: 'Atividades',
@@ -16,23 +18,35 @@ const TYPE_LABELS = {
  */
 export function useReferencePicker() {
   const [searchText, setSearchText] = useState('');
+  const [debouncedText, setDebouncedText] = useState('');
   const [selectedRefs, setSelectedRefs] = useState([]);
 
+  useEffect(() => {
+    if (!searchText.trim()) {
+      setDebouncedText('');
+      return;
+    }
+    const timer = setTimeout(() => setDebouncedText(searchText), PICKER_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [searchText]);
+
   const results = useMemo(() => {
-    const q = searchText.trim();
+    const q = debouncedText.trim();
     if (q.length < 1) return [];
 
     const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const nq = normalize(q);
 
-    // Query all allowed types
+    // Prefilter in SQL and keep the final accent-insensitive match in JS.
     const placeholders = ALLOWED_TYPES.map(() => '?').join(',');
     const rows = queryAll(
       `SELECT id, type, content FROM items
        WHERE type IN (${placeholders})
          AND deleted_at IS NULL
-       ORDER BY type, created_at DESC`,
-      ALLOWED_TYPES
+         AND lower(content) LIKE lower(?)
+       ORDER BY created_at DESC
+       LIMIT ?`,
+      [...ALLOWED_TYPES, `%${q}%`, MAX_RESULTS]
     );
 
     // Filter by content fields matching search
@@ -57,7 +71,7 @@ export function useReferencePicker() {
     }
 
     return Object.values(groups);
-  }, [searchText]);
+  }, [debouncedText]);
 
   const addRef = useCallback((item) => {
     setSelectedRefs(prev => {

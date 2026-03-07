@@ -59,6 +59,12 @@ const MESSAGE_INTENTS = ['to no', 'partiu', 'voce consegue colar no', 'to fechan
 const MESSAGE_PLACES = ['galpao', 'cozinha', 'terreiro', 'bosque', 'fogueira', 'mapa da entrada', 'espaco de cuidados'];
 const MESSAGE_TIMES = ['agora', 'em 5 min', 'em 10 min', 'depois do cafe', 'antes da janta', 'no proximo intervalo'];
 const MESSAGE_FOLLOWUPS = ['traz o caderno se puder', 'quero validar um detalhe', 'preciso de uma segunda opiniao', 'tenho material para mostrar', 'vamos fechar isso rapido', 'depois te atualizo'];
+const DEFAULT_NODE_SECTIONS = ['conversas', 'registros', 'atividades'];
+const DEFAULT_NODE_SECTION_WRITE_POLICY = {
+  conversas: 'all',
+  registros: 'all',
+  atividades: 'all',
+};
 const POST_HOUR_BANDS = [
   { from: 0, to: 2, weight: 8 },
   { from: 3, to: 5, weight: 3 },
@@ -358,7 +364,20 @@ function buildNodes(config, rng, ids, days, activitiesByDay) {
       id,
       type: 'node',
       creator_id: 'seed',
-      content: { emoji: randChoice(rng, NODE_EMOJIS), title, description: `Roda/espaco emergente: ${title}.`, access: 'open' },
+      content: {
+        emoji: randChoice(rng, NODE_EMOJIS),
+        title,
+        description: `Roda/espaco emergente: ${title}.`,
+        pinned: false,
+        sections: DEFAULT_NODE_SECTIONS,
+        discovery: 'listed',
+        join_policy: 'open',
+        membership_default: 'manual',
+        write_policy: 'all',
+        section_write_policy: DEFAULT_NODE_SECTION_WRITE_POLICY,
+        invite_code: null,
+        custom_tabs: [],
+      },
       created_at: days[0].dateIso,
       updated_at: days[0].dateIso,
     });

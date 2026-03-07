@@ -16,5 +16,5 @@ replay_now:
   reset: true
   host: http://127.0.0.1:3000
   until: end
-  time-model: burst
+  time-model: replay
   timestamp-mode: wall-clock

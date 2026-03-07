@@ -102,6 +102,7 @@ export function useAgenda() {
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
 
+
   const [selectedDay, setSelectedDay] = useState(TodayKey);
   const [spaceFilter, setSpaceFilter] = useState(null);
   const [scope, setScope] = useState(0); // 0=todas, 1=interesses, 2=facilito, 3=rodas
@@ -334,6 +335,8 @@ export function useAgenda() {
     return rows;
   }, [syncVersion, version]);
 
+  const futureSpaceNameMap = useMemo(() => buildSpaceNameMap(futureDaysActivities), [futureDaysActivities]);
+
   // Próximas atividades com interesse: hoje + dias futuros
   const upcomingActivities = useMemo(() => {
     const nowMin = getNowMinutes();
@@ -363,16 +366,7 @@ export function useAgenda() {
         const [sh, sm] = (c.time_start || '00:00').split(':').map(Number);
         const targetMin = sh * 60 + sm;
         const minsAway = daysAway * 24 * 60 + targetMin - nowMin;
-        let spaceName = null;
-        if (c.space_id) {
-          const sp = queryOne(`SELECT content FROM items WHERE id = ?`, [c.space_id]);
-          if (sp) {
-            try {
-              const sc = typeof sp.content === 'string' ? JSON.parse(sp.content) : sp.content;
-              spaceName = sc.name || null;
-            } catch { /* skip */ }
-          }
-        }
+        const spaceName = c.space_id ? (futureSpaceNameMap[c.space_id] || null) : null;
         futureUpcoming.push({
           id: row.id,
           title: c.title,
@@ -385,7 +379,7 @@ export function useAgenda() {
     }
 
     return [...todayUpcoming, ...futureUpcoming];
-  }, [todayProcessed, futureDaysActivities, myInterestIds]);
+  }, [todayProcessed, futureDaysActivities, myInterestIds, futureSpaceNameMap]);
 
   // Toggle interesse
   const toggleInterest = useCallback((activityId) => {
@@ -463,6 +457,7 @@ export function useAtividade(activityId) {
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [version, setVersion] = useState(0);
+
 
   const activity = useMemo(() => {
     if (!activityId) return null;
@@ -553,22 +548,37 @@ export function useAtividade(activityId) {
        WHERE i.type = 'node' AND e.relation = ? AND i.deleted_at IS NULL`,
       [activityId, activityId, 'connected_to']
     );
+    const relatedNodeIds = [...new Set(relatedNodeRows.map((n) => n.id))];
+    const tagsByNode = {};
+    if (relatedNodeIds.length > 0) {
+      const placeholders = relatedNodeIds.map(() => '?').join(',');
+      const nodeTagRows = queryAll(
+        `SELECT e.source_id AS node_id, i.content AS tag_content
+         FROM edges e
+         JOIN items i ON i.id = e.target_id
+         WHERE e.relation = ?
+           AND e.source_id IN (${placeholders})
+           AND i.type = 'tag'
+           AND i.deleted_at IS NULL`,
+        [Relation.RELATES_TO, ...relatedNodeIds]
+      );
+
+      for (const row of nodeTagRows) {
+        try {
+          const tc = typeof row.tag_content === 'string' ? JSON.parse(row.tag_content) : row.tag_content;
+          const name = tc.name;
+          if (!name) continue;
+          if (!tagsByNode[row.node_id]) tagsByNode[row.node_id] = [];
+          if (!tagsByNode[row.node_id].includes(name)) tagsByNode[row.node_id].push(name);
+        } catch { /* skip */ }
+      }
+    }
+
     const relatedNodes = [];
     for (const n of relatedNodeRows) {
       try {
         const nc = typeof n.content === 'string' ? JSON.parse(n.content) : n.content;
-        // Fetch tags for this node
-        const tagRows = queryAll(
-          `SELECT i.content FROM items i JOIN edges e ON e.target_id = i.id
-           WHERE e.source_id = ? AND e.relation = ? AND i.type = 'tag' AND i.deleted_at IS NULL`,
-          [n.id, Relation.RELATES_TO]
-        );
-        const tags = tagRows.map(r => {
-          try {
-            const tc = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
-            return tc.name;
-          } catch { return null; }
-        }).filter(Boolean);
+        const tags = tagsByNode[n.id] || [];
         relatedNodes.push({ id: n.id, emoji: nc.emoji, title: nc.title, description: nc.description, tags });
       } catch {
         relatedNodes.push({ id: n.id, emoji: undefined, title: 'Sem nome', description: '', tags: [] });

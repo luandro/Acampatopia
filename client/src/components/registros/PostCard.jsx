@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Avatar from '../ui/Avatar.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -16,7 +16,7 @@ TYPE_CONFIG.announce = { icon: 'megaphone', color: 'var(--red)', bg: 'var(--red-
 const REF_ROUTES = { activity: (id) => `/atividade/${id}`, person: (id) => `/gente/${id}`, node: (id) => `/rodas/${id}`, tag: (id) => `/topicos/${encodeURIComponent(id)}` };
 const REF_ICONS = { activity: 'calendar', person: 'people', node: 'hash', tag: 'hashtag', space: 'pin' };
 
-export default function PostCard({
+function PostCard({
   post,
   author,
   refs = [],
@@ -263,3 +263,71 @@ export default function PostCard({
     </div>
   );
 }
+
+function getRefRenderSignature(ref, refItems) {
+  const targetId = ref?.targetId || '';
+  const item = refItems?.[targetId];
+  if (!item) return `missing:${targetId}`;
+  const c = item.content || {};
+  const label = c.title || c.name || c.label || c.emoji || '';
+  return `${item.id || targetId}|${item.type || ''}|${label}`;
+}
+
+function areRefsEquivalent(prevRefs = [], prevRefItems = {}, nextRefs = [], nextRefItems = {}) {
+  if (prevRefs === nextRefs && prevRefItems === nextRefItems) return true;
+  if (prevRefs.length !== nextRefs.length) return false;
+  for (let i = 0; i < prevRefs.length; i += 1) {
+    if ((prevRefs[i]?.targetId || '') !== (nextRefs[i]?.targetId || '')) return false;
+    const prevSig = getRefRenderSignature(prevRefs[i], prevRefItems);
+    const nextSig = getRefRenderSignature(nextRefs[i], nextRefItems);
+    if (prevSig !== nextSig) return false;
+  }
+  return true;
+}
+
+function arePostEquivalent(prevPost, nextPost) {
+  if (prevPost === nextPost) return true;
+  if (!prevPost || !nextPost) return false;
+  if (prevPost.id !== nextPost.id) return false;
+  if (prevPost.creatorId !== nextPost.creatorId) return false;
+  if (prevPost.text !== nextPost.text) return false;
+  if (prevPost.postType !== nextPost.postType) return false;
+  if (prevPost.isPrivate !== nextPost.isPrivate) return false;
+  if (prevPost.scope !== nextPost.scope) return false;
+  if (prevPost.createdAt !== nextPost.createdAt) return false;
+  if (prevPost.updatedAt !== nextPost.updatedAt) return false;
+  return true;
+}
+
+function areAuthorEquivalent(prevAuthor, nextAuthor) {
+  if (prevAuthor === nextAuthor) return true;
+  if (!prevAuthor && !nextAuthor) return true;
+  if (!prevAuthor || !nextAuthor) return false;
+  if (prevAuthor.id !== nextAuthor.id) return false;
+  if (prevAuthor.name !== nextAuthor.name) return false;
+  if (prevAuthor.avatar_emoji !== nextAuthor.avatar_emoji) return false;
+  return true;
+}
+
+function areEqualPostCardProps(prevProps, nextProps) {
+  // Disclaimer importante:
+  // 1) Este comparator assume props imutaveis (hooks devem recriar objetos ao editar/sincronizar).
+  // 2) Para evitar custo alto, nao comparamos identidade de funcoes (onSave) nem deep-equality ampla.
+  // 3) O bloco de refs compara apenas o que afeta render (target + tipo + label exibida).
+  // Se algum fluxo passar mutacao in-place, o memo pode mascarar update e deve ser revisitado.
+  if (!arePostEquivalent(prevProps.post, nextProps.post)) return false;
+  if (!areAuthorEquivalent(prevProps.author, nextProps.author)) return false;
+  if (!areRefsEquivalent(prevProps.refs, prevProps.refItems, nextProps.refs, nextProps.refItems)) return false;
+
+  if ((prevProps.replyCount || 0) !== (nextProps.replyCount || 0)) return false;
+  if (!!prevProps.isReply !== !!nextProps.isReply) return false;
+  if ((prevProps.variant || 'feed') !== (nextProps.variant || 'feed')) return false;
+  if (!!prevProps.hideComments !== !!nextProps.hideComments) return false;
+  if (!!prevProps.hideAuthor !== !!nextProps.hideAuthor) return false;
+  if ((prevProps.currentUserId || null) !== (nextProps.currentUserId || null)) return false;
+  if (!!prevProps.onSave !== !!nextProps.onSave) return false;
+
+  return true;
+}
+
+export default memo(PostCard, areEqualPostCardProps);

@@ -19,7 +19,7 @@ import { applyOp } from '../../server/src/sync/apply.js';
 import { validatePermission } from '../../server/src/sync/permissions.js';
 
 function usage() {
-  console.log(`Usage: node tools/scenario-sim/scenario-replay.js --scenario=<dir> --mode=api-scripted|api-push-only|db-direct --time-model=burst|replay [--timestamp-mode=event|wall-clock] --force`);
+  console.log(`Usage: node tools/scenario-sim/scenario-replay.js --scenario=<dir> --mode=api-scripted|api-push-only|db-direct [--replay-duration-sec=<n>] [--timestamp-mode=event|wall-clock] --force`);
 }
 
 function sleep(ms) {
@@ -88,13 +88,14 @@ function wireOpsForEvent(event, cfg, plannedWallMs) {
 
 function parseConfig(args, pack) {
   const mode = args.mode || 'api-scripted';
-  const timeModel = args['time-model'] || 'replay';
+  const timeModelArg = args['time-model'];
+  if (timeModelArg !== undefined && String(timeModelArg) !== 'replay') {
+    throw new Error(`Invalid --time-model: ${timeModelArg}. Only \"replay\" is supported.`);
+  }
+  const timeModel = 'replay';
   const timestampMode = args['timestamp-mode'] || 'event';
   if (!['api-scripted', 'api-push-only', 'db-direct'].includes(mode)) {
     throw new Error(`Unsupported --mode: ${mode}`);
-  }
-  if (!['burst', 'replay'].includes(timeModel)) {
-    throw new Error(`Invalid --time-model: ${timeModel}`);
   }
   if (!['event', 'wall-clock'].includes(timestampMode)) {
     throw new Error(`Invalid --timestamp-mode: ${timestampMode}`);
@@ -126,8 +127,7 @@ function parseConfig(args, pack) {
     prepareDb: parseBool(args['prepare-db'], true),
     prepareUntilFrom: parseBool(args['prepare-until-from'], true),
     verifyFinalState: parseBool(args['verify-final-state'], false),
-    durationSec: parseNum(args['duration-sec'], null),
-    replayDurationSec: parseNum(args['replay-duration-sec'], 300),
+    replayDurationSec: parseNum(args['replay-duration-sec'], null),
     warmupSec: parseNum(args['warmup-sec'], 1),
     cooldownSec: parseNum(args['cooldown-sec'], 2),
     reportJson: args['report-json'] ? path.resolve(args['report-json']) : null,
@@ -338,14 +338,9 @@ async function runReplayApi(pack, cfg) {
     : (Number.isFinite(slice.untilCursorEvent?.sim_time_ms) ? slice.untilCursorEvent.sim_time_ms : events[events.length - 1].sim_time_ms);
   const segmentSpanMs = Math.max(1, untilSimMs - fromSimMs);
 
-  let targetWallSpanMs;
-  if (cfg.timeModel === 'replay') {
-    targetWallSpanMs = Math.max(1, Math.round(cfg.replayDurationSec * 1000));
-  } else if (cfg.durationSec != null) {
-    targetWallSpanMs = Math.max(1, Math.round(cfg.durationSec * 1000));
-  } else {
-    targetWallSpanMs = segmentSpanMs;
-  }
+  const targetWallSpanMs = cfg.replayDurationSec != null
+    ? Math.max(1, Math.round(cfg.replayDurationSec * 1000))
+    : segmentSpanMs;
   const speed = segmentSpanMs / targetWallSpanMs;
 
   const startWall = Date.now() + Math.round(cfg.warmupSec * 1000);
@@ -572,13 +567,9 @@ async function runReplayDbDirect(pack, cfg) {
       ? untilCursor.sim_time_ms
       : (Number.isFinite(slice.untilCursorEvent?.sim_time_ms) ? slice.untilCursorEvent.sim_time_ms : events[events.length - 1].sim_time_ms);
     segmentSpanMs = Math.max(1, untilSimMs - fromSimMs);
-    if (cfg.timeModel === 'replay') {
-      targetWallSpanMs = Math.max(1, Math.round(cfg.replayDurationSec * 1000));
-    } else if (cfg.durationSec != null) {
-      targetWallSpanMs = Math.max(1, Math.round(cfg.durationSec * 1000));
-    } else {
-      targetWallSpanMs = segmentSpanMs;
-    }
+    targetWallSpanMs = cfg.replayDurationSec != null
+      ? Math.max(1, Math.round(cfg.replayDurationSec * 1000))
+      : segmentSpanMs;
     speed = segmentSpanMs / targetWallSpanMs;
     endWallPlanned = startWall + targetWallSpanMs;
   }

@@ -27,6 +27,6 @@ replay_now:
   host: http://127.0.0.1:3000
   day-now: 4
   until: end
-  time-model: burst
+  time-model: replay
   timestamp-mode: wall-clock
   pull-interval-ms: 1500

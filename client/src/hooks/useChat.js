@@ -6,12 +6,16 @@ import { mutate } from '../db/mutate.js';
 import { uuid } from '../db/device.js';
 import { Relation } from 'shared/relations.js';
 
+const CHAT_PAGE_SIZE = 50;
+
 export function useChat(otherPersonId) {
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [version, setVersion] = useState(0);
+  const [limit, setLimit] = useState(CHAT_PAGE_SIZE);
   const markedRef = useRef('');
+
 
   // Dados da outra pessoa
   const otherPerson = useMemo(() => {
@@ -26,7 +30,7 @@ export function useChat(otherPersonId) {
   // sent_to: source_id = message.id, target_id = outra pessoa
   const messages = useMemo(() => {
     if (!personId || !otherPersonId) return [];
-    return queryAll(
+    const rows = queryAll(
       `SELECT i.* FROM items i
        JOIN edges e ON e.source_id = i.id
        WHERE i.type = 'message'
@@ -36,9 +40,13 @@ export function useChat(otherPersonId) {
            OR
            (i.creator_id = ? AND e.target_id = ?)
          )
-       ORDER BY i.created_at ASC`,
-      [Relation.SENT_TO, personId, otherPersonId, otherPersonId, personId]
-    ).map(row => {
+       ORDER BY i.created_at DESC
+       LIMIT ?`,
+      [Relation.SENT_TO, personId, otherPersonId, otherPersonId, personId, limit]
+    );
+
+    rows.reverse();
+    return rows.map(row => {
       const c = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
       return {
         id: row.id,
@@ -48,7 +56,25 @@ export function useChat(otherPersonId) {
         isMine: row.creator_id === personId,
       };
     });
-  }, [personId, otherPersonId, version, syncVersion]);
+  }, [personId, otherPersonId, limit, version, syncVersion]);
+
+  const hasOlder = useMemo(() => {
+    if (!personId || !otherPersonId) return false;
+    const countRow = queryOne(
+      `SELECT COUNT(*) AS n
+       FROM items i
+       JOIN edges e ON e.source_id = i.id
+       WHERE i.type = 'message'
+         AND e.relation = ?
+         AND (
+           (i.creator_id = ? AND e.target_id = ?)
+           OR
+           (i.creator_id = ? AND e.target_id = ?)
+         )`,
+      [Relation.SENT_TO, personId, otherPersonId, otherPersonId, personId]
+    );
+    return Number(countRow?.n || 0) > limit;
+  }, [personId, otherPersonId, limit, version, syncVersion]);
 
   const sendMessage = useCallback((text) => {
     if (!personId || !otherPersonId || !otherPerson || !text.trim()) return;
@@ -95,6 +121,14 @@ export function useChat(otherPersonId) {
     bumpSyncVersion();
     schedulePush();
   }, [personId, otherPersonId, otherPerson, schedulePush, bumpSyncVersion]);
+
+  const loadOlder = useCallback(() => {
+    setLimit(prev => prev + CHAT_PAGE_SIZE);
+  }, []);
+
+  useEffect(() => {
+    setLimit(CHAT_PAGE_SIZE);
+  }, [otherPersonId]);
 
   // Marcar como lido quando há mensagens recebidas novas
   useEffect(() => {
@@ -152,5 +186,5 @@ export function useChat(otherPersonId) {
     schedulePush();
   }, [messages, personId, otherPersonId, schedulePush, bumpSyncVersion]);
 
-  return { messages, sendMessage, otherPerson };
+  return { messages, sendMessage, otherPerson, hasOlder, loadOlder };
 }

@@ -6,6 +6,7 @@ import Avatar from '../components/ui/Avatar.jsx';
 import InterestToggle from '../components/agenda/InterestToggle.jsx';
 import Composer from '../components/registros/Composer.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
+import LazyFeed from '../components/ui/LazyFeed.jsx';
 import { useAtividade } from '../hooks/useAgenda.js';
 import { useActivityPosts } from '../hooks/useRegistros.js';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -54,7 +55,17 @@ export default function Atividade() {
   const { person } = useAuth();
   const [onlyMine, setOnlyMine] = useState(false);
   const { activity, toggleInterest } = useAtividade(id);
-  const { posts, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost, updatePost } = useActivityPosts(id, { onlyMine });
+  const {
+    posts,
+    authorsById,
+    refsByPostId,
+    refItemsById,
+    replyCountByRootId,
+    createPost,
+    updatePost,
+    isPending,
+    hasCachedFeed,
+  } = useActivityPosts(id, { onlyMine });
 
   if (!activity) {
     return (
@@ -208,9 +219,12 @@ export default function Atividade() {
             createPost({ text, postType, isPrivate, referenceIds: refs });
           }}
         />
-        {posts.length > 0 && (
-          <div className={s.postList}>
-            {posts.map(post => (
+        <div className={s.postList}>
+          <LazyFeed
+            items={posts}
+            loading={(!hasCachedFeed || isPending) && posts.length === 0}
+            emptyMessage="Nenhum registro desta atividade ainda."
+            renderItem={(post) => (
               <PostCard
                 key={post.id}
                 post={post}
@@ -225,9 +239,9 @@ export default function Atividade() {
                   updatePost(postId, text, { ...opts, referenceIds: ensured });
                 }}
               />
-            ))}
-          </div>
-        )}
+            )}
+          />
+        </div>
       </div>
     </div>
   );

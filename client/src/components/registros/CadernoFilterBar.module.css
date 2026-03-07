@@ -8,6 +8,10 @@
   position: relative;
 }
 
+.barDisabled {
+  pointer-events: none;
+}
+
 /* ── Scope row (rail with sliding highlight) ── */
 .scopeRow {
   display: flex;

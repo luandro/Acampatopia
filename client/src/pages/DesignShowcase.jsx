@@ -226,6 +226,323 @@ const DD_ITEMS = [
   { id: '3', name: 'Campo' }, { id: '4', name: 'Lago' },
 ];
 
+/* ── Agenda Variations ── */
+
+const AGENDA_ACTS = [
+  { id: 1, time: '07:30', title: 'Cafe Coletivo', space: 'Cozinha', status: 'past', interest: 0, isMine: false },
+  { id: 2, time: '09:00', title: 'Circulo de Abertura', space: 'Varanda', status: 'past', interest: 8, isMine: true },
+  { id: 3, time: '10:30', title: 'Oficina de Barro', space: 'Atelie', status: 'now', interest: 12, isMine: true },
+  { id: 4, time: '10:30', title: 'Roda de Leitura', space: 'Biblioteca', status: 'now', interest: 5, isMine: false },
+  { id: 10, time: '10:30', title: 'Meditacao Guiada', space: 'Jardim', status: 'now', interest: 9, isMine: false },
+  { id: 11, time: '10:30', title: 'Marcenaria', space: 'Galpao', status: 'now', interest: 6, isMine: true },
+  { id: 12, time: '10:30', title: 'Conversa Aberta', space: 'Varanda', status: 'now', interest: 3, isMine: false },
+  { id: 5, time: '12:00', title: 'Almoco', space: 'Refeitorio', status: 'upcoming', interest: 0, isMine: false },
+  { id: 6, time: '14:00', title: 'Roda de Escuta', space: 'Sala Ipe', status: 'upcoming', interest: 7, isMine: true },
+  { id: 7, time: '15:30', title: 'Yoga no Jardim', space: 'Jardim', status: 'upcoming', interest: 15, isMine: false },
+  { id: 8, time: '17:00', title: 'Oficina de Argila', space: 'Atelie', status: 'upcoming', interest: 4, isMine: true },
+  { id: 9, time: '19:00', title: 'Fogueira & Violao', space: 'Terreiro', status: 'upcoming', interest: 22, isMine: true },
+];
+
+const AGENDA_DAYS_MOCK = [
+  { num: '03', short: 'seg', key: 'seg' },
+  { num: '04', short: 'ter', key: 'ter' },
+  { num: '05', short: 'qua', key: 'qua' },
+  { num: '06', short: 'qui', key: 'qui', isToday: true },
+  { num: '07', short: 'sex', key: 'sex' },
+  { num: '08', short: 'sab', key: 'sab' },
+  { num: '09', short: 'dom', key: 'dom' },
+];
+
+/* Phone frame */
+const AgPhoneFrame = ({ children, label }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, color: 'var(--ink-muted)', letterSpacing: 1.5, textTransform: 'uppercase' }}>{label}</span>
+    <div style={{
+      width: 340, height: 700, borderRadius: 36, background: '#1a1714',
+      padding: 6, boxShadow: '0 16px 48px rgba(0,0,0,0.2)',
+    }}>
+      <div style={{
+        width: '100%', height: '100%', borderRadius: 30, background: 'var(--bg)',
+        overflow: 'hidden', display: 'flex', flexDirection: 'column',
+      }}>
+        <div style={{ height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <div style={{ width: 110, height: 26, background: '#1a1714', borderRadius: 13 }} />
+        </div>
+        {children}
+        <div style={{
+          height: 48, borderTop: '1px solid var(--sand)', display: 'flex',
+          alignItems: 'center', justifyContent: 'space-around', flexShrink: 0, background: 'var(--bg)',
+        }}>
+          {['Agenda', 'Caderno', 'Gente', 'Rodas'].map((t, i) => (
+            <span key={t} style={{
+              fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: i === 0 ? 700 : 500,
+              color: i === 0 ? 'var(--soil)' : 'var(--ink-light)', letterSpacing: 0.5, textTransform: 'uppercase',
+            }}>{t}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const AgTopBar = () => (
+  <div style={{ padding: '1px 20px 10px', flexShrink: 0 }}>
+    <div style={{ fontFamily: 'var(--font-body)', fontSize: 22, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.15 }}>Agenda</div>
+    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-muted)', marginTop: 2 }}>Quinta-feira, 6 de marco</div>
+  </div>
+);
+
+/* Mockup da BarraWobble colapsada real: sand rail com dias + strip de filtro+busca */
+const AgBarraCollapsed = ({ selected, onSelect }) => (
+  <div style={{ margin: '0 16px', flexShrink: 0 }}>
+    {/* Weekday labels */}
+    <div style={{ display: 'flex', padding: '6px 6px 3px' }}>
+      {AGENDA_DAYS_MOCK.map(d => (
+        <span key={d.key} style={{
+          flex: 1, textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 0.5,
+          textTransform: 'uppercase',
+          color: d.key === selected || d.isToday ? 'var(--soil)' : 'var(--ink-soft)',
+          fontWeight: d.key === selected || d.isToday ? 700 : 500,
+        }}>{d.short}</span>
+      ))}
+    </div>
+    {/* Sand rail */}
+    <div style={{ background: 'var(--sand)', borderRadius: 10, padding: '3px 0 0', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.05)' }}>
+      {/* Day numbers row */}
+      <div style={{ display: 'flex', position: 'relative', padding: '4px 3px', borderRadius: '10px 10px 0 0', borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
+        {AGENDA_DAYS_MOCK.map(d => {
+          const isActive = d.key === selected;
+          return (
+            <button key={d.key} onClick={() => onSelect(d.key)} style={{
+              flex: 1, padding: '7px 0', border: 'none', background: 'transparent',
+              borderRadius: 8, cursor: 'pointer', position: 'relative', zIndex: 1,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              {isActive && <span style={{
+                position: 'absolute', inset: 2, borderRadius: 8,
+                background: 'var(--clay-light)', border: '1.5px solid rgba(198,125,74,0.25)',
+              }} />}
+              <span style={{
+                fontFamily: 'var(--font-body)', fontSize: 14, lineHeight: 1, position: 'relative',
+                fontWeight: isActive || d.isToday ? 700 : 500,
+                color: isActive ? 'var(--clay)' : d.isToday ? 'var(--soil)' : 'var(--ink-muted)',
+              }}>{d.num}</span>
+              {d.isToday && <span style={{
+                width: 12, height: 2, borderRadius: 1, position: 'absolute', bottom: 3,
+                background: isActive ? 'var(--clay)' : 'var(--leaf-soft)',
+              }} />}
+            </button>
+          );
+        })}
+      </div>
+      {/* Filter strip — collapsed */}
+      <div style={{ display: 'flex', alignItems: 'center', height: 28 }}>
+        <span style={{ flex: 1 }} />
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 600, color: 'var(--ink-muted)', letterSpacing: 0.5, padding: '0 4px' }}>filtrar</span>
+        <Icon name="filter" size={12} color="var(--ink-muted)" />
+        <span style={{ width: 1, height: 12, background: 'rgba(0,0,0,0.1)', margin: '0 6px' }} />
+        <span style={{ padding: '0 14px 0 6px', display: 'flex', alignItems: 'center' }}>
+          <Icon name="search" size={14} color="var(--ink-muted)" />
+        </span>
+      </div>
+    </div>
+  </div>
+);
+
+/* Helper: agrupa atividades por horario */
+function groupByTime(acts) {
+  const groups = [];
+  let i = 0;
+  while (i < acts.length) {
+    const cur = acts[i];
+    const group = [cur];
+    while (i + 1 < acts.length && acts[i + 1].time === cur.time) {
+      i++;
+      group.push(acts[i]);
+    }
+    groups.push({ time: cur.time, acts: group });
+    i++;
+  }
+  return groups;
+}
+
+const SPACE_PALETTE = {
+  Cozinha: { bg: 'rgba(198,125,74,0.12)', fg: 'var(--clay)', dot: '#C67D4A' },
+  Varanda: { bg: 'rgba(74,124,89,0.12)', fg: 'var(--leaf)', dot: '#4A7C59' },
+  Atelie: { bg: 'rgba(200,155,42,0.1)', fg: 'var(--gold)', dot: '#C89B2A' },
+  Biblioteca: { bg: 'rgba(91,127,166,0.12)', fg: 'var(--blue)', dot: '#5B7FA6' },
+  Refeitorio: { bg: 'rgba(198,125,74,0.08)', fg: 'var(--clay)', dot: '#C67D4A' },
+  'Sala Ipe': { bg: 'rgba(139,110,153,0.12)', fg: 'var(--purple)', dot: '#8B6E99' },
+  Jardim: { bg: 'rgba(74,124,89,0.1)', fg: 'var(--leaf)', dot: '#6B9E78' },
+  Terreiro: { bg: 'rgba(61,46,31,0.08)', fg: 'var(--soil-mid)', dot: '#5C4A37' },
+  Galpao: { bg: 'rgba(61,46,31,0.06)', fg: 'var(--soil-mid)', dot: '#5C4A37' },
+};
+
+/*
+  Base design: variant B — Cor do Espaco
+  Todas as 5 variacoes usam cor do espaco intensificada para "agora".
+  Cada uma explora um detalhe vermelho diferente como sinal de "ao vivo".
+*/
+
+/* Intensified space bgs for "agora" cards */
+const SPACE_NOW_BG = {
+  Cozinha: 'rgba(198,125,74,0.24)', Varanda: 'rgba(74,124,89,0.24)',
+  Atelie: 'rgba(200,155,42,0.22)', Biblioteca: 'rgba(91,127,166,0.24)',
+  Refeitorio: 'rgba(198,125,74,0.18)', 'Sala Ipe': 'rgba(139,110,153,0.24)',
+  Jardim: 'rgba(74,124,89,0.22)', Terreiro: 'rgba(61,46,31,0.16)',
+  Galpao: 'rgba(61,46,31,0.14)',
+};
+
+/* ── Now banner — soil + red dot ── */
+const AgNowBannerStyled = () => (
+  <div style={{
+    margin: '0 16px 7px', background: 'rgba(61,46,31,0.05)', borderRadius: 10,
+    border: '1px solid rgba(61,46,31,0.08)', padding: '7px 12px',
+    display: 'flex', alignItems: 'center', gap: 7,
+  }}>
+    <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--red)', boxShadow: '0 0 6px rgba(191,78,58,0.4)', flexShrink: 0 }} />
+    <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 700, color: 'var(--soil)', flexShrink: 0 }}>Agora:</span>
+    <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, color: 'var(--ink)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Oficina de Barro</span>
+    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--soil)', fontWeight: 600, background: 'rgba(61,46,31,0.06)', padding: '2px 6px', borderRadius: 5 }}>+4</span>
+    <Icon name="chevron" size={12} color="var(--soil)" />
+  </div>
+);
+
+/* ── Single card — full width ── */
+const NowSingle = ({ act, variant }) => {
+  const isNow = act.status === 'now';
+  const isPast = act.status === 'past';
+  const p = SPACE_PALETTE[act.space] || { bg: 'var(--sand)', fg: 'var(--ink-muted)', dot: '#D8D0C4' };
+  const bg = isNow ? (SPACE_NOW_BG[act.space] || p.bg) : p.bg;
+  return (
+    <div style={{
+      padding: '14px 16px', borderRadius: 14, background: bg,
+      opacity: isPast ? 0.35 : 1, position: 'relative',
+      ...(variant === 'C' && isNow ? { borderTop: '2px solid rgba(191,78,58,0.45)' } : {}),
+      ...(variant === 'B' && isNow ? { boxShadow: '0 0 0 1.5px rgba(191,78,58,0.18), 0 0 8px rgba(191,78,58,0.08)' } : {}),
+    }}>
+      {variant === 'E' && isNow && <span style={{ position: 'absolute', top: 8, right: 8, width: 5, height: 5, borderRadius: '50%', background: 'var(--red)', boxShadow: '0 0 5px rgba(191,78,58,0.45)' }} />}
+      <div style={{ fontFamily: 'var(--font-body)', fontSize: 15, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.35, marginBottom: 4 }}>{act.title}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: p.fg, textTransform: 'uppercase', letterSpacing: 0.5 }}>{act.space}</span>
+        {act.interest > 0 && <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-light)' }}>{act.interest}</span>}
+        {act.isMine && !isPast && <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--leaf)', marginLeft: 'auto' }} />}
+      </div>
+    </div>
+  );
+};
+
+/* ── Multi-activity compact card ── */
+const NowPill = ({ act, isNow, variant }) => {
+  const isPast = act.status === 'past';
+  const p = SPACE_PALETTE[act.space] || { bg: 'var(--sand)', fg: 'var(--ink-muted)', dot: '#D8D0C4' };
+  const bg = isNow ? (SPACE_NOW_BG[act.space] || p.bg) : p.bg;
+  return (
+    <div style={{
+      padding: '8px 10px', borderRadius: 10, background: bg,
+      flex: '1 1 calc(50% - 3px)', minWidth: 'calc(50% - 3px)',
+      opacity: isPast ? 0.35 : 1, position: 'relative',
+      ...(variant === 'C' && isNow ? { borderTop: '2px solid rgba(191,78,58,0.45)' } : {}),
+      ...(variant === 'B' && isNow ? { boxShadow: '0 0 0 1.5px rgba(191,78,58,0.18), 0 0 8px rgba(191,78,58,0.08)' } : {}),
+    }}>
+      {variant === 'E' && isNow && <span style={{ position: 'absolute', top: 5, right: 5, width: 4, height: 4, borderRadius: '50%', background: 'var(--red)', boxShadow: '0 0 4px rgba(191,78,58,0.45)' }} />}
+      <div style={{
+        fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, color: 'var(--ink)',
+        lineHeight: 1.25, marginBottom: 3,
+        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+      }}>{act.title}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: p.fg, letterSpacing: 0.3 }}>{act.space}</span>
+        {act.isMine && !isPast && <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--leaf)', marginLeft: 'auto', flexShrink: 0 }} />}
+      </div>
+    </div>
+  );
+};
+
+/* ── Time header ── */
+const NowTimeHeader = ({ time, count, isNow, variant }) => {
+  const showRedDot = variant === 'A' && isNow;
+  const redPill = variant === 'D' && isNow;
+  const redLine = variant === 'C' && isNow;
+  const showAgoraText = !redPill && isNow;
+  return (
+    <>
+      {redLine && <div style={{ height: 1, background: 'rgba(191,78,58,0.3)', marginBottom: 6, borderRadius: 1 }} />}
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 16, fontWeight: 700, color: 'var(--soil)', letterSpacing: -0.5 }}>{time}</span>
+        {showRedDot && <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--red)', boxShadow: '0 0 6px rgba(191,78,58,0.45)', alignSelf: 'center', flexShrink: 0 }} />}
+        {redPill && <span style={{
+          fontFamily: 'var(--font-mono)', fontSize: 8, fontWeight: 700, letterSpacing: 1.5,
+          textTransform: 'uppercase', color: 'var(--red)', padding: '2px 6px',
+          background: 'rgba(191,78,58,0.08)', borderRadius: 4,
+        }}>agora</span>}
+        {showAgoraText && <span style={{
+          fontFamily: 'var(--font-mono)', fontSize: 8, fontWeight: 700, letterSpacing: 1.5,
+          textTransform: 'uppercase', color: 'var(--soil)',
+        }}>agora</span>}
+        {count > 1 && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)' }}>{count} opcoes</span>}
+      </div>
+    </>
+  );
+};
+
+/* ── Group orchestrator ── */
+const NowGroup = ({ group, variant, isLast }) => {
+  const isNow = group.acts[0].status === 'now';
+  const isPast = group.acts[0].status === 'past';
+  const n = group.acts.length;
+  return (
+    <div style={{ opacity: isPast ? 0.35 : 1, marginBottom: isLast ? 0 : 8 }}>
+      <NowTimeHeader time={group.time} count={n} isNow={isNow} variant={variant} />
+      {n === 1 ? (
+        <NowSingle act={group.acts[0]} variant={variant} />
+      ) : (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {group.acts.map(a => <NowPill key={a.id} act={a} isNow={isNow} variant={variant} />)}
+        </div>
+      )}
+    </div>
+  );
+};
+
+function AgendaVariations() {
+  const [day1, setDay1] = useState('qui');
+  const [day2, setDay2] = useState('qui');
+  const [day3, setDay3] = useState('qui');
+  const [day4, setDay4] = useState('qui');
+  const [day5, setDay5] = useState('qui');
+  const groups = groupByTime(AGENDA_ACTS);
+  const variants = [
+    { v: 'A', label: 'A — Ponto Vivo', day: day1, setDay: setDay1 },
+    { v: 'B', label: 'B — Brilho Sutil', day: day2, setDay: setDay2 },
+    { v: 'C', label: 'C — Fio Vermelho', day: day3, setDay: setDay3 },
+    { v: 'D', label: 'D — Selo', day: day4, setDay: setDay4 },
+    { v: 'E', label: 'E — Pingo', day: day5, setDay: setDay5 },
+  ];
+  return (
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'center' }}>
+      {variants.map(vr => (
+        <AgPhoneFrame key={vr.v} label={vr.label}>
+          <AgTopBar />
+          <AgNowBannerStyled />
+          <AgBarraCollapsed selected={vr.day} onSelect={vr.setDay} />
+          <div style={{ flex: 1, overflow: 'auto', padding: '8px 16px 14px' }}>
+            {groups.map((g, i) => <NowGroup key={g.time} group={g} variant={vr.v} isLast={i === groups.length - 1} />)}
+          </div>
+        </AgPhoneFrame>
+      ))}
+    </div>
+  );
+}
+
+const AGENDA_VARIATION_NOTES = [
+  ['A — Ponto Vivo', 'Cor do espaco intensificada. Ponto vermelho brilhante (glow) no header do horario. Cards puros — acento concentrado no tempo.'],
+  ['B — Brilho Sutil', 'Cor do espaco intensificada. Box-shadow vermelho sutil ao redor dos cards "agora" — contorno etereo, quase imperceptivel.'],
+  ['C — Fio Vermelho', 'Cor do espaco intensificada. Borda vermelha fina no topo dos cards + linha divisoria vermelha antes do bloco "agora".'],
+  ['D — Selo', 'Cor do espaco intensificada. Badge "agora" em pill vermelho no header. Cards sem vermelho — toda a urgencia no selo.'],
+  ['E — Pingo', 'Cor do espaco intensificada. Pinguinho vermelho brilhante no canto superior direito de cada card "agora".'],
+];
+
 /* ── Main ── */
 
 export default function DesignShowcase() {
@@ -1081,6 +1398,24 @@ export default function DesignShowcase() {
             <Toggle value={!!monoToggles[ctx.key]} onChange={() => toggleMono(ctx.key)} />
           </div>
         ))}
+      </Section>
+
+      {/* ── 12. Agenda — Variacoes de Lista ── */}
+      <Section title="Agenda — Variacoes de Lista" defaultOpen>
+        <p className={css.desc}>
+          5 exploracoes editoriais para a lista de atividades (na linha do V5 — Tiras Laterais).
+          Todas usam a BarraWobble colapsada real (sand rail com dias + strip de filtro/busca).
+        </p>
+        <AgendaVariations />
+        <div style={{ marginTop: 20 }}>
+          <div className={css.subTitle}>Notas sobre cada versao</div>
+          {AGENDA_VARIATION_NOTES.map(([title, desc]) => (
+            <div key={title} style={{ marginBottom: 8 }}>
+              <span className={css.componentLabel} style={{ fontSize: 12 }}>{title}</span>
+              <p className={css.desc} style={{ marginTop: 2 }}>{desc}</p>
+            </div>
+          ))}
+        </div>
       </Section>
     </div>
   );

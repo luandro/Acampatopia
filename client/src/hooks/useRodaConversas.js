@@ -1,114 +1,109 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
-import { queryAll } from '../db/helpers.js';
+import { queryAll, queryOne } from '../db/helpers.js';
+import { hydratePosts } from '../db/hydratePosts.js';
 import { mutate } from '../db/mutate.js';
 import { uuid } from '../db/device.js';
 import { Relation } from 'shared/relations.js';
 
-function hydratePosts(postRows) {
-  if (postRows.length === 0) {
-    return { posts: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {} };
-  }
+const RODA_CONVERSAS_PAGE_SIZE = 80;
+const EMPTY_FEED = { posts: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {}, hasMore: false };
 
-  const postIds = postRows.map(p => p.id);
-  const placeholders = postIds.map(() => '?').join(',');
+function computeRodaConversasFeed(nodeId, limit) {
+  const nowIso = new Date().toISOString();
 
-  const refRows = queryAll(
-    `SELECT e.source_id, e.target_id, i.type AS target_type, i.content AS target_content
-     FROM edges e
-     JOIN items i ON i.id = e.target_id
-     WHERE e.relation = 'references' AND e.source_id IN (${placeholders})`,
-    postIds
+  const baseWhere = `e.target_id = ?
+       AND e.relation IN ('posted_in', 'shared_in')
+       AND i.type = 'post'
+       AND i.deleted_at IS NULL
+       AND i.created_at <= ?
+       AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')`;
+
+  const countRow = queryOne(
+    `SELECT COUNT(DISTINCT i.id) AS total FROM items i
+     JOIN edges e ON e.source_id = i.id
+     WHERE ${baseWhere}`,
+    [nodeId, nowIso]
   );
-  const refsByPostId = {};
-  const refItemsById = {};
-  for (const r of refRows) {
-    if (!refsByPostId[r.source_id]) refsByPostId[r.source_id] = [];
-    refsByPostId[r.source_id].push({ targetId: r.target_id, targetType: r.target_type });
-    if (!refItemsById[r.target_id]) {
-      try {
-        const c = typeof r.target_content === 'string' ? JSON.parse(r.target_content) : r.target_content;
-        refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: c || {} };
-      } catch {
-        refItemsById[r.target_id] = { id: r.target_id, type: r.target_type, content: {} };
-      }
-    }
-  }
+  const totalCount = countRow?.total || 0;
 
-  const replyCounts = queryAll(
-    `SELECT target_id, COUNT(*) AS count
-     FROM edges WHERE relation = 'reply_to' AND target_id IN (${placeholders})
-     GROUP BY target_id`,
-    postIds
+  const rows = queryAll(
+    `SELECT DISTINCT i.* FROM items i
+     JOIN edges e ON e.source_id = i.id
+     WHERE ${baseWhere}
+     ORDER BY i.created_at DESC
+     LIMIT ?`,
+    [nodeId, nowIso, limit]
   );
-  const replyCountByRootId = {};
-  for (const rc of replyCounts) replyCountByRootId[rc.target_id] = rc.count;
 
-  const creatorIds = [...new Set(postRows.map(p => p.creatorId))];
-  const authorPlaceholders = creatorIds.map(() => '?').join(',');
-  const authorRows = creatorIds.length > 0
-    ? queryAll(`SELECT id, content FROM items WHERE type = 'person' AND id IN (${authorPlaceholders})`, creatorIds)
-    : [];
-  const authorsById = {};
-  for (const a of authorRows) {
+  const posts = [];
+  for (const r of rows) {
     try {
-      const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
-      authorsById[a.id] = { id: a.id, name: c?.name || 'Sem nome', avatar_emoji: c?.avatar_emoji || undefined };
-    } catch {
-      authorsById[a.id] = { id: a.id, name: 'Sem nome', avatar_emoji: undefined };
+      const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
+      posts.push({
+        id: r.id,
+        creatorId: r.creator_id,
+        text: c.text || '',
+        postType: c.post_type || 'note',
+        isPrivate: !!c.is_private,
+        scope: c.scope || 'node',
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+      });
+    } catch (err) {
+      console.warn('[useRodaConversas] content corrompido, pulando post', r.id, err);
     }
   }
 
-  return { posts: postRows, authorsById, refsByPostId, refItemsById, replyCountByRootId };
+  return { ...hydratePosts(posts), hasMore: totalCount > limit };
 }
 
-export function useRodaConversas(nodeId, { canView = false, writePolicy = 'all', isAdmin = false } = {}) {
+export function useRodaConversas(nodeId, { canView = false, writePolicy = 'all', isAdmin = false, skip = false } = {}) {
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [localVersion, setLocalVersion] = useState(0);
+  const [limit, setLimit] = useState(RODA_CONVERSAS_PAGE_SIZE);
+  const [feed, setFeed] = useState(EMPTY_FEED);
+  const [isPending, setIsPending] = useState(false);
+  const requestIdRef = useRef(0);
+  const cacheRef = useRef(new Map());
+  const cacheKey = `${personId || 'anon'}:${nodeId || ''}`;
+  const hasCachedFeed = cacheRef.current.has(cacheKey);
 
-  const feed = useMemo(() => {
+  useEffect(() => {
+    setLimit(RODA_CONVERSAS_PAGE_SIZE);
+  }, [nodeId]);
+
+  useEffect(() => {
     if (!nodeId || !canView) {
-      return { posts: [], authorsById: {}, refsByPostId: {}, refItemsById: {}, replyCountByRootId: {} };
+      setFeed(EMPTY_FEED);
+      setIsPending(false);
+      return;
     }
-    const nowIso = new Date().toISOString();
+    if (skip) return;
 
-    const rows = queryAll(
-      `SELECT DISTINCT i.* FROM items i
-       JOIN edges e ON e.source_id = i.id
-       WHERE e.target_id = ?
-         AND e.relation IN ('posted_in', 'shared_in')
-         AND i.type = 'post'
-         AND i.deleted_at IS NULL
-         AND i.created_at <= ?
-         AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')
-       ORDER BY i.created_at DESC`,
-      [nodeId, nowIso]
-    );
+    const cached = cacheRef.current.get(cacheKey) || null;
+    if (cached) setFeed(cached);
 
-    const posts = [];
-    for (const r of rows) {
-      try {
-        const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
-        posts.push({
-          id: r.id,
-          creatorId: r.creator_id,
-          text: c.text || '',
-          postType: c.post_type || 'note',
-          isPrivate: !!c.is_private,
-          scope: c.scope || 'node',
-          createdAt: r.created_at,
-          updatedAt: r.updated_at,
-        });
-      } catch (err) {
-        console.warn('[useRodaConversas] content corrompido, pulando post', r.id, err);
-      }
-    }
+    const requestId = ++requestIdRef.current;
+    setIsPending(!cached || cached.posts.length === 0);
 
-    return hydratePosts(posts);
-  }, [nodeId, canView, syncVersion, localVersion]);
+    const timerId = setTimeout(() => {
+      const result = computeRodaConversasFeed(nodeId, limit);
+      if (requestId !== requestIdRef.current) return;
+      cacheRef.current.set(cacheKey, result);
+      setFeed(result);
+      setIsPending(false);
+    }, 0);
+
+    return () => clearTimeout(timerId);
+  }, [nodeId, canView, skip, personId, syncVersion, localVersion, limit]);
+
+  const loadMore = useCallback(() => {
+    setLimit(prev => prev + RODA_CONVERSAS_PAGE_SIZE);
+  }, []);
 
   const sendForumPost = useCallback((payload) => {
     const text = typeof payload === 'string' ? payload : payload?.text;
@@ -182,5 +177,5 @@ export function useRodaConversas(nodeId, { canView = false, writePolicy = 'all',
     return { ok: true, postId };
   }, [personId, nodeId, writePolicy, isAdmin, schedulePush, bumpSyncVersion]);
 
-  return { ...feed, sendForumPost };
+  return { ...feed, sendForumPost, loadMore, isPending, hasCachedFeed };
 }

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Avatar from '../components/ui/Avatar.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -23,17 +23,27 @@ export default function Chat() {
   useNavAlwaysHidden();
   const { personId } = useParams();
   const navigate = useNavigate();
-  const { messages, sendMessage, otherPerson } = useChat(personId);
+  const { messages, sendMessage, otherPerson, hasOlder, loadOlder } = useChat(personId);
   const [text, setText] = useState('');
   const [showEmoji, setShowEmoji] = useState(false);
   const listRef = useRef(null);
   const inputRef = useRef(null);
   const emojiRef = useRef(null);
+  const preserveScrollRef = useRef(null);
 
-  useEffect(() => {
-    if (listRef.current) {
-      listRef.current.scrollTop = listRef.current.scrollHeight;
+  useLayoutEffect(() => {
+    const node = listRef.current;
+    if (!node) return;
+
+    const preserve = preserveScrollRef.current;
+    if (preserve) {
+      const nextHeight = node.scrollHeight;
+      node.scrollTop = nextHeight - preserve.height + preserve.top;
+      preserveScrollRef.current = null;
+      return;
     }
+
+    node.scrollTop = node.scrollHeight;
   }, [messages.length]);
 
   // Fechar emoji picker ao clicar fora
@@ -76,6 +86,14 @@ export default function Chat() {
     }
   };
 
+  const handleLoadOlder = () => {
+    const node = listRef.current;
+    if (node) {
+      preserveScrollRef.current = { height: node.scrollHeight, top: node.scrollTop };
+    }
+    loadOlder();
+  };
+
   // Pessoa não encontrada — sem composer
   if (!otherPerson) {
     return (
@@ -101,6 +119,13 @@ export default function Chat() {
       </div>
 
       <div className={s.messages} ref={listRef}>
+        {hasOlder && (
+          <div className={s.loadOlderWrap}>
+            <button type="button" className={s.loadOlderBtn} onClick={handleLoadOlder}>
+              Carregar mensagens anteriores
+            </button>
+          </div>
+        )}
         {messages.length === 0 && (
           <div className={s.empty}>
             <p>Nenhuma mensagem ainda</p>

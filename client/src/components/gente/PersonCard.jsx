@@ -1,8 +1,9 @@
+import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Avatar from '../ui/Avatar.jsx';
 import s from './PersonCard.module.css';
 
-export default function PersonCard({ person }) {
+function PersonCard({ person }) {
   const navigate = useNavigate();
 
   return (
@@ -29,3 +30,29 @@ export default function PersonCard({ person }) {
     </button>
   );
 }
+
+function arePersonInterestsEqual(prevInterests = [], nextInterests = []) {
+  if (prevInterests === nextInterests) return true;
+  if (prevInterests.length !== nextInterests.length) return false;
+  for (let i = 0; i < prevInterests.length; i += 1) {
+    if (prevInterests[i]?.id !== nextInterests[i]?.id) return false;
+    if (prevInterests[i]?.name !== nextInterests[i]?.name) return false;
+  }
+  return true;
+}
+
+function areEqualPersonCardProps(prevProps, nextProps) {
+  const prev = prevProps.person;
+  const next = nextProps.person;
+
+  if (prev === next) return true;
+  if (!prev || !next) return false;
+  if (prev.id !== next.id) return false;
+  if (prev.name !== next.name) return false;
+  if (prev.bio !== next.bio) return false;
+  if (prev.avatar_emoji !== next.avatar_emoji) return false;
+  if (!arePersonInterestsEqual(prev.interests || [], next.interests || [])) return false;
+  return true;
+}
+
+export default memo(PersonCard, areEqualPersonCardProps);

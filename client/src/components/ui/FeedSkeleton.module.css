@@ -1,0 +1,98 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+/* ── Day header skeleton ── */
+.dayHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0 8px;
+}
+
+.dayLabelSk {
+  width: 140px;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(216, 208, 196, 0.5);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.dayLineSk {
+  flex: 1;
+  height: 1px;
+  background: var(--sand);
+  opacity: 0.5;
+}
+
+.dayCountSk {
+  width: 16px;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(216, 208, 196, 0.4);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+/* ── Card skeleton ── */
+.card {
+  background: var(--white);
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(216, 208, 196, 0.6);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 1px 1px rgba(0, 0, 0, 0.02);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  background: rgba(216, 208, 196, 0.5);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.line {
+  height: 10px;
+  border-radius: 7px;
+  background: rgba(216, 208, 196, 0.5);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(216, 208, 196, 0.45);
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(216, 208, 196, 0.5);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge, .line, .avatar, .dayLabelSk, .dayCountSk {
+    animation: none;
+    opacity: 0.5;
+  }
+}

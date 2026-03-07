@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
+import FeedSkeleton from '../components/ui/FeedSkeleton.jsx';
+import LazyFeed from '../components/ui/LazyFeed.jsx';
 import ListRow from '../components/lists/ListRow.jsx';
 import SectionBlock from '../components/lists/SectionBlock.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
@@ -16,22 +18,34 @@ import s from './Topico.module.css';
 export default function Topico() {
   const { tagId } = useParams();
   const navigate = useNavigate();
-  const { tag, pessoas, rodas, atividades, isInterested } = useTopico(tagId);
-  const { toggleInterest, updateDescription } = useTags();
   const { person } = useAuth();
+
+  // Defer heavy queries — tag info (instant) loads immediately, sections deferred
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(false);
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, [tagId]);
+
+  const { tag, pessoas, rodas, atividades, isInterested } = useTopico(tagId, { skip: !ready });
+  const { toggleInterest, updateDescription } = useTags();
   const {
-    posts, authorsById, refsByPostId, refItemsById, replyCountByRootId, createPost, updatePost,
-  } = useTopicoPosts(tagId);
+    posts, authorsById, refsByPostId, refItemsById, replyCountByRootId, hasMore, loadMore, createPost, updatePost,
+  } = useTopicoPosts(ready ? tagId : null);
 
   const [editing, setEditing] = useState(false);
   const [descDraft, setDescDraft] = useState('');
 
   if (!tag) {
     return (
-      <>
+      <div className={s.page}>
         <BackButton label="Voltar" />
-        <div className={s.empty}><p>Tópico não encontrado</p></div>
-      </>
+        {ready
+          ? <div className={s.empty}><p>Tópico não encontrado</p></div>
+          : <FeedSkeleton count={3} />
+        }
+      </div>
     );
   }
 
@@ -118,151 +132,158 @@ export default function Topico() {
 
       {/* Sections */}
       <div className={s.sections}>
-        {/* Rodas */}
-        {rodas.length > 0 && (
-          <SectionBlock
-            className={s.section}
-            headerClassName={s.sectionHeader}
-            titleClassName={s.sectionTitle}
-            countClassName={s.sectionCount}
-            title="Rodas"
-            icon="hash"
-            count={rodas.length}
-          >
-            {rodas.slice(0, 5).map(r => (
-              <ListRow
-                key={r.id}
-                className={s.rodaRow}
-                onClick={() => navigate(`/rodas/${r.id}`)}
-                leading={<span className={s.rodaEmoji}>{r.emoji || '#'}</span>}
-                body={<span className={s.rodaTitle}>{r.title}</span>}
-                trailing={<span className={s.chevron}>›</span>}
-              />
-            ))}
-          </SectionBlock>
-        )}
+        {!ready ? (
+          <FeedSkeleton count={3} />
+        ) : (
+          <>
+            {/* Rodas */}
+            {rodas.length > 0 && (
+              <SectionBlock
+                className={s.section}
+                headerClassName={s.sectionHeader}
+                titleClassName={s.sectionTitle}
+                countClassName={s.sectionCount}
+                title="Rodas"
+                icon="hash"
+                count={rodas.length}
+              >
+                {rodas.slice(0, 5).map(r => (
+                  <ListRow
+                    key={r.id}
+                    className={s.rodaRow}
+                    onClick={() => navigate(`/rodas/${r.id}`)}
+                    leading={<span className={s.rodaEmoji}>{r.emoji || '#'}</span>}
+                    body={<span className={s.rodaTitle}>{r.title}</span>}
+                    trailing={<span className={s.chevron}>›</span>}
+                  />
+                ))}
+              </SectionBlock>
+            )}
 
-        {/* Atividades */}
-        {atividades.length > 0 && (
-          <SectionBlock
-            className={s.section}
-            headerClassName={s.sectionHeader}
-            titleClassName={s.sectionTitle}
-            countClassName={s.sectionCount}
-            title="Atividades"
-            icon="calendar"
-            count={atividades.length}
-          >
-            {atividades.slice(0, 5).map(a => (
-              <ListRow
-                key={a.id}
-                className={s.rodaRow}
-                onClick={() => navigate(`/atividade/${a.id}`)}
-                leading={(
-                  <span className={s.rodaEmoji}>
-                    <Icon name="calendar" size={18} color="var(--leaf)" />
-                  </span>
-                )}
-                body={(
-                  <div className={s.personInfo}>
-                    <span className={s.personName}>{a.title}</span>
-                    {(a.day || a.timeStart) && (
-                      <span className={s.personBio}>{[a.day, a.timeStart].filter(Boolean).join(' · ')}</span>
+            {/* Atividades */}
+            {atividades.length > 0 && (
+              <SectionBlock
+                className={s.section}
+                headerClassName={s.sectionHeader}
+                titleClassName={s.sectionTitle}
+                countClassName={s.sectionCount}
+                title="Atividades"
+                icon="calendar"
+                count={atividades.length}
+              >
+                {atividades.slice(0, 5).map(a => (
+                  <ListRow
+                    key={a.id}
+                    className={s.rodaRow}
+                    onClick={() => navigate(`/atividade/${a.id}`)}
+                    leading={(
+                      <span className={s.rodaEmoji}>
+                        <Icon name="calendar" size={18} color="var(--leaf)" />
+                      </span>
                     )}
-                  </div>
-                )}
-                trailing={<span className={s.chevron}>›</span>}
-              />
-            ))}
-          </SectionBlock>
-        )}
-
-        {/* Pessoas */}
-        {pessoas.length > 0 && (
-          <SectionBlock
-            className={s.section}
-            headerClassName={s.sectionHeader}
-            titleClassName={s.sectionTitle}
-            countClassName={s.sectionCount}
-            title="Pessoas"
-            icon="people"
-            count={pessoas.length}
-          >
-            {pessoas.slice(0, 5).map(p => (
-              <ListRow
-                key={p.id}
-                className={s.personRow}
-                onClick={() => navigate(`/gente/${p.id}`)}
-                leading={<Avatar size={36} emoji={p.avatar_emoji} />}
-                body={(
-                  <div className={s.personInfo}>
-                    <span className={s.personName}>{p.name}</span>
-                    {p.bio && <span className={s.personBio}>{p.bio}</span>}
-                    {p.interests && p.interests.length > 0 && (
-                      <div className={s.personTags}>
-                        {p.interests.slice(0, 3).map(t => (
-                          <span key={t.id} className={s.personTag}>{t.name}</span>
-                        ))}
-                        {p.interests.length > 3 && (
-                          <span className={s.personTagMore}>+{p.interests.length - 3}</span>
+                    body={(
+                      <div className={s.personInfo}>
+                        <span className={s.personName}>{a.title}</span>
+                        {(a.day || a.timeStart) && (
+                          <span className={s.personBio}>{[a.day, a.timeStart].filter(Boolean).join(' · ')}</span>
                         )}
                       </div>
                     )}
-                  </div>
-                )}
-                trailing={<span className={s.chevron}>›</span>}
-              />
-            ))}
-            {pessoas.length > 5 && (
-              <span className={s.moreLink}>+{pessoas.length - 5} pessoas</span>
+                    trailing={<span className={s.chevron}>›</span>}
+                  />
+                ))}
+              </SectionBlock>
             )}
-          </SectionBlock>
-        )}
 
-        {/* Registros */}
-        <SectionBlock
-          className={s.section}
-          headerClassName={s.sectionHeader}
-          titleClassName={s.sectionTitle}
-          countClassName={s.sectionCount}
-          title="Registros"
-          icon="edit"
-          count={posts.length}
-        >
-          <div className={s.composerWrap}>
-            <Composer
-              mode="root"
-              placeholder="Registrar algo sobre este tópico..."
-              initialValues={{ refs: [{ id: tagId, type: 'tag', content: { name: tag.name } }] }}
-              noPadding
-              onSubmit={({ text, postType, isPrivate, referenceIds }) => {
-                const refs = referenceIds.includes(tagId) ? referenceIds : [tagId, ...referenceIds];
-                createPost({ text, postType, isPrivate, referenceIds: refs });
-              }}
-            />
-          </div>
-          {posts.length > 0 ? (
-            <div className={s.postList}>
-              {posts.map(post => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  author={authorsById[post.creatorId]}
-                  refs={refsByPostId[post.id] || []}
-                  refItems={refItemsById}
-                  replyCount={replyCountByRootId[post.id] || 0}
-                  currentUserId={person?.id}
-                  onSave={updatePost}
+            {/* Pessoas */}
+            {pessoas.length > 0 && (
+              <SectionBlock
+                className={s.section}
+                headerClassName={s.sectionHeader}
+                titleClassName={s.sectionTitle}
+                countClassName={s.sectionCount}
+                title="Pessoas"
+                icon="people"
+                count={pessoas.length}
+              >
+                {pessoas.slice(0, 5).map(p => (
+                  <ListRow
+                    key={p.id}
+                    className={s.personRow}
+                    onClick={() => navigate(`/gente/${p.id}`)}
+                    leading={<Avatar size={36} emoji={p.avatar_emoji} />}
+                    body={(
+                      <div className={s.personInfo}>
+                        <span className={s.personName}>{p.name}</span>
+                        {p.bio && <span className={s.personBio}>{p.bio}</span>}
+                        {p.interests && p.interests.length > 0 && (
+                          <div className={s.personTags}>
+                            {p.interests.slice(0, 3).map(t => (
+                              <span key={t.id} className={s.personTag}>{t.name}</span>
+                            ))}
+                            {p.interests.length > 3 && (
+                              <span className={s.personTagMore}>+{p.interests.length - 3}</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    trailing={<span className={s.chevron}>›</span>}
+                  />
+                ))}
+                {pessoas.length > 5 && (
+                  <span className={s.moreLink}>+{pessoas.length - 5} pessoas</span>
+                )}
+              </SectionBlock>
+            )}
+
+            {/* Registros */}
+            <SectionBlock
+              className={s.section}
+              headerClassName={s.sectionHeader}
+              titleClassName={s.sectionTitle}
+              countClassName={s.sectionCount}
+              title="Registros"
+              icon="edit"
+              count={posts.length}
+            >
+              <div className={s.composerWrap}>
+                <Composer
+                  mode="root"
+                  placeholder="Registrar algo sobre este tópico..."
+                  initialValues={{ refs: [{ id: tagId, type: 'tag', content: { name: tag.name } }] }}
+                  noPadding
+                  onSubmit={({ text, postType, isPrivate, referenceIds }) => {
+                    const refs = referenceIds.includes(tagId) ? referenceIds : [tagId, ...referenceIds];
+                    createPost({ text, postType, isPrivate, referenceIds: refs });
+                  }}
                 />
-              ))}
-            </div>
-          ) : (
-            <p className={s.emptyPosts}>Nenhum registro conectado a este tópico ainda.</p>
-          )}
-        </SectionBlock>
+              </div>
+              <LazyFeed
+                items={posts}
+                hasMore={hasMore}
+                loadMore={loadMore}
+                className={s.postList}
+                renderItem={(post) => (
+                  <PostCard
+                    key={post.id}
+                    post={post}
+                    author={authorsById[post.creatorId]}
+                    refs={refsByPostId[post.id] || []}
+                    refItems={refItemsById}
+                    replyCount={replyCountByRootId[post.id] || 0}
+                    currentUserId={person?.id}
+                    onSave={updatePost}
+                  />
+                )}
+                emptyMessage="Nenhum registro conectado a este tópico ainda."
+              />
+            </SectionBlock>
 
-        {totalConnections === 0 && (
-          <p className={s.emptySection}>Nenhuma conexão ainda.</p>
+            {totalConnections === 0 && (
+              <p className={s.emptySection}>Nenhuma conexão ainda.</p>
+            )}
+          </>
         )}
       </div>
     </div>

@@ -1,5 +1,68 @@
 # LabLab — Acampamento App
 
+> Este arquivo contém as regras de codigo E a spec do produto.
+> Ler inteiro antes de escrever codigo. Para estado atual do projeto → docs/etapas.md
+
+## Mapa de documentacao
+
+| Arquivo | Proposito |
+|---|---|
+| `docs/etapas.md` | Estado do projeto (o que esta feito, o que falta) |
+| `docs/modelo-dados.md` | Modelo de dados completo |
+| `docs/design-system.md` | Design system (audit + spec) |
+| `docs/design-system-guia.md` | Checklist CSS obrigatoria (ler antes de mexer em CSS) |
+| `docs/known-issues.md` | Bugs e limitacoes documentadas |
+| `docs/context/devlog.md` | Historico de desenvolvimento |
+| `docs/context/planos/` | Planos de implementacao ativos |
+
+## Regras de codigo (obrigatorio)
+
+### Estilo e estrutura
+- CSS Modules (.module.css) sempre. Nunca inline styles.
+- Todo valor visual vem de tokens.css. Nunca hardcodar cores, spacing, font-size.
+- Seguir docs/design-system-guia.md antes de escrever qualquer CSS.
+- Reusar componentes UI existentes antes de criar novos:
+  Button, Input, Tag, Avatar, TopBar, BackButton, Nav, AppShell, Icon, Dropdown, etc
+- Componentes de dominio existentes:
+  ActivityCard, PostCard, PersonCard, ConversationRow, Composer,
+  ReferencePicker, ReferenceChip, CadernoFilterBar, DayPills, NowBanner, etc.
+- Evitar duplicacao de logica. Verificar se ja existe helper/hook antes de escrever.
+- POST_TYPES canonico em shared/types.js — importar de la, nunca duplicar.
+- normalizeScope/sanitizeSectionWritePolicy em shared/types.js.
+- isEffectiveMember em shared/isEffectiveMember.js.
+
+### Banco de dados (sql.js)
+- db.run(sql, params) NAO funciona pra INSERT em loop → usar prepare/bind/step/reset/free.
+- db.run(sql) sem params funciona (usa sqlite3_exec).
+- mutate() em client/src/db/mutate.js pra todas as escritas. Atomico (BEGIN/COMMIT/ROLLBACK).
+- Edge IDs: gerar UUID uma vez, reutilizar em itemId E data.id. uuid() duas vezes = IDs divergentes → server rejeita.
+- queryAll usa ? posicional, nao :param nomeado.
+- ORDER BY em campos de dia e alfabetico no SQL. Ordenar em JS com Days.indexOf().
+
+### Sync e dados
+- syncVersion como dependencia nos useMemos pra UI reativa apos pull.
+- avatar_emoji || undefined (nao || null) em todos os hooks — Avatar default param.
+- JSON.parse sempre com try/catch. Fail-closed: pular dados corrompidos, nunca vazar.
+- syncStateRef (useRef) pra listeners de rede — evitar closure stale.
+- Date grouping: getFullYear()/getMonth()/getDate(), NAO toISOString().slice(0,10) (UTC vs local).
+
+### Processo
+- Testar o app (npm run dev) antes de declarar trabalho concluido.
+- Registrar mudancas em docs/context/devlog.md.
+- Consultar docs/known-issues.md antes de implementar features que tocam sync/permissoes/LWW.
+- Comunicacao em portugues.
+
+### Anti-padroes (NAO fazer)
+- Cores/spacing/font-size hardcoded fora de tokens.css
+- Inline styles em JSX
+- transition: all (especificar propriedades)
+- font-size abaixo de 10px
+- Criar componente novo quando um reutilizavel existe
+- db.run() com params em loop
+- Duplicar logica de criacao de reference edges
+
+---
+
 ## O que é isso
 
 Aplicativo de um acampamento. Não um app genérico de eventos — é uma ferramenta feita sob medida pra um encontro específico de ~200 pessoas que passam 2 semanas juntas num espaço rural, convivendo, cozinhando, construindo coisas e trocando conhecimento.
@@ -618,39 +681,6 @@ delete: apenas creator_id do item (ou admin_of da roda)
 
 **Implementação:** no endpoint `/api/sync/push`, antes de aplicar cada op, rodar `validatePermission(op, authorId)`. Se falhar, retornar `{ rejected: [{ op_id, reason }] }` junto com os aceitos.
 
-## Prioridade de implementação
-
-### Semana 1 — Essencial (o app funciona pro evento)
-1. Auth (passphrase → perfil)
-2. Agenda (lista por dia, filtro "minha agenda", filtro espaço)
-3. Atividade (detalhe + toggle interesse)
-4. Registros (feed por dia + compositor)
-5. Thread (post + respostas)
-6. Gente (lista + perfil pessoa)
-7. Chat 1:1
-8. Mapa (imagem estática)
-9. PWA shell + offline cache
-10. Sync básico
-
-### Semana 2 — Importante (rodas, conhecimento coletivo)
-11. Rodas: grid com seções (fixados, seguindo, outros)
-12. Roda: Conversas
-13. Criar roda (com seções reordenáveis)
-14. Roda: Atividades conectadas
-15. Roda: Links
-16. Seguir/deixar de seguir roda
-17. Filtros no Registro (atividade, tipo, espaço)
-
-### Se der tempo
-18. Roda: Notas (lista + detalhe)
-19. Editor de notas com Vincular (links internos)
-20. Sub-notas (hierarquia)
-21. Roda: Registros automáticos (via atividades conectadas)
-22. Caderno pessoal
-23. Scroll behavior (navbar hide, header collapse, FAB)
-24. Busca global
-25. Notificações locais
-
 ## Design tokens
 
 ```js
@@ -680,30 +710,6 @@ const fonts = {
 };
 ```
 
-## Notas de implementação
-
-- **Tags/interesses**: tabela separada ou tipo Item especial. Autocomplete deve buscar tags existentes.
-- **Participar de roda**: Edge com relation='member_of' de person → node
-- **Seções da roda**: armazenadas no content JSON do node, incluindo ordem
-- **Caderno pessoal**: posts com `is_private: true`, filtrados no cliente
-- **Fotos**: upload via `POST /api/upload` → salva arquivo no filesystem do servidor (`server/uploads/`) → retorna path. SQLite guarda apenas o path no content JSON: `photo_uri: "/uploads/abc123.jpg"`. Compressão client-side antes do upload (max 1200px, JPEG 80%, limite 2MB). Sync NÃO inclui binários — fotos são baixadas por URL sob demanda. Se offline e não cacheada, mostra placeholder. Alternativa v1 simplificado: lançar sem upload de foto (posts só texto), adicionar fotos como v1.5.
-- **Emoji picker**: grid estático de ~16 emojis pré-selecionados
-- **Rodas não listadas por convite**: `join_policy="invite"` exige `discovery="unlisted"` (bloquear `listed+invite` no servidor). Entrada por link/QR via `invite_code`.
-
-### SQLite no browser (client-side)
-
-Usar `sql.js` (SQLite compilado pra WebAssembly). Funciona em qualquer browser com suporte a WASM:
-- Chrome 57+ (2017)
-- Safari 11+ (2017)
-- Firefox 52+ (2017)
-
-Na prática, qualquer celular Android ou iPhone dos últimos 7 anos com browser atualizado.
-
-O arquivo .wasm pesa ~1MB no primeiro download e é cacheado pelo service worker.
-Para o volume do evento (~3k items, ~10k edges), o consumo de memória é desprezível (<5MB).
-
-Alternativa se sql.js der problema: `wa-sqlite` (mais moderno, usa OPFS) ou fallback para IndexedDB com wrapper de queries.
-
 ## Infra e operação do evento
 
 O app roda num servidor local (Raspberry Pi ou similar) na rede Wi-Fi do acampamento.
@@ -729,11 +735,15 @@ O app roda num servidor local (Raspberry Pi ou similar) na rede Wi-Fi do acampam
 - Pen drive USB pra backups
 - Cabo ethernet (Pi → roteador)
 
-## Documentação auxiliar
+## Documentacao auxiliar
 
-| Arquivo | Conteúdo |
+| Arquivo | Conteudo |
 |---|---|
-| `docs/etapas.md` | Plano de implementação em etapas |
+| `docs/etapas.md` | Estado do projeto (o que esta feito, o que falta) |
 | `docs/modelo-dados.md` | Modelo de dados completo |
-| `docs/devlog.md` | Histórico de desenvolvimento |
-| `docs/known-issues.md` | **Issues conhecidas** — bugs e limitações documentadas que não estão no escopo da etapa atual mas precisam ser resolvidas eventualmente. Sempre consultar antes de implementar features que tocam em sync, permissões ou LWW. |
+| `docs/design-system.md` | Design system (audit + spec) |
+| `docs/design-system-guia.md` | Checklist CSS obrigatoria |
+| `docs/known-issues.md` | Bugs e limitacoes documentadas. Consultar antes de mexer em sync/permissoes/LWW. |
+| `docs/context/devlog.md` | Historico de desenvolvimento |
+| `docs/context/planos/` | Planos de implementacao ativos |
+| `docs/context/.old/` | Docs e planos superados |

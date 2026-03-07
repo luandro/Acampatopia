@@ -29,14 +29,14 @@ function mapActivities(parsedRows, interestById, spaceById) {
   });
 }
 
-export function useRodaAtividades(nodeId, { canView = false, canWrite = false } = {}) {
+export function useRodaAtividades(nodeId, { canView = false, canWrite = false, skip = false } = {}) {
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [localVersion, setLocalVersion] = useState(0);
 
   const { activities, availableActivities } = useMemo(() => {
-    if (!nodeId || !canView) return { activities: [], availableActivities: [] };
+    if (!nodeId || !canView || skip) return { activities: [], availableActivities: [] };
 
     const connectedRows = queryAll(
       `SELECT i.*
@@ -130,7 +130,7 @@ export function useRodaAtividades(nodeId, { canView = false, canWrite = false } 
       activities: mapActivities(connectedParsedRows, interestById, spaceById),
       availableActivities: mapActivities(availableParsedRows, interestById, spaceById),
     };
-  }, [nodeId, canView, syncVersion, localVersion]);
+  }, [nodeId, canView, skip, syncVersion, localVersion]);
 
   const connectActivity = useCallback((activityId) => {
     if (!personId || !nodeId || !activityId) return { ok: false, reason: 'invalid' };

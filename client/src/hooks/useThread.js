@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -6,6 +6,8 @@ import { mutate } from '../db/mutate.js';
 import { uuid } from '../db/device.js';
 import { Relation } from 'shared/relations.js';
 import { isEffectiveMember } from 'shared/isEffectiveMember.js';
+
+const THREAD_PAGE_SIZE = 80;
 
 /**
  * Hook para uma thread: post raiz + replies + refs.
@@ -15,12 +17,26 @@ export function useThread(postId) {
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [localVersion, setLocalVersion] = useState(0);
+  const [replyLimit, setReplyLimit] = useState(THREAD_PAGE_SIZE);
 
-  const { rootPost, replies, authorsById, refsByPostId, refItemsById, canReply, replyRestrictionReason } = useMemo(() => {
+
+  const {
+    rootPost,
+    replies,
+    totalReplies,
+    hasOlderReplies,
+    authorsById,
+    refsByPostId,
+    refItemsById,
+    canReply,
+    replyRestrictionReason,
+  } = useMemo(() => {
     if (!postId) {
       return {
         rootPost: null,
         replies: [],
+        totalReplies: 0,
+        hasOlderReplies: false,
         authorsById: {},
         refsByPostId: {},
         refItemsById: {},
@@ -35,6 +51,8 @@ export function useThread(postId) {
       return {
         rootPost: null,
         replies: [],
+        totalReplies: 0,
+        hasOlderReplies: false,
         authorsById: {},
         refsByPostId: {},
         refItemsById: {},
@@ -51,6 +69,8 @@ export function useThread(postId) {
       return {
         rootPost: null,
         replies: [],
+        totalReplies: 0,
+        hasOlderReplies: false,
         authorsById: {},
         refsByPostId: {},
         refItemsById: {},
@@ -70,14 +90,26 @@ export function useThread(postId) {
     };
 
     // Replies (posts with reply_to edge targeting this post)
+    const replyCountRow = queryOne(
+      `SELECT COUNT(*) AS n FROM edges e
+       JOIN items i ON i.id = e.source_id
+       WHERE e.relation = 'reply_to' AND e.target_id = ?
+         AND i.type = 'post' AND i.deleted_at IS NULL`,
+      [postId]
+    );
+    const totalReplies = Number(replyCountRow?.n || 0);
+    const hasOlderReplies = totalReplies > replyLimit;
+
     const replyRows = queryAll(
       `SELECT i.* FROM items i
        JOIN edges e ON e.source_id = i.id
        WHERE e.relation = 'reply_to' AND e.target_id = ?
          AND i.type = 'post' AND i.deleted_at IS NULL
-       ORDER BY i.created_at ASC`,
-      [postId]
+       ORDER BY i.created_at DESC
+       LIMIT ?`,
+      [postId, replyLimit]
     );
+    replyRows.reverse();
 
     const replies = [];
     for (const r of replyRows) {
@@ -214,8 +246,18 @@ export function useThread(postId) {
       }
     }
 
-    return { rootPost, replies, authorsById, refsByPostId, refItemsById, canReply, replyRestrictionReason };
-  }, [postId, personId, syncVersion, localVersion]);
+    return {
+      rootPost,
+      replies,
+      totalReplies,
+      hasOlderReplies,
+      authorsById,
+      refsByPostId,
+      refItemsById,
+      canReply,
+      replyRestrictionReason,
+    };
+  }, [postId, personId, replyLimit, syncVersion, localVersion]);
 
   const sendReply = useCallback(({ text, referenceIds = [] }) => {
     if (!personId || !postId || !rootPost || !text.trim()) return { ok: false, reason: 'invalid' };
@@ -355,5 +397,26 @@ export function useThread(postId) {
     schedulePush();
   }, [personId, schedulePush, bumpSyncVersion]);
 
-  return { rootPost, replies, authorsById, refsByPostId, refItemsById, canReply, replyRestrictionReason, sendReply, updatePost };
+  const loadOlderReplies = useCallback(() => {
+    setReplyLimit(prev => prev + THREAD_PAGE_SIZE);
+  }, []);
+
+  useEffect(() => {
+    setReplyLimit(THREAD_PAGE_SIZE);
+  }, [postId]);
+
+  return {
+    rootPost,
+    replies,
+    totalReplies,
+    hasOlderReplies,
+    loadOlderReplies,
+    authorsById,
+    refsByPostId,
+    refItemsById,
+    canReply,
+    replyRestrictionReason,
+    sendReply,
+    updatePost,
+  };
 }

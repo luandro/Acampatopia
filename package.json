@@ -11,7 +11,9 @@
   "scripts": {
     "dev": "concurrently -n client,server -c cyan,green \"npm run dev -w client\" \"npm run dev -w server\"",
     "dev:client": "npm run dev -w client",
+    "dev:client:perf": "VITE_ENABLE_PERF=1 npm run dev -w client",
     "dev:server": "npm run dev -w server",
+    "dev:perf": "concurrently -n client,server -c cyan,green \"npm run dev:client:perf\" \"npm run dev -w server\"",
     "dev:client:https": "npm run dev -w client -- --host 0.0.0.0 --port 5173 --strictPort",
     "dev:client:http": "VITE_DEV_SSL=false npm run dev -w client -- --host 0.0.0.0 --port 5174 --strictPort",
     "dev:client:dual": "concurrently -n client-https,client-http -c cyan,blue \"npm run dev:client:https\" \"npm run dev:client:http\"",
@@ -35,7 +37,7 @@
     "sim:scenario:db-direct": "node tools/scenario-sim/scenario-replay.js --mode=db-direct",
     "sim:scenario:prepare:full": "node tools/scenario-sim/prepare-full.js",
     "sim:scenario:dev:full": "npm run sim:scenario:prepare:full && npm run dev",
-    "sim:scenario:replay:full": "npm run sim:scenario:replay -- --scenario=tools/scenario-sim/.tmp/scenarios/acampamento-full --host=http://127.0.0.1:3000 --from=day4:start --until=end --time-model=burst --actors=200 --bootstrap-policy=none --prepare-db=false --prepare-until-from=false --force",
+    "sim:scenario:replay:full": "npm run sim:scenario:replay -- --scenario=tools/scenario-sim/.tmp/scenarios/acampamento-full --host=http://127.0.0.1:3000 --from=day4:start --until=end --time-model=replay --actors=200 --bootstrap-policy=none --prepare-db=false --prepare-until-from=false --force",
     "sim:scenario:replay:now": "node tools/scenario-sim/replay-now.js",
     "sim:scenario:replay:now:hardcore": "npm run sim:scenario -- --name=acampamento-now-hardcore --action=replay-now",
     "e2e": "playwright test",

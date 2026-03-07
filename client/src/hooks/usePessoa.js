@@ -27,6 +27,7 @@ function buildContextMeta(postedIn) {
 export function usePessoa(personId) {
   const { syncVersion } = useSyncContext();
 
+
   const pessoa = useMemo(() => {
     if (!personId) return null;
     const row = queryOne(`SELECT * FROM items WHERE id = ? AND type = 'person'`, [personId]);

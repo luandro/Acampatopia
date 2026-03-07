@@ -3,6 +3,8 @@ import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
 
+const IN_CHUNK_SIZE = 200;
+
 function isDbUnavailableError(err) {
   const msg = String(err?.message || '');
   return msg.includes('Database not initialized');
@@ -14,10 +16,11 @@ function safeParse(str) {
   try { return JSON.parse(str); } catch { return {}; }
 }
 
-export function useTopico(tagId) {
+export function useTopico(tagId, { skip = false } = {}) {
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion } = useSyncContext();
+
 
   // Tag info
   const tag = useMemo(() => {
@@ -38,40 +41,62 @@ export function useTopico(tagId) {
 
   // Pessoas interessadas
   const pessoas = useMemo(() => {
-    if (!tagId) return [];
+    if (!tagId || skip) return [];
     try {
-      const rows = queryAll(
+      const personRows = queryAll(
         `SELECT i.id, i.content FROM items i
          JOIN edges e ON e.source_id = i.id
          WHERE e.target_id = ? AND e.relation = 'interested_in'
            AND i.type = 'person' AND i.deleted_at IS NULL`,
         [tagId]
       );
-      return rows.map(r => {
-        const c = safeParse(r.content);
-        // Buscar interesses desta pessoa
-        const tagRows = queryAll(
-          `SELECT t.id, t.content FROM items t
-           JOIN edges e2 ON e2.target_id = t.id
-           WHERE e2.source_id = ? AND e2.relation = 'interested_in'
-             AND t.type = 'tag' AND t.deleted_at IS NULL`,
-          [r.id]
+      if (personRows.length === 0) return [];
+
+      const personIds = personRows.map((row) => row.id);
+      const interestsByPerson = {};
+      for (let i = 0; i < personIds.length; i += IN_CHUNK_SIZE) {
+        const chunk = personIds.slice(i, i + IN_CHUNK_SIZE);
+        const placeholders = chunk.map(() => '?').join(',');
+        const interestRows = queryAll(
+          `SELECT e.source_id, t.id, t.content
+           FROM edges e
+           JOIN items t ON t.id = e.target_id
+           WHERE e.source_id IN (${placeholders})
+             AND e.relation = 'interested_in'
+             AND t.type = 'tag'
+             AND t.deleted_at IS NULL`,
+          chunk
         );
-        const interests = tagRows.map(tr => {
-          const tc = safeParse(tr.content);
-          return { id: tr.id, name: tc.name || '' };
-        }).filter(t => t.name);
-        return { id: r.id, name: c.name || '', bio: c.bio || '', avatar_emoji: c.avatar_emoji || undefined, interests };
+
+        for (const ir of interestRows) {
+          const tagContent = safeParse(ir.content);
+          const name = tagContent.name || '';
+          if (!name) continue;
+          if (!interestsByPerson[ir.source_id]) interestsByPerson[ir.source_id] = [];
+          if (interestsByPerson[ir.source_id].some((t) => t.id === ir.id)) continue;
+          interestsByPerson[ir.source_id].push({ id: ir.id, name });
+        }
+      }
+
+      return personRows.map((row) => {
+        const c = safeParse(row.content);
+        return {
+          id: row.id,
+          name: c.name || '',
+          bio: c.bio || '',
+          avatar_emoji: c.avatar_emoji || undefined,
+          interests: interestsByPerson[row.id] || [],
+        };
       });
     } catch (err) {
       if (isDbUnavailableError(err)) return [];
       throw err;
     }
-  }, [tagId, syncVersion]);
+  }, [tagId, skip, syncVersion]);
 
   // Rodas associadas (relates_to + tagged_with, filtrar unlisted)
   const rodas = useMemo(() => {
-    if (!tagId) return [];
+    if (!tagId || skip) return [];
     try {
       const rows = queryAll(
         `SELECT DISTINCT i.id, i.content FROM items i
@@ -91,11 +116,11 @@ export function useTopico(tagId) {
       if (isDbUnavailableError(err)) return [];
       throw err;
     }
-  }, [tagId, syncVersion]);
+  }, [tagId, skip, syncVersion]);
 
   // Atividades associadas (relates_to)
   const atividades = useMemo(() => {
-    if (!tagId) return [];
+    if (!tagId || skip) return [];
     try {
       const rows = queryAll(
         `SELECT i.id, i.content FROM items i
@@ -112,7 +137,7 @@ export function useTopico(tagId) {
       if (isDbUnavailableError(err)) return [];
       throw err;
     }
-  }, [tagId, syncVersion]);
+  }, [tagId, skip, syncVersion]);
 
   // isInterested
   const isInterested = useMemo(() => {

@@ -4,27 +4,27 @@ import s from './BootstrapLoader.module.css';
 const WELCOME_CARDS = [
   {
     title: 'Bem-vindo ao LabLab!',
-    body: 'Este é o aplicativo do acampamento — aqui você encontra a programação, se conecta com outras pessoas e registra suas experiências.',
+    body: 'Enquanto carregamos os dados, conheça as seções do app. (Estes textos são provisórios e serão substituídos.)',
   },
   {
     title: 'Agenda',
-    body: 'Veja as atividades do dia, descubra o que está acontecendo agora e marque interesse nas que te chamam atenção.',
+    body: 'Placeholder — aqui vai aparecer uma descrição das atividades, horários e como marcar interesse.',
   },
   {
     title: 'Gente',
-    body: 'Conheça quem participa do acampamento, veja os tópicos de cada pessoa e troque mensagens.',
+    body: 'Placeholder — aqui vai aparecer uma descrição de como encontrar pessoas e trocar mensagens.',
   },
   {
     title: 'Registros',
-    body: 'Compartilhe ideias, momentos, perguntas e dicas. Seu caderno pessoal guarda suas anotações privadas.',
+    body: 'Placeholder — aqui vai aparecer uma descrição de como compartilhar ideias, momentos e anotações.',
   },
   {
     title: 'Rodas',
-    body: 'Participe de rodas de conversa, grupos temáticos e espaços colaborativos do acampamento.',
+    body: 'Placeholder — aqui vai aparecer uma descrição das rodas de conversa e espaços colaborativos.',
   },
   {
     title: 'Tópicos',
-    body: 'Explore os temas do acampamento, marque seus interesses e encontre atividades e pessoas conectadas.',
+    body: 'Placeholder — aqui vai aparecer uma descrição dos temas, interesses e conexões do acampamento.',
   },
 ];
 
@@ -219,6 +219,9 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
                   ? `${(status.processed / 1024).toFixed(0)} / ${(status.total / 1024).toFixed(0)} KB`
                   : `${status.processed.toLocaleString('pt-BR')} / ${status.total.toLocaleString('pt-BR')} registros`
                 }
+                {!isDownloading && status.totalBytes > 0 && (
+                  <span className={s.counterMb}>{` · ${(status.totalBytes / (1024 * 1024)).toFixed(1)} MB`}</span>
+                )}
               </span>
             )}
           </div>

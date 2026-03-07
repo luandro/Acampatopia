@@ -1,221 +1,296 @@
-# Scenario Sim (Seed + Replay de Sync)
+# Scenario Sim
 
-Infra de teste para:
+Pacote de simulação para gerar cenários de uso, popular o banco e reproduzir atividade em tempo real (ou comprimida) usando o pipeline real de sync.
 
-- gerar um **cenario deterministico** de evento (`scenario-build`)
-- materializar esse cenario no SQLite ate qualquer ponto (`scenario-materialize`)
-- reproduzir a timeline de `ops` via sync real (`scenario-replay`)
+Objetivos principais:
 
-Objetivo principal:
+- testar comportamento do app com carga próxima do evento real
+- comparar estratégias de bootstrap e sync incremental
+- validar corretude de estado final (`items`/`edges`) entre materialização e replay
+- repetir testes de forma determinística via YAML + seed fixo
 
-- comparar comportamento e carga em dois modos usando **os mesmos dados**:
-  - estado final instantaneo (materializado)
-  - replay em tempo real/acelerado via `/api/sync/push` + `/api/sync/pull`
+## Sumário
 
-## Status (V1)
+- [Visão Geral](#visão-geral)
+- [Getting Started](#getting-started)
+- [Operação com Docker](#operação-com-docker)
+- [Conceitos](#conceitos)
+- [Cenários YAML](#cenários-yaml)
+- [Operação e Diagnóstico](#operação-e-diagnóstico)
+- [Referência de CLI](#referência-de-cli)
+- [Referência HTTP (Sync/API)](#referência-http-syncapi)
+- [Troubleshooting](#troubleshooting)
 
-Implementado e funcionando:
+## Visão Geral
 
-- `scenario-build`
-- `scenario-materialize`
-- `scenario-replay --mode=api-scripted` (API real + pull/status/bootstrap opcional)
-- `scenario-replay --mode=api-push-only` (API real, sem pull/status/bootstrap)
-- `scenario-replay --mode=db-direct` (sem HTTP, usando `validatePermission()` + `applyOp()`)
-- `GET /api/sync/status` no backend (cursor leve)
-- verificacao opcional de equivalencia de estado final (`--verify-final-state=true`)
-- cenarios declarativos por YAML (`tools/scenario-sim/scenarios/*.yml`) com runner unico
+A suíte `tools/scenario-sim` tem três blocos centrais:
 
-Ainda nao implementado:
+1. `scenario-build`
+Gera um **Scenario Pack** determinístico com entidades base e timeline de eventos.
 
-- `stateful-emergent` (atores decidindo acoes novas em runtime)
-- snapshots/checkpoints SQLite por cursor
-- runner multi-processo
+2. `scenario-materialize`
+Aplica o estado do cenário diretamente no SQLite até um cursor (`start`, `dayX:hh:mm`, `end`, `event:n`).
 
-## Arquitetura (resumo)
+3. `scenario-replay`
+Reproduz a timeline em runtime, enviando `ops` reais para a API (`/api/sync/push`) ou aplicando direto no DB.
 
-O fluxo usa um **Scenario Pack** (pasta com artefatos gerados):
+Também existem wrappers:
 
-- `manifest.json`: metadados, entidades base, config efetiva
-- `timeline.jsonl`: eventos de replay com batches de `ops` prontas
-- `cursors.json`: aliases para pontos (`start`, `day3:14:00`, `end`, etc.)
-- `report.json`: contagens e resumo do cenario
+- `scenario-cli` para rodar por nome de cenário YAML
+- `replay-now` para alinhar o cenário ao horário atual e iniciar replay a partir do “agora”
+- `db-reset` para reset seguro de banco
+- `accounts-report` para listar contas já vinculadas e passphrases livres
 
-Isso permite:
+## Getting Started
 
-- materializar ate `x`
-- replay do mesmo cenario de `x -> y`
-- validar se `materialize(end)` == `replay(start->end)` em `items/edges`
-- manter `base` leve; atividades entram por timeline (`activity_publish`) e podem apontar para horarios futuros
+Pré-requisitos:
 
-## Comandos npm (adicionados)
+- Node.js 20+
+- dependências instaladas no monorepo (`npm ci`)
+- banco em `server/lablab.db` (migrações são aplicadas automaticamente pelos scripts)
 
-Disponiveis no `package.json` da worktree:
-
-- `npm run db:scenario:build`
-- `npm run db:scenario:materialize`
-- `npm run db:scenario:materialize:final`
-- `npm run db:accounts` (lista usuarios existentes e tokens livres)
-- `npm run sim:scenario` (carrega YAML por nome e executa `build|materialize|prepare|replay|replay-now`)
-- `npm run sim:scenario:replay` (modo default = `api-scripted`)
-- `npm run sim:scenario:push-only`
-- `npm run sim:scenario:db-direct`
-
-Todos aceitam flags adicionais com `--`.
-
-## Cenarios YAML (por nome)
-
-Arquivos em:
-
-- `tools/scenario-sim/scenarios/<nome>.yml`
-
-Listar cenarios:
+### 1) Ver cenários disponíveis
 
 ```bash
 npm run sim:scenario -- --list
 ```
 
-Executar por nome:
+### 2) Preparar um cenário (build + materialize até um ponto)
 
 ```bash
 npm run sim:scenario -- --name=acampamento-full --action=prepare
+```
+
+### 3) Rodar replay da parte restante
+
+```bash
 npm run sim:scenario -- --name=acampamento-full --action=replay --from=day4:start --until=end
+```
+
+### 4) Fluxo “agora” (alinha cenário ao relógio atual)
+
+```bash
 npm run sim:scenario -- --name=acampamento-now --action=replay-now
 ```
 
-Prioridade de parametros:
-
-- flags da CLI sobrescrevem o YAML (ex.: `--people-total=260`)
-
-## Contas de teste e tokens livres
-
-Para ver quem ja existe e quais codigos ainda podem criar usuario novo:
+### 5) Ver contas já disponíveis para login
 
 ```bash
 npm run db:accounts
 ```
 
-Observacao:
+## Operação com Docker
 
-- `prepare` (wrapper antigo e via `sim:scenario`) e `replay-now` agora imprimem esse resumo automaticamente no final do bootstrap/materialize.
+### Isolamento de dados (importante)
 
-## Quickstart
+- stack normal (`docker-compose.yml`) usa `./data/lablab.db`
+- stack de sim (`docker-compose.sim.yml`) usa `./data-sim/lablab.db`
 
-### 1) Build do cenario (200 pessoas / 5 dias / stress)
+Assim você pode testar simulação sem tocar no banco do modo normal.
 
-```bash
-npm run db:scenario:build -- \
-  --profile=stress \
-  --rng-seed=42 \
-  --output-dir=tools/scenario-sim/.tmp/scenarios/stress-01
-```
+### O que `--profile sim` faz
 
-### 2) Materializar estado final e usar o app
+No compose de simulação, o serviço `sim` está em profile.
 
-```bash
-npm run db:scenario:materialize -- \
-  --scenario=tools/scenario-sim/.tmp/scenarios/stress-01 \
-  --until=end \
-  --force
-```
+- sem `--profile sim`: sobe `api` + `web`
+- com `--profile sim`: sobe `api` + `web` + `sim`
 
-### 3) Materializar ate um ponto e dar play do resto (replay acelerado)
+### Subir só app da simulação (sem replay)
 
 ```bash
-npm run db:scenario:materialize -- \
-  --scenario=tools/scenario-sim/.tmp/scenarios/stress-01 \
-  --until=day3:14:00 \
-  --force
+docker compose -f docker-compose.sim.yml up -d --build api web
 ```
 
-Suba o server da **worktree isolada** em outra porta (ex.: `3001`):
+### Subir app + replay
 
 ```bash
-HOST=127.0.0.1 PORT=3001 npm run dev:server
+SIM_SCENARIO_NAME=acampamento-now-hardcore \
+SIM_ACTION=replay-now \
+SIM_DAY_NOW=3 \
+docker compose -f docker-compose.sim.yml --profile sim up -d --build
 ```
 
-Depois rode o replay:
+### Replay com duração-alvo (ex.: 2 dias)
 
 ```bash
-npm run sim:scenario:replay -- \
-  --scenario=tools/scenario-sim/.tmp/scenarios/stress-01 \
-  --host=http://127.0.0.1:3001 \
-  --from=day3:14:00 \
-  --until=end \
-  --time-model=replay \
-  --timestamp-mode=wall-clock \
-  --replay-duration-sec=120 \
-  --force
+SIM_SCENARIO_NAME=acampamento-now-hardcore \
+SIM_ACTION=replay-now \
+SIM_DAY_NOW=3 \
+SIM_EXTRA_ARGS="--replay-duration-sec=172800 --timestamp-mode=wall-clock" \
+docker compose -f docker-compose.sim.yml --profile sim up -d --build
 ```
 
-## Fluxos recomendados
-
-### A. Estado final (seed rapido)
-
-1. `scenario-build`
-2. `scenario-materialize --until=end`
-3. usar app no estado final
-
-### B. Replay a partir de `x`
-
-1. `scenario-build`
-2. `scenario-materialize --until=<x>`
-3. `scenario-replay --from=<x> --until=end`
-
-### C. Verificacao de corretude (forte)
-
-Replay com hash final:
+### Logs e parada
 
 ```bash
-npm run sim:scenario:replay -- \
-  --scenario=tools/scenario-sim/.tmp/scenarios/stress-01 \
-  --host=http://127.0.0.1:3001 \
-  --from=start \
-  --until=end \
-  --time-model=replay \
-  --replay-duration-sec=300 \
-  --verify-final-state=true \
-  --force
+docker compose -f docker-compose.sim.yml logs -f sim api web
+docker compose -f docker-compose.sim.yml down
 ```
 
-`--verify-final-state=true` compara o hash canonico de `items/edges` do DB real com um DB temporario materializado ate `end`.
+## Conceitos
 
-## Cursores (`x ponto`)
+### Scenario Pack
 
-Use aliases do `cursors.json`:
+Cada cenário gerado cria uma pasta em `tools/scenario-sim/.tmp/scenarios/<run-or-name>/` com:
 
-- `start`
-- `day1:start`
-- `day1:14:00`
-- `day1:end`
-- `day2:start`
-- ...
-- `day5:end`
-- `end`
+- `manifest.json`: metadados, config efetiva, entidades base, pessoas, espaços, atividades
+- `timeline.jsonl`: eventos de replay com lotes de `ops`
+- `cursors.json`: aliases de posição na timeline
+- `report.json`: resumo de contagens
 
-Tambem aceita cursor explicito:
+### Cursores
 
-- `event:<n>` (ex.: `event:12345`)
+Cursores aceitos:
 
-Flags:
+- aliases: `start`, `day1:start`, `day3:14:00`, `day5:end`, `end`
+- explícito: `event:<n>`
 
-- `--from=<cursor>` (default: `start`)
-- `--until=<cursor>` (default: `end`)
-- `--timestamp-mode=event|wall-clock` (use `wall-clock` para evitar itens com timestamp "no futuro" durante replay acelerado)
+### Modelos de tempo
 
-## `scenario-build` (gerar cenario)
+`scenario-replay` suporta dois modelos:
 
-Comando:
+1. `time-model=replay`
+- com `--replay-duration-sec`: comprime/expande a janela para essa duração alvo
+- sem `--replay-duration-sec`: roda em 1x tempo real da janela `from -> until`
+
+2. `time-model=burst`
+- com `--duration-sec`: usa essa duração alvo
+- sem `--duration-sec`: também roda em 1x tempo real da janela
+
+Resumo prático:
+
+- use `replay` como padrão
+- passe `replay-duration-sec` quando quiser controlar o tempo total
+
+### Modo de timestamp
+
+- `timestamp-mode=event`: mantém timestamps originais do cenário
+- `timestamp-mode=wall-clock`: retima `created_at/updated_at/timestamp` para o relógio atual (evita posts “do futuro” no topo)
+
+### Prefixos de isolamento
+
+IDs do cenário são prefixados (`seed_prefix`, `sim_prefix`, `op_prefix`). Isso permite cleanup seguro por prefixo sem apagar dados não relacionados.
+
+## Cenários YAML
+
+Pasta padrão:
+
+- `tools/scenario-sim/scenarios/*.yml`
+
+Exemplo mínimo:
+
+```yml
+name: acampamento-now
+default_action: replay-now
+
+build:
+  profile: custom
+  rng-seed: 42
+  days: 5
+  people-total: 200
+  daily-attendance: [100, 130, 160, 200, 200]
+
+replay_now:
+  reset: true
+  host: http://127.0.0.1:3000
+  until: end
+  time-model: replay
+  timestamp-mode: wall-clock
+```
+
+### Regras do parser YAML
+
+O parser é simples (intencionalmente):
+
+- suporta mapas por indentação (`key: value`)
+- suporta listas inline (`[a, b, c]`)
+- não suporta sintaxe de lista por linha (`- item`)
+
+## Operação e Diagnóstico
+
+### Reset de banco
+
+Por segurança, `db-reset` roda em `dry-run` por padrão:
 
 ```bash
-npm run db:scenario:build -- [flags]
+npm run db:reset
 ```
 
-Principais flags:
+Executar de fato:
+
+```bash
+npm run db:reset -- --force
+```
+
+Modos:
+
+- `--mode=truncate` (default): limpa tabelas sem remover arquivo (mais seguro com server ativo)
+- `--mode=files`: remove `lablab.db` e sidecars (`-wal`, `-shm`, `-journal`)
+
+### Relatórios de replay
+
+`scenario-replay` pode gerar:
+
+- `--report-json=<path>`: resumo completo de métricas e estado
+- `--timeline-json=<path>`: buckets por segundo (push/pull/aceites/erros)
+
+### Verificação de estado final
+
+Use `--verify-final-state=true` para comparar hash canônico de `items/edges` do replay com materialização até `end`.
+
+## Referência de CLI
+
+Todos os comandos mutáveis aceitam/precisam `--force` quando aplicável.
+
+Dica com `npm run`: use `--` antes das flags do script.
+
+Exemplo:
+
+```bash
+npm run sim:scenario -- --name=acampamento-full --action=replay
+```
+
+### Comandos npm disponíveis
+
+- `npm run db:scenario:build`
+- `npm run db:scenario:materialize`
+- `npm run db:scenario:materialize:final`
+- `npm run sim:scenario`
+- `npm run sim:scenario:replay`
+- `npm run sim:scenario:push-only`
+- `npm run sim:scenario:db-direct`
+- `npm run sim:scenario:replay:now`
+- `npm run sim:scenario:prepare:full`
+- `npm run db:accounts`
+- `npm run db:reset`
+
+### `scenario-cli`
+
+```bash
+node tools/scenario-sim/scenario-cli.js --name=<scenario> --action=<build|materialize|prepare|replay|replay-now>
+```
+
+Flags de controle:
+
+- `--list`
+- `--name=<nome>`
+- `--file=<path.yml>`
+- `--action=<...>`
+- `--scenarios-dir=<dir>`
+
+As flags extras são roteadas para os subcomandos apropriados (`build`, `materialize`, `replay`, etc.).
+
+### `scenario-build`
+
+```bash
+node tools/scenario-sim/scenario-build.js [flags]
+```
+
+Flags principais:
 
 - `--profile=stress|projected|custom`
-- `--output-dir=<dir>`
 - `--rng-seed=<int>`
-- `--start-date=<iso>` (opcional)
+- `--start-date=<iso>`
 - `--days=<int>`
 - `--people-total=<int>`
 - `--daily-attendance=100,130,160,200,200`
@@ -235,265 +310,291 @@ Principais flags:
 - `--nodes-total=<int>`
 - `--with-nodes=true|false`
 - `--with-posted-in=true|false`
-
-Saida:
-
-- cria a pasta do scenario pack
-- grava `manifest.json`, `timeline.jsonl`, `cursors.json`, `report.json`
+- `--run-id=<id>`
+- `--output-dir=<dir>`
 
 Perfis:
 
-- `stress`: volume alto (o cenario de teste pesado)
-- `projected`: aproximacao da projecao do `modelo-dados.md`
-- `custom`: parte do preset `stress` e permite override por flags
-
-## `scenario-materialize` (aplicar estado no DB)
-
-Comando:
-
-```bash
-npm run db:scenario:materialize -- [flags]
-```
-
-Principais flags:
-
-- `--scenario=<dir|manifest.json>` (obrigatorio)
-- `--until=<cursor>` (default `end`)
-- `--force` (obrigatorio para escrita real)
-- `--cleanup-first=true|false` (default `true`)
-- `--dry-run`
-- `--db-path=<sqlite>`
-- `--report-json=<path>`
-
-Comportamento:
-
-- vincula passphrases das pessoas do cenario
-- insere entidades base (`manifest.base.items` + `manifest.base.edges`)
-- aplica timeline ate `until` diretamente em `items/edges`
-- **nao grava `ops`** (intencional no V1)
-
-## `scenario-replay` (replay de `ops`)
-
-Comando:
-
-```bash
-npm run sim:scenario:replay -- [flags]
-```
-
-Principais flags:
-
-- `--scenario=<dir|manifest.json>` (obrigatorio)
-- `--mode=api-scripted|api-push-only|db-direct`
-- `--time-model=burst|replay`
-- `--host=http://127.0.0.1:3000` (modos API)
-- `--from=<cursor>` / `--until=<cursor>`
-- `--actors=<int>` (default: todas as pessoas do cenario)
-- `--duration-sec=<int>` (para `burst`, opcional)
-- `--replay-duration-sec=<int>` (para `replay`, default `300`)
-- `--prepare-db=true|false` (default `true`)
-- `--prepare-until-from=true|false` (default `true`)
-- `--bootstrap-policy=staggered|all|none` (default `staggered`, so faz efeito em `api-scripted`)
-- `--pull-interval-ms=<int>` (default `5000`, so `api-scripted`)
-- `--max-inflight-push=<int>` (default `24`)
-- `--max-inflight-pull=<int>` (default `12`, so `api-scripted`)
-- `--verify-final-state=true|false` (default `false`)
-- `--db-path=<sqlite>`
-- `--report-json=<path>`
-- `--timeline-json=<path>`
-- `--warmup-sec=<n>` / `--cooldown-sec=<n>`
-- `--force` (obrigatorio)
-
-### Modos de replay
-
-#### `api-scripted` (recomendado para validacao)
-
-- usa `/api/sync/push` com `ops` reais
-- faz `pull` periodico (`/api/sync/pull`)
-- usa `/api/sync/status` para cursor leve (quando disponivel)
-- pode opcionalmente chamar `/api/bootstrap` (`bootstrap-policy`)
-
-Serve para:
-
-- validar backend/sync de forma realista
-- medir latencia/throughput/lag de sync
-
-#### `api-push-only`
-
-- usa `/api/sync/push`
-- nao faz `pull`
-- nao usa `sync/status`
-- nao faz bootstrap
-
-Serve para:
-
-- throughput bruto de push (benchmark rapido)
-- menor fidelidade de comportamento
-
-#### `db-direct`
-
-- nao usa HTTP
-- aplica as `ops` direto no SQLite chamando:
-  - `validatePermission()`
-  - `applyOp()`
-
-Serve para:
-
-- benchmark local do engine de sync
-- testes sem subir server
-
-## `sync/status` (novo endpoint)
-
-Endpoint adicionado no backend:
-
-- `GET /api/sync/status`
-
-Retorna:
-
-- `latest_seq`
-- `server_time`
-
-Uso principal:
-
-- inicializacao leve de atores (sem precisar `bootstrap`)
-- diagnostico/monitoramento rapido de sync
-
-## Relatorios e metricas
-
-### `scenario-build`
-
-- `report.json` com:
-  - config efetiva
-  - contagens base por tipo/relacao
-  - `timeline_summary` (eventos, ops, action counts)
-  - lista de cursores
+- `stress`: volume alto
+- `projected`: aproximação conservadora da projeção
+- `custom`: baseia em `stress` e aceita override completo
 
 ### `scenario-materialize`
 
-- contagens reais do DB (`items`, `edges`, `ops`)
-- hash canonico do estado (`items/edges`)
-- tempo de execucao
+```bash
+node tools/scenario-sim/scenario-materialize.js --scenario=<dir|manifest.json> --until=<cursor> --force
+```
+
+Flags:
+
+- `--scenario=<dir|manifest.json>` obrigatório
+- `--until=<cursor>` default `end`
+- `--cleanup-first=true|false` default `true`
+- `--db-path=<sqlite>`
+- `--report-json=<path>`
+- `--dry-run`
+- `--force` obrigatório para escrita real
+
+Comportamento:
+
+- garante passphrases das pessoas do cenário
+- insere base (`manifest.base.items` / `manifest.base.edges`)
+- aplica timeline até `until` diretamente em `items/edges`
+- não grava `ops` (por desenho)
 
 ### `scenario-replay`
 
-- requests `push/pull/status/bootstrap`
-- `ops` enviadas/aceitas/rejeitadas
-- latencia `p50/p95/p99`
-- throughput
-- `server_latest_seq`
-- `actor_lag_seq`
-- timeline por segundo (`--timeline-json`)
-- verificacao final de estado (`--verify-final-state=true`)
+```bash
+node tools/scenario-sim/scenario-replay.js --scenario=<dir> --mode=<api-scripted|api-push-only|db-direct> --force [flags]
+```
 
-## Prefixos e cleanup (isolamento dos dados)
+Flags principais:
 
-O cenario usa prefixos dedicados para IDs:
+- `--scenario=<dir|manifest.json>` obrigatório
+- `--mode=api-scripted|api-push-only|db-direct` default `api-scripted`
+- `--host=http://127.0.0.1:3000` (modos API)
+- `--from=<cursor>` default `start`
+- `--until=<cursor>` default `end`
+- `--actors=<int>` default todas as pessoas do cenário
+- `--time-model=burst|replay` default `replay`
+- `--duration-sec=<int>` (usado no `burst`)
+- `--replay-duration-sec=<int>` (usado no `replay`, opcional)
+- `--timestamp-mode=event|wall-clock` default `event`
+- `--prepare-db=true|false` default `true`
+- `--prepare-until-from=true|false` default `true`
+- `--bootstrap-policy=staggered|all|none` default `staggered` (`api-scripted`)
+- `--bootstrap-sample-size=<int>`
+- `--pull-interval-ms=<int>` default `5000`
+- `--max-inflight-push=<int>` default `24`
+- `--max-inflight-pull=<int>` default `12`
+- `--warmup-sec=<n>` default `1`
+- `--cooldown-sec=<n>` default `2`
+- `--verify-final-state=true|false` default `false`
+- `--db-path=<sqlite>`
+- `--report-json=<path>`
+- `--timeline-json=<path>`
+- `--force` obrigatório
 
-- `seed_prefix` (entidades base)
-- `sim_prefix` (itens/edges dinamicos da timeline)
-- `op_prefix` (ops do replay)
+Modos:
 
-Isso permite cleanup seguro sem depender de `creator_id`.
+1. `api-scripted`
+- push + pull + status + bootstrap opcional
+- modo recomendado para validar comportamento real de sync
 
-`scenario-materialize` e `scenario-replay` (quando `--prepare-db=true`) limpam os prefixos do scenario antes de preparar o DB.
+2. `api-push-only`
+- só push
+- útil para benchmark de ingestão
 
-## Isolamento em worktree (recomendado)
+3. `db-direct`
+- sem HTTP
+- chama `validatePermission()` + `applyOp()` direto no SQLite
 
-Para nao atrapalhar outro dev na mesma maquina:
+### `replay-now`
 
-- usar `git worktree` separado
-- rodar server/client em portas diferentes (ex.: `3001`)
-- manter cenarios em `tools/scenario-sim/.tmp/`
+```bash
+node tools/scenario-sim/replay-now.js [flags]
+```
 
-Observacao:
+Fluxo:
 
-- cada worktree tem seu proprio `server/lablab.db` (bom para teste isolado)
+1. opcionalmente reseta DB (`--reset=true` default)
+2. build alinhando início do cenário ao dia atual (`day-now`)
+3. resolve cursor “agora” na timeline
+4. materializa até esse cursor
+5. inicia replay do cursor até `until`
+
+Flags comuns:
+
+- `--scenario-name=<name>` default `acampamento-now`
+- `--scenario-dir=<dir>` ou `--output-dir=<dir>`
+- `--day-now=<int>` default `<days do cenário>`
+- `--from=<cursor>` (se omitido usa “agora”)
+- `--until=<cursor>` default `end`
+- `--host=<url>` default `http://127.0.0.1:3000`
+- `--time-model=<replay|burst>` default `replay`
+- `--timestamp-mode=<event|wall-clock>` default `wall-clock`
+- `--replay-duration-sec=<int>` opcional
+- `--dry-run`
+
+### `accounts-report`
+
+```bash
+node tools/scenario-sim/accounts-report.js [--db-path=<sqlite>] [--limit-existing=12] [--limit-free=12]
+```
+
+Saída:
+
+- totais de passphrases (`total`, `vinculadas`, `livres`)
+- amostra de usuários existentes (nome, código, person_id)
+- amostra de tokens livres
+
+### `db-reset`
+
+```bash
+node tools/scenario-sim/db-reset.js [--mode=truncate|files] [--dry-run] [--force]
+```
+
+Default:
+
+- sem `--force`: dry-run
+- modo default: `truncate`
+
+## Referência HTTP (Sync/API)
+
+A simulação usa os endpoints do servidor principal.
+
+### `GET /api/bootstrap`
+
+Uso:
+
+- carga inicial de `items` + `edges` já filtrados por visibilidade
+
+Auth:
+
+- header `x-token: <person_id>`
+
+Resposta:
+
+```json
+{
+  "items": [...],
+  "edges": [...],
+  "latest_seq": 123,
+  "first_op_id": "..."
+}
+```
+
+### `GET /api/sync/status`
+
+Uso:
+
+- cursor leve para diagnóstico e sincronização
+
+Auth:
+
+- header `x-token: <person_id>`
+
+Resposta:
+
+```json
+{
+  "latest_seq": 123,
+  "first_op_id": "...",
+  "server_time": "2026-03-06T18:00:00.000Z"
+}
+```
+
+### `POST /api/sync/push`
+
+Uso:
+
+- envio de lote de `ops`
+
+Auth:
+
+- header `x-token: <person_id>`
+
+Body:
+
+```json
+{
+  "ops": [
+    {
+      "id": "op-1",
+      "type": "create",
+      "table_name": "items",
+      "item_id": "...",
+      "data": "{...}",
+      "author_id": "...",
+      "device_id": "...",
+      "timestamp": "..."
+    }
+  ]
+}
+```
+
+Resposta:
+
+```json
+{
+  "accepted": [{ "op_id": "op-1", "seq": 987 }],
+  "rejected": [{ "op_id": "op-2", "reason": "..." }]
+}
+```
+
+### `GET /api/sync/pull?since=<seq>`
+
+Uso:
+
+- obter `ops` incrementais após `since`
+
+Auth:
+
+- header `x-token: <person_id>`
+
+Resposta:
+
+```json
+{
+  "ops": [...],
+  "latest_seq": 123,
+  "first_op_id": "..."
+}
+```
+
+### `POST /api/auth/login`
+
+Uso:
+
+- primeiro vínculo de passphrase + criação de `person`
+- logins subsequentes com validação do nome
+
+Body:
+
+```json
+{
+  "name": "Nome Pessoa",
+  "word1": "ipe",
+  "word2": "tucano"
+}
+```
+
+Resposta:
+
+```json
+{
+  "token": "person-id",
+  "person": { "id": "person-id", "name": "Nome Pessoa", "bio": "", "photo_uri": null, "contacts": { "email": "", "phone": "", "links": [] } },
+  "isNew": true
+}
+```
 
 ## Troubleshooting
 
-### 1) Worktree sem `node_modules`
+### 1) `accepted=0, rejected=0` no replay
 
-Se a worktree foi criada em outra pasta (ex.: `/tmp`) e nao tem dependencias:
+Normalmente indica replay concorrente antigo ainda rodando ou conflito de cursor/host. Verifique processos e logs.
 
-- rode `npm install` na worktree
-- ou crie um symlink temporario para `node_modules` (uso local)
+### 2) muitos `pull` com `since` igual
 
-### 2) Replay API falha por host/porta
+Pode ser comportamento esperado de polling quando o servidor não recebeu `ops` novas naquele intervalo.
 
-Cheque:
+### 3) dados “do futuro” no topo do feed
 
-- server da worktree rodando
-- `--host` correto (ex.: `http://127.0.0.1:3001`)
-- pessoa/token existe (o replay usa tokens das pessoas do cenario)
+Rode replay com `--timestamp-mode=wall-clock`.
 
-### 3) `verify-final-state` falha
+### 4) reset não funciona com app rodando
 
-Checar:
+Use `db-reset --mode=truncate --force` (em vez de remover arquivo).
 
-- replay rodou com todos os atores (`--actors` igual ao total do cenario)
-- `--prepare-db=true` e `--prepare-until-from=true` (ou DB previamente preparado de forma equivalente)
-- nao houve outra escrita concorrente no mesmo DB durante o replay
+### 5) não aparece cenário no `--list`
 
-### 4) Muito lento para teste local
+Confirme extensão `.yml`/`.yaml` em `tools/scenario-sim/scenarios/` e sintaxe YAML simples (sem listas com `- item`).
 
-Opcoes:
+---
 
-- usar cenario menor (`custom`)
-- reduzir `--actors`
-- usar `--mode=db-direct`
-- usar `--mode=api-push-only`
+Se você quiser contribuir com novos presets ou cenários, priorize:
 
-## Exemplos uteis
-
-### Build pequeno (smoke)
-
-```bash
-npm run db:scenario:build -- \
-  --profile=custom \
-  --days=2 \
-  --people-total=10 \
-  --daily-attendance=5,8 \
-  --spaces=3 \
-  --posts-per-active-person-per-day=2 \
-  --reply-mean=0.5 \
-  --chat-peers-per-person=2 \
-  --messages-per-conversation-mean=3 \
-  --nodes-total=4 \
-  --output-dir=tools/scenario-sim/.tmp/scenarios/smoke
-```
-
-### Materializar so para inspecionar (dry-run)
-
-```bash
-npm run db:scenario:materialize -- \
-  --scenario=tools/scenario-sim/.tmp/scenarios/smoke \
-  --until=day1:14:00 \
-  --dry-run
-```
-
-### Replay por API sem pull (push-only)
-
-```bash
-npm run sim:scenario:push-only -- \
-  --scenario=tools/scenario-sim/.tmp/scenarios/smoke \
-  --host=http://127.0.0.1:3001 \
-  --time-model=replay \
-  --replay-duration-sec=20 \
-  --force
-```
-
-### Replay direto no DB (sem subir server)
-
-```bash
-npm run sim:scenario:db-direct -- \
-  --scenario=tools/scenario-sim/.tmp/scenarios/smoke \
-  --time-model=replay \
-  --replay-duration-sec=5 \
-  --verify-final-state=true \
-  --force
-```
-
-## Observacoes finais (V1)
-
-- `materialize` escreve `items/edges` direto (rapido), nao `ops`
-- `replay` grava `ops` reais nos modos API e `db-direct`
-- “mesmos dados” significa **mesmo estado final em `items/edges`**, nao mesma tabela `ops`/`seq`
+- determinismo (`rng-seed` fixo)
+- documentação de hipótese de carga no YAML
+- comandos reproduzíveis com `--report-json`

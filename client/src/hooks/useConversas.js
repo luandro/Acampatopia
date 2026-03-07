@@ -1,13 +1,16 @@
 import { useMemo } from 'react';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
-import { queryAll, queryOne } from '../db/helpers.js';
+import { queryAll } from '../db/helpers.js';
 import { Relation } from 'shared/relations.js';
+
+const IN_CHUNK_SIZE = 200;
 
 export function useConversas() {
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion } = useSyncContext();
+
 
   const { conversations, totalUnread } = useMemo(() => {
     if (!personId) return { conversations: [], totalUnread: 0 };
@@ -66,27 +69,38 @@ export function useConversas() {
       }
     }
 
+    const peopleById = {};
+    const allOtherIds = [...convMap.keys()].filter(Boolean);
+    for (let i = 0; i < allOtherIds.length; i += IN_CHUNK_SIZE) {
+      const chunk = allOtherIds.slice(i, i + IN_CHUNK_SIZE);
+      const placeholders = chunk.map(() => '?').join(',');
+      const personRows = queryAll(
+        `SELECT id, content FROM items WHERE type = 'person' AND id IN (${placeholders})`,
+        chunk
+      );
+      for (const personRow of personRows) {
+        try {
+          const pc = typeof personRow.content === 'string' ? JSON.parse(personRow.content) : personRow.content;
+          peopleById[personRow.id] = {
+            name: pc.name || 'Sem nome',
+            avatar_emoji: pc.avatar_emoji || undefined,
+          };
+        } catch {
+          peopleById[personRow.id] = {
+            name: 'Sem nome',
+            avatar_emoji: undefined,
+          };
+        }
+      }
+    }
+
     // Enriquecer com nome da pessoa
     const result = [];
     let totalUnread = 0;
     for (const conv of convMap.values()) {
-      const personRow = queryOne(
-        `SELECT content FROM items WHERE id = ? AND type = 'person'`,
-        [conv.personId]
-      );
-      if (personRow) {
-        try {
-          const pc = typeof personRow.content === 'string' ? JSON.parse(personRow.content) : personRow.content;
-          conv.name = pc.name || 'Sem nome';
-          conv.avatar_emoji = pc.avatar_emoji || undefined;
-        } catch {
-          conv.name = 'Sem nome';
-          conv.avatar_emoji = undefined;
-        }
-      } else {
-        conv.name = 'Sem nome';
-        conv.avatar_emoji = undefined;
-      }
+      const personInfo = peopleById[conv.personId];
+      conv.name = personInfo?.name || 'Sem nome';
+      conv.avatar_emoji = personInfo?.avatar_emoji;
       totalUnread += conv.unread;
       result.push(conv);
     }

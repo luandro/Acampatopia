@@ -10,10 +10,13 @@ export function useScrollBehavior({
   collapseOffset = 56,
   minOverflow = 84,
   collapseViewportGain = 48,
+  expandOffset = null,
+  expandTravel = null,
 } = {}) {
   const [collapsed, setCollapsed] = useState(false);
   const [direction, setDirection] = useState('up');
   const lastYRef = useRef(0);
+  const collapsedPeakYRef = useRef(0);
 
   const onScroll = useCallback((e) => {
     const container = e.currentTarget;
@@ -30,19 +33,28 @@ export function useScrollBehavior({
     const delta = y - lastY;
     const absDelta = Math.abs(delta);
     lastYRef.current = y;
-
-    // Evita "pulo" em listas curtas: não colapsar se não houver overflow suficiente.
-    if (!canCollapse) {
-      if (y <= topOffset || (collapsed && delta < -threshold)) {
-        setCollapsed(false);
-      }
-      if (!collapsed || delta <= 0) setDirection('up');
-      return;
+    const resolvedExpandOffset = expandOffset ?? Math.max(topOffset + threshold, collapseOffset - 24);
+    const resolvedExpandTravel = expandTravel ?? Math.max(36, threshold * 4);
+    if (collapsed && delta > 0) {
+      collapsedPeakYRef.current = Math.max(collapsedPeakYRef.current, y);
     }
+    const travelledUpSincePeak = Math.max(0, collapsedPeakYRef.current - y);
 
     if (y <= topOffset) {
       setCollapsed(false);
+      collapsedPeakYRef.current = 0;
       setDirection('up');
+      return;
+    }
+
+    // Evita loop de colapsa/expande quando mudanças de layout reduzem overflow durante o gesto.
+    if (!canCollapse) {
+      // Em listas curtas após colapsar, permite reabrir ao subir uma distância mínima.
+      if (collapsed && delta < -threshold && travelledUpSincePeak >= resolvedExpandTravel) {
+        setCollapsed(false);
+        collapsedPeakYRef.current = 0;
+      }
+      if (delta <= 0) setDirection('up');
       return;
     }
 
@@ -50,22 +62,30 @@ export function useScrollBehavior({
 
     if (delta > 0) {
       setDirection('down');
-      if (y > collapseOffset) setCollapsed(true);
+      if (y > collapseOffset) {
+        if (!collapsed) collapsedPeakYRef.current = y;
+        setCollapsed(true);
+      }
       return;
     }
 
     setDirection('up');
-    setCollapsed(false);
-  }, [threshold, topOffset, collapseOffset, minOverflow, collapseViewportGain, collapsed]);
+    if (travelledUpSincePeak >= resolvedExpandTravel || y <= resolvedExpandOffset) {
+      setCollapsed(false);
+      collapsedPeakYRef.current = 0;
+    }
+  }, [threshold, topOffset, collapseOffset, minOverflow, collapseViewportGain, expandOffset, expandTravel, collapsed]);
 
   const expand = useCallback(() => {
     setCollapsed(false);
+    collapsedPeakYRef.current = 0;
   }, []);
 
   const reset = useCallback(() => {
     setCollapsed(false);
     setDirection('up');
     lastYRef.current = 0;
+    collapsedPeakYRef.current = 0;
   }, []);
 
   const sync = useCallback((scrollTop) => {

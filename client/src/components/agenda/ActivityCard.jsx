@@ -1,8 +1,9 @@
+import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../ui/Icon.jsx';
 import s from './ActivityCard.module.css';
 
-export default function ActivityCard({ activity, isLast }) {
+function ActivityCard({ activity, isLast }) {
   const navigate = useNavigate();
   const { id, time_start, title, spaceName, interestCount, status, isMine } = activity;
 
@@ -58,3 +59,23 @@ export default function ActivityCard({ activity, isLast }) {
     </button>
   );
 }
+
+function areEqualActivityCardProps(prevProps, nextProps) {
+  if (prevProps.isLast !== nextProps.isLast) return false;
+
+  const prev = prevProps.activity;
+  const next = nextProps.activity;
+  if (prev === next) return true;
+  if (!prev || !next) return false;
+
+  if (prev.id !== next.id) return false;
+  if (prev.time_start !== next.time_start) return false;
+  if (prev.title !== next.title) return false;
+  if (prev.spaceName !== next.spaceName) return false;
+  if (prev.interestCount !== next.interestCount) return false;
+  if (prev.status !== next.status) return false;
+  if (prev.isMine !== next.isMine) return false;
+  return true;
+}
+
+export default memo(ActivityCard, areEqualActivityCardProps);

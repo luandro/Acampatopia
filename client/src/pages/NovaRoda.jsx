@@ -171,7 +171,7 @@ export default function NovaRoda() {
 
       <div className={s.scroll}>
         <h1 className={s.title}>Nova roda</h1>
-        <p className={s.sub}>Crie um espaço para organizar conversas, links e conteúdo sobre um tema.</p>
+        <p className={s.sub}>Crie um espaço para organizar conversas, registros e atividades sobre um tema.</p>
 
         <div className={s.block}>
           <div className={s.label}>Ícone</div>

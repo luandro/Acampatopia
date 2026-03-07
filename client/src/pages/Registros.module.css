@@ -146,10 +146,6 @@
   text-align: center;
 }
 
-/* ── Lazy load sentinel ── */
-.sentinel {
-  height: 40px;
-}
 
 .fab {
   position: absolute;

@@ -63,7 +63,6 @@ const REPLAY_KEYS = new Set([
   'from',
   'until',
   'actors',
-  'duration-sec',
   'replay-duration-sec',
   'warmup-sec',
   'cooldown-sec',

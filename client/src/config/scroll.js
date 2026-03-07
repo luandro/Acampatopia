@@ -1,6 +1,7 @@
 const SCROLL_HIDE_BASE = Object.freeze({
   threshold: 10,
   topOffset: 8,
+  expandTravel: 200,
 });
 
 export const SCROLL_HIDE_PRESETS = Object.freeze({

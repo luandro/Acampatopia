@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -8,6 +8,8 @@ import { Relation } from 'shared/relations.js';
 import { isEffectiveMember } from 'shared/isEffectiveMember.js';
 import { normalizeTag } from 'shared/normalize.js';
 import { sanitizeSectionWritePolicy } from 'shared/types.js';
+
+const DEFAULT_NODE_SECTIONS = ['conversas', 'registros', 'atividades'];
 
 function buildInPlaceholders(values) {
   return values.map(() => '?').join(',');
@@ -45,81 +47,90 @@ function parseNodePreview(row) {
   };
 }
 
-export function useRodaBase(nodeId) {
-  const { person } = useAuth();
-  const personId = person?.id;
-  const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
-  const [localVersion, setLocalVersion] = useState(0);
+const EMPTY_RODA_BASE = {
+  node: null,
+  isMember: false,
+  isAdmin: false,
+  canWrite: false,
+  memberCount: 0,
+  members: [],
+  relatedNodes: [],
+  reverseConnectedSuggestions: [],
+  availableNodesToConnect: [],
+  nodeTags: [],
+  availableTags: [],
+  creatorName: '',
+  adminCount: 0,
+};
 
-  const data = useMemo(() => {
-    if (!nodeId) {
-      return {
-        node: null,
-        isMember: false,
-        isAdmin: false,
-        memberCount: 0,
-        members: [],
-        relatedNodes: [],
-        reverseConnectedSuggestions: [],
-        availableNodesToConnect: [],
-        nodeTags: [],
-        availableTags: [],
-        creatorName: '',
-      };
-    }
+function computeRodaBase(nodeId, personId, { loadDetails = true } = {}) {
+  if (!nodeId) return EMPTY_RODA_BASE;
 
-    const row = queryOne(`SELECT * FROM items WHERE id = ? AND type = 'node' AND deleted_at IS NULL`, [nodeId]);
-    if (!row) {
-      return {
-        node: null,
-        isMember: false,
-        isAdmin: false,
-        memberCount: 0,
-        members: [],
-        relatedNodes: [],
-        reverseConnectedSuggestions: [],
-        availableNodesToConnect: [],
-        nodeTags: [],
-        availableTags: [],
-        creatorName: '',
-      };
-    }
+  const row = queryOne(`SELECT * FROM items WHERE id = ? AND type = 'node' AND deleted_at IS NULL`, [nodeId]);
+  if (!row) return EMPTY_RODA_BASE;
 
-    const content = parseJsonContent(row.content, {});
-    const membershipDefault = content.membership_default || 'manual';
-    const writePolicy = content.write_policy || 'all';
-    const joinPolicy = content.join_policy || 'open';
-    const discovery = content.discovery || 'listed';
-    const sections = Array.isArray(content.sections) ? content.sections : ['conversas', 'links'];
-    const customTabs = sanitizeCustomTabs(content.custom_tabs);
-    const sectionWritePolicy = sanitizeSectionWritePolicy(content.section_write_policy, sections, writePolicy);
+  const content = parseJsonContent(row.content, {});
+  const membershipDefault = content.membership_default || 'manual';
+  const writePolicy = content.write_policy || 'all';
+  const joinPolicy = content.join_policy || 'open';
+  const discovery = content.discovery || 'listed';
+  const sections = Array.isArray(content.sections) ? content.sections : DEFAULT_NODE_SECTIONS;
+  const customTabs = sanitizeCustomTabs(content.custom_tabs);
+  const sectionWritePolicy = sanitizeSectionWritePolicy(content.section_write_policy, sections, writePolicy);
 
-    const adminRows = queryAll(`SELECT source_id FROM edges WHERE relation = 'admin_of' AND target_id = ?`, [nodeId]);
-    const memberRows = queryAll(`SELECT source_id FROM edges WHERE relation = 'member_of' AND target_id = ?`, [nodeId]);
-    const adminIds = [...new Set(adminRows.map(r => r.source_id))];
-    const memberIds = [...new Set(memberRows.map(r => r.source_id))];
+  const adminRows = queryAll(`SELECT source_id FROM edges WHERE relation = 'admin_of' AND target_id = ?`, [nodeId]);
+  const memberRows = queryAll(`SELECT source_id FROM edges WHERE relation = 'member_of' AND target_id = ?`, [nodeId]);
+  const adminIds = [...new Set(adminRows.map(r => r.source_id))];
+  const memberIds = [...new Set(memberRows.map(r => r.source_id))];
 
-    const isAdmin = !!personId && adminIds.includes(personId);
-    const isMember = isEffectiveMember(personId, { membershipDefault, adminIds, memberIds });
-    const canWrite = !!personId && (writePolicy === 'all' || isAdmin);
+  const isAdmin = !!personId && adminIds.includes(personId);
+  const isMember = isEffectiveMember(personId, { membershipDefault, adminIds, memberIds });
+  const canWrite = !!personId && (writePolicy === 'all' || isAdmin);
 
-    const creatorName = queryOne(`SELECT content FROM items WHERE id = ? AND type = 'person'`, [row.creator_id]);
-    const creatorContent = creatorName ? parseJsonContent(creatorName.content, {}) : null;
+  const creatorName = queryOne(`SELECT content FROM items WHERE id = ? AND type = 'person'`, [row.creator_id]);
+  const creatorContent = creatorName ? parseJsonContent(creatorName.content, {}) : null;
 
+  const memberIdsSet = new Set([...adminIds, ...memberIds]);
+  const memberIdsList = [...memberIdsSet];
+
+  let memberCount = 0;
+  if (membershipDefault === 'all_participants') {
+    const peopleCountRow = queryOne(`SELECT COUNT(*) AS n FROM items WHERE type = 'person' AND deleted_at IS NULL`);
+    memberCount = Number(peopleCountRow?.n || 0);
+  } else if (memberIdsList.length > 0) {
+    const placeholders = buildInPlaceholders(memberIdsList);
+    const peopleCountRow = queryOne(
+      `SELECT COUNT(*) AS n
+       FROM items
+       WHERE type = 'person' AND deleted_at IS NULL AND id IN (${placeholders})`,
+      memberIdsList
+    );
+    memberCount = Number(peopleCountRow?.n || 0);
+  }
+
+  let members = [];
+  let relatedNodes = [];
+  let nodeTags = [];
+
+  // Admin-only queries: skip expensive lookups for non-admins
+  let reverseConnectedSuggestions = [];
+  let availableNodesToConnect = [];
+  let availableTags = [];
+
+  if (loadDetails) {
     const peopleRows = membershipDefault === 'all_participants'
       ? queryAll(`SELECT id, content FROM items WHERE type = 'person' AND deleted_at IS NULL ORDER BY created_at ASC`)
       : (() => {
-        const ids = [...new Set([...adminIds, ...memberIds])];
-        if (ids.length === 0) return [];
-        const placeholders = buildInPlaceholders(ids);
+        if (memberIdsList.length === 0) return [];
+        const placeholders = buildInPlaceholders(memberIdsList);
         return queryAll(
           `SELECT id, content FROM items
            WHERE type = 'person' AND deleted_at IS NULL AND id IN (${placeholders})`,
-          ids
+          memberIdsList
         );
       })();
 
-    const members = peopleRows
+    members = peopleRows
       .map((p) => {
         const pc = parseJsonContent(p.content, {});
         return {
@@ -130,6 +141,7 @@ export function useRodaBase(nodeId) {
         };
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+    memberCount = members.length;
 
     const relatedRows = queryAll(
       `SELECT DISTINCT i.*
@@ -142,43 +154,45 @@ export function useRodaBase(nodeId) {
          AND i.deleted_at IS NULL`,
       [nodeId, nodeId]
     );
-    const relatedNodes = relatedRows.map(parseNodePreview);
+    relatedNodes = relatedRows.map(parseNodePreview);
 
-    const reverseSuggestionRows = queryAll(
-      `SELECT DISTINCT i.*
-       FROM items i
-       JOIN edges e ON e.source_id = i.id
-       WHERE e.relation = 'connected_to'
-         AND e.target_id = ?
-         AND i.type = 'node'
-         AND i.id != ?
-         AND i.deleted_at IS NULL
-         AND NOT EXISTS (
-           SELECT 1 FROM edges back
-           WHERE back.relation = 'connected_to'
-             AND back.source_id = ?
-             AND back.target_id = i.id
-         )`,
-      [nodeId, nodeId, nodeId]
-    );
-    const reverseConnectedSuggestions = reverseSuggestionRows.map(parseNodePreview);
+    if (isAdmin) {
+      const reverseSuggestionRows = queryAll(
+        `SELECT DISTINCT i.*
+         FROM items i
+         JOIN edges e ON e.source_id = i.id
+         WHERE e.relation = 'connected_to'
+           AND e.target_id = ?
+           AND i.type = 'node'
+           AND i.id != ?
+           AND i.deleted_at IS NULL
+           AND NOT EXISTS (
+             SELECT 1 FROM edges back
+             WHERE back.relation = 'connected_to'
+               AND back.source_id = ?
+               AND back.target_id = i.id
+           )`,
+        [nodeId, nodeId, nodeId]
+      );
+      reverseConnectedSuggestions = reverseSuggestionRows.map(parseNodePreview);
 
-    const availableNodeRows = queryAll(
-      `SELECT i.*
-       FROM items i
-       WHERE i.type = 'node'
-         AND i.deleted_at IS NULL
-         AND i.id != ?
-         AND COALESCE(json_extract(i.content, '$.discovery'), 'listed') = 'listed'
-         AND i.id NOT IN (
-           SELECT target_id
-           FROM edges
-           WHERE source_id = ? AND relation = 'connected_to'
-         )
-       ORDER BY json_extract(i.content, '$.title') COLLATE NOCASE ASC, i.created_at ASC`,
-      [nodeId, nodeId]
-    );
-    const availableNodesToConnect = availableNodeRows.map(parseNodePreview);
+      const availableNodeRows = queryAll(
+        `SELECT i.*
+         FROM items i
+         WHERE i.type = 'node'
+           AND i.deleted_at IS NULL
+           AND i.id != ?
+           AND COALESCE(json_extract(i.content, '$.discovery'), 'listed') = 'listed'
+           AND i.id NOT IN (
+             SELECT target_id
+             FROM edges
+             WHERE source_id = ? AND relation = 'connected_to'
+           )
+         ORDER BY json_extract(i.content, '$.title') COLLATE NOCASE ASC, i.created_at ASC`,
+        [nodeId, nodeId]
+      );
+      availableNodesToConnect = availableNodeRows.map(parseNodePreview);
+    }
 
     const nodeTagRows = queryAll(
       `SELECT i.id, i.content
@@ -197,52 +211,66 @@ export function useRodaBase(nodeId) {
       if (!name || nodeTagMap.has(tagRow.id)) continue;
       nodeTagMap.set(tagRow.id, { id: tagRow.id, name });
     }
-    const nodeTags = [...nodeTagMap.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+    nodeTags = [...nodeTagMap.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
 
-    const allTagRows = queryAll(`SELECT id, content FROM items WHERE type = 'tag' AND deleted_at IS NULL`);
-    const allTagMap = new Map();
-    for (const tagRow of allTagRows) {
-      const parsed = parseJsonContent(tagRow.content, {});
-      const name = (parsed?.name || '').trim();
-      if (!name || allTagMap.has(tagRow.id)) continue;
-      allTagMap.set(tagRow.id, { id: tagRow.id, name });
+    if (isAdmin) {
+      const allTagRows = queryAll(`SELECT id, content FROM items WHERE type = 'tag' AND deleted_at IS NULL`);
+      const allTagMap = new Map();
+      for (const tagRow of allTagRows) {
+        const parsed = parseJsonContent(tagRow.content, {});
+        const name = (parsed?.name || '').trim();
+        if (!name || allTagMap.has(tagRow.id)) continue;
+        allTagMap.set(tagRow.id, { id: tagRow.id, name });
+      }
+      const allTags = [...allTagMap.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+      const nodeTagIdSet = new Set(nodeTags.map((tag) => tag.id));
+      availableTags = allTags.filter((tag) => !nodeTagIdSet.has(tag.id));
     }
-    const allTags = [...allTagMap.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
-    const nodeTagIdSet = new Set(nodeTags.map((tag) => tag.id));
-    const availableTags = allTags.filter((tag) => !nodeTagIdSet.has(tag.id));
+  }
 
-    const node = {
-      id: row.id,
-      creatorId: row.creator_id,
-      emoji: content.emoji || '#',
-      title: content.title || 'Sem título',
-      description: content.description || '',
-      pinned: !!content.pinned,
-      sections,
-      customTabs,
-      sectionWritePolicy,
-      discovery,
-      joinPolicy,
-      membershipDefault,
-      writePolicy,
-    };
+  const node = {
+    id: row.id,
+    creatorId: row.creator_id,
+    emoji: content.emoji || '#',
+    title: content.title || 'Sem título',
+    description: content.description || '',
+    pinned: !!content.pinned,
+    sections,
+    customTabs,
+    sectionWritePolicy,
+    discovery,
+    joinPolicy,
+    membershipDefault,
+    writePolicy,
+  };
 
-    return {
-      node,
-      isMember,
-      isAdmin,
-      canWrite,
-      creatorName: creatorContent?.name || 'Sem nome',
-      memberCount: members.length,
-      members,
-      relatedNodes,
-      reverseConnectedSuggestions,
-      availableNodesToConnect,
-      nodeTags,
-      availableTags,
-      adminCount: adminIds.length,
-    };
-  }, [nodeId, personId, syncVersion, localVersion]);
+  return {
+    node,
+    isMember,
+    isAdmin,
+    canWrite,
+    creatorName: creatorContent?.name || 'Sem nome',
+    memberCount,
+    members,
+    relatedNodes,
+    reverseConnectedSuggestions,
+    availableNodesToConnect,
+    nodeTags,
+    availableTags,
+    adminCount: adminIds.length,
+  };
+}
+
+export function useRodaBase(nodeId, { skip = false, loadDetails = true } = {}) {
+  const { person } = useAuth();
+  const personId = person?.id;
+  const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
+  const [localVersion, setLocalVersion] = useState(0);
+
+  const data = useMemo(
+    () => (skip ? EMPTY_RODA_BASE : computeRodaBase(nodeId, personId, { loadDetails })),
+    [nodeId, personId, skip, loadDetails, syncVersion, localVersion]
+  );
 
   const join = useCallback(() => {
     if (!personId || !data.node) return { ok: false, reason: 'not-authenticated' };

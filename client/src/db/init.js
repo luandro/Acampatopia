@@ -8,7 +8,7 @@ const SNAPSHOT_DB_VERSION = 1;
 const SNAPSHOT_STORE = 'kv';
 const SNAPSHOT_KEY = 'sqlite-main';
 
-const SAVE_DEBOUNCE_MS = 150;
+const SAVE_DEBOUNCE_MS = 500;
 
 let db = null;
 let sqlPromise = null;

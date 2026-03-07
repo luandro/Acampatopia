@@ -1,7 +1,8 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/layout/TopBar.jsx';
 import Icon from '../components/ui/Icon.jsx';
+import LazyFeed from '../components/ui/LazyFeed.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import Composer from '../components/registros/Composer.jsx';
 import CadernoFilterBar from '../components/registros/CadernoFilterBar.jsx';
@@ -12,11 +13,15 @@ import { useNavHiddenOnScroll } from '../hooks/useShellNav.js';
 import { SCROLL_HIDE_PRESETS } from '../config/scroll.js';
 import s from './Registros.module.css';
 
-const BATCH_SIZE = 20;
-
 export default function Registros() {
   const navigate = useNavigate();
   const { person } = useAuth();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
   const {
     groupedByDay,
     authorsById,
@@ -37,11 +42,12 @@ export default function Registros() {
     setSpaceFilter,
     entityFilter,
     setEntityFilter,
-  } = useRegistros();
+    hasMore,
+    loadMore,
+    isPending,
+  } = useRegistros({ skip: !ready });
 
-  const [renderLimit, setRenderLimit] = useState(BATCH_SIZE);
   const [composerFocusSignal, setComposerFocusSignal] = useState(null);
-  const observerRef = useRef(null);
   const feedRef = useRef(null);
   const {
     collapsed,
@@ -51,21 +57,6 @@ export default function Registros() {
   } = useScrollBehavior(SCROLL_HIDE_PRESETS.registros);
   const { setNavHidden } = useNavHiddenOnScroll(collapsed);
   useEffect(() => () => reset(), [reset]);
-
-  // Flatten to count for lazy render
-  const totalPosts = groupedByDay.reduce((sum, g) => sum + g.posts.length, 0);
-
-  // Sentinel callback for lazy loading
-  const sentinelRef = useCallback((node) => {
-    if (observerRef.current) observerRef.current.disconnect();
-    if (!node) return;
-    observerRef.current = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        setRenderLimit(prev => Math.min(prev + BATCH_SIZE, totalPosts));
-      }
-    });
-    observerRef.current.observe(node);
-  }, [totalPosts]);
 
   const handlePost = ({ text, postType, isPrivate, referenceIds }) => {
     const postId = createPost({ text, postType, isPrivate, referenceIds });
@@ -80,22 +71,6 @@ export default function Registros() {
     feedRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     setComposerFocusSignal(v => (typeof v === 'number' ? v + 1 : 1));
   };
-
-  // Render posts up to the limit, grouped by day
-  let rendered = 0;
-  const visibleGroups = [];
-  for (const group of groupedByDay) {
-    if (rendered >= renderLimit) break;
-    const visiblePosts = [];
-    for (const post of group.posts) {
-      if (rendered >= renderLimit) break;
-      visiblePosts.push(post);
-      rendered++;
-    }
-    if (visiblePosts.length > 0) {
-      visibleGroups.push({ ...group, posts: visiblePosts, totalCount: group.posts.length });
-    }
-  }
 
   return (
     <div className={s.page}>
@@ -136,42 +111,38 @@ export default function Registros() {
         setSpaceFilter={setSpaceFilter}
         entityFilter={entityFilter}
         setEntityFilter={setEntityFilter}
+        disabled={false}
       />
 
       {/* Feed */}
       <div className={s.feed} ref={feedRef} onScroll={onScroll}>
-        {visibleGroups.length === 0 ? (
-          <div className={s.empty}>
-            Nenhum registro encontrado.
-          </div>
-        ) : (
-          visibleGroups.map(group => (
-            <div key={group.dateKey}>
-              <div className={s.dayHeader}>
-                <span className={s.dayLabel}>{formatDayHeader(group.dateKey)}</span>
-                <span className={s.dayLine} />
-                <span className={s.dayCount}>{group.totalCount}</span>
-              </div>
-              {group.posts.map(post => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  author={authorsById[post.creatorId]}
-                  refs={refsByPostId[post.id] || []}
-                  refItems={refItemsById}
-                  replyCount={replyCountByRootId[post.id] || 0}
-                  currentUserId={person?.id}
-                  onSave={updatePost}
-                />
-              ))}
+        <LazyFeed
+          items={groupedByDay.map(g => ({ ...g, key: g.dateKey }))}
+          loading={!ready || isPending}
+          hasMore={hasMore}
+          loadMore={loadMore}
+          grouped
+          renderGroupHeader={(group) => (
+            <div className={s.dayHeader}>
+              <span className={s.dayLabel}>{formatDayHeader(group.dateKey)}</span>
+              <span className={s.dayLine} />
+              <span className={s.dayCount}>{group.posts.length}</span>
             </div>
-          ))
-        )}
-
-        {/* Lazy load sentinel */}
-        {rendered < totalPosts && (
-          <div ref={sentinelRef} className={s.sentinel} />
-        )}
+          )}
+          renderItem={(post) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              author={authorsById[post.creatorId]}
+              refs={refsByPostId[post.id] || []}
+              refItems={refItemsById}
+              replyCount={replyCountByRootId[post.id] || 0}
+              currentUserId={person?.id}
+              onSave={updatePost}
+            />
+          )}
+          emptyMessage="Nenhum registro encontrado."
+        />
       </div>
 
       <button

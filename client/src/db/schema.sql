@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS ops (
 CREATE INDEX IF NOT EXISTS idx_items_type         ON items(type);
 CREATE INDEX IF NOT EXISTS idx_items_type_created  ON items(type, created_at);
 CREATE INDEX IF NOT EXISTS idx_items_creator       ON items(creator_id);
+CREATE INDEX IF NOT EXISTS idx_items_type_alive    ON items(type) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_items_creator_type  ON items(creator_id, type) WHERE deleted_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_edges_source_rel    ON edges(source_id, relation);
 CREATE INDEX IF NOT EXISTS idx_edges_target_rel    ON edges(target_id, relation);
 CREATE INDEX IF NOT EXISTS idx_edges_relation      ON edges(relation);

@@ -9,6 +9,8 @@ import { isEffectiveMember } from 'shared/isEffectiveMember.js';
 import { normalizeTag } from 'shared/normalize.js';
 import { sanitizeSectionWritePolicy } from 'shared/types.js';
 
+const DEFAULT_NODE_SECTIONS = ['conversas', 'registros', 'atividades'];
+
 function normalizeText(value) {
   return (value || '')
     .normalize('NFD')
@@ -130,10 +132,10 @@ export function useRodas() {
         joinPolicy: content.join_policy || 'open',
         membershipDefault,
         writePolicy: content.write_policy || 'all',
-        sections: Array.isArray(content.sections) ? content.sections : ['conversas', 'links'],
+        sections: Array.isArray(content.sections) ? content.sections : DEFAULT_NODE_SECTIONS,
         sectionWritePolicy: sanitizeSectionWritePolicy(
           content.section_write_policy,
-          Array.isArray(content.sections) ? content.sections : ['conversas', 'links'],
+          Array.isArray(content.sections) ? content.sections : DEFAULT_NODE_SECTIONS,
           content.write_policy || 'all'
         ),
         tags: tagsByNode[nodeId] || [],
@@ -192,7 +194,7 @@ export function useRodas() {
     const now = new Date().toISOString();
     const nodeId = uuid();
     const normalizedWritePolicy = writePolicy === 'admins' ? 'admins' : 'all';
-    const normalizedSections = Array.isArray(sections) && sections.length > 0 ? sections : ['conversas', 'links'];
+    const normalizedSections = Array.isArray(sections) && sections.length > 0 ? sections : DEFAULT_NODE_SECTIONS;
     const sanitizedCustomTabs = Array.isArray(customTabs)
       ? customTabs
         .map((tab) => ({

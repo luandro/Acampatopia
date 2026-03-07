@@ -298,7 +298,7 @@ const seed = db.transaction(() => {
       // Limpar edges e posts/messages/activities dessa pessoa de teste
       db.prepare(`DELETE FROM edges WHERE source_id = ? AND relation = 'interested_in'`).run(row.person_id);
       db.prepare(`DELETE FROM edges WHERE creator_id = ? AND relation IN ('reply_to', 'references', 'sent_to', 'member_of', 'admin_of', 'connected_to', 'child_of', 'posted_in', 'shared_in', 'relates_to', 'tagged_with', 'located_at', 'presents')`).run(row.person_id);
-      db.prepare(`DELETE FROM items WHERE creator_id = ? AND type IN ('post', 'message', 'activity')`).run(row.person_id);
+      db.prepare(`DELETE FROM items WHERE creator_id = ? AND type IN ('post', 'message', 'activity', 'node')`).run(row.person_id);
       db.prepare(`DELETE FROM items WHERE id = ?`).run(row.person_id);
       try {
         db.prepare(`UPDATE passphrases SET person_id = NULL, login_name_raw = NULL, login_name_norm = NULL WHERE word1 = ? AND word2 = ?`).run(tp.passphrase[0], tp.passphrase[1]);
@@ -409,7 +409,7 @@ const seed = db.transaction(() => {
     return d.toISOString();
   };
 
-  // ── Rodas (nodes) + links + conversas ──
+  // ── Rodas (nodes) + conversas/registros/atividades ──
   const nodeIds = {};
   const forumPostsByNode = {};
   let nodeCount = 0;
@@ -426,7 +426,7 @@ const seed = db.transaction(() => {
         title: 'Informações importantes',
         description: 'Avisos gerais, logística e comunicação do acampamento.',
         pinned: true,
-        sections: ['conversas', 'links'],
+        sections: ['conversas', 'registros', 'atividades'],
         discovery: 'listed',
         join_policy: 'open',
         membership_default: 'all_participants',
@@ -451,7 +451,7 @@ const seed = db.transaction(() => {
         title: 'Agroecologia',
         description: 'Cultivo, solo, sementes e práticas regenerativas.',
         pinned: false,
-        sections: ['conversas', 'registros', 'atividades', 'links'],
+        sections: ['conversas', 'registros', 'atividades'],
         discovery: 'listed',
         join_policy: 'open',
         membership_default: 'manual',
@@ -476,7 +476,7 @@ const seed = db.transaction(() => {
         title: 'Hackerspace',
         description: 'Hardware livre, sensores, dados e protótipos coletivos.',
         pinned: false,
-        sections: ['conversas', 'registros', 'atividades', 'links'],
+        sections: ['conversas', 'registros', 'atividades'],
         discovery: 'listed',
         join_policy: 'open',
         membership_default: 'manual',
@@ -501,7 +501,7 @@ const seed = db.transaction(() => {
         title: 'Receitas coletivas',
         description: 'Receitas testadas durante o acampamento e variações.',
         pinned: false,
-        sections: ['conversas', 'links'],
+        sections: ['conversas', 'registros', 'atividades'],
         discovery: 'listed',
         join_policy: 'open',
         membership_default: 'manual',

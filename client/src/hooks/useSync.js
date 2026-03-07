@@ -19,7 +19,7 @@ const INITIAL_CATCHUP_MAX_PULL_ROUNDS = 20;
 const BOOTSTRAP_CHUNK_SIZE = 250;
 const BOOTSTRAP_SAVEPOINT = 'bootstrap_load';
 const INITIAL_LOADER_MIN_MS = import.meta.env.DEV ? 6000 : 0;
-const DEFAULT_SYNC_POLL_MS = import.meta.env.DEV ? 5000 : 30000;
+const DEFAULT_SYNC_POLL_MS = import.meta.env.DEV ? 10000 : 20000;
 const SYNC_POLL_MS = (() => {
   const raw = Number(import.meta.env.VITE_SYNC_POLL_MS ?? DEFAULT_SYNC_POLL_MS);
   return Number.isFinite(raw) && raw >= 1000 ? raw : DEFAULT_SYNC_POLL_MS;
@@ -468,7 +468,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
   }, []);
 
-  // ── Polling: sync periódico a cada 30s (para se auth-error) ──
+  // ── Polling: sync periódico (para se auth-error) ──
   useEffect(() => {
     if (initialLoading || !token || syncState === 'auth-error') return;
     const id = setInterval(() => {
@@ -647,6 +647,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
             processed: processedRows,
             total: totalRows,
             percent: Math.min(percent, 99),
+            totalBytes: contentLength || 0,
           });
         };
         const maybeYieldDuringBootstrap = async () => {

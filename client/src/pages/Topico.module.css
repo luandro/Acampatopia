@@ -375,3 +375,22 @@
   text-align: center;
   padding: 20px 0;
 }
+
+/* ── Lazy load / pagination ── */
+.sentinel {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sentinel::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sand-mid);
+  box-shadow: -10px 0 var(--sand-mid), 10px 0 var(--sand-mid);
+  animation: sentinel-breathe 1.6s ease-in-out infinite;
+}
+

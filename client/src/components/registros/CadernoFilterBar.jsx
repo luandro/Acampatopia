@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
 import Icon from '../ui/Icon.jsx';
 import Dropdown from '../ui/Dropdown.jsx';
 import { POST_TYPES } from 'shared/types.js';
@@ -37,6 +37,7 @@ export default function CadernoFilterBar({
   topicFilter, setTopicFilter,
   spaceFilter, setSpaceFilter,
   entityFilter, setEntityFilter,
+  disabled = false,
 }) {
   const { syncVersion } = useSyncContext();
   const [expanded, setExpanded] = useState(false);
@@ -52,15 +53,19 @@ export default function CadernoFilterBar({
   const [slider, setSlider] = useState({ left: 0, width: 0, ready: false });
   const { setSearchText: setRefSearch, results: searchResults } = useReferencePicker();
 
-  // Measure active scope cell position for sliding highlight
-  useEffect(() => {
+  // Measure active scope cell position for sliding highlight (before paint to avoid flicker)
+  useLayoutEffect(() => {
     const rail = scopeRailRef.current;
     if (!rail) return;
     const idx = SCOPE_ITEMS.findIndex(si => si.key === scopeFilter);
     const cells = rail.querySelectorAll('[data-scopecell]');
     const cell = cells[idx];
     if (!cell) return;
-    setSlider({ left: cell.offsetLeft, width: cell.offsetWidth, ready: true });
+    setSlider({
+      left: cell.offsetLeft,
+      width: cell.offsetWidth,
+      ready: true,
+    });
   }, [scopeFilter, expanded]);
 
   // Sync local search text to reference picker
@@ -268,7 +273,7 @@ export default function CadernoFilterBar({
   if (!expanded) {
     return (
       <>
-        <div className={s.bar}>
+        <div className={`${s.bar} ${disabled ? s.barDisabled : ''}`}>
           <div ref={scopeRailRef} className={s.collapsedRow}>
             {scopeSlider}
             {scopeButtons}
@@ -307,7 +312,7 @@ export default function CadernoFilterBar({
   // ── Expanded ──
   return (
     <>
-      <div className={s.bar}>
+      <div className={`${s.bar} ${disabled ? s.barDisabled : ''}`}>
         <div ref={scopeRailRef} className={s.scopeRow}>
           {scopeSlider}
           {scopeButtons}

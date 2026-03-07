@@ -8,6 +8,7 @@
 .content {
   flex: 1;
   overflow-y: auto;
+  overflow-anchor: none;
   padding: 4px 20px 16px;
 }
 
@@ -29,6 +30,29 @@
 .repliesLine {
   flex: 1;
   height: 1px;
+  background: var(--sand);
+}
+
+.loadOlderWrap {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 8px;
+}
+
+.loadOlderBtn {
+  border: 1px solid var(--sand);
+  background: var(--white);
+  color: var(--soil);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.loadOlderBtn:active {
   background: var(--sand);
 }
 

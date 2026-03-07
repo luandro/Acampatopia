@@ -1,1 +1,1 @@
-REFER TO AGENTS.MD
+See docs/context/AGENTS.MD

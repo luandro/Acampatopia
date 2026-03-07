@@ -6,14 +6,14 @@ import { mutate } from '../db/mutate.js';
 import { uuid } from '../db/device.js';
 import { Relation } from 'shared/relations.js';
 
-export function useRodaLinks(nodeId, { canView = false, canWrite = false } = {}) {
+export function useRodaLinks(nodeId, { canView = false, canWrite = false, skip = false } = {}) {
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [localVersion, setLocalVersion] = useState(0);
 
   const links = useMemo(() => {
-    if (!nodeId || !canView) return [];
+    if (!nodeId || !canView || skip) return [];
 
     const rows = queryAll(
       `SELECT i.*
@@ -43,7 +43,7 @@ export function useRodaLinks(nodeId, { canView = false, canWrite = false } = {})
       }
     }
     return parsedRows;
-  }, [nodeId, canView, syncVersion, localVersion]);
+  }, [nodeId, canView, skip, syncVersion, localVersion]);
 
   const addLink = useCallback(({ url, title, description }) => {
     if (!personId || !nodeId) return { ok: false, reason: 'invalid' };

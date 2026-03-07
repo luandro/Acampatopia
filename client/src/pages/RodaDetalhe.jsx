@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Icon from '../components/ui/Icon.jsx';
+import LazyFeed from '../components/ui/LazyFeed.jsx';
 import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import ListRow from '../components/lists/ListRow.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
@@ -66,10 +67,18 @@ export default function RodaDetalhe() {
   const [showNodeSuggestions, setShowNodeSuggestions] = useState(false);
   const [showNodeConnectForm, setShowNodeConnectForm] = useState(false);
   const [isRelatedEditMode, setIsRelatedEditMode] = useState(false);
+  const [readyNodeId, setReadyNodeId] = useState(null);
   const nodeSearchWrapRef = useRef(null);
   const nodeSearchInputRef = useRef(null);
   const relatedNodesCardRef = useRef(null);
 
+  useEffect(() => {
+    setReadyNodeId(null);
+    const frameId = requestAnimationFrame(() => setReadyNodeId(nodeId));
+    return () => cancelAnimationFrame(frameId);
+  }, [nodeId]);
+
+  const isViewReady = readyNodeId === nodeId;
   const {
     node,
     isMember,
@@ -85,7 +94,7 @@ export default function RodaDetalhe() {
     leave,
     connectNode,
     disconnectNode,
-  } = useRodaBase(nodeId);
+  } = useRodaBase(nodeId, { loadDetails: isViewReady && tab === 'info' });
 
   const canView = !!node && (node.discovery === 'listed' || isMember);
   const conversaWritePolicy = (
@@ -111,16 +120,20 @@ export default function RodaDetalhe() {
     refsByPostId: forumRefsByPostId,
     refItemsById: forumRefItemsById,
     replyCountByRootId: forumReplyCountByRootId,
+    hasMore: forumHasMore,
+    loadMore: forumLoadMore,
+    isPending: forumIsPending,
+    hasCachedFeed: forumHasCachedFeed,
     sendForumPost,
-  } = useRodaConversas(nodeId, { canView, writePolicy: conversaWritePolicy, isAdmin });
+  } = useRodaConversas(nodeId, { canView, writePolicy: conversaWritePolicy, isAdmin, skip: !isViewReady || tab !== 'conversas' });
 
   const {
     activities,
     availableActivities,
     connectActivity,
     disconnectActivity,
-  } = useRodaAtividades(nodeId, { canView, canWrite: canWriteAtividades });
-  const { links, addLink } = useRodaLinks(nodeId, { canView, canWrite: canWriteLinks });
+  } = useRodaAtividades(nodeId, { canView, canWrite: canWriteAtividades, skip: !isViewReady || tab !== 'atividades' });
+  const { links, addLink } = useRodaLinks(nodeId, { canView, canWrite: canWriteLinks, skip: !isViewReady || tab !== 'links' });
   const {
     posts: registroPosts,
     authorsById: registroAuthorsById,
@@ -129,11 +142,16 @@ export default function RodaDetalhe() {
     replyCountByRootId: registroReplyCountByRootId,
     createPost: createRegistroPost,
     updatePost: updateRegistroPost,
+    hasMore: registroHasMore,
+    loadMore: registroLoadMore,
+    isPending: registroIsPending,
+    hasCachedFeed: registroHasCachedFeed,
   } = useRodaRegistros(nodeId, {
     canView,
     onlyMine: onlyMyRegistros,
     writePolicy: registrosWritePolicy,
     isAdmin,
+    skip: !isViewReady || tab !== 'registros',
   });
 
   const tabs = useMemo(() => {
@@ -160,10 +178,11 @@ export default function RodaDetalhe() {
   }, [node]);
 
   useEffect(() => {
+    if (!node) return;
     if (!tabs.some(t => t.id === tab)) {
-      setTab(tabs[0]?.id || 'conversas');
+      setTab(tabs.find((t) => t.id === 'conversas')?.id || tabs[0]?.id || 'conversas');
     }
-  }, [tabs, tab]);
+  }, [node, tabs, tab]);
 
   useEffect(() => {
     if (!showActivitySuggestions && !showNodeSuggestions) return;
@@ -484,23 +503,24 @@ export default function RodaDetalhe() {
         </div>
 
         {tab === 'conversas' && (
-          <>
-            {forumPosts.length === 0 ? (
-              <div className={s.emptyState}>Ainda não há conversas nesta roda.</div>
-            ) : (
-              forumPosts.map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  author={forumAuthorsById[post.creatorId]}
-                  refs={forumRefsByPostId[post.id] || []}
-                  refItems={forumRefItemsById}
-                  replyCount={forumReplyCountByRootId[post.id] || 0}
-                  variant="social"
-                />
-              ))
+          <LazyFeed
+            items={forumPosts}
+            loading={!isViewReady || ((!forumHasCachedFeed || forumIsPending) && forumPosts.length === 0)}
+            hasMore={forumHasMore}
+            loadMore={forumLoadMore}
+            emptyMessage="Ainda não há conversas nesta roda."
+            renderItem={(post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                author={forumAuthorsById[post.creatorId]}
+                refs={forumRefsByPostId[post.id] || []}
+                refItems={forumRefItemsById}
+                replyCount={forumReplyCountByRootId[post.id] || 0}
+                variant="social"
+              />
             )}
-          </>
+          />
         )}
 
         {tab === 'atividades' && (
@@ -646,10 +666,13 @@ export default function RodaDetalhe() {
               <div className={s.lockedHint}>Só admins podem escrever nesta seção.</div>
             )}
 
-            {registroPosts.length === 0 ? (
-              <div className={s.emptyState}>Nenhum registro conectado por enquanto.</div>
-            ) : (
-              registroPosts.map((post) => (
+            <LazyFeed
+              items={registroPosts}
+              loading={!isViewReady || ((!registroHasCachedFeed || registroIsPending) && registroPosts.length === 0)}
+              hasMore={registroHasMore}
+              loadMore={registroLoadMore}
+              emptyMessage="Nenhum registro conectado por enquanto."
+              renderItem={(post) => (
                 <PostCard
                   key={post.id}
                   post={post}
@@ -660,8 +683,8 @@ export default function RodaDetalhe() {
                   currentUserId={person?.id}
                   onSave={canWriteRegistros ? handleSaveRegistro : undefined}
                 />
-              ))
-            )}
+              )}
+            />
           </>
         )}
 

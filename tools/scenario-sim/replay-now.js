@@ -20,7 +20,6 @@ const WRAPPER_KEYS = new Set([
   'time-model',
   'timestamp-mode',
   'actors',
-  'duration-sec',
   'replay-duration-sec',
   'warmup-sec',
   'cooldown-sec',
@@ -45,7 +44,7 @@ function usage() {
     'Defaults do wrapper:\n' +
     '  day-now=<days do cenario>\n' +
     '  profile=custom (preset grande/usavel)\n' +
-    '  time-model=burst (tempo real)\n' +
+    '  replay em 1x real sem replay-duration-sec\n' +
     '  timestamp-mode=wall-clock (evita registros "do futuro" no feed)\n' +
     '  until=end\n\n' +
     'Wrapper flags:\n' +
@@ -143,6 +142,9 @@ async function main() {
     usage();
     process.exit(0);
   }
+  if (args['time-model'] !== undefined && String(args['time-model']) !== 'replay') {
+    throw new Error(`Invalid --time-model=${args['time-model']}. Only \"replay\" is supported.`);
+  }
 
   const inferredDays = parseIntStrict(args.days, 5);
   const dayNow = parseIntStrict(args['day-now'], inferredDays);
@@ -219,7 +221,7 @@ async function main() {
     `--from=${replayFrom}`,
     `--until=${until}`,
     '--mode=api-scripted',
-    '--time-model=burst',
+    '--time-model=replay',
     `--timestamp-mode=${timestampMode}`,
     '--prepare-db=false',
     '--prepare-until-from=false',

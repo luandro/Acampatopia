@@ -8,6 +8,7 @@ export function useGente() {
   const personId = person?.id;
   const { syncVersion } = useSyncContext();
 
+
   const [searchText, setSearchText] = useState('');
   const [selectedTags, setSelectedTags] = useState(new Set());
 

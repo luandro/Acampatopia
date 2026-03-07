@@ -4,6 +4,35 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-03-06 — Handoff: Performance e Responsividade (snapshot)
+
+### O que falta (prioridade)
+1. Fechar benchmark antes/depois documentado nas telas críticas.
+2. Completar paginação em `useRodaRegistros` e `useTopicoPosts`.
+3. Aplicar lazy render adicional em `Caderno`, `Topico` e blocos de `RodaDetalhe`.
+4. Split admin/viewer em `useRodaBase` para evitar queries caras em não-admin.
+5. Avaliar `useDeferredValue` apenas em hooks não críticos.
+6. Ajustar estratégia fina de persistência (`flush`/checkpoint) com validação de risco.
+
+### Estado atual
+1. PR1 e PR2 concluídos (N+1, memo, índices, picker com debounce/limit).
+2. PR3 parcial: `hydratePosts` extraído + instrumentação de performance centralizada na camada DB.
+3. PR4 concluído: modo perf dev-only com bridge `window.acampatopiaPerf`.
+4. PR4.1 em andamento: paginação entregue para Chat, Caderno, Registros e Thread.
+5. Persistência local otimizada: `SAVE_DEBOUNCE_MS` ajustado para `500ms`.
+6. Scroll-hide recalibrado com `expandTravel` global em `200px`.
+7. Scrollbars ocultas globalmente via `tokens.css`.
+
+### Observações de segurança/risco já registradas
+1. `React.memo` em `PostCard` depende de imutabilidade de props.
+2. Comparator do `PostCard` foi mantido conservador para garantir update em edit de conteúdo/autor/refs.
+3. Se houver mutação in-place de objetos no fluxo, o memo pode mascarar update e precisa revisão.
+
+### Referência
+Plano detalhado atualizado em `docs/context/planos/plano-performance-responsividade.md`.
+
+---
+
 ## 2026-03-05 — CadernoFilterBar: filtros multi-eixo para Registros
 
 ### Contexto
@@ -1061,7 +1090,8 @@ Review externa identificou 6 issues (2 P1, 2 P2, 2 P3). Todas corrigidas:
   - gera cenário alinhado ao relógio atual (`day-now`)
   - resolve cursor "agora"
   - materializa até esse ponto
-  - inicia replay em tempo real (`burst`)
+  - inicia replay em tempo real (`replay`, com duração opcional)
+  - histórico: até 6 de março de 2026 existia o modo `burst`; foi removido para simplificar operação e manter um único modelo de tempo (`replay`)
 - `db-reset.js` — reset do SQLite local (`server/lablab.db` + sidecars), **dry-run por padrão** (`--force` para executar)
 - `tools/scenario-sim/README.md` documenta fluxo de build/materialize/replay, cursores e exemplos
 
@@ -1071,7 +1101,7 @@ Review externa identificou 6 issues (2 P1, 2 P2, 2 P3). Todas corrigidas:
 - `sim:scenario:replay`, `sim:scenario:push-only`, `sim:scenario:db-direct`
 - `sim:scenario:prepare:full`
 - `sim:scenario:dev:full`
-- `sim:scenario:replay:full` (tempo real / `burst`)
+- `sim:scenario:replay:full` (tempo real / `replay`)
 - `sim:scenario:replay:now`
 
 **Backend (sync):**

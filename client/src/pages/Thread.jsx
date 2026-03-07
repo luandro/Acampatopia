@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import BackButton from '../components/layout/BackButton.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import Composer from '../components/registros/Composer.jsx';
@@ -17,6 +17,9 @@ export default function Thread() {
   const {
     rootPost,
     replies,
+    totalReplies,
+    hasOlderReplies,
+    loadOlderReplies,
     authorsById,
     refsByPostId,
     refItemsById,
@@ -25,6 +28,24 @@ export default function Thread() {
     sendReply,
     updatePost,
   } = useThread(postId);
+  const contentRef = useRef(null);
+  const preserveScrollRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const node = contentRef.current;
+    const preserve = preserveScrollRef.current;
+    if (!node || !preserve) return;
+    node.scrollTop = node.scrollHeight - preserve.height + preserve.top;
+    preserveScrollRef.current = null;
+  }, [replies.length]);
+
+  const handleLoadOlderReplies = () => {
+    const node = contentRef.current;
+    if (node) {
+      preserveScrollRef.current = { height: node.scrollHeight, top: node.scrollTop };
+    }
+    loadOlderReplies();
+  };
 
   if (!rootPost) {
     return (
@@ -53,7 +74,7 @@ export default function Thread() {
     <div className={s.page}>
       <BackButton label="Voltar" />
 
-      <div className={s.content}>
+      <div className={s.content} ref={contentRef}>
         {/* Root post */}
         <PostCard
           post={rootPost}
@@ -69,9 +90,17 @@ export default function Thread() {
         {replies.length > 0 && (
           <div className={s.repliesHeader}>
             <span className={s.repliesLabel}>
-              {replies.length} comentário{replies.length > 1 ? 's' : ''}
+              {totalReplies} comentário{totalReplies > 1 ? 's' : ''}
             </span>
             <span className={s.repliesLine} />
+          </div>
+        )}
+
+        {hasOlderReplies && (
+          <div className={s.loadOlderWrap}>
+            <button type="button" className={s.loadOlderBtn} onClick={handleLoadOlderReplies}>
+              Carregar comentários anteriores
+            </button>
           </div>
         )}
 

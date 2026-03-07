@@ -1,5 +1,6 @@
 import { getDb, saveDb } from './init.js';
 import { getDeviceId, uuid } from './device.js';
+import { isPerfEnabled, measureSync } from '../perf/index.js';
 
 /**
  * Executa uma mutação atômica: aplica a mudança no banco local E insere uma op
@@ -13,32 +14,35 @@ import { getDeviceId, uuid } from './device.js';
  * @param {string} opts.authorId
  */
 export function mutate({ opType, table, itemId, data, authorId }) {
-  const db = getDb();
-  const deviceId = getDeviceId();
-  const now = new Date().toISOString();
-  const opId = uuid();
+  const perfMeta = isPerfEnabled() ? { opType, table } : undefined;
+  return measureSync('db.mutate', () => {
+    const db = getDb();
+    const deviceId = getDeviceId();
+    const now = new Date().toISOString();
+    const opId = uuid();
 
-  db.run('BEGIN');
-  try {
-    // 1. Aplicar a mutação
-    applyMutation(db, opType, table, itemId, data);
+    db.run('BEGIN');
+    try {
+      // 1. Aplicar a mutação
+      applyMutation(db, opType, table, itemId, data);
 
-    // 2. Inserir a op
-    const opStmt = db.prepare(
-      `INSERT INTO ops (id, seq, type, table_name, item_id, data, author_id, device_id, timestamp, synced)
-       VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, 0)`
-    );
-    opStmt.bind([opId, opType, table, itemId, JSON.stringify(data), authorId, deviceId, now]);
-    opStmt.step();
-    opStmt.free();
+      // 2. Inserir a op
+      const opStmt = db.prepare(
+        `INSERT INTO ops (id, seq, type, table_name, item_id, data, author_id, device_id, timestamp, synced)
+         VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, 0)`
+      );
+      opStmt.bind([opId, opType, table, itemId, JSON.stringify(data), authorId, deviceId, now]);
+      opStmt.step();
+      opStmt.free();
 
-    db.run('COMMIT');
-  } catch (err) {
-    db.run('ROLLBACK');
-    throw err;
-  }
+      db.run('COMMIT');
+    } catch (err) {
+      db.run('ROLLBACK');
+      throw err;
+    }
 
-  saveDb();
+    saveDb();
+  }, perfMeta);
 }
 
 function applyMutation(db, opType, table, itemId, data) {

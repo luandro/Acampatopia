@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -6,17 +6,23 @@ import { mutate } from '../db/mutate.js';
 import { uuid } from '../db/device.js';
 import { Relation } from 'shared/relations.js';
 
+const CADERNO_PAGE_SIZE = 100;
+
 /**
  * Hook para o Caderno pessoal: posts privados do autor, agrupados por dia.
  */
-export function useCaderno() {
+const EMPTY_CADERNO = { groupedByDay: [], refsByPostId: {}, refItemsById: {} };
+
+export function useCaderno({ skip = false } = {}) {
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
   const [localVersion, setLocalVersion] = useState(0);
+  const [limit, setLimit] = useState(CADERNO_PAGE_SIZE);
+
 
   const { groupedByDay, refsByPostId, refItemsById } = useMemo(() => {
-    if (!personId) return { groupedByDay: [], refsByPostId: {}, refItemsById: {} };
+    if (skip || !personId) return EMPTY_CADERNO;
 
     // Posts privados raiz do autor (sem reply_to)
     const rows = queryAll(
@@ -26,8 +32,9 @@ export function useCaderno() {
          AND i.creator_id = ?
          AND json_extract(i.content, '$.is_private') = 1
          AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')
-       ORDER BY i.created_at DESC`,
-      [personId]
+       ORDER BY i.created_at DESC
+       LIMIT ?`,
+      [personId, limit]
     );
 
     const posts = [];
@@ -89,7 +96,22 @@ export function useCaderno() {
 
     const groupedByDay = Object.values(dayGroups).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
     return { groupedByDay, refsByPostId, refItemsById };
-  }, [personId, syncVersion, localVersion]);
+  }, [skip, personId, limit, syncVersion, localVersion]);
+
+  const hasMore = useMemo(() => {
+    if (skip || !personId) return false;
+    const row = queryOne(
+      `SELECT COUNT(*) AS n
+       FROM items i
+       WHERE i.type = 'post'
+         AND i.deleted_at IS NULL
+         AND i.creator_id = ?
+         AND json_extract(i.content, '$.is_private') = 1
+         AND i.id NOT IN (SELECT source_id FROM edges WHERE relation = 'reply_to')`,
+      [personId]
+    );
+    return Number(row?.n || 0) > limit;
+  }, [skip, personId, limit, syncVersion, localVersion]);
 
   const createPost = useCallback(({ text, postType = 'note', isPrivate = false, referenceIds = [] }) => {
     if (!personId || !text.trim()) return null;
@@ -205,5 +227,13 @@ export function useCaderno() {
     schedulePush();
   }, [personId, schedulePush, bumpSyncVersion]);
 
-  return { groupedByDay, refsByPostId, refItemsById, createPost, updatePost };
+  const loadMore = useCallback(() => {
+    setLimit(prev => prev + CADERNO_PAGE_SIZE);
+  }, []);
+
+  useEffect(() => {
+    setLimit(CADERNO_PAGE_SIZE);
+  }, [personId]);
+
+  return { groupedByDay, refsByPostId, refItemsById, createPost, updatePost, hasMore, loadMore };
 }
