@@ -25,7 +25,10 @@ export default function Onboard() {
   const [words, setWords] = useState(['', '']);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [showServerConfig, setShowServerConfig] = useState(false);
+  const [showServerConfig, setShowServerConfig] = useState(() => {
+    const native = Boolean(window.Capacitor?.isNativePlatform?.());
+    return native && !getApiBaseUrl();
+  });
   const [serverValue, setServerValue] = useState(() => getApiBaseUrl() || '');
   const [serverError, setServerError] = useState('');
   const [serverHint, setServerHint] = useState('');
@@ -37,12 +40,14 @@ export default function Onboard() {
   };
 
   const allFilled = name.trim().length > 0 && words.every((w) => w.trim().length > 0);
-  const canShowServerConfig = Boolean(error && SERVER_ERROR_CODES.has(error.code));
+  const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+  const needsServerUrl = isNative && !getApiBaseUrl();
+  const canShowServerConfig = needsServerUrl || Boolean(error && SERVER_ERROR_CODES.has(error.code));
 
   const handleNameChange = (value) => {
     setName(value);
     setError(null);
-    setShowServerConfig(false);
+    if (!needsServerUrl) setShowServerConfig(false);
     setServerError('');
   };
 
@@ -53,7 +58,7 @@ export default function Onboard() {
       return next;
     });
     setError(null);
-    setShowServerConfig(false);
+    if (!needsServerUrl) setShowServerConfig(false);
     setServerError('');
   };
 

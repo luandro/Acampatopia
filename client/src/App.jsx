@@ -25,14 +25,9 @@ import DesignShowcase from './pages/DesignShowcase.jsx';
 import BootstrapLoader from './components/ui/BootstrapLoader.jsx';
 
 function AppRoutes() {
-  const { token, person, isNew } = useAuth();
+  const { token } = useAuth();
 
   if (!token) return <Onboard />;
-  if (isNew || !person?.name) return (
-    <MemoryRouter>
-      <Profile onDone={() => {}} />
-    </MemoryRouter>
-  );
 
   return (
     <SyncProvider>
@@ -43,10 +38,18 @@ function AppRoutes() {
 
 function AuthenticatedApp() {
   const { initialLoading, initialLoadStatus, error, retry } = useSyncContext();
-  const { logout } = useAuth();
+  const { logout, isNew, person } = useAuth();
 
   if (initialLoading || error) {
     return <BootstrapLoader status={initialLoadStatus} error={error} onRetry={retry} onLogout={logout} />;
+  }
+
+  if (isNew || !person?.name) {
+    return (
+      <MemoryRouter>
+        <Profile onDone={() => {}} />
+      </MemoryRouter>
+    );
   }
 
   return (
