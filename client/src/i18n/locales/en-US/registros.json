@@ -1,0 +1,137 @@
+{
+  "common": {
+    "unnamed": "Unnamed",
+    "remove": "Remove"
+  },
+  "feed": {
+    "topBar": {
+      "title": "Notebook",
+      "sub": "Camp collective journal"
+    },
+    "personalNotebook": {
+      "title": "Personal notebook",
+      "sub": "Only you can see",
+      "open": "Open →"
+    },
+    "composerPlaceholder": "Write something in the collective notebook...",
+    "empty": "No record found.",
+    "openComposerAria": "Open composer"
+  },
+  "personal": {
+    "back": "Notebook",
+    "topBar": {
+      "title": "Notebook",
+      "sub": "Only you can see"
+    },
+    "composerPlaceholder": "Quick note...",
+    "emptyLine1": "No note yet.",
+    "emptyLine2": "Use the field above to write a quick note."
+  },
+  "thread": {
+    "back": "Back",
+    "notFound": "Post not found",
+    "errors": {
+      "adminOnly": "Only admins can comment in this thread.",
+      "restrictedNode": "You need to join the node to comment.",
+      "privatePost": "This post is private and comments are not available to you.",
+      "sendFailed": "Could not send your comment right now."
+    },
+    "repliesCount_one": "{{count}} comment",
+    "repliesCount_other": "{{count}} comments",
+    "noReplies": "No comments yet. Be the first one!",
+    "composerPlaceholder": "Comment...",
+    "locked": {
+      "adminOnly": "Only admins can comment in this thread.",
+      "unavailable": "Comments are not available to you in this thread."
+    }
+  },
+  "topic": {
+    "back": "Back",
+    "notFound": "Topic not found",
+    "badge": "topic",
+    "connections_one": "{{count}} connection",
+    "connections_other": "{{count}} connections",
+    "noDescription": "No description yet",
+    "edit": "Edit",
+    "descriptionPlaceholder": "Describe this topic...",
+    "descriptionHint": "Description is collaborative — anyone can edit.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "interested": "Interested",
+    "sections": {
+      "nodes": "Nodes",
+      "activities": "Activities",
+      "people": "People",
+      "records": "Records"
+    },
+    "morePeople": "+{{count}} people",
+    "composerPlaceholder": "Write something about this topic...",
+    "emptyPosts": "No record connected to this topic yet.",
+    "emptyConnections": "No connection yet."
+  },
+  "composer": {
+    "referencePlaceholder": "Activity, person, node, #topic...",
+    "closeAria": "Close",
+    "connectAria": "Connect",
+    "replyPlaceholder": "Comment...",
+    "collapsedPlaceholder": "Write something on the collective wall...",
+    "expandedPlaceholder": "Got a question? Remembered a book? Saw a firefly?",
+    "onlyYouSee": "Only you can see (notebook)",
+    "visibleToAll": "Visible to everyone",
+    "connect": "Connect",
+    "cancel": "Cancel",
+    "saveAria": "Save",
+    "registerAria": "Post"
+  },
+  "postCard": {
+    "edit": "edit",
+    "edited": "edited",
+    "dotEdited": "· edited",
+    "feedEdited": "(edited)",
+    "personalNotebook": "personal notebook",
+    "announce": "announcement",
+    "reply": "Reply",
+    "comment": "Comment",
+    "repliesCount_one": "{{count}} reply",
+    "repliesCount_other": "{{count}} replies",
+    "commentsCount_one": "{{count}} comment",
+    "commentsCount_other": "{{count}} comments",
+    "missingRef": "..."
+  },
+  "referencePicker": {
+    "typeLabels": {
+      "activity": "Activities",
+      "person": "People",
+      "node": "Nodes",
+      "tag": "#Topics",
+      "space": "Spaces"
+    }
+  },
+  "filter": {
+    "scope": {
+      "all": "All",
+      "activities": "Activities",
+      "nodes": "Nodes"
+    },
+    "label": "filter",
+    "spaceFallback": "Space",
+    "topicFallback": "Topic",
+    "topicsCount": "{{count}} topics",
+    "search": {
+      "placeholder": "Term, activity, #topic, etc",
+      "searchFor": "Search for",
+      "multiSearch": "2 searches"
+    },
+    "phrase": {
+      "prefix": "Records",
+      "scopeActivities": "from my activities",
+      "scopeNodes": "from my nodes",
+      "in": "in",
+      "type": "type",
+      "about": "about",
+      "referencing": "referencing",
+      "with": "with",
+      "andSeparator": " and "
+    }
+  }
+}

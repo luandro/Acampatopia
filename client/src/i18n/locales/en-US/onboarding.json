@@ -1,0 +1,29 @@
+{
+  "eyebrow": "camp",
+  "instructions": "Enter your name and the 2 words you received",
+  "fields": {
+    "name": "your name",
+    "word": "word {{index}}"
+  },
+  "server": {
+    "sameDomain": "same app domain",
+    "saved": "Server saved: {{server}}",
+    "invalidUrl": "Invalid URL.",
+    "restoredDefault": "Switching back to the app default server.",
+    "current": "Current: {{endpoint}}",
+    "default": "Default: {{endpoint}}",
+    "placeholder": "http://192.168.0.10:3000"
+  },
+  "actions": {
+    "enter": "Enter",
+    "entering": "Entering...",
+    "saveServer": "Save server",
+    "useDefault": "Use default",
+    "cancel": "Cancel",
+    "changeServer": "Change server"
+  },
+  "errors": {
+    "enter": "Failed to sign in"
+  },
+  "tagline": "technology · agroecology · community"
+}

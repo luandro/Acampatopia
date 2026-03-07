@@ -1,5 +1,6 @@
 import { useRef, useCallback, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import TopBar from '../components/layout/TopBar.jsx';
 import NowBanner from '../components/agenda/NowBanner.jsx';
 import ProximasBanner from '../components/agenda/ProximasBanner.jsx';
@@ -19,6 +20,7 @@ const FRASE_STYLE = {
 };
 
 export default function Agenda() {
+  const { t } = useTranslation('agenda');
   const navigate = useNavigate();
   const {
     selectedDay, setSelectedDay,
@@ -144,7 +146,7 @@ export default function Agenda() {
 
   return (
     <div className={s.page}>
-      <TopBar title="Agenda" sub={dayLabel?.full} collapsed={collapsed} onTitleClick={handleTitleTap} />
+      <TopBar title={t('topBar.title')} sub={dayLabel?.full} collapsed={collapsed} onTitleClick={handleTitleTap} />
 
       {/* <NowBanner activities={nowActivities} onScrollToNow={scrollToNow} /> */}
       <div className={`${s.proximasWrap} ${collapsed ? s.chromeHidden : ''}`}>
@@ -222,7 +224,7 @@ export default function Agenda() {
 
         {activities.length === 0 && (
           <div className={s.empty}>
-            Nenhuma atividade encontrada com esses filtros.
+            {t('page.emptyFiltered')}
           </div>
         )}
       </div>

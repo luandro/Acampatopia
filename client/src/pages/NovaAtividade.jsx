@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -9,6 +10,7 @@ import { Days, DayLabels, TodayKey } from 'shared/types.js';
 import s from './NovaRoda.module.css';
 
 export default function NovaAtividade() {
+  const { t } = useTranslation('agenda');
   const navigate = useNavigate();
   const { spaces, allPeople, allTags, createActivity } = useAtividadeForm(null);
 
@@ -106,15 +108,15 @@ export default function NovaAtividade() {
   const submit = () => {
     setError('');
     if (!title.trim()) {
-      setError('Digite um título para a atividade.');
+      setError(t('errors.titleRequired'));
       return;
     }
     if (!day) {
-      setError('Selecione um dia.');
+      setError(t('errors.dayRequired'));
       return;
     }
     if (!timeStart) {
-      setError('Informe o horário de início.');
+      setError(t('errors.startTimeRequired'));
       return;
     }
 
@@ -130,7 +132,7 @@ export default function NovaAtividade() {
     });
 
     if (!actId) {
-      setError('Não foi possível criar a atividade.');
+      setError(t('errors.createFailed'));
       return;
     }
     navigate(`/atividade/${actId}`);
@@ -138,35 +140,35 @@ export default function NovaAtividade() {
 
   return (
     <div className={s.page}>
-      <BackButton label="Agenda" />
+      <BackButton label={t('detail.backAgenda')} />
 
       <div className={s.scroll}>
-        <h1 className={s.title}>Nova atividade</h1>
-        <p className={s.sub}>Proponha uma atividade para a programação do encontro.</p>
+        <h1 className={s.title}>{t('form.newTitle')}</h1>
+        <p className={s.sub}>{t('form.newSub')}</p>
 
         <div className={s.block}>
-          <div className={s.label}>Título</div>
+          <div className={s.label}>{t('form.title')}</div>
           <input
             className={s.input}
-            placeholder="Ex.: Roda de conversa sobre agroecologia"
+            placeholder={t('form.titlePlaceholder')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Descrição <span className={s.optional}>(opcional)</span></div>
+          <div className={s.label}>{t('form.description')} <span className={s.optional}>{t('form.optional')}</span></div>
           <textarea
             className={s.textarea}
             rows={3}
-            placeholder="O que vai acontecer nessa atividade?"
+            placeholder={t('form.descriptionPlaceholder')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Dia</div>
+          <div className={s.label}>{t('form.day')}</div>
           <div className={s.dayPills}>
             {Days.map((d) => {
               const label = DayLabels[d];
@@ -186,14 +188,14 @@ export default function NovaAtividade() {
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Horário</div>
+          <div className={s.label}>{t('form.time')}</div>
           <div className={s.timeRow}>
             <input
               type="time"
               className={s.timeInput}
               value={timeStart}
               onChange={(e) => setTimeStart(e.target.value)}
-              placeholder="Início"
+              placeholder={t('form.timeStart')}
             />
             <span className={s.timeSep}>→</span>
             <input
@@ -201,7 +203,7 @@ export default function NovaAtividade() {
               className={s.timeInput}
               value={timeEnd}
               onChange={(e) => setTimeEnd(e.target.value)}
-              placeholder="Fim"
+              placeholder={t('form.timeEnd')}
             />
           </div>
         </div>
@@ -210,24 +212,24 @@ export default function NovaAtividade() {
           const aDecidir = spaces.find(sp => sp.name === 'A decidir');
           return (
             <div className={s.block}>
-              <div className={s.label}>Local <span className={s.optional}>(opcional)</span></div>
+              <div className={s.label}>{t('form.location')} <span className={s.optional}>{t('form.optional')}</span></div>
               <select
                 className={s.select}
                 value={spaceId}
                 onChange={(e) => setSpaceId(e.target.value)}
               >
-                <option value="">Nenhum</option>
+                <option value="">{t('form.none')}</option>
                 {aDecidir && <option value={aDecidir.id}>{aDecidir.name}</option>}
               </select>
-              <p className={s.hint}>A agenda dos espaços é decidida em conjunto toda manhã na reunião geral.</p>
+              <p className={s.hint}>{t('form.spaceHint')}</p>
             </div>
           );
         })()}
 
         {/* Facilitação */}
         <div className={s.block}>
-          <div className={s.label}>Facilitação <span className={s.optional}>(opcional)</span></div>
-          <p className={s.hint}>Quem vai facilitar ou apresentar essa atividade?</p>
+          <div className={s.label}>{t('form.facilitation')} <span className={s.optional}>{t('form.optional')}</span></div>
+          <p className={s.hint}>{t('form.facilitationHint')}</p>
 
           {facilitators.length > 0 && (
             <div className={s.tagsList}>
@@ -239,7 +241,7 @@ export default function NovaAtividade() {
                     type="button"
                     className={s.tagRemove}
                     onClick={() => removeFacilitator(f.id)}
-                    aria-label={`Remover ${f.name}`}
+                    aria-label={t('form.removePerson', { name: f.name })}
                   >
                     ×
                   </button>
@@ -269,7 +271,7 @@ export default function NovaAtividade() {
             )}
             <input
               className={s.input}
-              placeholder="Buscar pessoa"
+              placeholder={t('form.searchPerson')}
               value={facSearch}
               onFocus={() => setShowFacSuggestions(true)}
               onChange={(e) => {
@@ -282,12 +284,12 @@ export default function NovaAtividade() {
 
         {/* Tópicos */}
         <div className={s.block}>
-          <div className={s.label}>Tópicos <span className={s.optional}>(opcional)</span></div>
-          <p className={s.hint}>Conecte a atividade a temas para facilitar a descoberta.</p>
+          <div className={s.label}>{t('form.topics')} <span className={s.optional}>{t('form.optional')}</span></div>
+          <p className={s.hint}>{t('form.topicsHint')}</p>
 
           <div className={s.tagsEditor} ref={tagsWrapRef}>
             <div className={s.tagsList}>
-              {selectedTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico selecionado.</span>}
+              {selectedTags.length === 0 && <span className={s.tagsEmpty}>{t('form.noTopicsSelected')}</span>}
               {selectedTags.map((tag) => (
                 <span key={tag} className={s.tagChip}>
                   {tag}
@@ -295,7 +297,7 @@ export default function NovaAtividade() {
                     type="button"
                     className={s.tagRemove}
                     onClick={() => removeTag(tag)}
-                    aria-label={`Remover tópico ${tag}`}
+                    aria-label={t('form.removeTopic', { name: tag })}
                   >
                     ×
                   </button>
@@ -305,7 +307,7 @@ export default function NovaAtividade() {
 
             <input
               className={s.input}
-              placeholder="Buscar ou criar tópico"
+              placeholder={t('form.searchOrCreateTopic')}
               value={tagInput}
               onFocus={() => setShowTagSuggestions(true)}
               onChange={(e) => {
@@ -347,7 +349,7 @@ export default function NovaAtividade() {
                 className={s.tagCreate}
                 onClick={() => addTag(tagInput)}
               >
-                Criar tópico "{tagInput.trim()}"
+                {t('form.createTopic', { name: tagInput.trim() })}
               </button>
             )}
           </div>
@@ -357,7 +359,7 @@ export default function NovaAtividade() {
 
         <button className={s.submit} onClick={submit}>
           <Icon name="plus" size={16} color="var(--bg)" />
-          Criar atividade
+          {t('form.createAction')}
         </button>
       </div>
     </div>

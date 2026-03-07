@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../components/ui/Icon.jsx';
 import Dropdown from '../components/ui/Dropdown.jsx';
@@ -13,10 +14,16 @@ import { useReferencePicker } from '../hooks/useReferencePicker.js';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll } from '../db/helpers.js';
 
-const FALLBACK_SPACES = ['Gramado', 'Cozinha', 'Galpao', 'Entrada', 'Area do fogo'];
-const FALLBACK_TOPICOS = ['Agroecologia', 'Codigo', 'Musica', 'Fermentacao', 'Permacultura', 'Hardware', 'Yoga'];
-
 function useFilterLists() {
+  const { t, i18n } = useTranslation('showcase');
+  const fallbackSpaces = useMemo(
+    () => t('filter.fallback.spaces', { returnObjects: true }),
+    [t, i18n.resolvedLanguage]
+  );
+  const fallbackTopicos = useMemo(
+    () => t('filter.fallback.topics', { returnObjects: true }),
+    [t, i18n.resolvedLanguage]
+  );
   const { syncVersion } = useSyncContext();
   const spaces = useMemo(() => {
     try {
@@ -25,8 +32,8 @@ function useFilterLists() {
         const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
         return c.name;
       }).filter(Boolean);
-    } catch { return FALLBACK_SPACES; }
-  }, [syncVersion]);
+    } catch { return fallbackSpaces; }
+  }, [syncVersion, fallbackSpaces]);
   const topicos = useMemo(() => {
     try {
       const rows = queryAll(`SELECT content FROM items WHERE type = 'tag' AND deleted_at IS NULL`);
@@ -34,9 +41,12 @@ function useFilterLists() {
         const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
         return c.name;
       }).filter(Boolean);
-    } catch { return FALLBACK_TOPICOS; }
-  }, [syncVersion]);
-  return { spaces: spaces.length ? spaces : FALLBACK_SPACES, topicos: topicos.length ? topicos : FALLBACK_TOPICOS };
+    } catch { return fallbackTopicos; }
+  }, [syncVersion, fallbackTopicos]);
+  return {
+    spaces: spaces.length ? spaces : fallbackSpaces,
+    topicos: topicos.length ? topicos : fallbackTopicos,
+  };
 }
 
 /* Cores por scope — paleta harmonizada com CadernoFilterBar (rgba semi-transparente) */
@@ -55,6 +65,7 @@ const SPACE_COLOR = 'var(--purple)';
 
 /* Barra de busca expansivel com autocomplete */
 function SearchBar({ searchText, setSearchText, onSelectItem, onTextSearch, collapsed = false }) {
+  const { t } = useTranslation('showcase');
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const inputRef = useRef(null);
@@ -127,7 +138,7 @@ function SearchBar({ searchText, setSearchText, onSelectItem, onTextSearch, coll
           value={searchText}
           onChange={e => setSearchText(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Atividade, pessoa, roda, #topico..."
+          placeholder={t('filter.search.placeholder')}
           style={{
             flex: 1, border: 'none', outline: 'none', background: 'transparent',
             fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink)',
@@ -154,7 +165,7 @@ function SearchBar({ searchText, setSearchText, onSelectItem, onTextSearch, coll
             fontSize: 13, color: 'var(--ink)', textAlign: 'left',
           }}>
             <Icon name="search" size={14} color="var(--ink-muted)" />
-            <span>Buscar por "<strong>{searchText}</strong>"</span>
+            <span>{t('filter.search.searchFor')} "<strong>{searchText}</strong>"</span>
           </button>
           {results.length > 0 && <div style={{ height: 1, background: 'var(--sand)', margin: '4px 8px' }} />}
           {results.map(group => (
@@ -215,11 +226,17 @@ function SearchBar({ searchText, setSearchText, onSelectItem, onTextSearch, coll
 }
 
 /* Barra wobble reutilizavel — colapsavel, com dias integrados */
-function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, keys, bump, searchText, setSearchText, onSelectItem, onTextSearch, selectedDay, onSelectDay, spaceList = FALLBACK_SPACES, topicoList = FALLBACK_TOPICOS }) {
+function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, keys, bump, searchText, setSearchText, onSelectItem, onTextSearch, selectedDay, onSelectDay, spaceList = [], topicoList = [] }) {
+  const { t } = useTranslation('showcase');
   const [expanded, setExpanded] = useState(false);
   const [openSpace, setOpenSpace] = useState(false);
   const [openTopico, setOpenTopico] = useState(false);
-  const scopeLabels = ['Todas', 'Interesses', 'Facilito', 'Rodas'];
+  const scopeLabels = [
+    t('filter.scope.all'),
+    t('filter.scope.interests'),
+    t('filter.scope.facilitate'),
+    t('filter.scope.nodes'),
+  ];
   const toggleSpace = (sp) => {
     setSpace(prev => prev.includes(sp) ? prev.filter(x => x !== sp) : [...prev, sp]);
     bump('space');
@@ -375,7 +392,7 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
               <span style={{
                 fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 600,
                 color: 'var(--ink-muted)', letterSpacing: 0.5,
-              }}>filtrar</span>
+              }}>{t('filter.label')}</span>
             )}
             <Icon name="filter" size={12} color={hasFilters ? sc.fg : 'var(--ink-muted)'} />
           </button>
@@ -453,7 +470,7 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
             }} />}
             <Icon name="pin" size={10} color={space.length > 0 ? SPACE_COLOR : 'var(--ink-light)'} />
             <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: space.length > 0 ? SPACE_COLOR : 'var(--ink-light)', fontWeight: space.length > 0 ? 600 : 400 }}>
-              {space.length > 0 ? (space.length === 1 ? space[0] : `${space.length} espacos`) : 'Espaco'}
+              {space.length > 0 ? (space.length === 1 ? space[0] : `${space.length} ${t('filter.spacesCount')}`) : t('filter.spaceFallback')}
             </span>
             {space.length > 0 && <span onClick={e => { e.stopPropagation(); setSpace([]); bump('space'); }} style={{ display: 'flex', zIndex: 2 }}><Icon name="x" size={8} color={SPACE_COLOR} /></span>}
           </button>
@@ -473,7 +490,7 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
             }} />}
             <Icon name="tag" size={10} color={topicos.length ? TOPICO_FG : 'var(--ink-light)'} />
             <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: topicos.length ? TOPICO_FG : 'var(--ink-light)', fontWeight: topicos.length ? 600 : 400 }}>
-              {topicos.length ? (topicos.length === 1 ? topicos[0] : `${topicos.length} topicos`) : 'Topico'}
+              {topicos.length ? (topicos.length === 1 ? topicos[0] : t('filter.topicsCount', { count: topicos.length })) : t('filter.topicFallback')}
             </span>
             {topicos.length > 0 && <span onClick={e => { e.stopPropagation(); setTopicos([]); bump('topico'); }} style={{ display: 'flex', zIndex: 2 }}><Icon name="x" size={8} color={TOPICO_FG} /></span>}
           </button>
@@ -496,10 +513,16 @@ function BarraWobble({ scope, setScope, space, setSpace, topicos, setTopicos, ke
 }
 
 /* Frase reutilizavel */
-function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchText, personFilter, setPersonFilter, bump, style: fs, spaceList = FALLBACK_SPACES, topicoList = FALLBACK_TOPICOS }) {
+function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchText, personFilter, setPersonFilter, bump, style: fs, spaceList = [], topicoList = [] }) {
+  const { t } = useTranslation('showcase');
   const [openSpace, setOpenSpace] = useState(false);
   const [openTopico, setOpenTopico] = useState(false);
-  const scopeFrase = ['todas', 'de meu interesse', 'que facilito', 'das minhas rodas'];
+  const scopeFrase = [
+    t('filter.phrase.scopeAll'),
+    t('filter.phrase.scopeInterest'),
+    t('filter.phrase.scopeFacilitate'),
+    t('filter.phrase.scopeNodes'),
+  ];
   const scopeColors = [null, '#4A7C59', '#5B7FA6', '#B85A45'];
 
   const { font, size, baseColor, wordColor, weight, italic, underline, lineHeight } = fs;
@@ -526,7 +549,11 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
     bump('topico');
   };
 
-  const topicosText = formatList(topicos);
+  const formatTopicos = (list) => {
+    if (list.length <= 1) return list.join('');
+    return list.slice(0, -1).join(', ') + t('filter.phrase.andSeparator') + list[list.length - 1];
+  };
+  const topicosText = formatTopicos(topicos);
 
   const toggleSpace = (sp) => {
     setSpace(prev => prev.includes(sp) ? prev.filter(x => x !== sp) : [...prev, sp]);
@@ -543,7 +570,7 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
         fontFamily: font, fontSize: size, color: baseColor,
         lineHeight, margin: 0, fontStyle: italic ? 'italic' : 'normal',
       }}>
-        Atividades{' '}
+        {t('filter.phrase.prefix')}{' '}
 
         {/* Scope */}
         {scope > 0 && <>
@@ -555,7 +582,7 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
 
         {/* Espaco */}
         {space.length > 0 && <>
-          em{' '}
+          {t('filter.phrase.in')}{' '}
           <span style={{ position: 'relative', display: 'inline' }}>
             {word(true, SPACE_COLOR, () => setOpenSpace(!openSpace),
               formatList(space),
@@ -569,7 +596,7 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
 
         {/* Topicos */}
         {topicos.length > 0 && <>
-          sobre{' '}
+          {t('filter.phrase.about')}{' '}
           <span style={{ position: 'relative', display: 'inline' }}>
             {word(true, TOPICO_FG, () => setOpenTopico(!openTopico), topicosText,
               clearX(TOPICO_FG, () => { setTopicos([]); bump('topico'); })
@@ -582,12 +609,12 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
 
         {/* Busca por texto */}
         {searchText && <>
-          {' '}com "<span style={{ fontStyle: 'normal', color: 'var(--ink-soft)', fontWeight: weight }}>{searchText}</span>"
+          {' '}{t('filter.phrase.with')} "<span style={{ fontStyle: 'normal', color: 'var(--ink-soft)', fontWeight: weight }}>{searchText}</span>"
         </>}
 
         {/* Filtro por pessoa */}
         {personFilter && <>
-          {' '}por{' '}
+          {' '}{t('filter.phrase.by')}{' '}
           <span style={{ fontStyle: 'normal', color: 'var(--leaf)', fontWeight: weight, cursor: 'pointer',
             borderBottom: `1.5px ${underline} var(--leaf)`, paddingBottom: 1 }}
             onClick={() => setPersonFilter(null)}>
@@ -602,6 +629,7 @@ function Frase({ scope, setScope, space, setSpace, topicos, setTopicos, searchTe
 
 /* Banner de busca ativa com botao de cancelar */
 function SearchActiveBanner({ textFilter, onClear, onEdit }) {
+  const { t } = useTranslation('showcase');
   return (
     <div style={{
       margin: '10px 20px 0', padding: '10px 14px',
@@ -614,7 +642,7 @@ function SearchActiveBanner({ textFilter, onClear, onEdit }) {
         display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
       }}>
         <Icon name="search" size={13} color="var(--ink-light)" />
-        Buscando "<strong style={{ color: 'var(--ink)', fontWeight: 600 }}>{textFilter}</strong>"
+        {t('filter.search.active')} "<strong style={{ color: 'var(--ink)', fontWeight: 600 }}>{textFilter}</strong>"
       </span>
       <button onClick={onClear} style={{
         border: 'none', cursor: 'pointer', padding: '4px 12px',
@@ -623,7 +651,7 @@ function SearchActiveBanner({ textFilter, onClear, onEdit }) {
         color: 'var(--red)', display: 'flex', alignItems: 'center', gap: 4,
       }}>
         <Icon name="x" size={10} color="var(--red)" />
-        Limpar
+        {t('filter.search.clear')}
       </button>
     </div>
   );
@@ -737,6 +765,7 @@ function Combo({ fraseStyle, selectedDay: extSel, onSelectDay: extOnSelect, extS
 
 /* Showcase */
 export default function FilterShowcase() {
+  const { t } = useTranslation('showcase');
   const section = { marginBottom: 40 };
   const lbl = {
     fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 1.5,
@@ -754,10 +783,10 @@ export default function FilterShowcase() {
       <h1 style={{
         fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 700,
         color: 'var(--soil)', padding: '0 24px 24px',
-      }}>Frase + Barra</h1>
+      }}>{t('filter.title')}</h1>
 
       <div style={section}>
-        <span style={lbl}>Dias + Filtros unificados</span>
+        <span style={lbl}>{t('filter.subtitle')}</span>
         <Combo fraseStyle={eStyle} />
       </div>
     </div>

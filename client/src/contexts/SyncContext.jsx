@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback } from 'react';
 import { useSync } from '../hooks/useSync.js';
 import { useAuth } from '../hooks/useAuth.jsx';
+import i18n from '../i18n/index.js';
 
 const SyncContext = createContext(null);
 
@@ -33,7 +34,7 @@ const NOOP_CTX = {
   initialLoading: false,
   initialLoadStatus: {
     phase: 'idle',
-    label: 'Preparando',
+    label: i18n.t('loader.preparing', { ns: 'sync' }),
     detail: '',
     processed: 0,
     total: 0,

@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import s from './ProximasBanner.module.css';
 
 export default function ProximasBanner({ activities }) {
+  const { t } = useTranslation('agenda');
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
   const [wobbling, setWobbling] = useState(false);
@@ -30,16 +32,16 @@ export default function ProximasBanner({ activities }) {
   if (firstDayLabel) {
     timeLabel = firstDayLabel;
   } else if (firstMins < 60) {
-    timeLabel = `em ${firstMins} min`;
+    timeLabel = t('upcomingBanner.inMinutes', { count: firstMins });
   } else {
-    timeLabel = `em ${Math.round(firstMins / 60)}h`;
+    timeLabel = t('upcomingBanner.inHours', { count: Math.round(firstMins / 60) });
   }
 
   return (
     <div className={`${s.wrap} ${wobbling ? s.wobbling : ''}`}>
       <button className={s.header} onClick={() => expanded ? collapse() : setExpanded(true)}>
-        <span className={s.label}>pr&oacute;ximas</span>
-        <span className={s.sub}>de interesse</span>
+        <span className={s.label}>{t('upcomingBanner.label')}</span>
+        <span className={s.sub}>{t('upcomingBanner.sub')}</span>
         <span className={s.time}>{timeLabel}</span>
         <span className={`${s.chevron} ${expanded ? s.chevronOpen : ''}`}>
           <Icon name="chevron" size={14} color="var(--ink-light)" />

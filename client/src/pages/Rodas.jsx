@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/layout/TopBar.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -36,6 +37,7 @@ function CollapsibleTags({ tags, navigate, max = MAX_TAGS }) {
 }
 
 export default function Rodas() {
+  const { t } = useTranslation('rodas');
   const navigate = useNavigate();
   const { mine, explore, searchText, setSearchText } = useRodas();
   const { collapsed, onScroll } = useScrollBehavior(SCROLL_HIDE_PRESETS.rodas);
@@ -46,7 +48,7 @@ export default function Rodas() {
 
   return (
     <>
-      <TopBar title="Rodas" sub="Conexões do acampamento" collapsed={collapsed} />
+      <TopBar title={t('list.topBar.title')} sub={t('list.topBar.sub')} collapsed={collapsed} />
 
       <div className={s.search}>
         <label className={s.searchBox}>
@@ -54,7 +56,7 @@ export default function Rodas() {
           <input
             className={s.searchInput}
             type="text"
-            placeholder="Buscar roda..."
+            placeholder={t('list.searchPlaceholder')}
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
@@ -62,7 +64,7 @@ export default function Rodas() {
       </div>
 
       <div className={s.content} onScroll={onScroll}>
-        <div className={s.sectionLabel}>Participando</div>
+        <div className={s.sectionLabel}>{t('list.participatingLabel')}</div>
 
         {pinned.length > 0 && (
           <div className={s.officials}>
@@ -80,7 +82,7 @@ export default function Rodas() {
                     <span>{n.memberCount}</span>
                   </div>
                 </div>
-                <span className={s.officialBadge}>GERAL</span>
+                <span className={s.officialBadge}>{t('list.badges.general')}</span>
                 <span className={s.chevron}>›</span>
               </button>
             ))}
@@ -110,12 +112,12 @@ export default function Rodas() {
 
         {mine.length === 0 && (
           <div className={s.emptyBlock}>
-            Você ainda não entrou em nenhuma roda.
+            {t('list.emptyParticipating')}
           </div>
         )}
 
         <div className={s.exploreSection}>
-          <div className={s.sectionLabel}>Explorar</div>
+          <div className={s.sectionLabel}>{t('list.exploreLabel')}</div>
           <div className={s.exploreGrid}>
             {explore.map((n) => (
               <button
@@ -138,11 +140,11 @@ export default function Rodas() {
 
             <button className={s.newCard} onClick={() => navigate('/rodas/nova')}>
               <Icon name="plus" size={18} color="var(--ink-muted)" />
-              <span className={s.newLabel}>Nova roda</span>
+              <span className={s.newLabel}>{t('list.newNode')}</span>
             </button>
           </div>
           {explore.length === 0 && (
-            <div className={s.emptyExplore}>Nenhuma roda nova encontrada.</div>
+            <div className={s.emptyExplore}>{t('list.emptyExplore')}</div>
           )}
         </div>
       </div>

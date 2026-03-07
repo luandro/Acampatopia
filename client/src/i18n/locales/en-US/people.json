@@ -1,0 +1,122 @@
+{
+  "common": {
+    "backList": "People",
+    "unnamed": "Unnamed"
+  },
+  "list": {
+    "topBar": {
+      "title": "People",
+      "sub": "{{count}} participants"
+    },
+    "tabs": {
+      "people": "People",
+      "conversations": "Conversations"
+    },
+    "searchPlaceholder": "Search name or interest...",
+    "suggestionsLabel": "Filter by interest",
+    "myProfile": "My profile",
+    "viewAction": "View →",
+    "emptyPeople": "No person found",
+    "emptyConversations": "No conversation yet"
+  },
+  "conversationRow": {
+    "now": "now"
+  },
+  "chat": {
+    "backAria": "Back",
+    "notFound": "Person not found",
+    "empty": "No message yet",
+    "emojisAria": "Emojis",
+    "messagePlaceholder": "Message..."
+  },
+  "profile": {
+    "backList": "People",
+    "notFound": "Person not found",
+    "contacts": {
+      "email": "Email",
+      "phone": "Phone",
+      "link": "Link"
+    },
+    "actions": {
+      "editProfile": "Edit profile",
+      "sendMessage": "Send message"
+    },
+    "sections": {
+      "contacts": "Contacts",
+      "participatesIn": "Participates in",
+      "interestedIn": "Interested in",
+      "yourRecords": "Your records"
+    },
+    "privacyHint": "Only you are seeing these sections because of your privacy settings.",
+    "recordsHint": "Only you can see these records.",
+    "recordsEmpty": "You have not written records yet.",
+    "records": {
+      "postedInNodePrefix": "Posted in node",
+      "postedInActivityPrefix": "Posted in activity",
+      "nodeFallback": "node",
+      "activityFallback": "activity"
+    }
+  },
+  "editor": {
+    "titleEdit": "Edit profile",
+    "titleCreate": "Your profile",
+    "subtitle": "Fill what you want.",
+    "changeAvatar": "change avatar",
+    "fields": {
+      "name": "Name *",
+      "namePlaceholder": "Your name",
+      "bio": "Short bio",
+      "bioPlaceholder": "Ex: I plant code and harvest beans",
+      "email": "Email",
+      "phone": "Phone / Signal / WhatsApp",
+      "optional": "Optional"
+    },
+    "links": {
+      "title": "Other links",
+      "removeAria": "Remove link",
+      "placeholder": "Add link (site, portfolio, etc.)"
+    },
+    "interests": {
+      "title": "Interests",
+      "empty": "No interest yet.",
+      "removeAria": "Remove {{name}}",
+      "searchPlaceholder": "Search or create interest",
+      "create": "Create interest \"{{name}}\""
+    },
+    "privacy": {
+      "title": "Privacy",
+      "showActivities": "Show activities and nodes",
+      "showActivitiesHint": "Others can see which activities and nodes you participate in",
+      "showRecords": "Show records",
+      "soon": "Coming soon"
+    },
+    "actions": {
+      "saving": "Saving...",
+      "save": "Save",
+      "continue": "Continue",
+      "logoutConfirm": "Are you sure you want to sign out?",
+      "logout": "Sign out"
+    }
+  },
+  "settings": {
+    "motion": {
+      "title": "Animations",
+      "aria": "Animation preference",
+      "normal": "Normal",
+      "more": "More",
+      "off": "Off",
+      "hint": "Preference saved on this device."
+    },
+    "header": {
+      "title": "Header",
+      "aria": "Default header size",
+      "large": "Large",
+      "medium": "Medium",
+      "compact": "Compact",
+      "hint": "Default applied to all screens; it collapses on scroll."
+    }
+  },
+  "errors": {
+    "saveFailed": "Could not save. Try again."
+  }
+}

@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import BackButton from '../components/layout/BackButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -10,6 +11,7 @@ import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import s from './Pessoa.module.css';
 
 export default function Pessoa() {
+  const { t } = useTranslation('people');
   useNavAlwaysHidden();
   const { personId } = useParams();
   const navigate = useNavigate();
@@ -19,9 +21,9 @@ export default function Pessoa() {
   if (!pessoa) {
     return (
       <>
-        <BackButton label="Gente" />
+        <BackButton label={t('profile.backList')} />
         <div className={s.empty}>
-          <p>Pessoa não encontrada</p>
+          <p>{t('profile.notFound')}</p>
         </div>
       </>
     );
@@ -33,17 +35,17 @@ export default function Pessoa() {
   const showPrivacyHint = isMe && !pessoa.privacy_show_activities && (pessoa.rodas.length > 0 || pessoa.atividades.length > 0);
   const { contacts } = pessoa;
   const contactItems = [];
-  if (contacts.email) contactItems.push({ icon: '✉️', label: 'Email', value: contacts.email, href: `mailto:${contacts.email}` });
-  if (contacts.phone) contactItems.push({ icon: '📱', label: 'Telefone', value: contacts.phone, href: `tel:${contacts.phone}` });
+  if (contacts.email) contactItems.push({ icon: '✉️', label: t('profile.contacts.email'), value: contacts.email, href: `mailto:${contacts.email}` });
+  if (contacts.phone) contactItems.push({ icon: '📱', label: t('profile.contacts.phone'), value: contacts.phone, href: `tel:${contacts.phone}` });
   if (contacts.links) {
     for (const link of contacts.links) {
-      contactItems.push({ icon: '🔗', label: link.label || 'Link', value: link.url, href: link.url, external: true });
+      contactItems.push({ icon: '🔗', label: link.label || t('profile.contacts.link'), value: link.url, href: link.url, external: true });
     }
   }
 
   return (
     <div className={s.page}>
-      <BackButton label="Gente" />
+      <BackButton label={t('profile.backList')} />
 
       <div className={s.header}>
         <div className={s.avatarWrap}>
@@ -67,19 +69,19 @@ export default function Pessoa() {
         {isMe ? (
           <button className={s.msgBtn} onClick={() => navigate('/perfil')}>
             <Icon name="edit" size={18} color="var(--bg)" />
-            Editar perfil
+            {t('profile.actions.editProfile')}
           </button>
         ) : (
           <button className={s.msgBtn} onClick={() => navigate(`/chat/${pessoa.id}`)}>
             <Icon name="chat" size={18} color="var(--bg)" />
-            Enviar mensagem
+            {t('profile.actions.sendMessage')}
           </button>
         )}
       </div>
 
       {contactItems.length > 0 && (
         <div className={s.section}>
-          <div className={s.label}>Contatos</div>
+          <div className={s.label}>{t('profile.sections.contacts')}</div>
           {contactItems.map((ct, i) => (
             <div key={i} className={s.contactRow}>
               <span className={s.contactIcon}>{ct.icon}</span>
@@ -100,14 +102,14 @@ export default function Pessoa() {
         <div className={s.section}>
           <div className={s.privacyHintBox}>
             <span className={s.privacyHintIcon}>🔒</span>
-            <p className={s.privacyHintText}>Só você está vendo estas seções por causa das suas configurações de privacidade.</p>
+            <p className={s.privacyHintText}>{t('profile.privacyHint')}</p>
           </div>
         </div>
       )}
 
       {showActivities && pessoa.rodas.length > 0 && (
         <div className={s.section}>
-          <div className={s.label}>Participa de</div>
+          <div className={s.label}>{t('profile.sections.participatesIn')}</div>
           {pessoa.rodas.map(roda => (
             <ListRow
               key={roda.id}
@@ -123,7 +125,7 @@ export default function Pessoa() {
 
       {showActivities && pessoa.atividades.length > 0 && (
         <div className={s.section}>
-          <div className={s.label}>Tem interesse em</div>
+          <div className={s.label}>{t('profile.sections.interestedIn')}</div>
           {pessoa.atividades.map(a => (
             <ListRow
               key={a.id}
@@ -138,10 +140,10 @@ export default function Pessoa() {
 
       {isMe && (
         <div className={s.section}>
-          <div className={s.label}>Seus registros</div>
-          <p className={s.recordsHint}>Só você pode ver estes registros.</p>
+          <div className={s.label}>{t('profile.sections.yourRecords')}</div>
+          <p className={s.recordsHint}>{t('profile.recordsHint')}</p>
           {myRecords.length === 0 ? (
-            <div className={s.recordsEmpty}>Você ainda não escreveu registros.</div>
+            <div className={s.recordsEmpty}>{t('profile.recordsEmpty')}</div>
           ) : (
             <div className={s.recordsList}>
               {myRecords.map((record) => {

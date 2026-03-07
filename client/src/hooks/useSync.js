@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   flushDbSave,
   getDb,
@@ -51,7 +52,7 @@ async function ensureMinLoaderTime(startedAtMs) {
   await new Promise((resolve) => setTimeout(resolve, INITIAL_LOADER_MIN_MS - elapsed));
 }
 
-function createBootstrapNetworkError(cause, message = 'Não foi possível conectar ao servidor configurado.') {
+function createBootstrapNetworkError(cause, message) {
   const err = new Error(message);
   err.code = 'bootstrap-network';
   err.cause = cause;
@@ -85,10 +86,11 @@ function deriveServerEpoch(payload) {
  * Gerencia initial load (bootstrap) e sync incremental (push/pull).
  */
 export function useSync(token, personId, { onPullApplied } = {}) {
+  const { t } = useTranslation('sync');
   const [initialLoading, setInitialLoading] = useState(true);
   const [initialLoadStatus, setInitialLoadStatus] = useState({
     phase: 'idle',
-    label: 'Preparando',
+    label: t('loader.preparing'),
     detail: '',
     processed: 0,
     total: 0,
@@ -162,7 +164,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     });
 
     if (!res.ok) {
-      const err = new Error(`Push falhou: ${res.status}`);
+      const err = new Error(t('errors.pushFailed', { status: res.status }));
       err.status = res.status;
       throw err;
     }
@@ -215,7 +217,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     }
 
     return accepted.length;
-  }, [token, addLog]);
+  }, [token, addLog, t]);
 
   // ── Pull: recebe ops novas ──
   const pull = useCallback(async () => {
@@ -228,7 +230,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     });
 
     if (!res.ok) {
-      const err = new Error(`Pull falhou: ${res.status}`);
+      const err = new Error(t('errors.pullFailed', { status: res.status }));
       err.status = res.status;
       throw err;
     }
@@ -240,7 +242,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     const latestSeqNum = Number(latest_seq);
 
     if (knownEpoch && serverEpoch && knownEpoch !== serverEpoch) {
-      const err = new Error('Servidor reiniciado; recarregando base local.');
+      const err = new Error(t('errors.serverRestartedReloadingBase'));
       err.code = 'sync-seq-reset';
       err.client_epoch = knownEpoch;
       err.server_epoch = serverEpoch;
@@ -250,7 +252,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     }
 
     if (Number.isFinite(lastSeqNum) && Number.isFinite(latestSeqNum) && latestSeqNum < lastSeqNum) {
-      const err = new Error('Servidor reiniciado; recarregando base local.');
+      const err = new Error(t('errors.serverRestartedReloadingBase'));
       err.code = 'sync-seq-reset';
       err.client_seq = lastSeqNum;
       err.server_seq = latestSeqNum;
@@ -363,7 +365,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     }
 
     return ops.length;
-  }, [token, onPullApplied, addLog]);
+  }, [token, onPullApplied, addLog, t]);
 
   const restartFromBootstrap = useCallback(() => {
     try { localStorage.removeItem(SEQ_KEY); } catch {}
@@ -383,10 +385,10 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     while (rounds < INITIAL_CATCHUP_MAX_PULL_ROUNDS) {
       setLoadStatus({
         phase: 'catchup',
-        label: 'Sincronizando novidades',
+        label: t('loader.catchup.title'),
         detail: rounds === 0
-          ? 'Atualizando dados desde o ultimo acesso...'
-          : `Puxando lote ${rounds + 1} (ja chegaram ${totalPulled} ops)`,
+          ? t('loader.catchup.firstDetail')
+          : t('loader.catchup.roundDetail', { round: rounds + 1, total: totalPulled }),
         percent: null,
       });
       const pulled = await pull();
@@ -395,10 +397,10 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       if (pulled === 0) {
         setLoadStatus({
           phase: 'catchup',
-          label: 'Sincronizacao em dia',
+          label: t('loader.catchup.upToDateTitle'),
           detail: totalPulled > 0
-            ? `${totalPulled} ops aplicadas antes de abrir`
-            : 'Nada novo para baixar',
+            ? t('loader.catchup.upToDateWithOps', { count: totalPulled })
+            : t('loader.catchup.nothingNew'),
           percent: 100,
         });
         return { rounds, totalPulled, drained: true };
@@ -407,7 +409,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
 
     addLog({ type: 'catchup-cap', rounds, pulled: totalPulled });
     return { rounds, totalPulled, drained: false };
-  }, [pull, addLog, setLoadStatus]);
+  }, [pull, addLog, setLoadStatus, t]);
 
   // ── doSync: push + pull ──
   const doSync = useCallback(async () => {
@@ -433,7 +435,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         setSyncState('idle');
       } else if (isSeqResetError(err)) {
         setSyncState('syncing');
-        addLog({ type: 'error', message: 'Servidor resetado; recarregando dados...' });
+        addLog({ type: 'error', message: t('errors.serverResetReloadingData') });
         restartFromBootstrap();
       } else if (isAuthError(err)) {
         setSyncState('auth-error');
@@ -451,7 +453,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
       syncingRef.current = false;
       updatePendingCount();
     }
-  }, [push, pull, updatePendingCount, addLog, restartFromBootstrap]);
+  }, [push, pull, updatePendingCount, addLog, restartFromBootstrap, t]);
 
   // ── schedulePush: debounce 1s antes de sync ──
   const pushTimerRef = useRef(null);
@@ -503,8 +505,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
           // Snapshot local existe: fazer catch-up imediato antes de liberar a UI.
           setLoadStatus({
             phase: 'catchup',
-            label: 'Carregando do dispositivo',
-            detail: 'Abrindo seu caderno local e buscando atualizacoes...',
+            label: t('loader.fromDevice.title'),
+            detail: t('loader.fromDevice.detail'),
             processed: 0,
             total: 0,
             percent: null,
@@ -548,8 +550,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
 
         setLoadStatus({
           phase: 'bootstrap-fetch',
-          label: 'Buscando o acampamento',
-          detail: 'Baixando dados do servidor...',
+          label: t('loader.fetch.title'),
+          detail: t('loader.fetch.detail'),
           processed: 0,
           total: 0,
           percent: 0,
@@ -560,10 +562,10 @@ export function useSync(token, personId, { onPullApplied } = {}) {
             headers: { 'X-Token': token },
           });
         } catch (fetchErr) {
-          throw createBootstrapNetworkError(fetchErr);
+          throw createBootstrapNetworkError(fetchErr, t('errors.network'));
         }
         if (!res.ok) {
-          const err = new Error(`Bootstrap falhou: ${res.status}`);
+          const err = new Error(t('errors.bootstrapFailed', { status: res.status }));
           err.status = res.status;
           throw err;
         }
@@ -590,8 +592,11 @@ export function useSync(token, personId, { onPullApplied } = {}) {
               const dlPercent = Math.round((downloadedBytes / contentLength) * DOWNLOAD_WEIGHT * 100);
               setLoadStatus({
                 phase: 'bootstrap-fetch',
-                label: 'Buscando o acampamento',
-                detail: `${(downloadedBytes / 1024).toFixed(0)} KB / ${(contentLength / 1024).toFixed(0)} KB`,
+                label: t('loader.fetch.title'),
+                detail: t('loader.fetch.progress', {
+                  downloadedKb: (downloadedBytes / 1024).toFixed(0),
+                  totalKb: (contentLength / 1024).toFixed(0),
+                }),
                 processed: downloadedBytes,
                 total: contentLength,
                 percent: Math.min(dlPercent, Math.round(DOWNLOAD_WEIGHT * 100) - 1),
@@ -611,7 +616,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
 
         setLoadStatus({
           phase: 'bootstrap-fetch',
-          label: 'Processando dados',
+          label: t('loader.processing'),
           detail: '',
           processed: 0,
           total: 0,
@@ -626,10 +631,10 @@ export function useSync(token, personId, { onPullApplied } = {}) {
           if (isHtmlDocument(bodyText)) {
             throw createBootstrapNetworkError(
               parseErr,
-              'Servidor inválido: recebemos uma página web no lugar da API.'
+              t('errors.invalidServerHtml')
             );
           }
-          throw new Error('Resposta inválida do servidor durante o bootstrap.');
+          throw new Error(t('errors.invalidBootstrapResponse'));
         }
         const items = data.items || [];
         const edges = data.edges || [];
@@ -682,8 +687,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
             processedRows += chunk.length;
             publishBootstrapProgress(
               'bootstrap-apply-items',
-              'Plantando a base',
-              `Guardando pessoas, atividades e registros (${processedRows}/${totalRows})`
+              t('loader.planting.title'),
+              t('loader.planting.detail', { processed: processedRows, total: totalRows })
             );
             await maybeYieldDuringBootstrap();
           }
@@ -707,8 +712,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
             processedRows += chunk.length;
             publishBootstrapProgress(
               'bootstrap-apply-edges',
-              'Conectando tudo',
-              `Montando relacoes e conversas (${processedRows}/${totalRows})`
+              t('loader.connecting.title'),
+              t('loader.connecting.detail', { processed: processedRows, total: totalRows })
             );
             await maybeYieldDuringBootstrap();
           }
@@ -724,8 +729,8 @@ export function useSync(token, personId, { onPullApplied } = {}) {
 
         setLoadStatus({
           phase: 'bootstrap-save',
-          label: 'Guardando no dispositivo',
-          detail: 'Salvando snapshot local para abrir rapido depois...',
+          label: t('loader.saving.title'),
+          detail: t('loader.saving.detail'),
           processed: totalRows,
           total: totalRows,
           percent: 99,
@@ -749,10 +754,10 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         if (!cancelled) {
           setLoadStatus({
             phase: 'done',
-            label: 'Pronto',
+            label: t('loader.done.title'),
             detail: persisted
-              ? 'Dados carregados e salvos no dispositivo.'
-              : 'Dados carregados (sem persistencia local nesta sessao).',
+              ? t('loader.done.saved')
+              : t('loader.done.sessionOnly'),
             processed: totalRows,
             total: totalRows,
             percent: 100,
@@ -774,7 +779,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
         await ensureMinLoaderTime(initialLoadStartedAt);
         setLoadStatus({
           phase: 'error',
-          label: 'Falha ao carregar',
+          label: t('loader.failed'),
           detail: err.message || String(err),
           percent: null,
         });
@@ -790,7 +795,7 @@ export function useSync(token, personId, { onPullApplied } = {}) {
     }
 
     return () => { cancelled = true; bootstrapRunning.current = false; };
-  }, [token, attempt, push, drainPullUntilIdle, setLoadStatus, updatePendingCount]);
+  }, [token, attempt, push, drainPullUntilIdle, setLoadStatus, updatePendingCount, t, doSync]);
 
   // ── Network listeners ──
   useEffect(() => {

@@ -1,0 +1,210 @@
+{
+  "common": {
+    "backList": "Nodes",
+    "nodeFallback": "Node"
+  },
+  "list": {
+    "topBar": {
+      "title": "Nodes",
+      "sub": "Camp connections"
+    },
+    "searchPlaceholder": "Search node...",
+    "participatingLabel": "Participating",
+    "badges": {
+      "general": "GENERAL"
+    },
+    "emptyParticipating": "You have not joined any node yet.",
+    "exploreLabel": "Explore",
+    "newNode": "New node",
+    "emptyExplore": "No new nodes found."
+  },
+  "sectionOptions": {
+    "conversas": {
+      "label": "Conversations",
+      "desc": "Open channel for discussion. Posts appear in threads."
+    },
+    "registros": {
+      "label": "Notebook",
+      "desc": "Public records connected to this node or related activities."
+    },
+    "links": {
+      "label": "Links",
+      "desc": "Curated list of references and external resources."
+    },
+    "atividades": {
+      "label": "Activities",
+      "desc": "Connections to agenda activities and node context."
+    }
+  },
+  "sectionEditor": {
+    "label": "Node sections",
+    "customBadge": "custom",
+    "soon": "coming soon",
+    "closeConfig": "Close",
+    "configure": "Configure",
+    "config": {
+      "title": "Section settings",
+      "hint": "This area will receive more options soon."
+    },
+    "policy": {
+      "label": "Write policy",
+      "all": "Everyone",
+      "admins": "Admins"
+    },
+    "future": {
+      "custom": "Coming soon: section name, specific fields, and extra rules for custom sections.",
+      "default": "Coming soon: extra options like content and behavior settings for this section."
+    },
+    "custom": {
+      "addToggle": "Add custom section",
+      "createTitle": "Create custom section",
+      "createHint": "The tab appears in the node now. Detailed content arrives soon.",
+      "hide": "Hide",
+      "namePlaceholder": "New section name",
+      "add": "Add"
+    }
+  },
+  "form": {
+    "newTitle": "New node",
+    "newSub": "Create a space to organize conversations, links, and content around a topic.",
+    "editTitle": "Edit node",
+    "editSub": "Update this node name, sections, and write policy.",
+    "icon": "Icon",
+    "title": "Node name",
+    "titlePlaceholder": "Ex.: Agroecology",
+    "description": "Description",
+    "descriptionPlaceholder": "What is this node about?",
+    "optional": "(optional)",
+    "topics": "Node topics",
+    "topicsHint": "Choose topics to improve discovery and organization.",
+    "topicsEditHint": "These topics help with discovery and theme-based organization.",
+    "noTopicsSelected": "No selected topic.",
+    "noTopicsYet": "No topic yet.",
+    "searchOrCreateTopic": "Search or create topic",
+    "createTopic": "Create topic \"{{name}}\"",
+    "removeTopic": "Remove topic {{tag}}",
+    "sectionsHint": "Choose what this node will include. The first section becomes the default tab. Links and custom sections will be available soon.",
+    "sectionsHintEdit": "Choose what this node will include. The first section becomes the default tab.",
+    "sectionCustomSoon": "Custom section (coming soon).",
+    "writePolicy": {
+      "label": "Write policy",
+      "allTitle": "Everyone",
+      "allDesc": "Anyone in this node can publish.",
+      "adminsTitle": "Admins only",
+      "adminsDesc": "Only admins can publish in this node."
+    },
+    "access": {
+      "label": "Access and visibility",
+      "discoveryLabel": "Discovery:",
+      "discoveryValue": "listed",
+      "entryLabel": "Entry policy:",
+      "entryValue": "open",
+      "hint": "In this version we only create public nodes. Invite/private flows come later."
+    },
+    "createAction": "Create node",
+    "saveAction": "Save changes"
+  },
+  "detail": {
+    "tabs": {
+      "conversas": "Conversations",
+      "atividades": "Activities",
+      "links": "Links",
+      "registros": "Notebook",
+      "info": "Info"
+    },
+    "customSectionFallback": "Custom section",
+    "membership": {
+      "admin": "Admin",
+      "participating": "Participating",
+      "enter": "Join",
+      "leave": "Leave"
+    },
+    "lockedHint": "Only admins can write in this section.",
+    "customSectionEmpty": "This section was created and already appears in the node. Its content screen will come in a future version.",
+    "conversas": {
+      "empty": "There are no conversations in this node yet.",
+      "composerPlaceholder": "Write in this node..."
+    },
+    "activities": {
+      "empty": "No connected activity yet.",
+      "interestedCount_one": "{{count}} interested",
+      "interestedCount_other": "{{count}} interested",
+      "disconnect": "Disconnect",
+      "searchPlaceholder": "Search activity by name, day, or time",
+      "connect": "Connect",
+      "cancel": "Cancel",
+      "connectActivity": "Connect activity"
+    },
+    "records": {
+      "hint": "Public records connected to this node or to related activities.",
+      "scopeAll": "General",
+      "scopePersonal": "Personal",
+      "composerPlaceholder": "Record something for this node...",
+      "empty": "No connected record yet."
+    },
+    "links": {
+      "empty": "No link in this node yet.",
+      "add": "Add link",
+      "urlPlaceholder": "URL",
+      "titlePlaceholder": "Title",
+      "descriptionPlaceholder": "Description (optional)",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "info": {
+      "editNodeTitle": "Edit node",
+      "editNodeHint": "Adjust name, sections, and write policy",
+      "topics": "Topics",
+      "relatedNodes": "Related nodes",
+      "exitEditConnectionsAria": "Exit connection edit mode",
+      "editConnectionsAria": "Edit node connections",
+      "emptyRelatedNodes": "No node connections yet.",
+      "disconnectNodeAria": "Disconnect {{title}}",
+      "connectNodeLabel": "Connect node",
+      "searchNodePlaceholder": "Search node by name",
+      "genericRelationValue": "~generic relation~",
+      "relationTypeAria": "Relation type",
+      "connectAction": "Connect",
+      "allConnectedHint": "All listed nodes are already connected.",
+      "hideConnectNode": "Hide node connection",
+      "connectNode": "Connect node",
+      "reverseSuggestions": "Suggestions (reverse connection)",
+      "peopleCount": "People · {{count}}",
+      "memberAdmin": "admin",
+      "disconnectConfirm": "Disconnect \"{{title}}\" from this node?",
+      "thisNode": "this node"
+    }
+  },
+  "errors": {
+    "titleRequired": "Enter a name for the node.",
+    "sectionRequired": "Select at least one section.",
+    "createFailed": "Could not create the node right now.",
+    "saveFailed": "Could not save changes right now.",
+    "addTopicFailed": "Could not add this topic right now.",
+    "removeTopicFailed": "Could not remove this topic right now.",
+    "notFound": "Node not found.",
+    "privateUnavailable": "This node is private and not available to you.",
+    "adminOnlyConfig": "Only admins can edit this node configuration.",
+    "adminOnlyEditNode": "Only admins can edit this node.",
+    "adminOnlyEditTopics": "Only admins can edit topics in this node.",
+    "inviteOnlyUnavailable": "Invite-only entry is not available in the app yet.",
+    "adminCannotLeave": "Admins cannot leave through this flow.",
+    "allParticipants": "This node automatically includes everyone.",
+    "membershipUpdateFailed": "Could not update your participation right now.",
+    "adminOnlyWriteSection": "Only admins can write in this section.",
+    "publishFailed": "Could not publish right now.",
+    "addLinkFailed": "Could not add the link right now.",
+    "chooseActivityToConnect": "Choose a suggested activity to connect.",
+    "adminOnlyConnectActivities": "Only admins can connect activities in this section.",
+    "connectActivityFailed": "Could not connect this activity right now.",
+    "adminOnlyDisconnectActivities": "Only admins can disconnect activities in this section.",
+    "disconnectActivityFailed": "Could not disconnect this activity right now.",
+    "chooseNodeToConnect": "Choose a suggested node to connect.",
+    "adminOnlyConnectNodes": "Only admins can connect nodes.",
+    "connectNodeFailed": "Could not connect this node right now.",
+    "adminOnlyDisconnectNodes": "Only admins can disconnect nodes.",
+    "disconnectNodeFailed": "Could not disconnect this node right now.",
+    "publishNotebookFailed": "Could not publish in the notebook right now.",
+    "saveNotebookFailed": "Could not save this record right now."
+  }
+}

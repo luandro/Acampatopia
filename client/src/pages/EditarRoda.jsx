@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import SectionEditor, { DEFAULT_SECTIONS, SECTION_OPTIONS } from '../components/rodas/SectionEditor.jsx';
@@ -31,15 +32,15 @@ function buildCustomSectionId(label, existingIds) {
   return id;
 }
 
-function labelFromCustomId(id) {
+function labelFromCustomId(id, fallbackLabel) {
   return id
     .replace(/^custom:/, '')
     .replace(/-/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim() || 'Seção customizada';
+    .trim() || fallbackLabel;
 }
 
-function hydrateFromNode(node) {
+function hydrateFromNode(node, fallbackCustomLabel) {
   const seen = new Set();
   const sectionOrder = [];
   const sections = [];
@@ -65,7 +66,7 @@ function hydrateFromNode(node) {
       sectionOrder.push(sec);
       sections.push(sec);
       sectionWritePolicy[sec] = rawSectionWritePolicy[sec] === 'admins' ? 'admins' : globalPolicy;
-      if (!customById.has(sec)) customById.set(sec, labelFromCustomId(sec));
+      if (!customById.has(sec)) customById.set(sec, labelFromCustomId(sec, fallbackCustomLabel));
     }
   }
 
@@ -85,6 +86,7 @@ function hydrateFromNode(node) {
 }
 
 export default function EditarRoda() {
+  const { t } = useTranslation('rodas');
   const navigate = useNavigate();
   const { nodeId } = useParams();
 
@@ -122,7 +124,7 @@ export default function EditarRoda() {
 
   useEffect(() => {
     if (!node || initializedNodeId === node.id) return;
-    const hydrated = hydrateFromNode(node);
+    const hydrated = hydrateFromNode(node, t('detail.customSectionFallback'));
     setEmoji(node.emoji || '🌱');
     setTitle(node.title || '');
     setDescription(node.description || '');
@@ -138,7 +140,7 @@ export default function EditarRoda() {
     setShowTagSuggestions(false);
     setError('');
     setInitializedNodeId(node.id);
-  }, [node, initializedNodeId]);
+  }, [node, initializedNodeId, t]);
 
   useEffect(() => {
     if (!showTagSuggestions) return;
@@ -156,13 +158,23 @@ export default function EditarRoda() {
     return sectionOrder
       .map((id) => {
         const base = SECTION_OPTIONS[id];
-        if (base) return { id, ...base, active: sections.includes(id), isCustom: false, disabled: DISABLED_SECTIONS.has(id) };
+        if (base) {
+          return {
+            id,
+            icon: base.icon,
+            label: t(base.labelKey),
+            desc: t(base.descKey),
+            active: sections.includes(id),
+            isCustom: false,
+            disabled: DISABLED_SECTIONS.has(id),
+          };
+        }
         const custom = customById.get(id);
         if (!custom) return null;
         return {
           id,
           label: custom.label,
-          desc: 'Seção personalizada (em breve).',
+          desc: t('form.sectionCustomSoon'),
           icon: 'hashtag',
           active: sections.includes(id),
           isCustom: true,
@@ -170,7 +182,7 @@ export default function EditarRoda() {
         };
       })
       .filter(Boolean);
-  }, [sectionOrder, sections, customSections]);
+  }, [sectionOrder, sections, customSections, t]);
 
   const tagQuery = normalizeTag(tagInput);
   const filteredTagSuggestions = useMemo(
@@ -227,13 +239,13 @@ export default function EditarRoda() {
   const submit = () => {
     setError('');
     if (!title.trim()) {
-      setError('Digite um nome para a roda.');
+      setError(t('errors.titleRequired'));
       return;
     }
 
     const selectedOrderedSections = sectionOrder.filter((id) => sections.includes(id));
     if (selectedOrderedSections.length === 0) {
-      setError('Selecione pelo menos uma seção.');
+      setError(t('errors.sectionRequired'));
       return;
     }
 
@@ -260,8 +272,8 @@ export default function EditarRoda() {
     });
 
     if (!result?.ok) {
-      if (result?.reason === 'not-admin') setError('Só admins podem editar esta roda.');
-      else setError('Não foi possível salvar as alterações agora.');
+      if (result?.reason === 'not-admin') setError(t('errors.adminOnlyEditNode'));
+      else setError(t('errors.saveFailed'));
       return;
     }
 
@@ -271,8 +283,8 @@ export default function EditarRoda() {
   const handleAddTag = (name) => {
     const result = addNodeTag(name);
     if (!result?.ok) {
-      if (result?.reason === 'forbidden') setError('Só admins podem editar tópicos desta roda.');
-      else setError('Não foi possível adicionar esse tópico agora.');
+      if (result?.reason === 'forbidden') setError(t('errors.adminOnlyEditTopics'));
+      else setError(t('errors.addTopicFailed'));
       return;
     }
     setTagInput('');
@@ -283,8 +295,8 @@ export default function EditarRoda() {
   const handleRemoveTag = (tagId) => {
     const result = removeNodeTag(tagId);
     if (!result?.ok) {
-      if (result?.reason === 'forbidden') setError('Só admins podem editar tópicos desta roda.');
-      else setError('Não foi possível remover esse tópico agora.');
+      if (result?.reason === 'forbidden') setError(t('errors.adminOnlyEditTopics'));
+      else setError(t('errors.removeTopicFailed'));
       return;
     }
     setError('');
@@ -293,9 +305,9 @@ export default function EditarRoda() {
   if (!node) {
     return (
       <div className={s.page}>
-        <BackButton label="Rodas" />
+        <BackButton label={t('common.backList')} />
         <div className={s.scroll}>
-          <div className={s.error}>Roda não encontrada.</div>
+          <div className={s.error}>{t('errors.notFound')}</div>
         </div>
       </div>
     );
@@ -304,9 +316,9 @@ export default function EditarRoda() {
   if (!canView) {
     return (
       <div className={s.page}>
-        <BackButton label="Rodas" />
+        <BackButton label={t('common.backList')} />
         <div className={s.scroll}>
-          <div className={s.error}>Essa roda é privada e não está disponível para você.</div>
+          <div className={s.error}>{t('errors.privateUnavailable')}</div>
         </div>
       </div>
     );
@@ -315,10 +327,10 @@ export default function EditarRoda() {
   if (!isAdmin) {
     return (
       <div className={s.page}>
-        <BackButton label={node.title || 'Roda'} />
+        <BackButton label={node.title || t('common.nodeFallback')} />
         <div className={s.scroll}>
-          <h1 className={s.title}>Editar roda</h1>
-          <div className={s.error}>Só admins podem editar a configuração desta roda.</div>
+          <h1 className={s.title}>{t('form.editTitle')}</h1>
+          <div className={s.error}>{t('errors.adminOnlyConfig')}</div>
         </div>
       </div>
     );
@@ -326,14 +338,14 @@ export default function EditarRoda() {
 
   return (
     <div className={s.page}>
-      <BackButton label={node.title || 'Roda'} />
+      <BackButton label={node.title || t('common.nodeFallback')} />
 
       <div className={s.scroll}>
-        <h1 className={s.title}>Editar roda</h1>
-        <p className={s.sub}>Atualize nome, seções e política de escrita desta roda.</p>
+        <h1 className={s.title}>{t('form.editTitle')}</h1>
+        <p className={s.sub}>{t('form.editSub')}</p>
 
         <div className={s.block}>
-          <div className={s.label}>Ícone</div>
+          <div className={s.label}>{t('form.icon')}</div>
           <div className={s.emojiStrip}>
             {EMOJIS.map((e) => (
               <button
@@ -349,33 +361,33 @@ export default function EditarRoda() {
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Nome da roda</div>
+          <div className={s.label}>{t('form.title')}</div>
           <input
             className={s.input}
-            placeholder="Ex.: Agroecologia"
+            placeholder={t('form.titlePlaceholder')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Descrição <span className={s.optional}>(opcional)</span></div>
+          <div className={s.label}>{t('form.description')} <span className={s.optional}>{t('form.optional')}</span></div>
           <textarea
             className={s.textarea}
             rows={3}
-            placeholder="Sobre o que é essa roda?"
+            placeholder={t('form.descriptionPlaceholder')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Tópicos da roda</div>
-          <p className={s.hint}>Esses tópicos ajudam na descoberta e na organização por tema.</p>
+          <div className={s.label}>{t('form.topics')}</div>
+          <p className={s.hint}>{t('form.topicsEditHint')}</p>
 
           <div className={s.tagsEditor} ref={tagsWrapRef}>
             <div className={s.tagsList}>
-              {nodeTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico ainda.</span>}
+              {nodeTags.length === 0 && <span className={s.tagsEmpty}>{t('form.noTopicsYet')}</span>}
               {nodeTags.map((tag) => (
                 <span key={tag.id} className={s.tagChip}>
                   {tag.name}
@@ -383,7 +395,7 @@ export default function EditarRoda() {
                     type="button"
                     className={s.tagRemove}
                     onClick={() => handleRemoveTag(tag.id)}
-                    aria-label={`Remover tópico ${tag.name}`}
+                    aria-label={t('form.removeTopic', { tag: tag.name })}
                   >
                     ×
                   </button>
@@ -393,7 +405,7 @@ export default function EditarRoda() {
 
             <input
               className={s.input}
-              placeholder="Buscar ou criar tópico"
+              placeholder={t('form.searchOrCreateTopic')}
               value={tagInput}
               onFocus={() => setShowTagSuggestions(true)}
               onChange={(e) => {
@@ -435,7 +447,7 @@ export default function EditarRoda() {
                 className={s.tagCreate}
                 onClick={() => handleAddTag(tagInput)}
               >
-                Criar tópico "{tagInput.trim()}"
+                {t('form.createTopic', { name: tagInput.trim() })}
               </button>
             )}
           </div>
@@ -455,11 +467,11 @@ export default function EditarRoda() {
           customSectionName={customSectionName}
           onCustomNameChange={setCustomSectionName}
           onAddCustom={addCustomSection}
-          hint="Escolha o que essa roda vai ter. A primeira seção vira a aba padrão."
+          hint={t('form.sectionsHintEdit')}
         />
 
         <div className={s.block}>
-          <div className={s.label}>Política de escrita</div>
+          <div className={s.label}>{t('form.writePolicy.label')}</div>
           <div className={s.policyCards}>
             <button
               type="button"
@@ -468,9 +480,9 @@ export default function EditarRoda() {
             >
               <div className={s.policyTitleRow}>
                 <Icon name="edit" size={14} color={writePolicy === 'all' ? 'var(--leaf)' : 'var(--ink-muted)'} />
-                <span className={s.policyTitle}>Todas as pessoas</span>
+                <span className={s.policyTitle}>{t('form.writePolicy.allTitle')}</span>
               </div>
-              <span className={s.policyDesc}>Quem participa da roda pode publicar.</span>
+              <span className={s.policyDesc}>{t('form.writePolicy.allDesc')}</span>
             </button>
 
             <button
@@ -480,26 +492,26 @@ export default function EditarRoda() {
             >
               <div className={s.policyTitleRow}>
                 <Icon name="star" size={14} color={writePolicy === 'admins' ? 'var(--leaf)' : 'var(--ink-muted)'} />
-                <span className={s.policyTitle}>Só admins</span>
+                <span className={s.policyTitle}>{t('form.writePolicy.adminsTitle')}</span>
               </div>
-              <span className={s.policyDesc}>Apenas admins podem publicar nesta roda.</span>
+              <span className={s.policyDesc}>{t('form.writePolicy.adminsDesc')}</span>
             </button>
           </div>
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Entrada e visibilidade</div>
+          <div className={s.label}>{t('form.access.label')}</div>
           <div className={s.disabledCard}>
             <div className={s.disabledRow}>
-              <span>Descoberta:</span>
-              <strong>listada</strong>
+              <span>{t('form.access.discoveryLabel')}</span>
+              <strong>{t('form.access.discoveryValue')}</strong>
             </div>
             <div className={s.disabledRow}>
-              <span>Política de entrada:</span>
-              <strong>aberta</strong>
+              <span>{t('form.access.entryLabel')}</span>
+              <strong>{t('form.access.entryValue')}</strong>
             </div>
             <div className={s.disabledHint}>
-              Nesta versão só criamos rodas públicas. Fluxos de convite/privado entram depois.
+              {t('form.access.hint')}
             </div>
           </div>
         </div>
@@ -508,7 +520,7 @@ export default function EditarRoda() {
 
         <button className={s.submit} onClick={submit}>
           <Icon name="check" size={16} color="var(--bg)" />
-          Salvar alterações
+          {t('form.saveAction')}
         </button>
       </div>
     </div>

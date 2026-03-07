@@ -1,0 +1,132 @@
+{
+  "page": {
+    "title": "Map",
+    "banner": "Map is not implemented yet — coming soon!",
+    "worldEngine": "OpenStreetMap / Leaflet",
+    "worldSub": "Same points and collections logic"
+  },
+  "tabs": {
+    "camp": "Camp",
+    "world": "World"
+  },
+  "sheet": {
+    "title": "Collections",
+    "clear": "Clear",
+    "new": "New",
+    "collapse": "Collapse",
+    "viewAll": "View all"
+  },
+  "detail": {
+    "official": "official",
+    "by": "by"
+  },
+  "addPoint": {
+    "title": "New point",
+    "name": "Point name",
+    "description": "Description (optional)",
+    "linkActivity": "Link activity",
+    "collection": "Collection",
+    "save": "Save point"
+  },
+  "collectionBar": {
+    "pointsCount_one": "{{count}} point",
+    "pointsCount_other": "{{count}} points",
+    "activeCount_one": "{{count}} active",
+    "activeCount_other": "{{count}} active"
+  },
+  "collectionCard": {
+    "pinned": "pinned"
+  },
+  "demo": {
+    "addPointEmojis": ["📍", "⭐", "🔌", "📶", "🍄", "🌺", "🦜", "👀", "⚠️", "💡"],
+    "collections": [
+      {
+        "id": "espaços",
+        "emoji": "📌",
+        "name": "Official places",
+        "count": 8,
+        "pinned": true,
+        "origins": [{ "label": "Organization" }]
+      },
+      {
+        "id": "achados",
+        "emoji": "🌿",
+        "name": "Trail findings",
+        "count": 4,
+        "pinned": false,
+        "origins": [{ "emoji": "🌻", "label": "Dani" }, { "emoji": "🌱", "label": "Agroecology" }]
+      },
+      {
+        "id": "tomada",
+        "emoji": "⚡",
+        "name": "Where to charge",
+        "count": 3,
+        "pinned": false,
+        "origins": [{ "emoji": "🎸", "label": "Carlos" }]
+      },
+      {
+        "id": "vistas",
+        "emoji": "🌅",
+        "name": "Best views",
+        "count": 5,
+        "pinned": false,
+        "origins": [{ "emoji": "🦋", "label": "Ana" }]
+      },
+      {
+        "id": "aves",
+        "emoji": "🦜",
+        "name": "Bird sightings",
+        "count": 2,
+        "pinned": false,
+        "origins": [{ "emoji": "🎨", "label": "Gabi" }, { "emoji": "🌱", "label": "Agroecology" }]
+      },
+      {
+        "id": "acústica",
+        "emoji": "🎵",
+        "name": "Acoustic spots",
+        "count": 3,
+        "pinned": false,
+        "origins": [{ "emoji": "🎵", "label": "Music at camp" }]
+      },
+      {
+        "id": "estrelas",
+        "emoji": "🌙",
+        "name": "Starry sky",
+        "count": 4,
+        "pinned": false,
+        "origins": [{ "emoji": "🦋", "label": "Ana" }]
+      },
+      {
+        "id": "sombras",
+        "emoji": "🍃",
+        "name": "Great shade",
+        "count": 6,
+        "pinned": false,
+        "origins": [{ "emoji": "🌻", "label": "Dani" }]
+      },
+      {
+        "id": "fotos",
+        "emoji": "📸",
+        "name": "Photo spots",
+        "count": 3,
+        "pinned": false,
+        "origins": [{ "emoji": "📸", "label": "Best photos" }, { "emoji": "🔧", "label": "Felipe" }]
+      }
+    ],
+    "points": [
+      { "id": "o1", "emoji": "🏕️", "label": "Camping", "top": "12%", "left": "18%", "desc": "Tent area", "colId": "espaços", "creator": "Organization", "activity": null, "roda": null },
+      { "id": "o2", "emoji": "🔥", "label": "Fire pit", "top": "33%", "left": "52%", "desc": "Night circle with guitar", "colId": "espaços", "creator": "Organization", "activity": "Guitar circle", "roda": null },
+      { "id": "o3", "emoji": "🍳", "label": "Kitchen", "top": "52%", "left": "22%", "desc": "Collective meals", "colId": "espaços", "creator": "Organization", "activity": "Collective breakfast", "roda": null },
+      { "id": "o4", "emoji": "🔧", "label": "Shed", "top": "28%", "left": "10%", "desc": "Workshops and classes", "colId": "espaços", "creator": "Organization", "activity": "Hack session: sensors", "roda": null },
+      { "id": "o5", "emoji": "💧", "label": "Waterfall", "top": "68%", "left": "68%", "desc": "15 min trail", "colId": "espaços", "creator": "Organization", "activity": null, "roda": null },
+      { "id": "o6", "emoji": "🧘", "label": "Lawn", "top": "15%", "left": "62%", "desc": "Yoga, stretching, rest", "colId": "espaços", "creator": "Organization", "activity": "Sunrise yoga", "roda": null },
+      { "id": "o7", "emoji": "🚩", "label": "Entrance", "top": "85%", "left": "38%", "desc": "Reception and check-in", "colId": "espaços", "creator": "Organization", "activity": null, "roda": null },
+      { "id": "o8", "emoji": "🌱", "label": "Garden", "top": "48%", "left": "72%", "desc": "Beds and compost", "colId": "espaços", "creator": "Organization", "activity": null, "roda": "Agroecology" },
+      { "id": "u1", "emoji": "🔌", "label": "Outdoor outlet", "top": "40%", "left": "15%", "desc": "Works! 3 sockets.", "colId": "tomada", "creator": "Carlos", "activity": null, "roda": null },
+      { "id": "u2", "emoji": "📶", "label": "Best signal", "top": "22%", "left": "45%", "desc": "4G sometimes works here", "colId": "vistas", "creator": "Ana", "activity": null, "roda": null },
+      { "id": "u3", "emoji": "🍄", "label": "Mushrooms!", "top": "60%", "left": "55%", "desc": "Found beautiful mushrooms on the trail", "colId": "achados", "creator": "Dani", "activity": null, "roda": "Agroecology" },
+      { "id": "u4", "emoji": "🌺", "label": "Purple orchid", "top": "72%", "left": "42%", "desc": "Beautiful orchid on a fallen trunk", "colId": "achados", "creator": "Gabi", "activity": null, "roda": null },
+      { "id": "u5", "emoji": "🔌", "label": "Shed outlet", "top": "30%", "left": "14%", "desc": "Inside, behind the door", "colId": "tomada", "creator": "Felipe", "activity": null, "roda": null }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "dayPicker": {
+    "title": "Day selector",
+    "variant1": "1 — Pastel green (leaf-bg)",
+    "variant2": "2 — Pastel terracotta (clay-light)",
+    "variant3": "3 — Pastel gold (gold-bg)",
+    "variant4": "4 — White + leaf border",
+    "variant5": "5 — Pastel green + leaf border",
+    "variant6": "6 — Pastel terracotta + clay border"
+  },
+  "filter": {
+    "title": "Phrase + Bar",
+    "subtitle": "Days + Unified filters",
+    "label": "filter",
+    "spaceFallback": "Space",
+    "topicFallback": "Topic",
+    "topicsCount": "{{count}} topics",
+    "scope": {
+      "all": "All",
+      "interests": "Interests",
+      "facilitate": "I facilitate",
+      "nodes": "Nodes"
+    },
+    "search": {
+      "placeholder": "Activity, person, node, #topic...",
+      "searchFor": "Search for",
+      "active": "Searching",
+      "clear": "Clear"
+    },
+    "phrase": {
+      "prefix": "Activities",
+      "scopeAll": "all",
+      "scopeInterest": "of my interest",
+      "scopeFacilitate": "that I facilitate",
+      "scopeNodes": "from my nodes",
+      "in": "in",
+      "about": "about",
+      "with": "with",
+      "by": "by",
+      "andSeparator": " and "
+    },
+    "fallback": {
+      "spaces": ["Lawn", "Kitchen", "Shed", "Entrance", "Fire area"],
+      "topics": ["Agroecology", "Code", "Music", "Fermentation", "Permaculture", "Hardware", "Yoga"]
+    }
+  }
+}

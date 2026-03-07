@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -16,12 +17,12 @@ import { useRodaLinks } from '../hooks/useRodaLinks.js';
 import { useRodaRegistros } from '../hooks/useRodaRegistros.js';
 import s from './RodaDetalhe.module.css';
 
-const TAB_LABEL = {
-  conversas: 'Conversas',
-  atividades: 'Atividades',
-  links: 'Links',
-  registros: 'Caderno',
-  info: 'Info',
+const TAB_LABEL_KEY = {
+  conversas: 'detail.tabs.conversas',
+  atividades: 'detail.tabs.atividades',
+  links: 'detail.tabs.links',
+  registros: 'detail.tabs.registros',
+  info: 'detail.tabs.info',
 };
 
 function normalizeSection(section) {
@@ -45,6 +46,7 @@ function buildActivitySearchLabel(activity) {
 }
 
 export default function RodaDetalhe() {
+  const { t } = useTranslation('rodas');
   useNavAlwaysHidden();
   const navigate = useNavigate();
   const { nodeId } = useParams();
@@ -155,7 +157,7 @@ export default function RodaDetalhe() {
   });
 
   const tabs = useMemo(() => {
-    if (!node) return [{ id: 'info', label: TAB_LABEL.info }];
+    if (!node) return [{ id: 'info', label: t(TAB_LABEL_KEY.info) }];
     const customById = new Map((node.customTabs || []).map((tabDef) => [tabDef.id, tabDef.label]));
     const seen = new Set();
     const ordered = [];
@@ -164,18 +166,18 @@ export default function RodaDetalhe() {
       if (normalized) {
         if (seen.has(normalized)) continue;
         seen.add(normalized);
-        ordered.push({ id: normalized, label: TAB_LABEL[normalized] || normalized });
+        ordered.push({ id: normalized, label: t(TAB_LABEL_KEY[normalized]) || normalized });
         continue;
       }
 
       if (typeof sec === 'string' && sec.startsWith('custom:') && !seen.has(sec)) {
         seen.add(sec);
-        ordered.push({ id: sec, label: customById.get(sec) || 'Seção customizada' });
+        ordered.push({ id: sec, label: customById.get(sec) || t('detail.customSectionFallback') });
       }
     }
-    ordered.push({ id: 'info', label: TAB_LABEL.info });
+    ordered.push({ id: 'info', label: t(TAB_LABEL_KEY.info) });
     return ordered;
-  }, [node]);
+  }, [node, t]);
 
   useEffect(() => {
     if (!node) return;
@@ -275,9 +277,9 @@ export default function RodaDetalhe() {
   if (!node) {
     return (
       <div className={s.pageWrap}>
-        <BackButton label="Rodas" />
+        <BackButton label={t('common.backList')} />
         <div className={s.scroll}>
-          <div className={s.emptyState}>Roda não encontrada.</div>
+          <div className={s.emptyState}>{t('errors.notFound')}</div>
         </div>
       </div>
     );
@@ -286,9 +288,9 @@ export default function RodaDetalhe() {
   if (!canView) {
     return (
       <div className={s.pageWrap}>
-        <BackButton label="Rodas" />
+        <BackButton label={t('common.backList')} />
         <div className={s.scroll}>
-          <div className={s.emptyState}>Essa roda é privada e não está disponível para você.</div>
+          <div className={s.emptyState}>{t('errors.privateUnavailable')}</div>
         </div>
       </div>
     );
@@ -298,10 +300,10 @@ export default function RodaDetalhe() {
     setActionError('');
     const result = isMember ? leave() : join();
     if (!result?.ok) {
-      if (result?.reason === 'invite-only') setActionError('Entrada por convite ainda não está disponível no app.');
-      else if (result?.reason === 'admin-cannot-leave') setActionError('Admins não podem sair por este fluxo.');
-      else if (result?.reason === 'all-participants') setActionError('Essa roda inclui automaticamente todas as pessoas.');
-      else setActionError('Não foi possível atualizar sua participação agora.');
+      if (result?.reason === 'invite-only') setActionError(t('errors.inviteOnlyUnavailable'));
+      else if (result?.reason === 'admin-cannot-leave') setActionError(t('errors.adminCannotLeave'));
+      else if (result?.reason === 'all-participants') setActionError(t('errors.allParticipants'));
+      else setActionError(t('errors.membershipUpdateFailed'));
     }
   };
 
@@ -309,8 +311,8 @@ export default function RodaDetalhe() {
     if (!text?.trim()) return;
     const result = sendForumPost({ text, referenceIds });
     if (!result?.ok) {
-      if (result?.reason === 'admins-only') setActionError('Só admins podem escrever nesta seção.');
-      else setActionError('Não foi possível publicar agora.');
+      if (result?.reason === 'admins-only') setActionError(t('errors.adminOnlyWriteSection'));
+      else setActionError(t('errors.publishFailed'));
       return;
     }
     setActionError('');
@@ -323,7 +325,7 @@ export default function RodaDetalhe() {
       description: linkDescription,
     });
     if (!result?.ok) {
-      setActionError('Não foi possível adicionar o link agora.');
+      setActionError(t('errors.addLinkFailed'));
       return;
     }
     setShowLinkForm(false);
@@ -335,13 +337,13 @@ export default function RodaDetalhe() {
 
   const handleConnectActivity = () => {
     if (!connectCandidateId) {
-      setActionError('Escolha uma atividade sugerida para conectar.');
+      setActionError(t('errors.chooseActivityToConnect'));
       return;
     }
     const result = connectActivity(connectCandidateId);
     if (!result?.ok) {
-      if (result?.reason === 'forbidden') setActionError('Só admins podem conectar atividades nesta seção.');
-      else setActionError('Não foi possível conectar essa atividade agora.');
+      if (result?.reason === 'forbidden') setActionError(t('errors.adminOnlyConnectActivities'));
+      else setActionError(t('errors.connectActivityFailed'));
       return;
     }
     setActivitySearchText('');
@@ -354,8 +356,8 @@ export default function RodaDetalhe() {
   const handleDisconnectActivity = (activityId) => {
     const result = disconnectActivity(activityId);
     if (!result?.ok) {
-      if (result?.reason === 'forbidden') setActionError('Só admins podem desconectar atividades nesta seção.');
-      else setActionError('Não foi possível desconectar essa atividade agora.');
+      if (result?.reason === 'forbidden') setActionError(t('errors.adminOnlyDisconnectActivities'));
+      else setActionError(t('errors.disconnectActivityFailed'));
       return;
     }
     setActionError('');
@@ -363,13 +365,13 @@ export default function RodaDetalhe() {
 
   const handleConnectNode = (targetId = connectNodeCandidateId) => {
     if (!targetId) {
-      setActionError('Escolha uma roda sugerida para conectar.');
+      setActionError(t('errors.chooseNodeToConnect'));
       return;
     }
     const result = connectNode(targetId);
     if (!result?.ok) {
-      if (result?.reason === 'forbidden') setActionError('Só admins podem conectar rodas.');
-      else setActionError('Não foi possível conectar essa roda agora.');
+      if (result?.reason === 'forbidden') setActionError(t('errors.adminOnlyConnectNodes'));
+      else setActionError(t('errors.connectNodeFailed'));
       return;
     }
     setNodeSearchText('');
@@ -379,15 +381,17 @@ export default function RodaDetalhe() {
     setActionError('');
   };
 
-  const handleDisconnectNode = (targetId, targetTitle = 'esta roda') => {
+  const handleDisconnectNode = (targetId, targetTitle = '') => {
     if (!targetId) return;
-    const confirmed = window.confirm(`Desconectar "${targetTitle}" desta roda?`);
+    const confirmed = window.confirm(
+      t('detail.info.disconnectConfirm', { title: targetTitle || t('detail.info.thisNode') })
+    );
     if (!confirmed) return;
 
     const result = disconnectNode(targetId);
     if (!result?.ok) {
-      if (result?.reason === 'forbidden') setActionError('Só admins podem desconectar rodas.');
-      else setActionError('Não foi possível desconectar essa roda agora.');
+      if (result?.reason === 'forbidden') setActionError(t('errors.adminOnlyDisconnectNodes'));
+      else setActionError(t('errors.disconnectNodeFailed'));
       return;
     }
 
@@ -419,14 +423,14 @@ export default function RodaDetalhe() {
         referenceIds: ensureNodeReference(referenceIds),
       });
       if (!result?.ok) {
-        if (result?.reason === 'admins-only') setActionError('Só admins podem escrever nesta seção.');
-        else setActionError('Não foi possível publicar no caderno agora.');
+        if (result?.reason === 'admins-only') setActionError(t('errors.adminOnlyWriteSection'));
+        else setActionError(t('errors.publishNotebookFailed'));
         return;
       }
       setActionError('');
     } catch (err) {
       console.error('[RodaDetalhe] falha ao criar registro', err);
-      setActionError('Não foi possível publicar no caderno agora.');
+      setActionError(t('errors.publishNotebookFailed'));
     }
   };
 
@@ -435,20 +439,20 @@ export default function RodaDetalhe() {
       const refs = ensureNodeReference(opts.referenceIds || []);
       const result = updateRegistroPost(postId, text, { ...opts, referenceIds: refs });
       if (!result?.ok) {
-        if (result?.reason === 'admins-only') setActionError('Só admins podem escrever nesta seção.');
-        else setActionError('Não foi possível salvar este registro agora.');
+        if (result?.reason === 'admins-only') setActionError(t('errors.adminOnlyWriteSection'));
+        else setActionError(t('errors.saveNotebookFailed'));
         return;
       }
       setActionError('');
     } catch (err) {
       console.error('[RodaDetalhe] falha ao salvar registro', err);
-      setActionError('Não foi possível salvar este registro agora.');
+      setActionError(t('errors.saveNotebookFailed'));
     }
   };
 
   return (
     <div className={s.pageWrapHidden}>
-      <BackButton label="Rodas" />
+      <BackButton label={t('common.backList')} />
 
       <div className={s.scroll}>
         <div className={s.header}>
@@ -465,12 +469,12 @@ export default function RodaDetalhe() {
               {isAdmin ? (
                 <button className={`${s.followBtn} ${s.followBtnOn}`} disabled>
                   <Icon name="star" size={14} color="var(--gold)" />
-                  <span className={`${s.followLabel} ${s.followLabelOn}`}>Admin</span>
+                  <span className={`${s.followLabel} ${s.followLabelOn}`}>{t('detail.membership.admin')}</span>
                 </button>
               ) : node.membershipDefault === 'all_participants' ? (
                 <button className={`${s.followBtn} ${s.followBtnOn}`} disabled>
                   <Icon name="check" size={14} color="var(--gold)" />
-                  <span className={`${s.followLabel} ${s.followLabelOn}`}>Participando</span>
+                  <span className={`${s.followLabel} ${s.followLabelOn}`}>{t('detail.membership.participating')}</span>
                 </button>
               ) : (
                 <button
@@ -479,7 +483,7 @@ export default function RodaDetalhe() {
                 >
                   <Icon name={isMember ? 'check' : 'plus'} size={14} color={isMember ? 'var(--gold)' : 'var(--ink-light)'} />
                   <span className={`${s.followLabel} ${isMember ? s.followLabelOn : s.followLabelOff}`}>
-                    {isMember ? 'Sair' : 'Entrar'}
+                    {isMember ? t('detail.membership.leave') : t('detail.membership.enter')}
                   </span>
                 </button>
               )}
@@ -508,7 +512,7 @@ export default function RodaDetalhe() {
             loading={!isViewReady || ((!forumHasCachedFeed || forumIsPending) && forumPosts.length === 0)}
             hasMore={forumHasMore}
             loadMore={forumLoadMore}
-            emptyMessage="Ainda não há conversas nesta roda."
+            emptyMessage={t('detail.conversas.empty')}
             renderItem={(post) => (
               <PostCard
                 key={post.id}
@@ -525,7 +529,7 @@ export default function RodaDetalhe() {
 
         {tab === 'atividades' && (
           <>
-            {activities.length === 0 && <div className={s.emptyState}>Nenhuma atividade conectada ainda.</div>}
+            {activities.length === 0 && <div className={s.emptyState}>{t('detail.activities.empty')}</div>}
             {activities.map((a) => (
               <div key={a.id} className={s.actCard}>
                 <ListRow
@@ -547,14 +551,14 @@ export default function RodaDetalhe() {
                         <span className={s.actMetaText}>{a.spaceName}</span>
                       </div>
                       <div className={s.actInterested}>
-                        <span className={s.actInterestedText}>{a.interestedCount} interessados</span>
+                        <span className={s.actInterestedText}>{t('detail.activities.interestedCount', { count: a.interestedCount })}</span>
                         {canWriteAtividades && (
                           <button
                             type="button"
                             className={s.actDisconnectBtn}
                             onClick={(e) => { e.stopPropagation(); handleDisconnectActivity(a.id); }}
                           >
-                            Desconectar
+                            {t('detail.activities.disconnect')}
                           </button>
                         )}
                       </div>
@@ -572,7 +576,7 @@ export default function RodaDetalhe() {
                     <div className={s.activitySearchWrap} ref={activitySearchWrapRef}>
                       <input
                         className={s.activityInput}
-                        placeholder="Buscar atividade por nome, dia ou horário"
+                        placeholder={t('detail.activities.searchPlaceholder')}
                         value={activitySearchText}
                         onFocus={() => setShowActivitySuggestions(true)}
                         onChange={(e) => {
@@ -608,17 +612,17 @@ export default function RodaDetalhe() {
                       onClick={handleConnectActivity}
                       disabled={!connectCandidateId}
                     >
-                      Conectar
+                      {t('detail.activities.connect')}
                     </button>
                   </div>
                   <button type="button" className={s.activityCancelBtn} onClick={() => { setShowActivityConnect(false); setActivitySearchText(''); setSelectedActivityId(''); }}>
-                    Cancelar
+                    {t('detail.activities.cancel')}
                   </button>
                 </div>
               ) : (
                 <button type="button" className={s.activityAddDashed} onClick={() => setShowActivityConnect(true)}>
                   <Icon name="plus" size={16} color="var(--ink-muted)" />
-                  <span className={s.activityAddLabel}>Conectar atividade</span>
+                  <span className={s.activityAddLabel}>{t('detail.activities.connectActivity')}</span>
                 </button>
               )
             )}
@@ -629,7 +633,7 @@ export default function RodaDetalhe() {
           <>
             <div className={s.registroHint}>
               <span className={s.emojiSm}>✨</span>
-              <span className={s.registroHintText}>Registros públicos conectados à roda ou às suas atividades relacionadas.</span>
+              <span className={s.registroHintText}>{t('detail.records.hint')}</span>
             </div>
 
             <div className={s.registrosHeader}>
@@ -639,14 +643,14 @@ export default function RodaDetalhe() {
                   className={`${s.registrosFilterOption} ${!onlyMyRegistros ? s.registrosFilterOptionAll : ''}`}
                   onClick={() => setOnlyMyRegistros(false)}
                 >
-                  Geral
+                  {t('detail.records.scopeAll')}
                 </button>
                 <button
                   type="button"
                   className={`${s.registrosFilterOption} ${onlyMyRegistros ? s.registrosFilterOptionMine : ''}`}
                   onClick={() => setOnlyMyRegistros(true)}
                 >
-                  Pessoal
+                  {t('detail.records.scopePersonal')}
                 </button>
               </div>
             </div>
@@ -655,7 +659,7 @@ export default function RodaDetalhe() {
               <div className={s.registrosComposer}>
                 <Composer
                   mode="root"
-                  placeholder="Registrar algo para esta roda..."
+                  placeholder={t('detail.records.composerPlaceholder')}
                   defaultPrivate={onlyMyRegistros}
                   initialValues={{ refs: [{ id: nodeId, type: 'node', content: { title: node.title, emoji: node.emoji } }] }}
                   noPadding
@@ -663,7 +667,7 @@ export default function RodaDetalhe() {
                 />
               </div>
             ) : (
-              <div className={s.lockedHint}>Só admins podem escrever nesta seção.</div>
+              <div className={s.lockedHint}>{t('detail.lockedHint')}</div>
             )}
 
             <LazyFeed
@@ -671,7 +675,7 @@ export default function RodaDetalhe() {
               loading={!isViewReady || ((!registroHasCachedFeed || registroIsPending) && registroPosts.length === 0)}
               hasMore={registroHasMore}
               loadMore={registroLoadMore}
-              emptyMessage="Nenhum registro conectado por enquanto."
+              emptyMessage={t('detail.records.empty')}
               renderItem={(post) => (
                 <PostCard
                   key={post.id}
@@ -690,7 +694,7 @@ export default function RodaDetalhe() {
 
         {tab === 'links' && (
           <>
-            {links.length === 0 && <div className={s.emptyState}>Nenhum link nessa roda ainda.</div>}
+            {links.length === 0 && <div className={s.emptyState}>{t('detail.links.empty')}</div>}
             {links.map((l) => (
               <a key={l.id} className={s.linkCard} href={l.url} target="_blank" rel="noreferrer">
                 <div className={s.linkIcon}>
@@ -707,7 +711,7 @@ export default function RodaDetalhe() {
             {canWriteLinks && !showLinkForm && (
               <button className={s.addCard} onClick={() => setShowLinkForm(true)}>
                 <Icon name="plus" size={16} color="var(--ink-muted)" />
-                <span className={s.addLabel}>Adicionar link</span>
+                <span className={s.addLabel}>{t('detail.links.add')}</span>
               </button>
             )}
 
@@ -715,26 +719,26 @@ export default function RodaDetalhe() {
               <div className={s.linkForm}>
                 <input
                   className={s.linkInput}
-                  placeholder="URL"
+                  placeholder={t('detail.links.urlPlaceholder')}
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                 />
                 <input
                   className={s.linkInput}
-                  placeholder="Título"
+                  placeholder={t('detail.links.titlePlaceholder')}
                   value={linkTitle}
                   onChange={(e) => setLinkTitle(e.target.value)}
                 />
                 <textarea
                   className={s.linkTextarea}
-                  placeholder="Descrição (opcional)"
+                  placeholder={t('detail.links.descriptionPlaceholder')}
                   value={linkDescription}
                   onChange={(e) => setLinkDescription(e.target.value)}
                   rows={2}
                 />
                 <div className={s.linkActions}>
-                  <button className={s.linkCancel} onClick={() => setShowLinkForm(false)}>Cancelar</button>
-                  <button className={s.linkSubmit} onClick={handleAddLink}>Salvar</button>
+                  <button className={s.linkCancel} onClick={() => setShowLinkForm(false)}>{t('detail.links.cancel')}</button>
+                  <button className={s.linkSubmit} onClick={handleAddLink}>{t('detail.links.save')}</button>
                 </div>
               </div>
             )}
@@ -743,7 +747,7 @@ export default function RodaDetalhe() {
 
         {tab.startsWith('custom:') && (
           <div className={s.emptyState}>
-            Essa seção foi criada e já aparece na roda. A tela de conteúdo dela entra numa próxima versão.
+            {t('detail.customSectionEmpty')}
           </div>
         )}
 
@@ -760,8 +764,8 @@ export default function RodaDetalhe() {
                     <Icon name="edit" size={15} color="var(--leaf)" />
                   </span>
                   <span className={s.infoAdminTextWrap}>
-                    <span className={s.infoAdminTitle}>Editar roda</span>
-                    <span className={s.infoAdminHint}>Ajuste nome, seções e política de escrita</span>
+                    <span className={s.infoAdminTitle}>{t('detail.info.editNodeTitle')}</span>
+                    <span className={s.infoAdminHint}>{t('detail.info.editNodeHint')}</span>
                   </span>
                   <span className={s.infoAdminChevron}>›</span>
                 </button>
@@ -770,7 +774,7 @@ export default function RodaDetalhe() {
 
             {nodeTags.length > 0 && (
               <div className={s.infoCard}>
-                <div className={s.infoLabel}>Tópicos</div>
+                <div className={s.infoLabel}>{t('detail.info.topics')}</div>
                 <div className={s.infoTagChips}>
                   {nodeTags.map((tag) => (
                     <button
@@ -788,12 +792,12 @@ export default function RodaDetalhe() {
 
             <div className={s.infoCard} ref={relatedNodesCardRef}>
               <div className={s.infoCardTop}>
-                <div className={s.infoLabel}>Rodas relacionadas</div>
+                <div className={s.infoLabel}>{t('detail.info.relatedNodes')}</div>
                 {isAdmin && relatedNodes.length > 0 && (
                   <button
                     type="button"
                     className={`${s.infoNodeEditBtn} ${isRelatedEditMode ? s.infoNodeEditBtnActive : ''}`}
-                    aria-label={isRelatedEditMode ? 'Sair da edição de conexões' : 'Editar conexões de rodas'}
+                    aria-label={isRelatedEditMode ? t('detail.info.exitEditConnectionsAria') : t('detail.info.editConnectionsAria')}
                     onClick={() => setIsRelatedEditMode((prev) => !prev)}
                   >
                     <Icon name={isRelatedEditMode ? 'check' : 'edit'} size={12} color="var(--ink-muted)" />
@@ -801,7 +805,7 @@ export default function RodaDetalhe() {
                 )}
               </div>
               <div className={s.infoNodeChips}>
-                {relatedNodes.length === 0 && <span className={s.infoEmpty}>Nenhuma conexão entre rodas ainda.</span>}
+                {relatedNodes.length === 0 && <span className={s.infoEmpty}>{t('detail.info.emptyRelatedNodes')}</span>}
                 {relatedNodes.map((n) => (
                   <div key={n.id} className={s.infoNodeChipWrap}>
                     <button
@@ -819,7 +823,7 @@ export default function RodaDetalhe() {
                       <button
                         type="button"
                         className={s.infoNodeChipRemove}
-                        aria-label={`Desconectar ${n.title}`}
+                        aria-label={t('detail.info.disconnectNodeAria', { title: n.title })}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDisconnectNode(n.id, n.title);
@@ -836,14 +840,14 @@ export default function RodaDetalhe() {
                 <div className={s.infoConnectBlock}>
                   {showNodeConnectForm && (
                     <div className={s.infoConnectForm}>
-                      <div className={s.infoConnectLabel}>Conectar roda</div>
+                      <div className={s.infoConnectLabel}>{t('detail.info.connectNodeLabel')}</div>
                       {availableNodesToConnect.length > 0 ? (
                         <div className={s.infoConnectRow}>
                           <div className={s.infoSearchWrap} ref={nodeSearchWrapRef}>
                             <input
                               ref={nodeSearchInputRef}
                               className={s.infoSearchInput}
-                              placeholder="Buscar roda por nome"
+                              placeholder={t('detail.info.searchNodePlaceholder')}
                               value={nodeSearchText}
                               onFocus={() => setShowNodeSuggestions(true)}
                               onChange={(e) => {
@@ -876,10 +880,10 @@ export default function RodaDetalhe() {
                           <div className={s.infoRelationWrap}>
                             <input
                               className={s.infoRelationInput}
-                              value="~relação genérica~"
+                              value={t('detail.info.genericRelationValue')}
                               disabled
                               readOnly
-                              aria-label="Tipo de relação"
+                              aria-label={t('detail.info.relationTypeAria')}
                             />
                           </div>
                           <div className={s.infoConnectActions}>
@@ -889,12 +893,12 @@ export default function RodaDetalhe() {
                               onClick={() => handleConnectNode()}
                               disabled={!connectNodeCandidateId}
                             >
-                              Conectar
+                              {t('detail.info.connectAction')}
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <div className={s.infoConnectHint}>Todas as rodas listadas já estão conectadas.</div>
+                        <div className={s.infoConnectHint}>{t('detail.info.allConnectedHint')}</div>
                       )}
                     </div>
                   )}
@@ -905,7 +909,7 @@ export default function RodaDetalhe() {
                   >
                     <Icon name={showNodeConnectForm ? 'x' : 'plus'} size={13} color="var(--ink-light)" />
                     <span className={s.infoConnectText}>
-                      {showNodeConnectForm ? 'Ocultar conexão de roda' : 'Conectar roda'}
+                      {showNodeConnectForm ? t('detail.info.hideConnectNode') : t('detail.info.connectNode')}
                     </span>
                   </button>
                 </div>
@@ -913,7 +917,7 @@ export default function RodaDetalhe() {
 
               {isAdmin && reverseConnectedSuggestions.length > 0 && (
                 <div className={s.infoReverseBlock}>
-                  <div className={s.infoReverseLabel}>Sugestões (conexão reversa)</div>
+                  <div className={s.infoReverseLabel}>{t('detail.info.reverseSuggestions')}</div>
                   <div className={s.infoReverseList}>
                     {reverseConnectedSuggestions.map((n) => (
                       <div key={n.id} className={s.infoReverseItem}>
@@ -930,7 +934,7 @@ export default function RodaDetalhe() {
                           className={s.infoReverseConnect}
                           onClick={() => handleConnectNode(n.id)}
                         >
-                          Conectar
+                          {t('detail.info.connectAction')}
                         </button>
                       </div>
                     ))}
@@ -940,7 +944,7 @@ export default function RodaDetalhe() {
             </div>
 
             <div className={s.infoCard}>
-              <div className={s.infoLabel}>Pessoas · {memberCount}</div>
+              <div className={s.infoLabel}>{t('detail.info.peopleCount', { count: memberCount })}</div>
               <div className={s.memberList}>
                 {members.map((m) => (
                   <ListRow
@@ -949,7 +953,7 @@ export default function RodaDetalhe() {
                     onClick={() => navigate(`/gente/${m.id}`)}
                     leading={<Avatar size={30} emoji={m.avatar_emoji} />}
                     body={<span className={s.memberName}>{m.name}</span>}
-                    trailing={m.isAdmin ? <span className={s.memberBadge}>admin</span> : null}
+                    trailing={m.isAdmin ? <span className={s.memberBadge}>{t('detail.info.memberAdmin')}</span> : null}
                   />
                 ))}
               </div>
@@ -961,10 +965,10 @@ export default function RodaDetalhe() {
       {tab === 'conversas' && (
         <>
           {canWriteConversas ? (
-            <Composer mode="reply" onSubmit={handleForumSend} placeholder="Escrever na roda..." />
+            <Composer mode="reply" onSubmit={handleForumSend} placeholder={t('detail.conversas.composerPlaceholder')} />
           ) : (
             <div className={s.inputBar}>
-              <div className={s.lockedHint}>Só admins podem escrever nesta seção.</div>
+              <div className={s.lockedHint}>{t('detail.lockedHint')}</div>
             </div>
           )}
         </>

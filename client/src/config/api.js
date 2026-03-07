@@ -1,5 +1,11 @@
+import i18n from '../i18n/index.js';
+
 const API_BASE_STORAGE_KEY = 'lablab-api-base-url';
 const RAW_ENV_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').trim();
+
+function tApi(key) {
+  return i18n.t(`api.${key}`, { ns: 'errors' });
+}
 
 function canUseStorage() {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
@@ -8,24 +14,24 @@ function canUseStorage() {
 function normalizeProtocolPrefix(raw) {
   if (/^https?:\/\//i.test(raw)) return raw;
   if (/^[a-z]+:\/\//i.test(raw)) {
-    throw new Error('Protocolo inválido. Use http:// ou https://.');
+    throw new Error(tApi('invalidProtocol'));
   }
   return `http://${raw}`;
 }
 
 function normalizeBaseUrl(raw) {
   const value = String(raw || '').trim();
-  if (!value) throw new Error('Informe uma URL de servidor.');
+  if (!value) throw new Error(tApi('serverUrlRequired'));
 
   let parsed;
   try {
     parsed = new URL(normalizeProtocolPrefix(value));
   } catch {
-    throw new Error('URL inválida. Exemplo: http://192.168.0.10:3000');
+    throw new Error(tApi('invalidUrlExample'));
   }
 
   if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new Error('Protocolo inválido. Use http:// ou https://.');
+    throw new Error(tApi('invalidProtocol'));
   }
 
   return `${parsed.protocol}//${parsed.host}`;
@@ -72,7 +78,7 @@ export function getApiBaseUrl() {
 
 export function setApiBaseUrl(raw) {
   const normalized = normalizeBaseUrl(raw);
-  if (!canUseStorage()) throw new Error('Não foi possível salvar no dispositivo.');
+  if (!canUseStorage()) throw new Error(tApi('saveOnDeviceFailed'));
   window.localStorage.setItem(API_BASE_STORAGE_KEY, normalized);
   return normalized;
 }

@@ -1,22 +1,23 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSyncContext } from '../../contexts/SyncContext.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
 import Icon from './Icon.jsx';
 import s from './SyncIndicator.module.css';
 
-function formatTime(iso) {
+function formatTime(iso, locale) {
   const d = new Date(iso);
-  return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 
-function LogEntry({ entry }) {
-  const time = formatTime(entry.time);
+function LogEntry({ entry, locale, t }) {
+  const time = formatTime(entry.time, locale);
   if (entry.type === 'push') {
     return (
       <div className={s.logRow}>
         <span className={s.logTime}>{time}</span>
         <span className={s.logArrow}>↑</span>
-        <span>{entry.sent} enviado{entry.sent !== 1 ? 's' : ''}</span>
+        <span>{t('log.sent', { count: entry.sent })}</span>
       </div>
     );
   }
@@ -25,7 +26,7 @@ function LogEntry({ entry }) {
       <div className={s.logRow}>
         <span className={s.logTime}>{time}</span>
         <span className={s.logArrow}>↓</span>
-        <span>{entry.received} recebido{entry.received !== 1 ? 's' : ''}</span>
+        <span>{t('log.received', { count: entry.received })}</span>
       </div>
     );
   }
@@ -33,7 +34,7 @@ function LogEntry({ entry }) {
     return (
       <div className={`${s.logRow} ${s.logRowError}`}>
         <span className={s.logTime}>{time}</span>
-        <span>Erro{entry.message ? `: ${entry.message}` : ''}</span>
+        <span>{entry.message ? `${t('log.error')}: ${entry.message}` : t('log.error')}</span>
       </div>
     );
   }
@@ -41,7 +42,7 @@ function LogEntry({ entry }) {
     return (
       <div className={`${s.logRow} ${s.logRowError}`}>
         <span className={s.logTime}>{time}</span>
-        <span>Acesso perdido</span>
+        <span>{t('log.accessLost')}</span>
       </div>
     );
   }
@@ -49,7 +50,7 @@ function LogEntry({ entry }) {
     return (
       <div className={`${s.logRow} ${s.logRowError}`}>
         <span className={s.logTime}>{time}</span>
-        <span>{entry.count} rejeitado{entry.count !== 1 ? 's' : ''}</span>
+        <span>{t('log.rejected', { count: entry.count })}</span>
       </div>
     );
   }
@@ -57,7 +58,7 @@ function LogEntry({ entry }) {
     return (
       <div className={s.logRow}>
         <span className={s.logTime}>{time}</span>
-        <span>Desconectado</span>
+        <span>{t('log.disconnected')}</span>
       </div>
     );
   }
@@ -65,10 +66,12 @@ function LogEntry({ entry }) {
 }
 
 export default function SyncIndicator() {
+  const { t, i18n } = useTranslation('sync');
   const { syncState, hasPendingOps, pendingCount, syncLog, doSync } = useSyncContext();
   const { logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const locale = i18n.resolvedLanguage || i18n.language || 'pt-BR';
 
   const handleClick = useCallback(() => {
     if (syncState === 'auth-error') {
@@ -88,11 +91,11 @@ export default function SyncIndicator() {
   if (isDisconnected) {
     return (
       <div className={s.wrapper}>
-        <button className={`${s.btn} ${s.disconnectedBadge}`} onClick={handleClick} aria-label="Desconectado">
-          <span>Desconectado</span>
+        <button className={`${s.btn} ${s.disconnectedBadge}`} onClick={handleClick} aria-label={t('badge.disconnected')}>
+          <span>{t('badge.disconnected')}</span>
           <Icon name="cloud-off" size={18} />
         </button>
-        {open && <Panel syncLog={syncLog} pendingCount={pendingCount} onClose={() => setOpen(false)} />}
+        {open && <Panel syncLog={syncLog} pendingCount={pendingCount} onClose={() => setOpen(false)} t={t} locale={locale} />}
       </div>
     );
   }
@@ -101,14 +104,15 @@ export default function SyncIndicator() {
   if (isAuthError) {
     return (
       <div className={s.wrapper}>
-        <button className={`${s.btn} ${s.errorBadge}`} onClick={handleClick} aria-label="Acesso perdido">
-          <span>Acesso perdido</span>
+        <button className={`${s.btn} ${s.errorBadge}`} onClick={handleClick} aria-label={t('badge.accessLost')}>
+          <span>{t('badge.accessLost')}</span>
           <Icon name="cloud-off" size={18} />
         </button>
         {showConfirm && (
           <ConfirmLogout
             onConfirm={logout}
             onCancel={() => setShowConfirm(false)}
+            t={t}
           />
         )}
       </div>
@@ -119,11 +123,11 @@ export default function SyncIndicator() {
   if (isError) {
     return (
       <div className={s.wrapper}>
-        <button className={`${s.btn} ${s.errorBadge}`} onClick={handleClick} aria-label="Erro de conexão">
-          <span>Erro</span>
+        <button className={`${s.btn} ${s.errorBadge}`} onClick={handleClick} aria-label={t('badge.connectionError')}>
+          <span>{t('badge.error')}</span>
           <Icon name="cloud-off" size={18} />
         </button>
-        {open && <Panel syncLog={syncLog} pendingCount={pendingCount} onClose={() => setOpen(false)} />}
+        {open && <Panel syncLog={syncLog} pendingCount={pendingCount} onClose={() => setOpen(false)} t={t} locale={locale} />}
       </div>
     );
   }
@@ -133,7 +137,7 @@ export default function SyncIndicator() {
 
   return (
     <div className={s.wrapper}>
-      <button className={s.btn} onClick={handleClick} aria-label={isSyncing ? 'Atualizando' : 'Conectado'}>
+      <button className={s.btn} onClick={handleClick} aria-label={isSyncing ? t('badge.updating') : t('badge.connected')}>
         <span className={ringClass}>
           {isSyncing && (
             <span className={s.spinWrap}>
@@ -143,51 +147,51 @@ export default function SyncIndicator() {
           <span className={`${s.dot} ${s.dotOk}`} />
         </span>
       </button>
-      {open && <Panel syncLog={syncLog} pendingCount={pendingCount} onClose={() => setOpen(false)} />}
+      {open && <Panel syncLog={syncLog} pendingCount={pendingCount} onClose={() => setOpen(false)} t={t} locale={locale} />}
     </div>
   );
 }
 
-function ConfirmLogout({ onConfirm, onCancel }) {
+function ConfirmLogout({ onConfirm, onCancel, t }) {
   return (
     <>
       <div className={s.backdrop} onClick={onCancel} />
       <div className={s.confirmPanel}>
         <p className={s.confirmText}>
-          Você perdeu acesso.<br />
-          Deseja sair e entrar de novo?<br />
-          Seus dados locais serão apagados.
+          {t('confirmLogout.line1')}<br />
+          {t('confirmLogout.line2')}<br />
+          {t('confirmLogout.line3')}
         </p>
         <div className={s.confirmActions}>
-          <button className={s.confirmCancel} onClick={onCancel}>Cancelar</button>
-          <button className={s.confirmLogout} onClick={onConfirm}>Sair</button>
+          <button className={s.confirmCancel} onClick={onCancel}>{t('confirmLogout.cancel')}</button>
+          <button className={s.confirmLogout} onClick={onConfirm}>{t('confirmLogout.logout')}</button>
         </div>
       </div>
     </>
   );
 }
 
-function Panel({ syncLog, pendingCount, onClose }) {
+function Panel({ syncLog, pendingCount, onClose, t, locale }) {
   return (
     <>
       <div className={s.backdrop} onClick={onClose} />
       <div className={s.panel}>
         <div className={s.panelHeader}>
-          <span>Sincronização</span>
-          <button className={s.panelClose} onClick={onClose} aria-label="Fechar">
+          <span>{t('panel.title')}</span>
+          <button className={s.panelClose} onClick={onClose} aria-label={t('panel.close')}>
             <Icon name="x" size={14} />
           </button>
         </div>
         {pendingCount > 0 && (
           <div className={s.pendingBar}>
-            {pendingCount} pendente{pendingCount !== 1 ? 's' : ''}
+            {t('panel.pending', { count: pendingCount })}
           </div>
         )}
         <div className={s.panelBody}>
           {syncLog.length === 0 ? (
-            <div className={s.logEmpty}>Nenhuma atividade ainda</div>
+            <div className={s.logEmpty}>{t('panel.empty')}</div>
           ) : (
-            syncLog.map((entry, i) => <LogEntry key={i} entry={entry} />)
+            syncLog.map((entry, i) => <LogEntry key={i} entry={entry} locale={locale} t={t} />)
           )}
         </div>
       </div>

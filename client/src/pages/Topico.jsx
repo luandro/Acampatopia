@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -16,6 +17,7 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import s from './Topico.module.css';
 
 export default function Topico() {
+  const { t } = useTranslation('registros');
   const { tagId } = useParams();
   const navigate = useNavigate();
   const { person } = useAuth();
@@ -40,9 +42,9 @@ export default function Topico() {
   if (!tag) {
     return (
       <div className={s.page}>
-        <BackButton label="Voltar" />
+        <BackButton label={t('topic.back')} />
         {ready
-          ? <div className={s.empty}><p>Tópico não encontrado</p></div>
+          ? <div className={s.empty}><p>{t('topic.notFound')}</p></div>
           : <FeedSkeleton count={3} />
         }
       </div>
@@ -67,7 +69,7 @@ export default function Topico() {
 
   return (
     <div className={s.page}>
-      <BackButton label="Voltar" />
+      <BackButton label={t('topic.back')} />
 
       {/* Header */}
       <div className={s.header}>
@@ -76,9 +78,9 @@ export default function Topico() {
             <Icon name="hashtag" size={28} color="var(--soil-mid)" />
           </div>
           <div className={s.headerInfo}>
-            <span className={s.badge}>tópico</span>
+            <span className={s.badge}>{t('topic.badge')}</span>
             <h2 className={s.title}>{tag.name}</h2>
-            <span className={s.connections}>{totalConnections} conexões</span>
+            <span className={s.connections}>{t('topic.connections', { count: totalConnections })}</span>
           </div>
         </div>
 
@@ -86,11 +88,11 @@ export default function Topico() {
         {!editing ? (
           <div className={s.descBlock}>
             <p className={tag.description ? s.desc : s.descEmpty}>
-              {tag.description || 'Sem descrição ainda'}
+              {tag.description || t('topic.noDescription')}
             </p>
             <button className={s.editBtn} onClick={startEdit}>
               <Icon name="edit" size={14} color="var(--ink-muted)" />
-              <span>Editar</span>
+              <span>{t('topic.edit')}</span>
             </button>
           </div>
         ) : (
@@ -100,15 +102,15 @@ export default function Topico() {
               rows={3}
               value={descDraft}
               onChange={(e) => setDescDraft(e.target.value)}
-              placeholder="Descreva este tópico..."
+              placeholder={t('topic.descriptionPlaceholder')}
               autoFocus
             />
             <p className={s.editHint}>
-              A descrição é colaborativa — qualquer pessoa pode editar.
+              {t('topic.descriptionHint')}
             </p>
             <div className={s.editActions}>
-              <button className={s.cancelBtn} onClick={() => setEditing(false)}>Cancelar</button>
-              <button className={s.saveBtn} onClick={saveDesc}>Salvar</button>
+              <button className={s.cancelBtn} onClick={() => setEditing(false)}>{t('topic.cancel')}</button>
+              <button className={s.saveBtn} onClick={saveDesc}>{t('topic.save')}</button>
             </div>
           </div>
         )}
@@ -123,7 +125,7 @@ export default function Topico() {
             size={16}
             color={isInterested ? 'var(--leaf)' : 'var(--ink-muted)'}
           />
-          <span>Tenho interesse</span>
+          <span>{t('topic.interested')}</span>
         </button>
       </div>
 
@@ -143,7 +145,7 @@ export default function Topico() {
                 headerClassName={s.sectionHeader}
                 titleClassName={s.sectionTitle}
                 countClassName={s.sectionCount}
-                title="Rodas"
+                title={t('topic.sections.nodes')}
                 icon="hash"
                 count={rodas.length}
               >
@@ -167,7 +169,7 @@ export default function Topico() {
                 headerClassName={s.sectionHeader}
                 titleClassName={s.sectionTitle}
                 countClassName={s.sectionCount}
-                title="Atividades"
+                title={t('topic.sections.activities')}
                 icon="calendar"
                 count={atividades.length}
               >
@@ -202,7 +204,7 @@ export default function Topico() {
                 headerClassName={s.sectionHeader}
                 titleClassName={s.sectionTitle}
                 countClassName={s.sectionCount}
-                title="Pessoas"
+                title={t('topic.sections.people')}
                 icon="people"
                 count={pessoas.length}
               >
@@ -218,8 +220,8 @@ export default function Topico() {
                         {p.bio && <span className={s.personBio}>{p.bio}</span>}
                         {p.interests && p.interests.length > 0 && (
                           <div className={s.personTags}>
-                            {p.interests.slice(0, 3).map(t => (
-                              <span key={t.id} className={s.personTag}>{t.name}</span>
+                            {p.interests.slice(0, 3).map(tg => (
+                              <span key={tg.id} className={s.personTag}>{tg.name}</span>
                             ))}
                             {p.interests.length > 3 && (
                               <span className={s.personTagMore}>+{p.interests.length - 3}</span>
@@ -232,7 +234,7 @@ export default function Topico() {
                   />
                 ))}
                 {pessoas.length > 5 && (
-                  <span className={s.moreLink}>+{pessoas.length - 5} pessoas</span>
+                  <span className={s.moreLink}>{t('topic.morePeople', { count: pessoas.length - 5 })}</span>
                 )}
               </SectionBlock>
             )}
@@ -243,14 +245,14 @@ export default function Topico() {
               headerClassName={s.sectionHeader}
               titleClassName={s.sectionTitle}
               countClassName={s.sectionCount}
-              title="Registros"
+              title={t('topic.sections.records')}
               icon="edit"
               count={posts.length}
             >
               <div className={s.composerWrap}>
                 <Composer
                   mode="root"
-                  placeholder="Registrar algo sobre este tópico..."
+                  placeholder={t('topic.composerPlaceholder')}
                   initialValues={{ refs: [{ id: tagId, type: 'tag', content: { name: tag.name } }] }}
                   noPadding
                   onSubmit={({ text, postType, isPrivate, referenceIds }) => {
@@ -276,12 +278,12 @@ export default function Topico() {
                     onSave={updatePost}
                   />
                 )}
-                emptyMessage="Nenhum registro conectado a este tópico ainda."
+                emptyMessage={t('topic.emptyPosts')}
               />
             </SectionBlock>
 
             {totalConnections === 0 && (
-              <p className={s.emptySection}>Nenhuma conexão ainda.</p>
+              <p className={s.emptySection}>{t('topic.emptyConnections')}</p>
             )}
           </>
         )}

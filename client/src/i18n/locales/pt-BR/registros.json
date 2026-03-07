@@ -1,0 +1,137 @@
+{
+  "common": {
+    "unnamed": "Sem nome",
+    "remove": "Remover"
+  },
+  "feed": {
+    "topBar": {
+      "title": "Caderno",
+      "sub": "Diário coletivo do acampamento"
+    },
+    "personalNotebook": {
+      "title": "Caderno pessoal",
+      "sub": "Só você vê",
+      "open": "Abrir →"
+    },
+    "composerPlaceholder": "Registrar algo no caderno coletivo...",
+    "empty": "Nenhum registro encontrado.",
+    "openComposerAria": "Abrir compositor"
+  },
+  "personal": {
+    "back": "Caderno",
+    "topBar": {
+      "title": "Caderno",
+      "sub": "Só você vê"
+    },
+    "composerPlaceholder": "Anotar algo rápido...",
+    "emptyLine1": "Nenhuma anotação ainda.",
+    "emptyLine2": "Use o campo acima para anotar algo rápido."
+  },
+  "thread": {
+    "back": "Voltar",
+    "notFound": "Post não encontrado",
+    "errors": {
+      "adminOnly": "Só admins podem comentar nesta thread.",
+      "restrictedNode": "Você precisa entrar na roda para comentar.",
+      "privatePost": "Este post é privado e não permite comentários para você.",
+      "sendFailed": "Não foi possível enviar seu comentário agora."
+    },
+    "repliesCount_one": "{{count}} comentário",
+    "repliesCount_other": "{{count}} comentários",
+    "noReplies": "Nenhum comentário ainda. Seja a primeira pessoa!",
+    "composerPlaceholder": "Comentar...",
+    "locked": {
+      "adminOnly": "Só admins podem comentar nesta thread.",
+      "unavailable": "Comentários não estão disponíveis para você nesta thread."
+    }
+  },
+  "topic": {
+    "back": "Voltar",
+    "notFound": "Tópico não encontrado",
+    "badge": "tópico",
+    "connections_one": "{{count}} conexão",
+    "connections_other": "{{count}} conexões",
+    "noDescription": "Sem descrição ainda",
+    "edit": "Editar",
+    "descriptionPlaceholder": "Descreva este tópico...",
+    "descriptionHint": "A descrição é colaborativa — qualquer pessoa pode editar.",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "interested": "Tenho interesse",
+    "sections": {
+      "nodes": "Rodas",
+      "activities": "Atividades",
+      "people": "Pessoas",
+      "records": "Registros"
+    },
+    "morePeople": "+{{count}} pessoas",
+    "composerPlaceholder": "Registrar algo sobre este tópico...",
+    "emptyPosts": "Nenhum registro conectado a este tópico ainda.",
+    "emptyConnections": "Nenhuma conexão ainda."
+  },
+  "composer": {
+    "referencePlaceholder": "Atividade, pessoa, roda, #tópico...",
+    "closeAria": "Fechar",
+    "connectAria": "Conectar",
+    "replyPlaceholder": "Comentar...",
+    "collapsedPlaceholder": "Registrar algo no mural coletivo...",
+    "expandedPlaceholder": "Ficou com uma dúvida? Lembrou daquele livro? Viu um vagalume?",
+    "onlyYouSee": "Só você vê (caderno)",
+    "visibleToAll": "Visível para todos",
+    "connect": "Conectar",
+    "cancel": "Cancelar",
+    "saveAria": "Salvar",
+    "registerAria": "Registrar"
+  },
+  "postCard": {
+    "edit": "editar",
+    "edited": "editado",
+    "dotEdited": "· editado",
+    "feedEdited": "(editado)",
+    "personalNotebook": "caderno pessoal",
+    "announce": "anúncio",
+    "reply": "Responder",
+    "comment": "Comentar",
+    "repliesCount_one": "{{count}} resposta",
+    "repliesCount_other": "{{count}} respostas",
+    "commentsCount_one": "{{count}} comentário",
+    "commentsCount_other": "{{count}} comentários",
+    "missingRef": "..."
+  },
+  "referencePicker": {
+    "typeLabels": {
+      "activity": "Atividades",
+      "person": "Pessoas",
+      "node": "Rodas",
+      "tag": "#Tópicos",
+      "space": "Espaços"
+    }
+  },
+  "filter": {
+    "scope": {
+      "all": "Tudo",
+      "activities": "Atividades",
+      "nodes": "Rodas"
+    },
+    "label": "filtrar",
+    "spaceFallback": "Espaco",
+    "topicFallback": "Topico",
+    "topicsCount": "{{count}} topicos",
+    "search": {
+      "placeholder": "Termo, atividade, #topico, etc",
+      "searchFor": "Buscar por",
+      "multiSearch": "2 buscas"
+    },
+    "phrase": {
+      "prefix": "Registros",
+      "scopeActivities": "das minhas atividades",
+      "scopeNodes": "das minhas rodas",
+      "in": "em",
+      "type": "tipo",
+      "about": "sobre",
+      "referencing": "referenciando",
+      "with": "com",
+      "andSeparator": " e "
+    }
+  }
+}

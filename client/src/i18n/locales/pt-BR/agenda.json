@@ -1,0 +1,89 @@
+{
+  "topBar": {
+    "title": "Agenda"
+  },
+  "page": {
+    "emptyFiltered": "Nenhuma atividade encontrada com esses filtros."
+  },
+  "activityCard": {
+    "happeningNow": "● acontecendo agora",
+    "interested_one": " · {{count}} interessado",
+    "interested_other": " · {{count}} interessados",
+    "mine": "Tenho interesse"
+  },
+  "filterRow": {
+    "myAgenda": "Minha agenda",
+    "space": "Espaço"
+  },
+  "interestToggle": {
+    "aria": "Tenho interesse",
+    "label": "Tenho interesse",
+    "activeSub": "Aparece na sua agenda",
+    "inactiveSub": "Toque para marcar"
+  },
+  "nowBanner": {
+    "label": "Agora:"
+  },
+  "upcomingBanner": {
+    "label": "próximas",
+    "sub": "de interesse",
+    "inMinutes": "em {{count}} min",
+    "inHours": "em {{count}}h"
+  },
+  "detail": {
+    "backAgenda": "Agenda",
+    "backActivity": "Atividade",
+    "notFound": "Atividade não encontrada.",
+    "facilitatedBy": "Facilitado por",
+    "presenterAnd": " e ",
+    "presenterComma": ", ",
+    "locationUndefined": "Local não definido",
+    "viewOnMap": "Ver no mapa →",
+    "interestCount": "{{count}} demonstraram interesse",
+    "relatedNodes": "Rodas relacionadas",
+    "activityRecords": "Registros desta atividade",
+    "scopeAll": "Geral",
+    "scopePersonal": "Pessoal",
+    "composerPlaceholder": "Registrar algo sobre esta atividade..."
+  },
+  "form": {
+    "newTitle": "Nova atividade",
+    "newSub": "Proponha uma atividade para a programação do encontro.",
+    "editTitle": "Editar atividade",
+    "editSub": "Atualize os detalhes e gerencie a facilitação.",
+    "title": "Título",
+    "titlePlaceholder": "Ex.: Roda de conversa sobre agroecologia",
+    "description": "Descrição",
+    "descriptionPlaceholder": "O que vai acontecer nessa atividade?",
+    "day": "Dia",
+    "time": "Horário",
+    "timeStart": "Início",
+    "timeEnd": "Fim",
+    "location": "Local",
+    "none": "Nenhum",
+    "facilitation": "Facilitação",
+    "facilitationHint": "Quem vai facilitar ou apresentar essa atividade?",
+    "searchPerson": "Buscar pessoa",
+    "topics": "Tópicos",
+    "topicsHint": "Conecte a atividade a temas para facilitar a descoberta.",
+    "noTopicsSelected": "Nenhum tópico selecionado.",
+    "noTopicsYet": "Nenhum tópico ainda.",
+    "searchOrCreateTopic": "Buscar ou criar tópico",
+    "createTopic": "Criar tópico \"{{name}}\"",
+    "createAction": "Criar atividade",
+    "saveAction": "Salvar alterações",
+    "optional": "(opcional)",
+    "removePerson": "Remover {{name}}",
+    "removeTopic": "Remover tópico {{name}}"
+  },
+  "errors": {
+    "titleRequired": "Digite um título para a atividade.",
+    "dayRequired": "Selecione um dia.",
+    "startTimeRequired": "Informe o horário de início.",
+    "createFailed": "Não foi possível criar a atividade.",
+    "forbiddenEdit": "Você não tem permissão para editar esta atividade.",
+    "notFound": "Atividade não encontrada.",
+    "saveFailed": "Não foi possível salvar as alterações.",
+    "editForbiddenDetail": "Só o criador ou facilitadores podem editar esta atividade."
+  }
+}

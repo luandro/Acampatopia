@@ -1,30 +1,32 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryOne, queryAll } from '../db/helpers.js';
 import { normalizeScope } from 'shared/types.js';
 
-function buildContextMeta(postedIn) {
+function buildContextMeta(postedIn, t) {
   if (!postedIn?.type) return null;
   if (postedIn.type === 'node') {
     return {
       type: 'node',
       id: postedIn.id || null,
-      prefix: 'Postado em roda',
-      label: postedIn.title || 'roda',
+      prefix: t('profile.records.postedInNodePrefix'),
+      label: postedIn.title || t('profile.records.nodeFallback'),
     };
   }
   if (postedIn.type === 'activity') {
     return {
       type: 'activity',
       id: postedIn.id || null,
-      prefix: 'Postado em atividade',
-      label: postedIn.title || 'atividade',
+      prefix: t('profile.records.postedInActivityPrefix'),
+      label: postedIn.title || t('profile.records.activityFallback'),
     };
   }
   return null;
 }
 
 export function usePessoa(personId) {
+  const { t, i18n } = useTranslation('people');
   const { syncVersion } = useSyncContext();
 
 
@@ -199,7 +201,7 @@ export function usePessoa(personId) {
     }
 
     const registros = registrosBase.map(r => {
-      const context = buildContextMeta(postedInByPostId[r.id]);
+      const context = buildContextMeta(postedInByPostId[r.id], t);
       return {
         ...r,
         reply_count: replyCountByPostId[r.id] || 0,
@@ -226,7 +228,7 @@ export function usePessoa(personId) {
       refsByRecordId,
       refItemsById,
     };
-  }, [personId, syncVersion]);
+  }, [personId, syncVersion, t, i18n.resolvedLanguage]);
 
   return { pessoa };
 }

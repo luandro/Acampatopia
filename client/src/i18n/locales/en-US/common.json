@@ -1,0 +1,31 @@
+{
+  "actions": {
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "edit": "Edit",
+    "remove": "Remove",
+    "continue": "Continue",
+    "enter": "Enter",
+    "leave": "Leave"
+  },
+  "states": {
+    "loading": "Loading..."
+  },
+  "fallback": {
+    "unnamed": "Unnamed",
+    "untitled": "Untitled"
+  },
+  "time": {
+    "now": "now"
+  },
+  "language": {
+    "title": "Language",
+    "pt": "PT",
+    "en": "EN",
+    "ptFull": "Português",
+    "enFull": "English",
+    "hint": "Preference saved on this device."
+  }
+}

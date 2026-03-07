@@ -20,27 +20,121 @@ export const PostType = {
   ANNOUNCE: 'announce',
 };
 
-export const POST_TYPES = [
-  { key: 'note', label: 'Nota', icon: 'edit', color: 'var(--ink-muted)', bg: 'var(--sand)' },
-  { key: 'moment', label: 'Momento', icon: 'image', color: 'var(--clay)', bg: 'var(--clay-light)' },
-  { key: 'idea', label: 'Ideia', icon: 'bulb', color: 'var(--gold)', bg: 'var(--gold-bg)' },
-  { key: 'question', label: 'Dúvida', icon: 'question', color: 'var(--blue)', bg: 'var(--blue-bg)' },
-  { key: 'tip', label: 'Dica', icon: 'book', color: 'var(--leaf)', bg: 'var(--leaf-bg)' },
-];
+const SHARED_LOCALE_STORAGE_KEY = 'lablab-locale';
+const DEFAULT_SHARED_LOCALE = 'pt-BR';
+
+const SHARED_DICTIONARY = {
+  'pt-BR': {
+    postTypeLabels: {
+      note: 'Nota',
+      moment: 'Momento',
+      idea: 'Ideia',
+      question: 'Dúvida',
+      tip: 'Dica',
+    },
+    weekdays: {
+      dom: { short: 'Dom', full: 'Domingo' },
+      seg: { short: 'Seg', full: 'Segunda-feira' },
+      ter: { short: 'Ter', full: 'Terça-feira' },
+      qua: { short: 'Qua', full: 'Quarta-feira' },
+      qui: { short: 'Qui', full: 'Quinta-feira' },
+      sex: { short: 'Sex', full: 'Sexta-feira' },
+      sab: { short: 'Sáb', full: 'Sábado' },
+    },
+    months: [
+      'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+      'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+    ],
+    format: {
+      fullDay: 'pt',
+    },
+  },
+  'en-US': {
+    postTypeLabels: {
+      note: 'Note',
+      moment: 'Moment',
+      idea: 'Idea',
+      question: 'Question',
+      tip: 'Tip',
+    },
+    weekdays: {
+      dom: { short: 'Sun', full: 'Sunday' },
+      seg: { short: 'Mon', full: 'Monday' },
+      ter: { short: 'Tue', full: 'Tuesday' },
+      qua: { short: 'Wed', full: 'Wednesday' },
+      qui: { short: 'Thu', full: 'Thursday' },
+      sex: { short: 'Fri', full: 'Friday' },
+      sab: { short: 'Sat', full: 'Saturday' },
+    },
+    months: [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ],
+    format: {
+      fullDay: 'en',
+    },
+  },
+};
+
+function normalizeSharedLocale(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const value = raw.trim().toLowerCase();
+  if (!value) return null;
+  if (value.startsWith('pt')) return 'pt-BR';
+  if (value.startsWith('en')) return 'en-US';
+  return null;
+}
+
+function resolveSharedLocale() {
+  const fromGlobal = normalizeSharedLocale(globalThis?.__LABLAB_LOCALE__);
+  if (fromGlobal) return fromGlobal;
+
+  if (typeof window !== 'undefined' && window?.localStorage) {
+    try {
+      const fromStorage = normalizeSharedLocale(window.localStorage.getItem(SHARED_LOCALE_STORAGE_KEY));
+      if (fromStorage) return fromStorage;
+    } catch {
+      // noop
+    }
+  }
+
+  if (typeof navigator !== 'undefined') {
+    const fromNavigator = normalizeSharedLocale(navigator.language);
+    if (fromNavigator) return fromNavigator;
+  }
+
+  return DEFAULT_SHARED_LOCALE;
+}
+
+function getSharedDictionary(locale) {
+  return SHARED_DICTIONARY[locale] || SHARED_DICTIONARY[DEFAULT_SHARED_LOCALE];
+}
+
+const SHARED_I18N = getSharedDictionary(resolveSharedLocale());
+
+const POST_TYPE_STYLE_MAP = {
+  note: { icon: 'edit', color: 'var(--ink-muted)', bg: 'var(--sand)' },
+  moment: { icon: 'image', color: 'var(--clay)', bg: 'var(--clay-light)' },
+  idea: { icon: 'bulb', color: 'var(--gold)', bg: 'var(--gold-bg)' },
+  question: { icon: 'question', color: 'var(--blue)', bg: 'var(--blue-bg)' },
+  tip: { icon: 'book', color: 'var(--leaf)', bg: 'var(--leaf-bg)' },
+};
+
+export const POST_TYPES = ['note', 'moment', 'idea', 'question', 'tip'].map((key) => ({
+  key,
+  label: SHARED_I18N.postTypeLabels[key],
+  ...POST_TYPE_STYLE_MAP[key],
+}));
 
 // 7 dias consecutivos: 3 antes de hoje, hoje, 3 depois.
 const ALL_ABBRS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
-const FULL_NAMES = {
-  dom: 'Domingo', seg: 'Segunda-feira', ter: 'Terça-feira',
-  qua: 'Quarta-feira', qui: 'Quinta-feira', sex: 'Sexta-feira', sab: 'Sábado',
-};
-const SHORT_NAMES = {
-  dom: 'Dom', seg: 'Seg', ter: 'Ter', qua: 'Qua', qui: 'Qui', sex: 'Sex', sab: 'Sáb',
-};
-const MONTHS = [
-  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
-];
+
+function formatFullDayLabel(dayName, dayNumber, monthName) {
+  if (SHARED_I18N.format.fullDay === 'en') {
+    return `${dayName}, ${monthName} ${dayNumber}`;
+  }
+  return `${dayName}, ${dayNumber} de ${monthName}`;
+}
 
 function computeWeek() {
   const today = new Date();
@@ -54,11 +148,13 @@ function computeWeek() {
     const d = new Date(start);
     d.setDate(start.getDate() + i);
     const abbr = ALL_ABBRS[d.getDay()];
+    const weekday = SHARED_I18N.weekdays[abbr];
+    const month = SHARED_I18N.months[d.getMonth()];
     days.push(abbr);
     labels[abbr] = {
-      short: SHORT_NAMES[abbr],
+      short: weekday.short,
       num: d.getDate(),
-      full: `${FULL_NAMES[abbr]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`,
+      full: formatFullDayLabel(weekday.full, d.getDate(), month),
     };
   }
 

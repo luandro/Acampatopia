@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import s from './ActivityCard.module.css';
 
@@ -52,6 +53,7 @@ function spaceColor(name) {
 }
 
 function ActivityCard({ activity, compact }) {
+  const { t } = useTranslation('agenda');
   const navigate = useNavigate();
   const { id, title, spaceName, interestCount, status, isMine } = activity;
   const isNow = status === 'now';
@@ -79,7 +81,7 @@ function ActivityCard({ activity, compact }) {
       <div className={compact ? s.pillMeta : s.meta}>
         <span className={s.space} style={{ color: sp.fg }}>{spaceName}</span>
         {!compact && interestCount > 0 && (
-          <span className={s.count}>{interestCount}</span>
+          <span className={s.count}>{t('activityCard.interested', { count: interestCount })}</span>
         )}
         {isMine && !isPast && <Icon name="star" size={compact ? 10 : 12} color="var(--leaf)" fill="var(--leaf)" strokeWidth={0} className={s.mineStar} />}
       </div>

@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import s from './BackButton.module.css';
 
@@ -11,8 +12,10 @@ export function canNavigateBack() {
   return window.history.length > 1;
 }
 
-export default function BackButton({ to, label = 'Voltar' }) {
+export default function BackButton({ to, label }) {
+  const { t } = useTranslation('common');
   const navigate = useNavigate();
+  const displayLabel = label ?? t('actions.back');
 
   const handleClick = () => {
     if (canNavigateBack()) {
@@ -24,7 +27,7 @@ export default function BackButton({ to, label = 'Voltar' }) {
   return (
     <button className={s.back} onClick={handleClick}>
       <Icon name="back" size={20} color="var(--ink-muted)" />
-      {label}
+      {displayLabel}
     </button>
   );
 }

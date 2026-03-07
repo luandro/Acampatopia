@@ -1,0 +1,126 @@
+{
+  "cards": {
+    "welcome": {
+      "title": "Welcome to LabLab!",
+      "body": "This is the camp app — here you can find the schedule, connect with others, and record your experiences."
+    },
+    "agenda": {
+      "title": "Agenda",
+      "body": "See today's activities, discover what's happening now, and mark the ones you're interested in."
+    },
+    "people": {
+      "title": "People",
+      "body": "Get to know camp participants, see each person's topics, and exchange messages."
+    },
+    "records": {
+      "title": "Records",
+      "body": "Share ideas, moments, questions, and tips. Your personal notebook keeps your private notes."
+    },
+    "groups": {
+      "title": "Nodes",
+      "body": "Join conversation nodes, thematic groups, and collaborative spaces at camp."
+    },
+    "topics": {
+      "title": "Topics",
+      "body": "Explore camp themes, mark your interests, and find connected activities and people."
+    }
+  },
+  "eyebrow": "camp",
+  "actions": {
+    "logoutAgain": "Sign in again",
+    "retry": "Try again"
+  },
+  "errorBlock": {
+    "sessionExpired": "Session expired",
+    "cannotLoad": "Could not load",
+    "sessionExpiredDetail": "Your access expired or became invalid. Sign out and sign in again to continue.",
+    "unexpectedDetail": "An unexpected error occurred while loading data."
+  },
+  "counter": {
+    "records": "{{processed}} / {{total}} records"
+  },
+  "tagline": "technology · agroecology · community",
+  "badge": {
+    "disconnected": "Disconnected",
+    "accessLost": "Access lost",
+    "error": "Error",
+    "connectionError": "Connection error",
+    "updating": "Updating",
+    "connected": "Connected"
+  },
+  "confirmLogout": {
+    "line1": "You lost access.",
+    "line2": "Do you want to leave and sign in again?",
+    "line3": "Your local data will be erased.",
+    "cancel": "Cancel",
+    "logout": "Leave"
+  },
+  "panel": {
+    "title": "Sync",
+    "close": "Close",
+    "empty": "No activity yet",
+    "pending_one": "{{count}} pending",
+    "pending_other": "{{count}} pending"
+  },
+  "log": {
+    "sent_one": "{{count}} sent",
+    "sent_other": "{{count}} sent",
+    "received_one": "{{count}} received",
+    "received_other": "{{count}} received",
+    "error": "Error",
+    "accessLost": "Access lost",
+    "rejected_one": "{{count}} rejected",
+    "rejected_other": "{{count}} rejected",
+    "disconnected": "Disconnected"
+  },
+  "loader": {
+    "preparing": "Preparing",
+    "preparingEllipsis": "Preparing...",
+    "catchup": {
+      "title": "Syncing updates",
+      "firstDetail": "Updating data from your last access...",
+      "roundDetail": "Pulling batch {{round}} ({{total}} ops arrived so far)",
+      "upToDateTitle": "Sync up to date",
+      "upToDateWithOps": "{{count}} ops applied before opening",
+      "nothingNew": "Nothing new to download"
+    },
+    "fromDevice": {
+      "title": "Loading from device",
+      "detail": "Opening your local notebook and checking for updates..."
+    },
+    "fetch": {
+      "title": "Fetching camp data",
+      "detail": "Downloading data from server...",
+      "progress": "{{downloadedKb}} KB / {{totalKb}} KB"
+    },
+    "processing": "Processing data",
+    "planting": {
+      "title": "Planting the base",
+      "detail": "Saving people, activities and records ({{processed}}/{{total}})"
+    },
+    "connecting": {
+      "title": "Connecting everything",
+      "detail": "Building relations and conversations ({{processed}}/{{total}})"
+    },
+    "saving": {
+      "title": "Saving on device",
+      "detail": "Saving local snapshot for faster next open..."
+    },
+    "done": {
+      "title": "Ready",
+      "saved": "Data loaded and saved on device.",
+      "sessionOnly": "Data loaded (without local persistence in this session)."
+    },
+    "failed": "Load failed"
+  },
+  "errors": {
+    "network": "Could not connect to the configured server.",
+    "invalidServerHtml": "Invalid server: we received a webpage instead of the API.",
+    "invalidBootstrapResponse": "Invalid server response during bootstrap.",
+    "serverRestartedReloadingBase": "Server restarted; reloading local base.",
+    "serverResetReloadingData": "Server reset detected; reloading data...",
+    "pushFailed": "Push failed: {{status}}",
+    "pullFailed": "Pull failed: {{status}}",
+    "bootstrapFailed": "Bootstrap failed: {{status}}"
+  }
+}

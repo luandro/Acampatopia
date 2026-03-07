@@ -1,0 +1,47 @@
+{
+  "dayPicker": {
+    "title": "Seletor de dias",
+    "variant1": "1 — Verde pastel (leaf-bg)",
+    "variant2": "2 — Terracota pastel (clay-light)",
+    "variant3": "3 — Dourado pastel (gold-bg)",
+    "variant4": "4 — Branco + borda leaf",
+    "variant5": "5 — Verde pastel + borda leaf",
+    "variant6": "6 — Terracota pastel + borda clay"
+  },
+  "filter": {
+    "title": "Frase + Barra",
+    "subtitle": "Dias + Filtros unificados",
+    "label": "filtrar",
+    "spaceFallback": "Espaco",
+    "topicFallback": "Topico",
+    "topicsCount": "{{count}} topicos",
+    "scope": {
+      "all": "Todas",
+      "interests": "Interesses",
+      "facilitate": "Facilito",
+      "nodes": "Rodas"
+    },
+    "search": {
+      "placeholder": "Atividade, pessoa, roda, #topico...",
+      "searchFor": "Buscar por",
+      "active": "Buscando",
+      "clear": "Limpar"
+    },
+    "phrase": {
+      "prefix": "Atividades",
+      "scopeAll": "todas",
+      "scopeInterest": "de meu interesse",
+      "scopeFacilitate": "que facilito",
+      "scopeNodes": "das minhas rodas",
+      "in": "em",
+      "about": "sobre",
+      "with": "com",
+      "by": "por",
+      "andSeparator": " e "
+    },
+    "fallback": {
+      "spaces": ["Gramado", "Cozinha", "Galpao", "Entrada", "Area do fogo"],
+      "topics": ["Agroecologia", "Codigo", "Musica", "Fermentacao", "Permacultura", "Hardware", "Yoga"]
+    }
+  }
+}

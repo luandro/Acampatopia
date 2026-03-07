@@ -1,0 +1,22 @@
+{
+  "auth": {
+    "invalidServerHtml": "Servidor inválido: recebemos uma página web no lugar da API.",
+    "network": "Não foi possível conectar ao servidor configurado.",
+    "invalidLoginResponse": "Resposta inválida do servidor ao entrar.",
+    "loginFailed": "Erro ao entrar",
+    "localStoragePrepareFailed": "Não foi possível preparar o armazenamento local. Tente novamente.",
+    "incompleteLoginResponse": "Resposta incompleta do servidor ao entrar.",
+    "invalidProfileResponse": "Resposta inválida do servidor ao salvar perfil.",
+    "profileSaveFailed": "Erro ao salvar perfil",
+    "incompleteProfileResponse": "Resposta incompleta do servidor ao salvar perfil."
+  },
+  "api": {
+    "invalidProtocol": "Protocolo inválido. Use http:// ou https://.",
+    "serverUrlRequired": "Informe uma URL de servidor.",
+    "invalidUrlExample": "URL inválida. Exemplo: http://192.168.0.10:3000",
+    "saveOnDeviceFailed": "Não foi possível salvar no dispositivo."
+  },
+  "provider": {
+    "authContextRequired": "useAuth must be used within AuthProvider"
+  }
+}

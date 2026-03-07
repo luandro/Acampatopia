@@ -1,32 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import s from './BootstrapLoader.module.css';
 
-const WELCOME_CARDS = [
-  {
-    title: 'Bem-vindo ao LabLab!',
-    body: 'Enquanto carregamos os dados, conheça as seções do app. (Estes textos são provisórios e serão substituídos.)',
-  },
-  {
-    title: 'Agenda',
-    body: 'Placeholder — aqui vai aparecer uma descrição das atividades, horários e como marcar interesse.',
-  },
-  {
-    title: 'Gente',
-    body: 'Placeholder — aqui vai aparecer uma descrição de como encontrar pessoas e trocar mensagens.',
-  },
-  {
-    title: 'Registros',
-    body: 'Placeholder — aqui vai aparecer uma descrição de como compartilhar ideias, momentos e anotações.',
-  },
-  {
-    title: 'Rodas',
-    body: 'Placeholder — aqui vai aparecer uma descrição das rodas de conversa e espaços colaborativos.',
-  },
-  {
-    title: 'Tópicos',
-    body: 'Placeholder — aqui vai aparecer uma descrição dos temas, interesses e conexões do acampamento.',
-  },
-];
+const WELCOME_CARD_IDS = ['welcome', 'agenda', 'people', 'records', 'groups', 'topics'];
 
 const CARD_INTERVAL_MS = 4500;
 const FADE_MS = 350;
@@ -50,21 +26,27 @@ function isAuthLikeError(error) {
 }
 
 export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
+  const { t, i18n } = useTranslation('sync');
   const [cardIndex, setCardIndex] = useState(0);
   const [cardFading, setCardFading] = useState(false);
   const [visualGrow, setVisualGrow] = useState(0.05);
   const startTimeRef = useRef(Date.now());
   const rafRef = useRef(null);
   const targetRef = useRef(0.05);
+  const locale = i18n.resolvedLanguage || i18n.language || 'pt-BR';
+  const welcomeCards = WELCOME_CARD_IDS.map((id) => ({
+    title: t(`cards.${id}.title`),
+    body: t(`cards.${id}.body`),
+  }));
 
   // Rotate welcome cards with fade transition
   const advanceCard = useCallback(() => {
     setCardFading(true);
     setTimeout(() => {
-      setCardIndex((prev) => (prev + 1) % WELCOME_CARDS.length);
+      setCardIndex((prev) => (prev + 1) % welcomeCards.length);
       setCardFading(false);
     }, FADE_MS);
-  }, []);
+  }, [welcomeCards.length]);
 
   useEffect(() => {
     const id = setInterval(advanceCard, CARD_INTERVAL_MS);
@@ -106,13 +88,13 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
     };
   }, [percent]);
 
-  const card = WELCOME_CARDS[cardIndex];
+  const card = welcomeCards[cardIndex];
 
   return (
     <div className={s.screen}>
       {/* -- top: header -- */}
       <div className={s.header}>
-        <p className={s.eyebrow}>acampamento</p>
+        <p className={s.eyebrow}>{t('eyebrow')}</p>
         <h1 className={s.logo}>
           <span className="color-leaf">Lab</span>
           <span className="color-clay">Lab</span>
@@ -126,7 +108,7 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
           <p className={s.cardBody}>{card.body}</p>
         </div>
         <div className={s.dots}>
-          {WELCOME_CARDS.map((_, i) => (
+          {welcomeCards.map((_, i) => (
             <span
               key={i}
               className={`${s.dot} ${i === cardIndex ? s.dotActive : ''}`}
@@ -189,22 +171,22 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
 
         {error ? (
           <div className={s.errorBlock}>
-            <p className={s.errorTitle}>{authError ? 'Sessão expirada' : 'Não foi possível carregar'}</p>
+            <p className={s.errorTitle}>{authError ? t('errorBlock.sessionExpired') : t('errorBlock.cannotLoad')}</p>
             <p className={s.errorDetail}>
               {authError
-                ? 'Seu acesso expirou ou ficou inválido. Saia e entre novamente para continuar.'
-                : (error?.message || 'Ocorreu um erro inesperado ao carregar os dados.')}
+                ? t('errorBlock.sessionExpiredDetail')
+                : (error?.message || t('errorBlock.unexpectedDetail'))}
             </p>
             <div className={s.errorActions}>
               {authError && typeof onLogout === 'function' && (
-                <button className={s.logoutBtn} onClick={onLogout}>Sair e entrar de novo</button>
+                <button className={s.logoutBtn} onClick={onLogout}>{t('actions.logoutAgain')}</button>
               )}
-              <button className={authError ? s.retryGhostBtn : s.retryBtn} onClick={onRetry}>Tentar de novo</button>
+              <button className={authError ? s.retryGhostBtn : s.retryBtn} onClick={onRetry}>{t('actions.retry')}</button>
             </div>
           </div>
         ) : (
           <div className={s.progress}>
-            <div className={s.phaseLabel}>{status?.label || 'Preparando...'}</div>
+            <div className={s.phaseLabel}>{status?.label || t('loader.preparingEllipsis')}</div>
             <div className={s.trackWrap}>
               <div className={s.track}>
                 <div
@@ -217,7 +199,10 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
               <span className={s.counter}>
                 {isDownloading
                   ? `${(status.processed / 1024).toFixed(0)} / ${(status.total / 1024).toFixed(0)} KB`
-                  : `${status.processed.toLocaleString('pt-BR')} / ${status.total.toLocaleString('pt-BR')} registros`
+                  : t('counter.records', {
+                    processed: status.processed.toLocaleString(locale),
+                    total: status.total.toLocaleString(locale),
+                  })
                 }
                 {!isDownloading && status.totalBytes > 0 && (
                   <span className={s.counterMb}>{` · ${(status.totalBytes / (1024 * 1024)).toFixed(1)} MB`}</span>
@@ -227,7 +212,7 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
           </div>
         )}
 
-        <p className={s.tagline}>tecnologia · agroecologia · comunidade</p>
+        <p className={s.tagline}>{t('tagline')}</p>
       </div>
     </div>
   );

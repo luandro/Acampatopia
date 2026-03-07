@@ -1,25 +1,26 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { queryAll } from '../db/helpers.js';
 
 const ALLOWED_TYPES = ['activity', 'person', 'node', 'tag', 'space'];
 const PICKER_DEBOUNCE_MS = 250;
 const MAX_RESULTS = 30;
 
-const TYPE_LABELS = {
-  activity: 'Atividades',
-  person: 'Pessoas',
-  node: 'Rodas',
-  tag: '#Tópicos',
-  space: 'Espaços',
-};
-
 /**
  * Hook para o ReferencePicker: busca items por tipo com LIKE no content.
  */
 export function useReferencePicker() {
+  const { t, i18n } = useTranslation('registros');
   const [searchText, setSearchText] = useState('');
   const [debouncedText, setDebouncedText] = useState('');
   const [selectedRefs, setSelectedRefs] = useState([]);
+  const typeLabels = useMemo(() => ({
+    activity: t('referencePicker.typeLabels.activity'),
+    person: t('referencePicker.typeLabels.person'),
+    node: t('referencePicker.typeLabels.node'),
+    tag: t('referencePicker.typeLabels.tag'),
+    space: t('referencePicker.typeLabels.space'),
+  }), [t, i18n.resolvedLanguage]);
 
   useEffect(() => {
     if (!searchText.trim()) {
@@ -66,12 +67,12 @@ export function useReferencePicker() {
     // Group by type
     const groups = {};
     for (const item of matched) {
-      if (!groups[item.type]) groups[item.type] = { type: item.type, label: TYPE_LABELS[item.type] || item.type, items: [] };
+      if (!groups[item.type]) groups[item.type] = { type: item.type, label: typeLabels[item.type] || item.type, items: [] };
       groups[item.type].items.push(item);
     }
 
     return Object.values(groups);
-  }, [debouncedText]);
+  }, [debouncedText, typeLabels]);
 
   const addRef = useCallback((item) => {
     setSelectedRefs(prev => {

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/layout/TopBar.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -14,6 +15,7 @@ import { SCROLL_HIDE_PRESETS } from '../config/scroll.js';
 import s from './Registros.module.css';
 
 export default function Registros() {
+  const { t } = useTranslation('registros');
   const navigate = useNavigate();
   const { person } = useAuth();
   const [ready, setReady] = useState(false);
@@ -79,17 +81,17 @@ export default function Registros() {
 
   return (
     <div className={s.page}>
-      <TopBar title="Caderno" sub="Diário coletivo do acampamento" collapsed={collapsed} />
+      <TopBar title={t('feed.topBar.title')} sub={t('feed.topBar.sub')} collapsed={collapsed} />
 
       {/* Banner caderno pessoal */}
       <div className={`${s.bannerWrap} ${collapsed ? s.chromeHidden : ''}`}>
         <button className={s.banner} onClick={() => navigate('/caderno/pessoal')}>
           <Icon name="book" size={14} color="var(--clay)" />
           <div className={s.bannerText}>
-            <span className={s.bannerTitle}>Caderno pessoal</span>
-            <span className={s.bannerSub}>Só você vê</span>
+            <span className={s.bannerTitle}>{t('feed.personalNotebook.title')}</span>
+            <span className={s.bannerSub}>{t('feed.personalNotebook.sub')}</span>
           </div>
-          <span className={s.bannerPill}>Abrir →</span>
+          <span className={s.bannerPill}>{t('feed.personalNotebook.open')}</span>
         </button>
       </div>
 
@@ -97,7 +99,7 @@ export default function Registros() {
       <div className={`${s.composerWrap} ${collapsed ? s.chromeHidden : ''}`}>
         <Composer
           mode="root"
-          placeholder="Registrar algo no caderno coletivo..."
+          placeholder={t('feed.composerPlaceholder')}
           onSubmit={handlePost}
           openAndFocusSignal={composerFocusSignal}
         />
@@ -146,7 +148,7 @@ export default function Registros() {
               onSave={updatePost}
             />
           )}
-          emptyMessage="Nenhum registro encontrado."
+          emptyMessage={t('feed.empty')}
         />
       </div>
 
@@ -154,7 +156,7 @@ export default function Registros() {
         type="button"
         className={`${s.fab} ${collapsed ? s.fabVisible : ''}`}
         onClick={handleFabClick}
-        aria-label="Abrir compositor"
+        aria-label={t('feed.openComposerAria')}
       >
         <Icon name="edit" size={20} color="var(--bg)" />
       </button>

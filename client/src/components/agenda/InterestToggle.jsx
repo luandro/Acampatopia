@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import s from './InterestToggle.module.css';
 
 export default function InterestToggle({ active, onToggle }) {
+  const { t } = useTranslation('agenda');
   const [pulseKey, setPulseKey] = useState(0);
   const prevActiveRef = useRef(active);
 
@@ -17,7 +19,7 @@ export default function InterestToggle({ active, onToggle }) {
     <button
       role="switch"
       aria-checked={active}
-      aria-label="Tenho interesse"
+      aria-label={t('interestToggle.aria')}
       className={`${s.toggle} ${active ? s.active : ''}`}
       onClick={onToggle}
     >
@@ -33,8 +35,8 @@ export default function InterestToggle({ active, onToggle }) {
           </span>
         </div>
         <div>
-          <div className={s.label}>Tenho interesse</div>
-          <div className={s.sub}>{active ? 'Aparece na sua agenda' : 'Toque para marcar'}</div>
+          <div className={s.label}>{t('interestToggle.label')}</div>
+          <div className={s.sub}>{active ? t('interestToggle.activeSub') : t('interestToggle.inactiveSub')}</div>
         </div>
       </div>
       <div className={`${s.switch} ${active ? s.switchActive : ''}`}>

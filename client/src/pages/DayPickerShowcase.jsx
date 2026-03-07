@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Days, DayLabels, TodayKey } from 'shared/types.js';
 
 const MOCK_SELECTED = Days[4];
@@ -270,6 +271,7 @@ function Variant6() {
 
 /* ── Showcase ── */
 export default function DayPickerShowcase() {
+  const { t } = useTranslation('showcase');
   const section = { marginBottom: 24 };
   const lbl = {
     fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 1.5,
@@ -282,30 +284,30 @@ export default function DayPickerShowcase() {
       <h1 style={{
         fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 700,
         color: 'var(--soil)', padding: '0 24px 20px',
-      }}>Seletor de dias</h1>
+      }}>{t('dayPicker.title')}</h1>
 
       <div style={section}>
-        <span style={lbl}>1 — Verde pastel (leaf-bg)</span>
+        <span style={lbl}>{t('dayPicker.variant1')}</span>
         <Variant1 />
       </div>
       <div style={section}>
-        <span style={lbl}>2 — Terracota pastel (clay-light)</span>
+        <span style={lbl}>{t('dayPicker.variant2')}</span>
         <Variant2 />
       </div>
       <div style={section}>
-        <span style={lbl}>3 — Dourado pastel (gold-bg)</span>
+        <span style={lbl}>{t('dayPicker.variant3')}</span>
         <Variant3 />
       </div>
       <div style={section}>
-        <span style={lbl}>4 — Branco + borda leaf</span>
+        <span style={lbl}>{t('dayPicker.variant4')}</span>
         <Variant4 />
       </div>
       <div style={section}>
-        <span style={lbl}>5 — Verde pastel + borda leaf</span>
+        <span style={lbl}>{t('dayPicker.variant5')}</span>
         <Variant5 />
       </div>
       <div style={section}>
-        <span style={lbl}>6 — Terracota pastel + borda clay</span>
+        <span style={lbl}>{t('dayPicker.variant6')}</span>
         <Variant6 />
       </div>
     </div>

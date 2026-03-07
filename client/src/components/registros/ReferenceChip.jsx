@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import s from './ReferenceChip.module.css';
 
@@ -18,18 +19,19 @@ const TYPE_ROUTE = {
 };
 
 function getLabel(item) {
-  if (!item) return '...';
+  if (!item) return null;
   const c = item.content;
-  return c.title || c.name || c.label || c.emoji || '...';
+  return c.title || c.name || c.label || c.emoji || null;
 }
 
 export default function ReferenceChip({ item, removable, onRemove }) {
+  const { t } = useTranslation('registros');
   const navigate = useNavigate();
   if (!item) return null;
 
   const isTag = item.type === 'tag';
   const icon = TYPE_ICON[item.type] || 'link';
-  const label = getLabel(item);
+  const label = getLabel(item) || t('postCard.missingRef');
   const routeFn = TYPE_ROUTE[item.type];
   const clickable = !!routeFn;
   const iconColor = isTag ? 'var(--soil-mid)' : 'var(--ref-fg)';
@@ -51,7 +53,7 @@ export default function ReferenceChip({ item, removable, onRemove }) {
           type="button"
           className={s.remove}
           onClick={(e) => { e.stopPropagation(); onRemove(item.id); }}
-          aria-label="Remover"
+          aria-label={t('common.remove')}
         >
           <Icon name="x" size={10} color={iconColor} />
         </button>

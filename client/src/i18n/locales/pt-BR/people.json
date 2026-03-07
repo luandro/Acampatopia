@@ -1,0 +1,122 @@
+{
+  "common": {
+    "backList": "Gente",
+    "unnamed": "Sem nome"
+  },
+  "list": {
+    "topBar": {
+      "title": "Gente",
+      "sub": "{{count}} participantes"
+    },
+    "tabs": {
+      "people": "Pessoas",
+      "conversations": "Conversas"
+    },
+    "searchPlaceholder": "Buscar nome ou interesse...",
+    "suggestionsLabel": "Filtrar por interesse",
+    "myProfile": "Meu perfil",
+    "viewAction": "Ver →",
+    "emptyPeople": "Nenhuma pessoa encontrada",
+    "emptyConversations": "Nenhuma conversa ainda"
+  },
+  "conversationRow": {
+    "now": "agora"
+  },
+  "chat": {
+    "backAria": "Voltar",
+    "notFound": "Pessoa não encontrada",
+    "empty": "Nenhuma mensagem ainda",
+    "emojisAria": "Emojis",
+    "messagePlaceholder": "Mensagem..."
+  },
+  "profile": {
+    "backList": "Gente",
+    "notFound": "Pessoa não encontrada",
+    "contacts": {
+      "email": "Email",
+      "phone": "Telefone",
+      "link": "Link"
+    },
+    "actions": {
+      "editProfile": "Editar perfil",
+      "sendMessage": "Enviar mensagem"
+    },
+    "sections": {
+      "contacts": "Contatos",
+      "participatesIn": "Participa de",
+      "interestedIn": "Tem interesse em",
+      "yourRecords": "Seus registros"
+    },
+    "privacyHint": "Só você está vendo estas seções por causa das suas configurações de privacidade.",
+    "recordsHint": "Só você pode ver estes registros.",
+    "recordsEmpty": "Você ainda não escreveu registros.",
+    "records": {
+      "postedInNodePrefix": "Postado em roda",
+      "postedInActivityPrefix": "Postado em atividade",
+      "nodeFallback": "roda",
+      "activityFallback": "atividade"
+    }
+  },
+  "editor": {
+    "titleEdit": "Editar perfil",
+    "titleCreate": "Seu perfil",
+    "subtitle": "Preencha o que quiser.",
+    "changeAvatar": "trocar avatar",
+    "fields": {
+      "name": "Nome *",
+      "namePlaceholder": "Seu nome",
+      "bio": "Bio curta",
+      "bioPlaceholder": "Ex: planto código e colho feijão",
+      "email": "Email",
+      "phone": "Telefone / Signal / WhatsApp",
+      "optional": "Opcional"
+    },
+    "links": {
+      "title": "Outros links",
+      "removeAria": "Remover link",
+      "placeholder": "Adicionar link (site, portfólio, etc.)"
+    },
+    "interests": {
+      "title": "Interesses",
+      "empty": "Nenhum interesse ainda.",
+      "removeAria": "Remover {{name}}",
+      "searchPlaceholder": "Buscar ou criar interesse",
+      "create": "Criar interesse \"{{name}}\""
+    },
+    "privacy": {
+      "title": "Privacidade",
+      "showActivities": "Mostrar atividades e rodas",
+      "showActivitiesHint": "Outros veem em quais atividades e rodas você participa",
+      "showRecords": "Mostrar registros",
+      "soon": "Em breve"
+    },
+    "actions": {
+      "saving": "Salvando...",
+      "save": "Salvar",
+      "continue": "Continuar",
+      "logoutConfirm": "Tem certeza que deseja sair?",
+      "logout": "Sair da conta"
+    }
+  },
+  "settings": {
+    "motion": {
+      "title": "Animações",
+      "aria": "Preferência de animações",
+      "normal": "Normal",
+      "more": "Mais",
+      "off": "Sem",
+      "hint": "Preferência salva neste aparelho."
+    },
+    "header": {
+      "title": "Cabeçalho",
+      "aria": "Tamanho padrão de cabeçalho",
+      "large": "Grande",
+      "medium": "Médio",
+      "compact": "Compacto",
+      "hint": "Padrão aplicado em todas as telas; no scroll ele recolhe."
+    }
+  },
+  "errors": {
+    "saveFailed": "Não foi possível salvar. Tente novamente."
+  }
+}

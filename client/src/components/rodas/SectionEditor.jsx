@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import s from '../../pages/NovaRoda.module.css';
 
@@ -5,23 +6,23 @@ export const DEFAULT_SECTIONS = ['conversas', 'registros', 'atividades', 'links'
 
 export const SECTION_OPTIONS = {
   conversas: {
-    label: 'Conversas',
-    desc: 'Canal aberto para discussão. Posts aparecem em thread.',
+    labelKey: 'sectionOptions.conversas.label',
+    descKey: 'sectionOptions.conversas.desc',
     icon: 'chat',
   },
   registros: {
-    label: 'Caderno',
-    desc: 'Registros públicos conectados à roda ou às atividades relacionadas.',
+    labelKey: 'sectionOptions.registros.label',
+    descKey: 'sectionOptions.registros.desc',
     icon: 'board',
   },
   links: {
-    label: 'Links',
-    desc: 'Lista curada de referências e recursos externos.',
+    labelKey: 'sectionOptions.links.label',
+    descKey: 'sectionOptions.links.desc',
     icon: 'link',
   },
   atividades: {
-    label: 'Atividades',
-    desc: 'Conexões com atividades da agenda e contexto da roda.',
+    labelKey: 'sectionOptions.atividades.label',
+    descKey: 'sectionOptions.atividades.desc',
     icon: 'calendar',
   },
 };
@@ -43,9 +44,11 @@ export default function SectionEditor({
   disableCustom,
   hint,
 }) {
+  const { t } = useTranslation('rodas');
+
   return (
     <div className={s.block}>
-      <div className={s.label}>Seções da roda</div>
+      <div className={s.label}>{t('sectionEditor.label')}</div>
       {hint && <p className={s.hint}>{hint}</p>}
 
       <div className={s.sectionCards}>
@@ -81,8 +84,8 @@ export default function SectionEditor({
                     color={sec.disabled ? 'var(--ink-light)' : (sec.active ? 'var(--leaf)' : 'var(--ink-muted)')}
                   />
                   <span className={`${s.sectionTitle} ${sec.active ? s.sectionTitleOn : ''} ${sec.disabled ? s.sectionTitleDisabled : ''}`}>{sec.label}</span>
-                  {sec.isCustom && <span className={s.customBadge}>custom</span>}
-                  {sec.disabled && <span className={s.sectionSoonBadge}>em breve</span>}
+                  {sec.isCustom && <span className={s.customBadge}>{t('sectionEditor.customBadge')}</span>}
+                  {sec.disabled && <span className={s.sectionSoonBadge}>{t('sectionEditor.soon')}</span>}
                 </div>
                 <span className={s.sectionDesc}>{sec.desc}</span>
               </button>
@@ -93,7 +96,7 @@ export default function SectionEditor({
                   className={`${s.sectionConfigBtn} ${openConfigId === sec.id ? s.sectionConfigBtnOn : ''}`}
                   onClick={() => onOpenConfigChange(openConfigId === sec.id ? '' : sec.id)}
                 >
-                  {openConfigId === sec.id ? 'Fechar' : 'Configurar'}
+                  {openConfigId === sec.id ? t('sectionEditor.closeConfig') : t('sectionEditor.configure')}
                 </button>
               )}
             </div>
@@ -101,12 +104,12 @@ export default function SectionEditor({
             {sec.active && !sec.disabled && openConfigId === sec.id && (
               <div className={s.sectionConfigPanel}>
                 <div className={s.sectionConfigHead}>
-                  <div className={s.sectionConfigTitle}>Configuração da seção</div>
-                  <div className={s.sectionConfigHint}>Esse espaço vai receber mais opções em breve.</div>
+                  <div className={s.sectionConfigTitle}>{t('sectionEditor.config.title')}</div>
+                  <div className={s.sectionConfigHint}>{t('sectionEditor.config.hint')}</div>
                 </div>
 
                 <div className={s.sectionPolicyInline}>
-                  <span className={s.sectionPolicyInlineLabel}>Política de escrita</span>
+                  <span className={s.sectionPolicyInlineLabel}>{t('sectionEditor.policy.label')}</span>
                   <div className={s.sectionPolicyBtns}>
                     <button
                       type="button"
@@ -116,7 +119,7 @@ export default function SectionEditor({
                       onClick={() => onPolicyChange(sec.id, 'all')}
                       disabled={writePolicy === 'admins'}
                     >
-                      Todos
+                      {t('sectionEditor.policy.all')}
                     </button>
                     <button
                       type="button"
@@ -125,15 +128,15 @@ export default function SectionEditor({
                       }`}
                       onClick={() => onPolicyChange(sec.id, 'admins')}
                     >
-                      Admins
+                      {t('sectionEditor.policy.admins')}
                     </button>
                   </div>
                 </div>
 
                 <div className={s.sectionConfigFuture}>
                   {sec.isCustom
-                    ? 'Em breve: nome da seção, campos específicos e regras extras para seções customizadas.'
-                    : 'Em breve: opções extras como ajustes de conteúdo e comportamento da seção.'}
+                    ? t('sectionEditor.future.custom')
+                    : t('sectionEditor.future.default')}
                 </div>
               </div>
             )}
@@ -144,8 +147,8 @@ export default function SectionEditor({
       {disableCustom ? (
         <div className={`${s.customToggleBtn} ${s.customToggleBtnDisabled}`}>
           <Icon name="plus" size={13} color="var(--ink-light)" />
-          <span className={s.customToggleText}>Adicionar seção customizada</span>
-          <span className={s.sectionSoonBadge}>em breve</span>
+          <span className={s.customToggleText}>{t('sectionEditor.custom.addToggle')}</span>
+          <span className={s.sectionSoonBadge}>{t('sectionEditor.soon')}</span>
         </div>
       ) : (
         <>
@@ -156,7 +159,7 @@ export default function SectionEditor({
               onClick={() => onCustomCreatorToggle(true)}
             >
               <Icon name="plus" size={13} color="var(--ink-light)" />
-              <span className={s.customToggleText}>Adicionar seção customizada</span>
+              <span className={s.customToggleText}>{t('sectionEditor.custom.addToggle')}</span>
             </button>
           )}
 
@@ -167,8 +170,8 @@ export default function SectionEditor({
                   <Icon name="hashtag" size={12} color="var(--leaf)" />
                 </span>
                 <div className={s.customHeadText}>
-                  <div className={s.customLabel}>Criar seção customizada</div>
-                  <div className={s.customHint}>A aba aparece na roda agora. O conteúdo detalhado entra em breve.</div>
+                  <div className={s.customLabel}>{t('sectionEditor.custom.createTitle')}</div>
+                  <div className={s.customHint}>{t('sectionEditor.custom.createHint')}</div>
                 </div>
                 <button
                   type="button"
@@ -178,13 +181,13 @@ export default function SectionEditor({
                     onCustomNameChange('');
                   }}
                 >
-                  Ocultar
+                  {t('sectionEditor.custom.hide')}
                 </button>
               </div>
               <div className={s.customRow}>
                 <input
                   className={s.customInput}
-                  placeholder="Nome da nova seção"
+                  placeholder={t('sectionEditor.custom.namePlaceholder')}
                   value={customSectionName}
                   onChange={(e) => onCustomNameChange(e.target.value.slice(0, 28))}
                   onKeyDown={(e) => {
@@ -195,7 +198,7 @@ export default function SectionEditor({
                   }}
                 />
                 <button type="button" className={s.customAdd} onClick={onAddCustom} disabled={!customSectionName.trim()}>
-                  Adicionar
+                  {t('sectionEditor.custom.add')}
                 </button>
               </div>
             </div>

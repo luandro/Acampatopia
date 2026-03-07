@@ -1,0 +1,31 @@
+{
+  "actions": {
+    "back": "Voltar",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "edit": "Editar",
+    "remove": "Remover",
+    "continue": "Continuar",
+    "enter": "Entrar",
+    "leave": "Sair"
+  },
+  "states": {
+    "loading": "Carregando..."
+  },
+  "fallback": {
+    "unnamed": "Sem nome",
+    "untitled": "Sem titulo"
+  },
+  "time": {
+    "now": "agora"
+  },
+  "language": {
+    "title": "Idioma",
+    "pt": "PT",
+    "en": "EN",
+    "ptFull": "Português",
+    "enFull": "English",
+    "hint": "Preferência salva neste aparelho."
+  }
+}

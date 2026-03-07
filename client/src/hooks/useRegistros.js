@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -189,6 +190,7 @@ function computeRegistrosFeed({ personId, scopeFilter, typeFilter, textFilter, t
 }
 
 export function useRegistros({ skip = false } = {}) {
+  const { t, i18n } = useTranslation('registros');
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
@@ -473,6 +475,7 @@ function computeActivityPostsFeed(activityId, { onlyMine = false, personId } = {
 }
 
 export function useActivityPosts(activityId, { onlyMine = false } = {}) {
+  const { t, i18n } = useTranslation('registros');
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
@@ -667,6 +670,7 @@ const TOPICO_PAGE_SIZE = 80;
  * Posts referenciando uma tag. Mesma shape que useActivityPosts.
  */
 export function useTopicoPosts(tagId) {
+  const { t, i18n } = useTranslation('registros');
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
@@ -903,9 +907,14 @@ export function useTopicoPosts(tagId) {
  */
 export function formatDayHeader(dateKey) {
   const d = new Date(`${dateKey}T12:00:00`);
-  const dayNames = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
-  const monthNames = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  return `${dayNames[d.getDay()]}, ${d.getDate()} de ${monthNames[d.getMonth()]}`;
+  const rawLocale = String(globalThis?.__LABLAB_LOCALE__ || 'pt-BR').toLowerCase();
+  const locale = rawLocale.startsWith('en') ? 'en-US' : 'pt-BR';
+  const formatted = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(d);
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
 
 /**
@@ -913,11 +922,13 @@ export function formatDayHeader(dateKey) {
  */
 export function formatTimeAgo(isoStr) {
   if (!isoStr) return '';
+  const rawLocale = String(globalThis?.__LABLAB_LOCALE__ || 'pt-BR').toLowerCase();
+  const isEn = rawLocale.startsWith('en');
   const now = Date.now();
   const then = new Date(isoStr).getTime();
   const diff = now - then;
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'agora';
+  if (mins < 1) return isEn ? 'now' : 'agora';
   if (mins < 60) return `${mins}min`;
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `${hours}h`;

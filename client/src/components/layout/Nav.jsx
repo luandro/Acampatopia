@@ -1,17 +1,19 @@
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import { useHasUnread } from '../../hooks/useHasUnread.js';
 import s from './Nav.module.css';
 
 const tabs = [
-  { path: '/rodas', icon: 'hash', label: 'Rodas' },
-  { path: '/caderno', icon: 'board', label: 'Caderno' },
-  { path: '/agenda', icon: 'calendar', label: 'Agenda' },
-  { path: '/gente', icon: 'people', label: 'Gente' },
-  { path: '/mapa', icon: 'map', label: 'Mapa' },
+  { path: '/rodas', icon: 'hash', labelKey: 'tabs.rodas' },
+  { path: '/caderno', icon: 'board', labelKey: 'tabs.caderno' },
+  { path: '/agenda', icon: 'calendar', labelKey: 'tabs.agenda' },
+  { path: '/gente', icon: 'people', labelKey: 'tabs.gente' },
+  { path: '/mapa', icon: 'map', labelKey: 'tabs.mapa' },
 ];
 
 export default function Nav() {
+  const { t } = useTranslation('nav');
   const location = useLocation();
   const navigate = useNavigate();
   const hasUnreadMessages = useHasUnread();
@@ -31,20 +33,20 @@ export default function Nav() {
 
   return (
     <nav className={s.nav}>
-      {tabs.map(t => {
-        const on = isActive(t.path);
-        const hasUnread = t.path === '/gente' && hasUnreadMessages;
+      {tabs.map((tab) => {
+        const on = isActive(tab.path);
+        const hasUnread = tab.path === '/gente' && hasUnreadMessages;
         return (
           <button
-            key={t.path}
+            key={tab.path}
             className={`${s.tab} ${on ? s.active : ''}`}
-            onClick={() => navigate(t.path)}
+            onClick={() => navigate(tab.path)}
           >
             <span className={s.icon}>
-              <Icon name={t.icon} size={22} color={on ? 'var(--soil)' : 'var(--ink)'} />
+              <Icon name={tab.icon} size={22} color={on ? 'var(--soil)' : 'var(--ink)'} />
               {hasUnread && <span className={s.dot} />}
             </span>
-            <span className={s.label}>{t.label}</span>
+            <span className={s.label}>{t(tab.labelKey)}</span>
           </button>
         );
       })}

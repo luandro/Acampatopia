@@ -1,0 +1,29 @@
+{
+  "eyebrow": "acampamento",
+  "instructions": "Digite seu nome e as 2 palavras que você recebeu",
+  "fields": {
+    "name": "seu nome",
+    "word": "palavra {{index}}"
+  },
+  "server": {
+    "sameDomain": "mesmo domínio do app",
+    "saved": "Servidor salvo: {{server}}",
+    "invalidUrl": "URL inválida.",
+    "restoredDefault": "Voltando para o servidor padrão do app.",
+    "current": "Atual: {{endpoint}}",
+    "default": "Padrão: {{endpoint}}",
+    "placeholder": "http://192.168.0.10:3000"
+  },
+  "actions": {
+    "enter": "Entrar",
+    "entering": "Entrando...",
+    "saveServer": "Salvar servidor",
+    "useDefault": "Usar padrão",
+    "cancel": "Cancelar",
+    "changeServer": "Trocar servidor"
+  },
+  "errors": {
+    "enter": "Erro ao entrar"
+  },
+  "tagline": "tecnologia · agroecologia · comunidade"
+}

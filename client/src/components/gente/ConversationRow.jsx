@@ -1,16 +1,17 @@
 import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Avatar from '../ui/Avatar.jsx';
 import s from './ConversationRow.module.css';
 
-function formatTime(isoStr) {
+function formatTime(isoStr, nowLabel) {
   if (!isoStr) return '';
   const d = new Date(isoStr);
   const now = new Date();
   const diffMs = now - d;
   const diffMin = Math.floor(diffMs / 60000);
 
-  if (diffMin < 1) return 'agora';
+  if (diffMin < 1) return nowLabel;
   if (diffMin < 60) return `${diffMin} min`;
   const diffH = Math.floor(diffMin / 60);
   if (diffH < 24) return `${diffH}h`;
@@ -19,6 +20,7 @@ function formatTime(isoStr) {
 }
 
 function ConversationRow({ conversation }) {
+  const { t } = useTranslation('people');
   const navigate = useNavigate();
   const unread = conversation.unread || 0;
 
@@ -28,7 +30,7 @@ function ConversationRow({ conversation }) {
       <div className={s.info}>
         <div className={s.topLine}>
           <span className={s.name}>{conversation.name}</span>
-          <span className={s.time}>{formatTime(conversation.lastTime)}</span>
+          <span className={s.time}>{formatTime(conversation.lastTime, t('conversationRow.now'))}</span>
         </div>
         <span className={`${s.lastMsg} ${unread > 0 ? s.lastMsgUnread : ''}`}>{conversation.lastMessage}</span>
       </div>

@@ -1,0 +1,22 @@
+{
+  "auth": {
+    "invalidServerHtml": "Invalid server: we received a webpage instead of the API.",
+    "network": "Could not connect to the configured server.",
+    "invalidLoginResponse": "Invalid server response while signing in.",
+    "loginFailed": "Sign-in failed",
+    "localStoragePrepareFailed": "Could not prepare local storage. Please try again.",
+    "incompleteLoginResponse": "Incomplete server response while signing in.",
+    "invalidProfileResponse": "Invalid server response while saving profile.",
+    "profileSaveFailed": "Failed to save profile",
+    "incompleteProfileResponse": "Incomplete server response while saving profile."
+  },
+  "api": {
+    "invalidProtocol": "Invalid protocol. Use http:// or https://.",
+    "serverUrlRequired": "Provide a server URL.",
+    "invalidUrlExample": "Invalid URL. Example: http://192.168.0.10:3000",
+    "saveOnDeviceFailed": "Could not save on device."
+  },
+  "provider": {
+    "authContextRequired": "useAuth must be used within AuthProvider"
+  }
+}

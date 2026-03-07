@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import Avatar from '../ui/Avatar.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -29,6 +30,7 @@ function PostCard({
   currentUserId,
   onSave,
 }) {
+  const { t } = useTranslation('registros');
   const navigate = useNavigate();
   const tc = TYPE_CONFIG[post.postType] || TYPE_CONFIG.note;
   const isAnnounce = post.postType === 'announce';
@@ -63,7 +65,7 @@ function PostCard({
 
   const editBtn = canEdit && !editing ? (
     <button type="button" className={s.editBtn} onClick={startEdit}>
-      editar
+      {t('postCard.edit')}
     </button>
   ) : null;
 
@@ -80,9 +82,9 @@ function PostCard({
       <div className={s.reply}>
         <div className={s.headerReply}>
           <Avatar size={20} emoji={author?.avatar_emoji} />
-          <span className={s.authorNameReply}>{author?.name || 'Sem nome'}</span>
+          <span className={s.authorNameReply}>{author?.name || t('common.unnamed')}</span>
           <span className={s.timeReply}>· {formatTimeAgo(post.createdAt)}</span>
-          {wasEdited && <span className={s.edited}>editado</span>}
+          {wasEdited && <span className={s.edited}>{t('postCard.edited')}</span>}
           {editBtn}
         </div>
 
@@ -100,9 +102,9 @@ function PostCard({
   // ── Feed card mode (content-first, author in footer) ──
   if (variant === 'feed') {
     const getRefLabel = (item) => {
-      if (!item) return '...';
+      if (!item) return t('postCard.missingRef');
       const c = item.content;
-      return c.title || c.name || c.label || c.emoji || '...';
+      return c.title || c.name || c.label || c.emoji || t('postCard.missingRef');
     };
 
     return (
@@ -113,11 +115,11 @@ function PostCard({
             <div className={s.typeBadge} style={{ background: tc.bg }}>
               <Icon name={tc.icon} size={13} color={tc.color} />
             </div>
-            {wasEdited && <span className={s.feedEdited}>(editado)</span>}
+            {wasEdited && <span className={s.feedEdited}>{t('postCard.feedEdited')}</span>}
             {post.isPrivate && (
               <span className={s.privateBadge}>
                 <Icon name="eye" size={10} color="var(--clay)" />
-                <span>caderno pessoal</span>
+                <span>{t('postCard.personalNotebook')}</span>
               </span>
             )}
           </div>
@@ -127,7 +129,7 @@ function PostCard({
         {isAnnounce && (
           <div className={s.announceBadge}>
             <Icon name="megaphone" size={11} color="var(--red)" />
-            <span className={s.announceBadgeText}>anúncio</span>
+            <span className={s.announceBadgeText}>{t('postCard.announce')}</span>
           </div>
         )}
 
@@ -196,14 +198,14 @@ function PostCard({
               <Icon name="chat" size={14} color="var(--ink-light)" />
               <span className={`${s.replyCount} ${replyCount > 0 ? s.replyCountActive : ''}`}>
                 {replyCount > 0
-                  ? `${replyCount} resposta${replyCount > 1 ? 's' : ''}`
-                  : 'Responder'}
+                  ? t('postCard.repliesCount', { count: replyCount })
+                  : t('postCard.reply')}
               </span>
             </div>
             {!hideAuthor && (
               <div className={s.feedAuthor}>
                 <Avatar size={20} emoji={author?.avatar_emoji} />
-                <span className={s.feedAuthorName}>{author?.name || 'Sem nome'}</span>
+                <span className={s.feedAuthorName}>{author?.name || t('common.unnamed')}</span>
                 <span className={s.feedAuthorTime}>{formatTimeAgo(post.createdAt)}</span>
               </div>
             )}
@@ -218,8 +220,8 @@ function PostCard({
     <div className={`${s.card} ${s[tc.border]} ${isAnnounce ? s.announce : ''}`}>
       <div className={s.header}>
         {!hideAuthor && <Avatar size={26} emoji={author?.avatar_emoji} />}
-        {!hideAuthor && <span className={s.authorName}>{author?.name || 'Sem nome'}</span>}
-        <span className={s.time}>{hideAuthor ? formatTimeAgo(post.createdAt) : `· ${formatTimeAgo(post.createdAt)}`}{wasEdited && <span className={s.edited}> · editado</span>}</span>
+        {!hideAuthor && <span className={s.authorName}>{author?.name || t('common.unnamed')}</span>}
+        <span className={s.time}>{hideAuthor ? formatTimeAgo(post.createdAt) : `· ${formatTimeAgo(post.createdAt)}`}{wasEdited && <span className={s.edited}> {t('postCard.dotEdited')}</span>}</span>
         {editBtn}
         <span className={s.typeIcon}>
           <Icon name={tc.icon} size={14} color={tc.color} />
@@ -229,7 +231,7 @@ function PostCard({
       {isAnnounce && (
         <div className={s.announceBadge}>
           <Icon name="megaphone" size={11} color="var(--red)" />
-          <span className={s.announceBadgeText}>anúncio</span>
+          <span className={s.announceBadgeText}>{t('postCard.announce')}</span>
         </div>
       )}
 
@@ -247,8 +249,8 @@ function PostCard({
             <Icon name="chat" size={14} color="var(--ink-light)" />
             <span className={`${s.replyCount} ${replyCount > 0 ? s.replyCountActive : ''}`}>
               {replyCount > 0
-                ? `${replyCount} comentário${replyCount > 1 ? 's' : ''}`
-                : 'Comentar'}
+                ? t('postCard.commentsCount', { count: replyCount })
+                : t('postCard.comment')}
             </span>
           </div>
           {replyCount > 0 && (

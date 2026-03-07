@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import BackButton from '../components/layout/BackButton.jsx';
 import PostCard from '../components/registros/PostCard.jsx';
 import Composer from '../components/registros/Composer.jsx';
@@ -9,6 +10,7 @@ import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import s from './Thread.module.css';
 
 export default function Thread() {
+  const { t } = useTranslation('registros');
   useNavAlwaysHidden();
   const { postId } = useParams();
   const { person } = useAuth();
@@ -50,9 +52,9 @@ export default function Thread() {
   if (!rootPost) {
     return (
       <>
-        <BackButton label="Voltar" />
+        <BackButton label={t('thread.back')} />
         <div className={s.empty}>
-          <p>Post não encontrado</p>
+          <p>{t('thread.notFound')}</p>
         </div>
       </>
     );
@@ -61,10 +63,10 @@ export default function Thread() {
   const handleReply = ({ text, referenceIds }) => {
     const result = sendReply({ text, referenceIds });
     if (!result?.ok) {
-      if (result?.reason === 'admins-only') setReplyError('Só admins podem comentar nesta thread.');
-      else if (result?.reason === 'restricted-node') setReplyError('Você precisa entrar na roda para comentar.');
-      else if (result?.reason === 'private-post') setReplyError('Este post é privado e não permite comentários para você.');
-      else setReplyError('Não foi possível enviar seu comentário agora.');
+      if (result?.reason === 'admins-only') setReplyError(t('thread.errors.adminOnly'));
+      else if (result?.reason === 'restricted-node') setReplyError(t('thread.errors.restrictedNode'));
+      else if (result?.reason === 'private-post') setReplyError(t('thread.errors.privatePost'));
+      else setReplyError(t('thread.errors.sendFailed'));
       return;
     }
     setReplyError('');
@@ -72,7 +74,7 @@ export default function Thread() {
 
   return (
     <div className={s.page}>
-      <BackButton label="Voltar" />
+      <BackButton label={t('thread.back')} />
 
       <div className={s.content} ref={contentRef}>
         {/* Root post */}
@@ -90,7 +92,7 @@ export default function Thread() {
         {replies.length > 0 && (
           <div className={s.repliesHeader}>
             <span className={s.repliesLabel}>
-              {totalReplies} comentário{totalReplies > 1 ? 's' : ''}
+              {t('thread.repliesCount', { count: totalReplies })}
             </span>
             <span className={s.repliesLine} />
           </div>
@@ -99,7 +101,7 @@ export default function Thread() {
         {hasOlderReplies && (
           <div className={s.loadOlderWrap}>
             <button type="button" className={s.loadOlderBtn} onClick={handleLoadOlderReplies}>
-              Carregar comentários anteriores
+              {t('thread.loadOlderReplies')}
             </button>
           </div>
         )}
@@ -120,7 +122,7 @@ export default function Thread() {
 
         {replies.length === 0 && (
           <div className={s.noReplies}>
-            Nenhum comentário ainda. Seja a primeira pessoa!
+            {t('thread.noReplies')}
           </div>
         )}
 
@@ -129,12 +131,12 @@ export default function Thread() {
 
       {/* Reply composer */}
       {canReply ? (
-        <Composer mode="reply" onSubmit={handleReply} placeholder="Comentar..." />
+        <Composer mode="reply" onSubmit={handleReply} placeholder={t('thread.composerPlaceholder')} />
       ) : (
         <div className={s.lockedHint}>
           {replyRestrictionReason === 'admins-only'
-            ? 'Só admins podem comentar nesta thread.'
-            : 'Comentários não estão disponíveis para você nesta thread.'}
+            ? t('thread.locked.adminOnly')
+            : t('thread.locked.unavailable')}
         </div>
       )}
     </div>

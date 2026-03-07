@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import BackButton from '../components/layout/BackButton.jsx';
 import SectionEditor, { DEFAULT_SECTIONS, SECTION_OPTIONS } from '../components/rodas/SectionEditor.jsx';
@@ -12,6 +13,7 @@ const DEFAULT_ACTIVE_SECTIONS = ['conversas', 'registros', 'atividades'];
 const DISABLED_CREATE_SECTIONS = new Set(['links']);
 
 export default function NovaRoda() {
+  const { t } = useTranslation('rodas');
   const navigate = useNavigate();
   const { createNode, allTags } = useRodas();
 
@@ -40,7 +42,9 @@ export default function NovaRoda() {
         if (base) {
           return {
             id,
-            ...base,
+            icon: base.icon,
+            label: t(base.labelKey),
+            desc: t(base.descKey),
             active: sections.includes(id),
             isCustom: false,
             disabled: DISABLED_CREATE_SECTIONS.has(id),
@@ -51,7 +55,7 @@ export default function NovaRoda() {
         return {
           id,
           label: custom.label,
-          desc: 'Seção personalizada (em breve).',
+          desc: t('form.sectionCustomSoon'),
           icon: 'hashtag',
           active: sections.includes(id),
           isCustom: true,
@@ -59,7 +63,7 @@ export default function NovaRoda() {
         };
       })
       .filter(Boolean);
-  }, [sectionOrder, sections, customSections]);
+  }, [sectionOrder, sections, customSections, t]);
 
   const tagSuggestions = useMemo(() => {
     const selected = new Set(selectedTags.map((tag) => normalizeTag(tag)));
@@ -129,7 +133,7 @@ export default function NovaRoda() {
   const submit = () => {
     setError('');
     if (!title.trim()) {
-      setError('Digite um nome para a roda.');
+      setError(t('errors.titleRequired'));
       return;
     }
 
@@ -144,7 +148,7 @@ export default function NovaRoda() {
       ])
     );
     if (selectedOrderedSections.length === 0) {
-      setError('Selecione pelo menos uma seção.');
+      setError(t('errors.sectionRequired'));
       return;
     }
 
@@ -159,7 +163,7 @@ export default function NovaRoda() {
       tags: selectedTags,
     });
     if (!nodeId) {
-      setError('Não foi possível criar a roda agora.');
+      setError(t('errors.createFailed'));
       return;
     }
     navigate(`/rodas/${nodeId}`);
@@ -167,14 +171,14 @@ export default function NovaRoda() {
 
   return (
     <div className={s.page}>
-      <BackButton label="Rodas" />
+      <BackButton label={t('common.backList')} />
 
       <div className={s.scroll}>
-        <h1 className={s.title}>Nova roda</h1>
-        <p className={s.sub}>Crie um espaço para organizar conversas, registros e atividades sobre um tema.</p>
+        <h1 className={s.title}>{t('form.newTitle')}</h1>
+        <p className={s.sub}>{t('form.newSub')}</p>
 
         <div className={s.block}>
-          <div className={s.label}>Ícone</div>
+          <div className={s.label}>{t('form.icon')}</div>
           <div className={s.emojiStrip}>
             {EMOJIS.map((e) => (
               <button
@@ -189,33 +193,33 @@ export default function NovaRoda() {
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Nome da roda</div>
+          <div className={s.label}>{t('form.title')}</div>
           <input
             className={s.input}
-            placeholder="Ex.: Agroecologia"
+            placeholder={t('form.titlePlaceholder')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Descrição <span className={s.optional}>(opcional)</span></div>
+          <div className={s.label}>{t('form.description')} <span className={s.optional}>{t('form.optional')}</span></div>
           <textarea
             className={s.textarea}
             rows={3}
-            placeholder="Sobre o que é essa roda?"
+            placeholder={t('form.descriptionPlaceholder')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Tópicos da roda</div>
-          <p className={s.hint}>Escolha tópicos para facilitar descoberta e organização.</p>
+          <div className={s.label}>{t('form.topics')}</div>
+          <p className={s.hint}>{t('form.topicsHint')}</p>
 
           <div className={s.tagsEditor} ref={tagsWrapRef}>
             <div className={s.tagsList}>
-              {selectedTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico selecionado.</span>}
+              {selectedTags.length === 0 && <span className={s.tagsEmpty}>{t('form.noTopicsSelected')}</span>}
               {selectedTags.map((tag) => (
                 <span key={tag} className={s.tagChip}>
                   {tag}
@@ -223,7 +227,7 @@ export default function NovaRoda() {
                     type="button"
                     className={s.tagRemove}
                     onClick={() => removeTag(tag)}
-                    aria-label={`Remover tópico ${tag}`}
+                    aria-label={t('form.removeTopic', { tag })}
                   >
                     ×
                   </button>
@@ -233,7 +237,7 @@ export default function NovaRoda() {
 
             <input
               className={s.input}
-              placeholder="Buscar ou criar tópico"
+              placeholder={t('form.searchOrCreateTopic')}
               value={tagInput}
               onFocus={() => setShowTagSuggestions(true)}
               onChange={(e) => {
@@ -275,7 +279,7 @@ export default function NovaRoda() {
                 className={s.tagCreate}
                 onClick={() => addTag(tagInput)}
               >
-                Criar tópico "{tagInput.trim()}"
+                {t('form.createTopic', { name: tagInput.trim() })}
               </button>
             )}
           </div>
@@ -291,11 +295,11 @@ export default function NovaRoda() {
           openConfigId={openSectionConfigId}
           onOpenConfigChange={setOpenSectionConfigId}
           disableCustom
-          hint="Escolha o que essa roda vai ter. A primeira seção vira a aba padrão. Links e seção customizada ficam disponíveis em breve."
+          hint={t('form.sectionsHint')}
         />
 
         <div className={s.block}>
-          <div className={s.label}>Política de escrita</div>
+          <div className={s.label}>{t('form.writePolicy.label')}</div>
           <div className={s.policyCards}>
             <button
               type="button"
@@ -304,9 +308,9 @@ export default function NovaRoda() {
             >
               <div className={s.policyTitleRow}>
                 <Icon name="edit" size={14} color={writePolicy === 'all' ? 'var(--leaf)' : 'var(--ink-muted)'} />
-                <span className={s.policyTitle}>Todas as pessoas</span>
+                <span className={s.policyTitle}>{t('form.writePolicy.allTitle')}</span>
               </div>
-              <span className={s.policyDesc}>Quem participa da roda pode publicar.</span>
+              <span className={s.policyDesc}>{t('form.writePolicy.allDesc')}</span>
             </button>
 
             <button
@@ -316,26 +320,26 @@ export default function NovaRoda() {
             >
               <div className={s.policyTitleRow}>
                 <Icon name="star" size={14} color={writePolicy === 'admins' ? 'var(--leaf)' : 'var(--ink-muted)'} />
-                <span className={s.policyTitle}>Só admins</span>
+                <span className={s.policyTitle}>{t('form.writePolicy.adminsTitle')}</span>
               </div>
-              <span className={s.policyDesc}>Apenas admins podem publicar nesta roda.</span>
+              <span className={s.policyDesc}>{t('form.writePolicy.adminsDesc')}</span>
             </button>
           </div>
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Entrada e visibilidade</div>
+          <div className={s.label}>{t('form.access.label')}</div>
           <div className={s.disabledCard}>
             <div className={s.disabledRow}>
-              <span>Descoberta:</span>
-              <strong>listada</strong>
+              <span>{t('form.access.discoveryLabel')}</span>
+              <strong>{t('form.access.discoveryValue')}</strong>
             </div>
             <div className={s.disabledRow}>
-              <span>Política de entrada:</span>
-              <strong>aberta</strong>
+              <span>{t('form.access.entryLabel')}</span>
+              <strong>{t('form.access.entryValue')}</strong>
             </div>
             <div className={s.disabledHint}>
-              Nesta versão só criamos rodas públicas. Fluxos de convite/privado entram depois.
+              {t('form.access.hint')}
             </div>
           </div>
         </div>
@@ -344,7 +348,7 @@ export default function NovaRoda() {
 
         <button className={s.submit} onClick={submit}>
           <Icon name="plus" size={16} color="var(--bg)" />
-          Criar roda
+          {t('form.createAction')}
         </button>
       </div>
     </div>

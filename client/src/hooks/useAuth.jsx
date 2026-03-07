@@ -1,6 +1,7 @@
 import { useState, useContext, createContext, useCallback } from 'react';
 import { openDb, resetDb } from '../db/init.js';
 import { buildApiUrl, isHtmlDocument, API_BASE_STORAGE_KEY } from '../config/api.js';
+import i18n from '../i18n/index.js';
 
 const AuthContext = createContext(null);
 
@@ -19,11 +20,11 @@ async function parseResponseJson(res, fallbackMessage) {
   } catch {
     if (isHtmlDocument(bodyText)) {
       throw createAuthError(
-        'Servidor inválido: recebemos uma página web no lugar da API.',
+        i18n.t('auth.invalidServerHtml', { ns: 'errors' }),
         'auth-server-invalid'
       );
     }
-    throw createAuthError(fallbackMessage, 'auth-response-invalid');
+    throw createAuthError(i18n.t(fallbackMessage, { ns: 'errors' }), 'auth-response-invalid');
   }
 }
 
@@ -45,15 +46,15 @@ export function AuthProvider({ children }) {
       });
     } catch (cause) {
       throw createAuthError(
-        'Não foi possível conectar ao servidor configurado.',
+        i18n.t('auth.network', { ns: 'errors' }),
         'auth-network',
         cause
       );
     }
 
-    const data = await parseResponseJson(res, 'Resposta inválida do servidor ao entrar.');
+    const data = await parseResponseJson(res, 'auth.invalidLoginResponse');
     if (!res.ok) {
-      throw new Error(data?.error || 'Erro ao entrar');
+      throw new Error(data?.error || i18n.t('auth.loginFailed', { ns: 'errors' }));
     }
 
     // Garante que o DB local esteja aberto antes de entrar no fluxo autenticado.
@@ -61,11 +62,11 @@ export function AuthProvider({ children }) {
       await openDb();
     } catch (err) {
       console.error('Falha ao preparar DB local no login:', err);
-      throw new Error('Não foi possível preparar o armazenamento local. Tente novamente.');
+      throw new Error(i18n.t('auth.localStoragePrepareFailed', { ns: 'errors' }));
     }
 
     if (!data?.token) {
-      throw createAuthError('Resposta incompleta do servidor ao entrar.', 'auth-response-invalid');
+      throw createAuthError(i18n.t('auth.incompleteLoginResponse', { ns: 'errors' }), 'auth-response-invalid');
     }
     setToken(data.token);
     setPerson(data.person);
@@ -88,18 +89,18 @@ export function AuthProvider({ children }) {
       });
     } catch (cause) {
       throw createAuthError(
-        'Não foi possível conectar ao servidor configurado.',
+        i18n.t('auth.network', { ns: 'errors' }),
         'auth-network',
         cause
       );
     }
 
-    const data = await parseResponseJson(res, 'Resposta inválida do servidor ao salvar perfil.');
+    const data = await parseResponseJson(res, 'auth.invalidProfileResponse');
     if (!res.ok) {
-      throw new Error(data?.error || 'Erro ao salvar perfil');
+      throw new Error(data?.error || i18n.t('auth.profileSaveFailed', { ns: 'errors' }));
     }
     if (!data?.person) {
-      throw createAuthError('Resposta incompleta do servidor ao salvar perfil.', 'auth-response-invalid');
+      throw createAuthError(i18n.t('auth.incompleteProfileResponse', { ns: 'errors' }), 'auth-response-invalid');
     }
     setPerson(data.person);
     setIsNew(false);
@@ -129,6 +130,6 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  if (!ctx) throw new Error(i18n.t('provider.authContextRequired', { ns: 'errors' }));
   return ctx;
 }

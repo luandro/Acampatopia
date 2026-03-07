@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import s from './FilterRow.module.css';
 
@@ -8,6 +9,7 @@ export default function FilterRow({
   spaces, filteredCount, totalCount,
   compact = false,
 }) {
+  const { t } = useTranslation('agenda');
   const [showSpaces, setShowSpaces] = useState(false);
 
   const hasFilters = onlyMine || spaceFilter;
@@ -19,7 +21,7 @@ export default function FilterRow({
           const c = typeof sp.content === 'string' ? JSON.parse(sp.content) : sp.content;
           return sp.id === spaceFilter;
         });
-        if (!space) return 'Espaço';
+        if (!space) return t('filterRow.space');
         const c = typeof space.content === 'string' ? JSON.parse(space.content) : space.content;
         return c.name;
       })()
@@ -32,7 +34,7 @@ export default function FilterRow({
         onClick={() => setOnlyMine(!onlyMine)}
       >
         {onlyMine && <Icon name="check" size={14} color="var(--leaf)" />}
-        <span className={s.pillLabel}>Minha agenda</span>
+        <span className={s.pillLabel}>{t('filterRow.myAgenda')}</span>
       </button>
 
       <div className={s.spaceWrap}>
@@ -41,7 +43,7 @@ export default function FilterRow({
           onClick={() => setShowSpaces(!showSpaces)}
         >
           <Icon name="pin" size={14} color={spaceFilter ? 'var(--clay)' : 'var(--ink-light)'} />
-          <span className={s.pillLabel}>{activeSpaceName || 'Espaço'}</span>
+          <span className={s.pillLabel}>{activeSpaceName || t('filterRow.space')}</span>
           {spaceFilter && (
             <span
               className={s.clear}

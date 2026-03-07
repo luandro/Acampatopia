@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import ReferencePicker from './ReferencePicker.jsx';
 import ReferenceChip from './ReferenceChip.jsx';
@@ -29,6 +30,7 @@ export default function Composer({
   collapseOnBlur,
   openAndFocusSignal,
 }) {
+  const { t } = useTranslation('registros');
   const isEdit = mode === 'edit';
   const shouldCollapseOnBlur = collapseOnBlur ?? (mode === 'root');
   const [expanded, setExpanded] = useState(isEdit);
@@ -185,11 +187,11 @@ export default function Composer({
                 ref={refInputRef}
                 className={s.refInput}
                 type="text"
-                placeholder="Atividade, pessoa, roda, #tópico..."
+                placeholder={t('composer.referencePlaceholder')}
                 value={searchText}
                 onChange={e => setSearchText(e.target.value)}
               />
-              <button type="button" className={s.refCloseBtn} onClick={closeRefs} aria-label="Fechar">
+              <button type="button" className={s.refCloseBtn} onClick={closeRefs} aria-label={t('composer.closeAria')}>
                 <Icon name="x" size={14} color="var(--ink-muted)" />
               </button>
             </div>
@@ -201,14 +203,14 @@ export default function Composer({
             type="button"
             className={s.replyLinkBtn}
             onClick={() => setShowRefs(v => !v)}
-            aria-label="Conectar"
+            aria-label={t('composer.connectAria')}
           >
             <Icon name="link" size={16} color={showRefs ? 'var(--ref-fg)' : 'var(--ink-light)'} />
           </button>
           <textarea
             ref={textareaRef}
             className={s.replyInput}
-            placeholder={placeholder || 'Comentar...'}
+            placeholder={placeholder || t('composer.replyPlaceholder')}
             value={text}
             onChange={e => setText(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -241,7 +243,7 @@ export default function Composer({
       <div className={noPadding ? undefined : s.collapsedWrap}>
         <button className={`${s.collapsed} ${hasDraft ? s.collapsedDraft : ''}`} onClick={() => setExpanded(true)}>
           <span className={hasDraft ? s.collapsedPreview : s.collapsedText}>
-            {hasDraft ? text.trim() : (placeholder || 'Registrar algo no mural coletivo...')}
+            {hasDraft ? text.trim() : (placeholder || t('composer.collapsedPlaceholder'))}
           </span>
         </button>
       </div>
@@ -264,7 +266,7 @@ export default function Composer({
       {!isEdit && (forcePrivate ? (
         <div className={s.visibilityRow}>
           <Icon name="eye" size={11} color="var(--clay)" />
-          <span className={s.visibilityText} style={{ color: 'var(--clay)' }}>Só você vê (caderno)</span>
+          <span className={s.visibilityText} style={{ color: 'var(--clay)' }}>{t('composer.onlyYouSee')}</span>
         </div>
       ) : (
         <button
@@ -274,7 +276,7 @@ export default function Composer({
         >
           <Icon name="eye" size={11} color={isPrivate ? 'var(--clay)' : 'var(--ref-fg)'} />
           <span className={s.visibilityText} style={{ color: isPrivate ? 'var(--clay)' : 'var(--ref-fg)' }}>
-            {isPrivate ? 'Só você vê (caderno)' : 'Visível para todos'}
+            {isPrivate ? t('composer.onlyYouSee') : t('composer.visibleToAll')}
           </span>
           <span className={s.visibilitySwap}>⇄</span>
         </button>
@@ -283,7 +285,7 @@ export default function Composer({
       <textarea
         ref={textareaRef}
         className={s.textarea}
-        placeholder={isEdit ? undefined : 'Ficou com uma dúvida? Lembrou daquele livro? Viu um vagalume?'}
+        placeholder={isEdit ? undefined : t('composer.expandedPlaceholder')}
         value={text}
         onChange={e => setText(e.target.value)}
         onKeyDown={handleEditKeyDown}
@@ -306,18 +308,18 @@ export default function Composer({
               ref={refInputRef}
               className={s.refInput}
               type="text"
-              placeholder="Atividade, pessoa, roda, #tópico..."
+              placeholder={t('composer.referencePlaceholder')}
               value={searchText}
               onChange={e => setSearchText(e.target.value)}
             />
-            <button type="button" className={s.refCloseBtn} onClick={closeRefs} aria-label="Fechar">
+            <button type="button" className={s.refCloseBtn} onClick={closeRefs} aria-label={t('composer.closeAria')}>
               <Icon name="x" size={14} color="var(--ink-muted)" />
             </button>
           </div>
         ) : (
           <button type="button" className={s.linkBtn} onClick={() => setShowRefs(true)}>
             <Icon name="link" size={13} color="var(--ink-light)" />
-            Conectar
+            {t('composer.connect')}
           </button>
         )}
       </div>
@@ -353,9 +355,9 @@ export default function Composer({
           )}
           <div className={s.actionsRight}>
             <button type="button" className={s.cancelBtn} onClick={handleCancelClick}>
-              Cancelar
+              {t('composer.cancel')}
             </button>
-            <button className={s.submitBtn} onClick={handleSubmit} disabled={!text.trim()} aria-label={isEdit ? 'Salvar' : 'Registrar'}>
+            <button className={s.submitBtn} onClick={handleSubmit} disabled={!text.trim()} aria-label={isEdit ? t('composer.saveAria') : t('composer.registerAria')}>
               <Icon name="check" size={18} color="var(--bg)" />
             </button>
           </div>

@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -453,6 +454,7 @@ export function useAgenda() {
  * Hook para tela de detalhe de uma atividade.
  */
 export function useAtividade(activityId) {
+  const { t } = useTranslation(['agenda', 'common']);
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
@@ -495,9 +497,9 @@ export function useAtividade(activityId) {
     for (const p of interested) {
       try {
         const pc = typeof p.content === 'string' ? JSON.parse(p.content) : p.content;
-        participants.push({ id: p.id, name: pc.name || 'Sem nome', avatar_emoji: pc.avatar_emoji || undefined });
+        participants.push({ id: p.id, name: pc.name || t('common:fallback.unnamed'), avatar_emoji: pc.avatar_emoji || undefined });
       } catch {
-        participants.push({ id: p.id, name: 'Sem nome', avatar_emoji: undefined });
+        participants.push({ id: p.id, name: t('common:fallback.unnamed'), avatar_emoji: undefined });
       }
     }
 
@@ -517,9 +519,9 @@ export function useAtividade(activityId) {
     for (const pr of presenterRows) {
       try {
         const pc = typeof pr.content === 'string' ? JSON.parse(pr.content) : pr.content;
-        presenters.push({ id: pr.id, name: pc.name || 'Sem nome', avatar_emoji: pc.avatar_emoji || undefined });
+        presenters.push({ id: pr.id, name: pc.name || t('common:fallback.unnamed'), avatar_emoji: pc.avatar_emoji || undefined });
       } catch {
-        presenters.push({ id: pr.id, name: 'Sem nome', avatar_emoji: undefined });
+        presenters.push({ id: pr.id, name: t('common:fallback.unnamed'), avatar_emoji: undefined });
       }
     }
 
@@ -581,7 +583,7 @@ export function useAtividade(activityId) {
         const tags = tagsByNode[n.id] || [];
         relatedNodes.push({ id: n.id, emoji: nc.emoji, title: nc.title, description: nc.description, tags });
       } catch {
-        relatedNodes.push({ id: n.id, emoji: undefined, title: 'Sem nome', description: '', tags: [] });
+        relatedNodes.push({ id: n.id, emoji: undefined, title: t('common:fallback.unnamed'), description: '', tags: [] });
       }
     }
 
@@ -621,7 +623,7 @@ export function useAtividade(activityId) {
       creatorName,
       presenters,
     };
-  }, [activityId, personId, version, syncVersion]);
+  }, [activityId, personId, version, syncVersion, t]);
 
   const toggleInterest = useCallback(() => {
     if (!personId || !activityId) return;

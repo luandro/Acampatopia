@@ -1,0 +1,210 @@
+{
+  "common": {
+    "backList": "Rodas",
+    "nodeFallback": "Roda"
+  },
+  "list": {
+    "topBar": {
+      "title": "Rodas",
+      "sub": "Conexões do acampamento"
+    },
+    "searchPlaceholder": "Buscar roda...",
+    "participatingLabel": "Participando",
+    "badges": {
+      "general": "GERAL"
+    },
+    "emptyParticipating": "Você ainda não entrou em nenhuma roda.",
+    "exploreLabel": "Explorar",
+    "newNode": "Nova roda",
+    "emptyExplore": "Nenhuma roda nova encontrada."
+  },
+  "sectionOptions": {
+    "conversas": {
+      "label": "Conversas",
+      "desc": "Canal aberto para discussão. Posts aparecem em thread."
+    },
+    "registros": {
+      "label": "Caderno",
+      "desc": "Registros públicos conectados à roda ou às atividades relacionadas."
+    },
+    "links": {
+      "label": "Links",
+      "desc": "Lista curada de referências e recursos externos."
+    },
+    "atividades": {
+      "label": "Atividades",
+      "desc": "Conexões com atividades da agenda e contexto da roda."
+    }
+  },
+  "sectionEditor": {
+    "label": "Seções da roda",
+    "customBadge": "custom",
+    "soon": "em breve",
+    "closeConfig": "Fechar",
+    "configure": "Configurar",
+    "config": {
+      "title": "Configuração da seção",
+      "hint": "Esse espaço vai receber mais opções em breve."
+    },
+    "policy": {
+      "label": "Política de escrita",
+      "all": "Todos",
+      "admins": "Admins"
+    },
+    "future": {
+      "custom": "Em breve: nome da seção, campos específicos e regras extras para seções customizadas.",
+      "default": "Em breve: opções extras como ajustes de conteúdo e comportamento da seção."
+    },
+    "custom": {
+      "addToggle": "Adicionar seção customizada",
+      "createTitle": "Criar seção customizada",
+      "createHint": "A aba aparece na roda agora. O conteúdo detalhado entra em breve.",
+      "hide": "Ocultar",
+      "namePlaceholder": "Nome da nova seção",
+      "add": "Adicionar"
+    }
+  },
+  "form": {
+    "newTitle": "Nova roda",
+    "newSub": "Crie um espaço para organizar conversas, links e conteúdo sobre um tema.",
+    "editTitle": "Editar roda",
+    "editSub": "Atualize nome, seções e política de escrita desta roda.",
+    "icon": "Ícone",
+    "title": "Nome da roda",
+    "titlePlaceholder": "Ex.: Agroecologia",
+    "description": "Descrição",
+    "descriptionPlaceholder": "Sobre o que é essa roda?",
+    "optional": "(opcional)",
+    "topics": "Tópicos da roda",
+    "topicsHint": "Escolha tópicos para facilitar descoberta e organização.",
+    "topicsEditHint": "Esses tópicos ajudam na descoberta e na organização por tema.",
+    "noTopicsSelected": "Nenhum tópico selecionado.",
+    "noTopicsYet": "Nenhum tópico ainda.",
+    "searchOrCreateTopic": "Buscar ou criar tópico",
+    "createTopic": "Criar tópico \"{{name}}\"",
+    "removeTopic": "Remover tópico {{tag}}",
+    "sectionsHint": "Escolha o que essa roda vai ter. A primeira seção vira a aba padrão. Links e seção customizada ficam disponíveis em breve.",
+    "sectionsHintEdit": "Escolha o que essa roda vai ter. A primeira seção vira a aba padrão.",
+    "sectionCustomSoon": "Seção personalizada (em breve).",
+    "writePolicy": {
+      "label": "Política de escrita",
+      "allTitle": "Todas as pessoas",
+      "allDesc": "Quem participa da roda pode publicar.",
+      "adminsTitle": "Só admins",
+      "adminsDesc": "Apenas admins podem publicar nesta roda."
+    },
+    "access": {
+      "label": "Entrada e visibilidade",
+      "discoveryLabel": "Descoberta:",
+      "discoveryValue": "listada",
+      "entryLabel": "Política de entrada:",
+      "entryValue": "aberta",
+      "hint": "Nesta versão só criamos rodas públicas. Fluxos de convite/privado entram depois."
+    },
+    "createAction": "Criar roda",
+    "saveAction": "Salvar alterações"
+  },
+  "detail": {
+    "tabs": {
+      "conversas": "Conversas",
+      "atividades": "Atividades",
+      "links": "Links",
+      "registros": "Caderno",
+      "info": "Info"
+    },
+    "customSectionFallback": "Seção customizada",
+    "membership": {
+      "admin": "Admin",
+      "participating": "Participando",
+      "enter": "Entrar",
+      "leave": "Sair"
+    },
+    "lockedHint": "Só admins podem escrever nesta seção.",
+    "customSectionEmpty": "Essa seção foi criada e já aparece na roda. A tela de conteúdo dela entra numa próxima versão.",
+    "conversas": {
+      "empty": "Ainda não há conversas nesta roda.",
+      "composerPlaceholder": "Escrever na roda..."
+    },
+    "activities": {
+      "empty": "Nenhuma atividade conectada ainda.",
+      "interestedCount_one": "{{count}} interessado",
+      "interestedCount_other": "{{count}} interessados",
+      "disconnect": "Desconectar",
+      "searchPlaceholder": "Buscar atividade por nome, dia ou horário",
+      "connect": "Conectar",
+      "cancel": "Cancelar",
+      "connectActivity": "Conectar atividade"
+    },
+    "records": {
+      "hint": "Registros públicos conectados à roda ou às suas atividades relacionadas.",
+      "scopeAll": "Geral",
+      "scopePersonal": "Pessoal",
+      "composerPlaceholder": "Registrar algo para esta roda...",
+      "empty": "Nenhum registro conectado por enquanto."
+    },
+    "links": {
+      "empty": "Nenhum link nessa roda ainda.",
+      "add": "Adicionar link",
+      "urlPlaceholder": "URL",
+      "titlePlaceholder": "Título",
+      "descriptionPlaceholder": "Descrição (opcional)",
+      "cancel": "Cancelar",
+      "save": "Salvar"
+    },
+    "info": {
+      "editNodeTitle": "Editar roda",
+      "editNodeHint": "Ajuste nome, seções e política de escrita",
+      "topics": "Tópicos",
+      "relatedNodes": "Rodas relacionadas",
+      "exitEditConnectionsAria": "Sair da edição de conexões",
+      "editConnectionsAria": "Editar conexões de rodas",
+      "emptyRelatedNodes": "Nenhuma conexão entre rodas ainda.",
+      "disconnectNodeAria": "Desconectar {{title}}",
+      "connectNodeLabel": "Conectar roda",
+      "searchNodePlaceholder": "Buscar roda por nome",
+      "genericRelationValue": "~relação genérica~",
+      "relationTypeAria": "Tipo de relação",
+      "connectAction": "Conectar",
+      "allConnectedHint": "Todas as rodas listadas já estão conectadas.",
+      "hideConnectNode": "Ocultar conexão de roda",
+      "connectNode": "Conectar roda",
+      "reverseSuggestions": "Sugestões (conexão reversa)",
+      "peopleCount": "Pessoas · {{count}}",
+      "memberAdmin": "admin",
+      "disconnectConfirm": "Desconectar \"{{title}}\" desta roda?",
+      "thisNode": "esta roda"
+    }
+  },
+  "errors": {
+    "titleRequired": "Digite um nome para a roda.",
+    "sectionRequired": "Selecione pelo menos uma seção.",
+    "createFailed": "Não foi possível criar a roda agora.",
+    "saveFailed": "Não foi possível salvar as alterações agora.",
+    "addTopicFailed": "Não foi possível adicionar esse tópico agora.",
+    "removeTopicFailed": "Não foi possível remover esse tópico agora.",
+    "notFound": "Roda não encontrada.",
+    "privateUnavailable": "Essa roda é privada e não está disponível para você.",
+    "adminOnlyConfig": "Só admins podem editar a configuração desta roda.",
+    "adminOnlyEditNode": "Só admins podem editar esta roda.",
+    "adminOnlyEditTopics": "Só admins podem editar tópicos desta roda.",
+    "inviteOnlyUnavailable": "Entrada por convite ainda não está disponível no app.",
+    "adminCannotLeave": "Admins não podem sair por este fluxo.",
+    "allParticipants": "Essa roda inclui automaticamente todas as pessoas.",
+    "membershipUpdateFailed": "Não foi possível atualizar sua participação agora.",
+    "adminOnlyWriteSection": "Só admins podem escrever nesta seção.",
+    "publishFailed": "Não foi possível publicar agora.",
+    "addLinkFailed": "Não foi possível adicionar o link agora.",
+    "chooseActivityToConnect": "Escolha uma atividade sugerida para conectar.",
+    "adminOnlyConnectActivities": "Só admins podem conectar atividades nesta seção.",
+    "connectActivityFailed": "Não foi possível conectar essa atividade agora.",
+    "adminOnlyDisconnectActivities": "Só admins podem desconectar atividades nesta seção.",
+    "disconnectActivityFailed": "Não foi possível desconectar essa atividade agora.",
+    "chooseNodeToConnect": "Escolha uma roda sugerida para conectar.",
+    "adminOnlyConnectNodes": "Só admins podem conectar rodas.",
+    "connectNodeFailed": "Não foi possível conectar essa roda agora.",
+    "adminOnlyDisconnectNodes": "Só admins podem desconectar rodas.",
+    "disconnectNodeFailed": "Não foi possível desconectar essa roda agora.",
+    "publishNotebookFailed": "Não foi possível publicar no caderno agora.",
+    "saveNotebookFailed": "Não foi possível salvar este registro agora."
+  }
+}

@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import s from './NowBanner.module.css';
 
 export default function NowBanner({ activities, onScrollToNow }) {
+  const { t } = useTranslation('agenda');
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
 
@@ -22,7 +24,7 @@ export default function NowBanner({ activities, onScrollToNow }) {
     <div className={s.wrap}>
       <button className={s.header} onClick={handleHeaderClick}>
         <span className={s.dot} />
-        <span className={s.label}>Agora:</span>
+        <span className={s.label}>{t('nowBanner.label')}</span>
         <span className={s.title}>{activities[0].title}</span>
         {activities.length > 1 && (
           <span className={s.count}>+{activities.length - 1}</span>

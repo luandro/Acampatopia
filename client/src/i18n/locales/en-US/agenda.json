@@ -1,0 +1,89 @@
+{
+  "topBar": {
+    "title": "Agenda"
+  },
+  "page": {
+    "emptyFiltered": "No activities found with these filters."
+  },
+  "activityCard": {
+    "happeningNow": "● happening now",
+    "interested_one": " · {{count}} interested",
+    "interested_other": " · {{count}} interested",
+    "mine": "I'm interested"
+  },
+  "filterRow": {
+    "myAgenda": "My agenda",
+    "space": "Space"
+  },
+  "interestToggle": {
+    "aria": "I'm interested",
+    "label": "I'm interested",
+    "activeSub": "Shows up in your agenda",
+    "inactiveSub": "Tap to mark"
+  },
+  "nowBanner": {
+    "label": "Now:"
+  },
+  "upcomingBanner": {
+    "label": "upcoming",
+    "sub": "of interest",
+    "inMinutes": "in {{count}} min",
+    "inHours": "in {{count}}h"
+  },
+  "detail": {
+    "backAgenda": "Agenda",
+    "backActivity": "Activity",
+    "notFound": "Activity not found.",
+    "facilitatedBy": "Facilitated by",
+    "presenterAnd": " and ",
+    "presenterComma": ", ",
+    "locationUndefined": "Location not set",
+    "viewOnMap": "View on map →",
+    "interestCount": "{{count}} showed interest",
+    "relatedNodes": "Related nodes",
+    "activityRecords": "Activity records",
+    "scopeAll": "General",
+    "scopePersonal": "Personal",
+    "composerPlaceholder": "Record something about this activity..."
+  },
+  "form": {
+    "newTitle": "New activity",
+    "newSub": "Propose an activity for the event schedule.",
+    "editTitle": "Edit activity",
+    "editSub": "Update details and manage facilitation.",
+    "title": "Title",
+    "titlePlaceholder": "Ex.: Conversation circle about agroecology",
+    "description": "Description",
+    "descriptionPlaceholder": "What will happen in this activity?",
+    "day": "Day",
+    "time": "Time",
+    "timeStart": "Start",
+    "timeEnd": "End",
+    "location": "Location",
+    "none": "None",
+    "facilitation": "Facilitation",
+    "facilitationHint": "Who will facilitate or present this activity?",
+    "searchPerson": "Search person",
+    "topics": "Topics",
+    "topicsHint": "Connect the activity to themes to make discovery easier.",
+    "noTopicsSelected": "No selected topics yet.",
+    "noTopicsYet": "No topics yet.",
+    "searchOrCreateTopic": "Search or create topic",
+    "createTopic": "Create topic \"{{name}}\"",
+    "createAction": "Create activity",
+    "saveAction": "Save changes",
+    "optional": "(optional)",
+    "removePerson": "Remove {{name}}",
+    "removeTopic": "Remove topic {{name}}"
+  },
+  "errors": {
+    "titleRequired": "Enter a title for the activity.",
+    "dayRequired": "Select a day.",
+    "startTimeRequired": "Enter the start time.",
+    "createFailed": "Could not create the activity.",
+    "forbiddenEdit": "You don't have permission to edit this activity.",
+    "notFound": "Activity not found.",
+    "saveFailed": "Could not save changes.",
+    "editForbiddenDetail": "Only the creator or facilitators can edit this activity."
+  }
+}

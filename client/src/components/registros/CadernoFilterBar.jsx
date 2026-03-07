@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import Dropdown from '../ui/Dropdown.jsx';
 import { POST_TYPES } from 'shared/types.js';
@@ -8,11 +9,13 @@ import { useReferencePicker } from '../../hooks/useReferencePicker.js';
 import { queryAll } from '../../db/helpers.js';
 import s from './CadernoFilterBar.module.css';
 
-const SCOPE_ITEMS = [
-  { key: ScopeFilter.ALL, label: 'Tudo', bg: 'rgba(216,208,196,0.55)', fg: 'var(--soil)', border: 'rgba(0,0,0,0.06)' },
-  { key: ScopeFilter.MY_ACTIVITIES, label: 'Atividades', bg: 'rgba(74,124,89,0.18)', fg: '#4A7C59', border: 'rgba(74,124,89,0.15)' },
-  { key: ScopeFilter.MY_NODES, label: 'Rodas', bg: 'rgba(184,90,69,0.16)', fg: '#B85A45', border: 'rgba(184,90,69,0.13)' },
-];
+function buildScopeItems(t) {
+  return [
+    { key: ScopeFilter.ALL, label: t('filter.scope.all'), bg: 'rgba(216,208,196,0.55)', fg: 'var(--soil)', border: 'rgba(0,0,0,0.06)' },
+    { key: ScopeFilter.MY_ACTIVITIES, label: t('filter.scope.activities'), bg: 'rgba(74,124,89,0.18)', fg: '#4A7C59', border: 'rgba(74,124,89,0.15)' },
+    { key: ScopeFilter.MY_NODES, label: t('filter.scope.nodes'), bg: 'rgba(184,90,69,0.16)', fg: '#B85A45', border: 'rgba(184,90,69,0.13)' },
+  ];
+}
 
 const TOPICO_FG = 'var(--soil-mid)';
 const SPACE_COLOR = 'var(--purple)';
@@ -39,6 +42,8 @@ export default function CadernoFilterBar({
   entityFilter, setEntityFilter,
   disabled = false,
 }) {
+  const { t, i18n } = useTranslation('registros');
+  const scopeItems = useMemo(() => buildScopeItems(t), [t, i18n.resolvedLanguage]);
   const { syncVersion } = useSyncContext();
   const [expanded, setExpanded] = useState(false);
   const [openTopico, setOpenTopico] = useState(false);
@@ -57,7 +62,7 @@ export default function CadernoFilterBar({
   useLayoutEffect(() => {
     const rail = scopeRailRef.current;
     if (!rail) return;
-    const idx = SCOPE_ITEMS.findIndex(si => si.key === scopeFilter);
+    const idx = scopeItems.findIndex(si => si.key === scopeFilter);
     const cells = rail.querySelectorAll('[data-scopecell]');
     const cell = cells[idx];
     if (!cell) return;
@@ -66,7 +71,7 @@ export default function CadernoFilterBar({
       width: cell.offsetWidth,
       ready: true,
     });
-  }, [scopeFilter, expanded]);
+  }, [scopeFilter, expanded, scopeItems]);
 
   // Sync local search text to reference picker
   useEffect(() => { setRefSearch(localSearchText); }, [localSearchText, setRefSearch]);
@@ -169,7 +174,7 @@ export default function CadernoFilterBar({
   const hasExtraFilters = typeFilter.size > 0 || topicFilter.length > 0 || textFilter || spaceFilter || entityFilter;
   const hasAnyFilter = scopeFilter !== ScopeFilter.ALL || hasExtraFilters;
 
-  const activeScopeItem = SCOPE_ITEMS.find(si => si.key === scopeFilter) || SCOPE_ITEMS[0];
+  const activeScopeItem = scopeItems.find(si => si.key === scopeFilter) || scopeItems[0];
 
   // Build colored dots for collapsed state
   const dots = [];
@@ -194,7 +199,7 @@ export default function CadernoFilterBar({
           value={localSearchText}
           onChange={e => setLocalSearchText(e.target.value)}
           onKeyDown={handleSearchKeyDown}
-          placeholder="Termo, atividade, #topico, etc"
+          placeholder={t('filter.search.placeholder')}
           className={s.searchOverlayInput}
         />
         <button className={s.searchOverlayClose} onClick={() => { setLocalSearchText(''); setSearchOpen(false); }}>
@@ -205,7 +210,7 @@ export default function CadernoFilterBar({
         <div className={s.searchOverlayResults}>
           <button className={s.searchResultRow} onClick={() => { setTextFilter(localSearchText.trim()); setLocalSearchText(''); setSearchOpen(false); }}>
             <Icon name="search" size={14} color="var(--ink-muted)" />
-            <span>Buscar por "<strong>{localSearchText}</strong>"</span>
+            <span>{t('filter.search.searchFor')} "<strong>{localSearchText}</strong>"</span>
           </button>
           {searchResults.length > 0 && <div className={s.searchResultDivider} />}
           {searchResults.map(group => (
@@ -228,7 +233,7 @@ export default function CadernoFilterBar({
   );
 
   // ── Scope buttons (shared) ──
-  const scopeButtons = SCOPE_ITEMS.map((si) => {
+  const scopeButtons = scopeItems.map((si) => {
     const active = scopeFilter === si.key;
     return (
       <button
@@ -279,7 +284,7 @@ export default function CadernoFilterBar({
             {scopeButtons}
             <span className={s.divider} />
             <button className={s.filterDotsBtn} onClick={() => setExpanded(true)}>
-              <span className={s.filterLabel}>filtrar</span>
+              <span className={s.filterLabel}>{t('filter.label')}</span>
               {dots.length > 0 && (
                 <span className={s.dots}>
                   {dots.map((color, i) => (
@@ -344,7 +349,7 @@ export default function CadernoFilterBar({
               {spaceFilter && <span className={s.extraHighlight} style={{ background: 'rgba(139,110,153,0.18)' }} />}
               <Icon name="pin" size={10} color={spaceFilter ? SPACE_COLOR : 'var(--ink-light)'} style={{ position: 'relative', zIndex: 1 }} />
               <span className={s.extraLabel} style={spaceFilter ? { color: SPACE_COLOR, fontWeight: 600, position: 'relative', zIndex: 1 } : { position: 'relative', zIndex: 1 }}>
-                {activeSpaceName || 'Espaco'}
+                {activeSpaceName || t('filter.spaceFallback')}
               </span>
               {spaceFilter && (
                 <span className={s.clearBtn} onClick={e => { e.stopPropagation(); setSpaceFilter(null); }}>
@@ -371,8 +376,8 @@ export default function CadernoFilterBar({
               <Icon name="tag" size={10} color={topicFilter.length ? TOPICO_FG : 'var(--ink-light)'} style={{ position: 'relative', zIndex: 1 }} />
               <span className={s.extraLabel} style={topicFilter.length ? { color: TOPICO_FG, fontWeight: 600, position: 'relative', zIndex: 1 } : { position: 'relative', zIndex: 1 }}>
                 {topicFilter.length
-                  ? (topicFilter.length === 1 ? topicFilter[0] : `${topicFilter.length} topicos`)
-                  : 'Topico'}
+                  ? (topicFilter.length === 1 ? topicFilter[0] : t('filter.topicsCount', { count: topicFilter.length }))
+                  : t('filter.topicFallback')}
               </span>
               {topicFilter.length > 0 && (
                 <span className={s.clearBtn} onClick={e => { e.stopPropagation(); setTopicFilter([]); }}>
@@ -395,7 +400,7 @@ export default function CadernoFilterBar({
                 const fg = entityFilter ? ENTITY_COLORS[entityFilter.type] || 'var(--blue)' : 'var(--ink-muted)';
                 let label;
                 if (count > 1) {
-                  label = '2 buscas';
+                  label = t('filter.search.multiSearch');
                 } else if (hasEntity) {
                   const raw = entityFilter.label;
                   label = raw.length > 10 ? raw.slice(0, 10) + '…' : raw;
@@ -456,9 +461,10 @@ function Frase({
   setSpaceFilter,
   spaceLabel,
 }) {
+  const { t } = useTranslation('registros');
   const scopeLabels = {
-    [ScopeFilter.MY_ACTIVITIES]: 'das minhas atividades',
-    [ScopeFilter.MY_NODES]: 'das minhas rodas',
+    [ScopeFilter.MY_ACTIVITIES]: t('filter.phrase.scopeActivities'),
+    [ScopeFilter.MY_NODES]: t('filter.phrase.scopeNodes'),
   };
   const scopeColors = {
     [ScopeFilter.MY_ACTIVITIES]: '#4A7C59',
@@ -479,13 +485,13 @@ function Frase({
 
   const formatList = (items) => {
     if (items.length <= 1) return items.join('');
-    return items.slice(0, -1).join(', ') + ' e ' + items[items.length - 1];
+    return items.slice(0, -1).join(', ') + t('filter.phrase.andSeparator') + items[items.length - 1];
   };
 
   return (
     <div className={s.frase}>
       <p className={s.fraseText}>
-        Registros{' '}
+        {t('filter.phrase.prefix')}{' '}
 
         {hasScope && (
           <>
@@ -507,7 +513,7 @@ function Frase({
 
         {hasSpace && (
           <>
-            em{' '}
+            {t('filter.phrase.in')}{' '}
             <span
               className={s.fraseWord}
               style={{ color: SPACE_COLOR, borderBottom: `1.5px dotted ${SPACE_COLOR}` }}
@@ -522,18 +528,18 @@ function Frase({
 
         {hasTypes && (
           <>
-            tipo{' '}
-            {activeTypes.map((t, i) => (
-              <span key={t.key}>
+            {t('filter.phrase.type')}{' '}
+            {activeTypes.map((typeItem, i) => (
+              <span key={typeItem.key}>
                 <span
                   className={s.fraseWord}
-                  style={{ color: t.color, borderBottom: `1.5px dotted ${t.color}` }}
-                  onClick={() => toggleTypeInSet(t.key, setTypeFilter)}
+                  style={{ color: typeItem.color, borderBottom: `1.5px dotted ${typeItem.color}` }}
+                  onClick={() => toggleTypeInSet(typeItem.key, setTypeFilter)}
                 >
-                  {typeLabels[t.key]}
-                  <span className={s.fraseClear} style={{ color: t.color }} onClick={e => { e.stopPropagation(); toggleTypeInSet(t.key, setTypeFilter); }}>x</span>
+                  {typeLabels[typeItem.key]}
+                  <span className={s.fraseClear} style={{ color: typeItem.color }} onClick={e => { e.stopPropagation(); toggleTypeInSet(typeItem.key, setTypeFilter); }}>x</span>
                 </span>
-                {i < activeTypes.length - 1 ? (i === activeTypes.length - 2 ? ' e ' : ', ') : ' '}
+                {i < activeTypes.length - 1 ? (i === activeTypes.length - 2 ? t('filter.phrase.andSeparator') : ', ') : ' '}
               </span>
             ))}
           </>
@@ -541,7 +547,7 @@ function Frase({
 
         {hasTopics && (
           <>
-            sobre{' '}
+            {t('filter.phrase.about')}{' '}
             <span
               className={s.fraseWord}
               style={{ color: TOPICO_FG, borderBottom: `1.5px dotted ${TOPICO_FG}` }}
@@ -556,7 +562,7 @@ function Frase({
 
         {hasEntity && (
           <>
-            referenciando{' '}
+            {t('filter.phrase.referencing')}{' '}
             <span
               className={s.fraseWord}
               style={{
@@ -574,7 +580,7 @@ function Frase({
 
         {hasText && (
           <>
-            com "<span style={{ fontStyle: 'normal', color: 'var(--ink-soft)', fontWeight: 700 }}>{textFilter}</span>"
+            {t('filter.phrase.with')} "<span style={{ fontStyle: 'normal', color: 'var(--ink-soft)', fontWeight: 700 }}>{textFilter}</span>"
           </>
         )}
       </p>

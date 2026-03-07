@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/layout/TopBar.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -17,6 +18,7 @@ import s from './Gente.module.css';
 let lastSubTab = 'pessoas';
 
 export default function Gente() {
+  const { t } = useTranslation('people');
   const navigate = useNavigate();
   const { person } = useAuth();
   const {
@@ -101,7 +103,7 @@ export default function Gente() {
 
   return (
     <>
-      <TopBar title="Gente" sub={`${totalCount} participantes`} collapsed={collapsed} />
+      <TopBar title={t('list.topBar.title')} sub={t('list.topBar.sub', { count: totalCount })} collapsed={collapsed} />
 
       <div className={s.tabs} ref={tabsRef}>
         {tabSlider.ready && (
@@ -120,14 +122,14 @@ export default function Gente() {
           className={`${s.tab} ${subTab === 'pessoas' ? s.tabActive : ''}`}
           onClick={() => handleSubTabChange('pessoas')}
         >
-          Pessoas
+          {t('list.tabs.people')}
         </button>
         <button
           data-subtab="conversas"
           className={`${s.tab} ${subTab === 'conversas' ? s.tabActive : ''}`}
           onClick={() => handleSubTabChange('conversas')}
         >
-          Conversas
+          {t('list.tabs.conversations')}
           <span className={`${s.tabBadge} ${totalUnread > 0 ? '' : s.tabBadgeHidden}`}>{totalUnread || 0}</span>
         </button>
       </div>
@@ -151,7 +153,7 @@ export default function Gente() {
                 ref={inputRef}
                 className={s.searchInput}
                 type="text"
-                placeholder={selectedTags.size > 0 ? '' : 'Buscar nome ou interesse...'}
+                placeholder={selectedTags.size > 0 ? '' : t('list.searchPlaceholder')}
                 value={searchText}
                 onChange={e => {
                   setSearchText(e.target.value);
@@ -163,7 +165,7 @@ export default function Gente() {
 
             {showSuggestions && filteredTags.length > 0 && (
               <div className={s.suggestions}>
-                <div className={s.suggestionsLabel}>Filtrar por interesse</div>
+                <div className={s.suggestionsLabel}>{t('list.suggestionsLabel')}</div>
                 {filteredTags.slice(0, 6).map(tag => (
                   <button
                     key={tag.id}
@@ -186,15 +188,15 @@ export default function Gente() {
               <button className={s.myProfile} onClick={() => navigate(`/gente/${person?.id}`)}>
                 <Avatar size={44} emoji={person?.avatar_emoji} />
                 <div className={s.myProfileInfo}>
-                  <span className={s.myProfileName}>{person?.name || 'Sem nome'}</span>
-                  <span className={s.myProfileSub}>Meu perfil</span>
+                  <span className={s.myProfileName}>{person?.name || t('common.unnamed')}</span>
+                  <span className={s.myProfileSub}>{t('list.myProfile')}</span>
                 </div>
-                <span className={s.myProfilePill}>Ver →</span>
+                <span className={s.myProfilePill}>{t('list.viewAction')}</span>
               </button>
             )}
             {people.length === 0 ? (
               <div className={s.empty}>
-                <p>Nenhuma pessoa encontrada</p>
+                <p>{t('list.emptyPeople')}</p>
               </div>
             ) : (
               people.map(p => <PersonCard key={p.id} person={p} />)
@@ -208,7 +210,7 @@ export default function Gente() {
           {conversations.length === 0 ? (
             <div className={s.empty}>
               <Icon name="chat" size={32} color="var(--ink-light)" />
-              <p>Nenhuma conversa ainda</p>
+              <p>{t('list.emptyConversations')}</p>
             </div>
           ) : (
             conversations.map(c => <ConversationRow key={c.personId} conversation={c} />)

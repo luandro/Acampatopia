@@ -1,6 +1,7 @@
 # Plano de Migracao i18n (zero regressao PT-BR)
 
 Data: 2026-03-05
+Status: atualizado em 2026-03-06 com implementacao ativa (P0, P1 e P2 concluidos; P3-P6 pendentes, 414 ocorrencias mapeadas em `docs/i18n-remaining-inventory.csv`).
 Base do estudo:
 - `docs/i18n-hardcoded-audit.md`
 - `docs/i18n-hardcoded-inventory.csv`
@@ -238,6 +239,8 @@ Valida:
 - Inventario detalhado: `docs/i18n-hardcoded-inventory.csv`
 - Plano por fase: `docs/i18n-migration-matrix.csv`
 - Auditoria detalhada com linhas: `docs/i18n-hardcoded-audit.md`
+- Pendencias apos P1 (csv): `docs/i18n-remaining-inventory.csv`
+- Pendencias apos P1 (markdown por fase/arquivo/linha): `docs/i18n-remaining-audit.md`
 
 ## 12) Risco principal e mitigacao
 Risco: mudanca acidental de copy em portugues durante extração para dict.

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -49,6 +50,7 @@ function RelatedNodeCard({ node, onNavigate, onTagClick, showTags = false }) {
 }
 
 export default function Atividade() {
+  const { t } = useTranslation('agenda');
   useNavAlwaysHidden();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -70,8 +72,8 @@ export default function Atividade() {
   if (!activity) {
     return (
       <div className={s.page}>
-        <BackButton label="Agenda" />
-        <div className={s.empty}>Atividade não encontrada.</div>
+        <BackButton label={t('detail.backAgenda')} />
+        <div className={s.empty}>{t('detail.notFound')}</div>
       </div>
     );
   }
@@ -82,6 +84,8 @@ export default function Atividade() {
     isMine, participants, interestCount,
     relatedNodes, tags, canEdit, presenters,
   } = activity;
+  const presenterAnd = t('detail.presenterAnd');
+  const presenterComma = t('detail.presenterComma');
 
   const MAX_VISIBLE = 8;
   const [showAllParticipants, setShowAllParticipants] = useState(false);
@@ -90,7 +94,7 @@ export default function Atividade() {
 
   return (
     <div className={s.page}>
-      <BackButton label="Agenda" />
+      <BackButton label={t('detail.backAgenda')} />
       <div className={s.content}>
         {canEdit ? (
           <div className={s.titleRow}>
@@ -106,14 +110,14 @@ export default function Atividade() {
         {/* Facilitado por */}
         {presenters.length > 0 && (
           <div className={s.facilitadoLine}>
-            Facilitado por{' '}
+            {t('detail.facilitatedBy')}{' '}
             {presenters.map((p, i) => (
-              <span key={p.id}>
-                <span className={s.facilitadoName} onClick={() => navigate(`/gente/${p.id}`)}>{p.name}</span>
-                {i < presenters.length - 1 && (i === presenters.length - 2 ? ' e ' : ', ')}
-              </span>
-            ))}
-          </div>
+                <span key={p.id}>
+                  <span className={s.facilitadoName} onClick={() => navigate(`/gente/${p.id}`)}>{p.name}</span>
+                  {i < presenters.length - 1 && (i === presenters.length - 2 ? presenterAnd : presenterComma)}
+                </span>
+              ))}
+            </div>
         )}
 
         {/* Info card: quando + onde */}
@@ -133,9 +137,9 @@ export default function Atividade() {
               <Icon name="pin" size={18} color="var(--ink-muted)" />
             </div>
             <div>
-              <div className={s.infoMain}>{spaceName || 'Local não definido'}</div>
+              <div className={s.infoMain}>{spaceName || t('detail.locationUndefined')}</div>
               <button className={s.infoLink} onClick={() => navigate('/mapa')}>
-                Ver no mapa →
+                {t('detail.viewOnMap')}
               </button>
             </div>
           </div>
@@ -163,7 +167,7 @@ export default function Atividade() {
         <InterestToggle active={isMine} onToggle={toggleInterest} />
 
         {/* Interessados */}
-        <div className={s.label}>{interestCount} demonstraram interesse</div>
+        <div className={s.label}>{t('detail.interestCount', { count: interestCount })}</div>
         <div className={s.participants}>
           {visibleParticipants.map(p => (
             <button key={p.id} className={s.participant} onClick={() => navigate(`/gente/${p.id}`)}>
@@ -179,7 +183,7 @@ export default function Atividade() {
         {/* Rodas relacionadas */}
         {relatedNodes.length > 0 && (
           <>
-            <div className={s.label}>Rodas relacionadas</div>
+            <div className={s.label}>{t('detail.relatedNodes')}</div>
             <div className={s.relatedRail}>
               {relatedNodes.map(node => (
                 <RelatedNodeCard key={node.id} node={node} showTags onNavigate={() => navigate(`/rodas/${node.id}`)} onTagClick={(tag) => navigate(`/topicos/tag-${normalizeTag(tag)}`)} />
@@ -190,27 +194,27 @@ export default function Atividade() {
 
         {/* Registros desta atividade */}
         <div className={s.registrosHeader}>
-          <div className={s.label}>Registros desta atividade</div>
+          <div className={s.label}>{t('detail.activityRecords')}</div>
           <div className={s.filterToggle}>
             <button
               type="button"
               className={`${s.filterOption} ${!onlyMine ? s.filterOptionAll : ''}`}
               onClick={() => setOnlyMine(false)}
             >
-              Geral
+              {t('detail.scopeAll')}
             </button>
             <button
               type="button"
               className={`${s.filterOption} ${onlyMine ? s.filterOptionMine : ''}`}
               onClick={() => setOnlyMine(true)}
             >
-              Pessoal
+              {t('detail.scopePersonal')}
             </button>
           </div>
         </div>
         <Composer
           mode="root"
-          placeholder="Registrar algo sobre esta atividade..."
+          placeholder={t('detail.composerPlaceholder')}
           defaultPrivate={onlyMine}
           initialValues={{ refs: [{ id, type: 'activity', content: { title } }] }}
           noPadding

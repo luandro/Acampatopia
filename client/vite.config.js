@@ -3,11 +3,28 @@ import react from '@vitejs/plugin-react';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
+import {
+  DEFAULT_WEB_META_LOCALE,
+  getWebMeta,
+  normalizeWebMetaLocale,
+} from './src/i18n/meta.web.js';
 
 const devSslEnabled = process.env.VITE_DEV_SSL !== 'false';
+const buildLocale = normalizeWebMetaLocale(process.env.VITE_BUILD_LOCALE) || DEFAULT_WEB_META_LOCALE;
+const webMeta = getWebMeta(buildLocale);
+
+const htmlMetaPlugin = {
+  name: 'app-html-meta',
+  transformIndexHtml(html) {
+    return html
+      .replace(/%APP_HTML_LANG%/g, webMeta.lang)
+      .replace(/%APP_HTML_TITLE%/g, webMeta.title);
+  },
+};
 
 export default defineConfig({
   plugins: [
+    htmlMetaPlugin,
     react(),
     ...(devSslEnabled ? [basicSsl()] : []),
     VitePWA({
@@ -26,10 +43,11 @@ export default defineConfig({
         }],
       },
       manifest: {
-        name: 'LabLab',
-        short_name: 'LabLab',
+        name: webMeta.appName,
+        short_name: webMeta.shortName,
         start_url: '/',
-        description: 'Acampamento — tecnologia · agroecologia · comunidade',
+        description: webMeta.description,
+        lang: webMeta.lang,
         theme_color: '#3D2E1F',
         background_color: '#F8F5F0',
         display: 'standalone',

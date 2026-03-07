@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
@@ -10,6 +11,7 @@ import Button from '../components/ui/Button.jsx';
 import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import { MOTION_MODES, readMotionMode, setMotionMode } from '../config/motion.js';
 import { HEADER_SIZES, readHeaderSize, setHeaderSize } from '../config/header.js';
+import { setLocale, getCurrentLocale } from '../i18n/index.js';
 import s from './Profile.module.css';
 import ts from './NovaRoda.module.css';
 
@@ -20,19 +22,8 @@ const EMOJI_OPTIONS = [
   '⭐', '🌙', '☀️', '🔥', '💧', '🎶', '🛠️', '💡',
 ];
 
-const MOTION_OPTIONS = [
-  { mode: MOTION_MODES.NORMAL, label: 'Normal' },
-  { mode: MOTION_MODES.MORE, label: 'Mais' },
-  { mode: MOTION_MODES.OFF, label: 'Sem' },
-];
-
-const HEADER_SIZE_OPTIONS = [
-  { size: HEADER_SIZES.LARGE, label: 'Grande' },
-  { size: HEADER_SIZES.MEDIUM, label: 'Médio' },
-  { size: HEADER_SIZES.COMPACT, label: 'Compacto' },
-];
-
 export default function Profile({ onDone, edit }) {
+  const { t, i18n } = useTranslation('people');
   useNavAlwaysHidden();
   const navigate = useNavigate();
   const { person, updateProfile, logout } = useAuth();
@@ -54,8 +45,19 @@ export default function Profile({ onDone, edit }) {
   const [showRecords, setShowRecords] = useState(person?.privacy_show_records !== false);
   const [motionMode, setMotionModeState] = useState(() => readMotionMode());
   const [headerSize, setHeaderSizeState] = useState(() => readHeaderSize());
+  const [currentLocale, setCurrentLocale] = useState(() => getCurrentLocale());
   const suggestionsRef = useRef(null);
   const inputRef = useRef(null);
+  const motionOptions = useMemo(() => ([
+    { mode: MOTION_MODES.NORMAL, label: t('settings.motion.normal') },
+    { mode: MOTION_MODES.MORE, label: t('settings.motion.more') },
+    { mode: MOTION_MODES.OFF, label: t('settings.motion.off') },
+  ]), [t, i18n.resolvedLanguage]);
+  const headerSizeOptions = useMemo(() => ([
+    { size: HEADER_SIZES.LARGE, label: t('settings.header.large') },
+    { size: HEADER_SIZES.MEDIUM, label: t('settings.header.medium') },
+    { size: HEADER_SIZES.COMPACT, label: t('settings.header.compact') },
+  ]), [t, i18n.resolvedLanguage]);
 
   // Fechar dropdown ao clicar fora
   useEffect(() => {
@@ -123,8 +125,8 @@ export default function Profile({ onDone, edit }) {
       doSync();
       handleDone();
     } catch (err) {
-      console.error('Erro ao salvar perfil:', err);
-      setSaveError('Não foi possível salvar. Tente novamente.');
+      console.error('[Profile] save failed:', err);
+      setSaveError(t('errors.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -148,13 +150,20 @@ export default function Profile({ onDone, edit }) {
     setHeaderSizeState(next);
   };
 
+  const handleLocaleChange = (loc) => {
+    setLocale(loc);
+    setCurrentLocale(loc);
+  };
+
+  const tc = useTranslation('common').t;
+
   return (
     <>
-      {edit && <BackButton label="Gente" />}
+      {edit && <BackButton label={t('common.backList')} />}
       <div className={s.page}>
       <div className={s.header}>
-        <h1 className={s.title}>{edit ? 'Editar perfil' : 'Seu perfil'}</h1>
-        {!edit && <p className={s.subtitle}>Preencha o que quiser.</p>}
+        <h1 className={s.title}>{edit ? t('editor.titleEdit') : t('editor.titleCreate')}</h1>
+        {!edit && <p className={s.subtitle}>{t('editor.subtitle')}</p>}
       </div>
 
       {/* Avatar emoji */}
@@ -165,7 +174,7 @@ export default function Profile({ onDone, edit }) {
           onClick={() => setShowEmojiPicker(v => !v)}
         >
           <span className={s.emojiDisplay}>{avatarEmoji}</span>
-          <span className={s.emojiChangeLabel}>trocar avatar</span>
+          <span className={s.emojiChangeLabel}>{t('editor.changeAvatar')}</span>
         </button>
       </div>
 
@@ -184,20 +193,20 @@ export default function Profile({ onDone, edit }) {
         </div>
       )}
 
-      <Input label="Nome *" value={name} onChange={e => setName(e.target.value)} placeholder="Seu nome" />
-      <Input label="Bio curta" value={bio} onChange={e => setBio(e.target.value)} placeholder="Ex: planto código e colho feijão" />
-      <Input label="Email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Opcional" type="email" />
-      <Input label="Telefone / Signal / WhatsApp" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Opcional" type="tel" />
+      <Input label={t('editor.fields.name')} value={name} onChange={e => setName(e.target.value)} placeholder={t('editor.fields.namePlaceholder')} />
+      <Input label={t('editor.fields.bio')} value={bio} onChange={e => setBio(e.target.value)} placeholder={t('editor.fields.bioPlaceholder')} />
+      <Input label={t('editor.fields.email')} value={email} onChange={e => setEmail(e.target.value)} placeholder={t('editor.fields.optional')} type="email" />
+      <Input label={t('editor.fields.phone')} value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('editor.fields.optional')} type="tel" />
 
       {/* Links */}
       <div className={s.section}>
-        <span className={s.sectionLabel}>Outros links</span>
+        <span className={s.sectionLabel}>{t('editor.links.title')}</span>
         <div className={s.linksBox}>
           {links.map((lk, i) => (
             <div key={i} className={s.linkRow}>
               <span className={s.linkIcon}>🔗</span>
               <span className={s.linkText}>{lk.label}</span>
-              <button type="button" className={s.linkRemove} onClick={() => setLinks(links.filter((_, idx) => idx !== i))} aria-label="Remover link">✕</button>
+              <button type="button" className={s.linkRemove} onClick={() => setLinks(links.filter((_, idx) => idx !== i))} aria-label={t('editor.links.removeAria')}>✕</button>
             </div>
           ))}
           <div className={s.linkAdd}>
@@ -206,7 +215,7 @@ export default function Profile({ onDone, edit }) {
               value={newLinkLabel}
               onChange={e => setNewLinkLabel(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && addLink()}
-              placeholder="Adicionar link (site, portfólio, etc.)"
+              placeholder={t('editor.links.placeholder')}
             />
             {newLinkLabel.trim() && (
               <button className={s.linkAddBtn} onClick={addLink}>+</button>
@@ -217,10 +226,10 @@ export default function Profile({ onDone, edit }) {
 
       {/* Interesses */}
       <div className={s.tagsSection}>
-        <span className={s.sectionLabel}>Interesses</span>
+        <span className={s.sectionLabel}>{t('editor.interests.title')}</span>
         <div className={ts.tagsEditor} ref={suggestionsRef}>
           <div className={ts.tagsList}>
-            {myTags.length === 0 && <span className={ts.tagsEmpty}>Nenhum interesse ainda.</span>}
+            {myTags.length === 0 && <span className={ts.tagsEmpty}>{t('editor.interests.empty')}</span>}
             {myTags.map(tag => (
               <span key={tag.id} className={ts.tagChip}>
                 {tag.name}
@@ -228,7 +237,7 @@ export default function Profile({ onDone, edit }) {
                   type="button"
                   className={ts.tagRemove}
                   onClick={() => removeTag(tag.id)}
-                  aria-label={`Remover ${tag.name}`}
+                  aria-label={t('editor.interests.removeAria', { name: tag.name })}
                 >
                   ×
                 </button>
@@ -246,7 +255,7 @@ export default function Profile({ onDone, edit }) {
             }}
             onFocus={() => setShowSuggestions(true)}
             onKeyDown={handleTagKeyDown}
-            placeholder="Buscar ou criar interesse"
+            placeholder={t('editor.interests.searchPlaceholder')}
           />
 
           {showSuggestions && suggestions.length > 0 && (
@@ -273,7 +282,7 @@ export default function Profile({ onDone, edit }) {
               className={ts.tagCreate}
               onClick={handleCreateTag}
             >
-              Criar interesse "{tagInput.trim().toLowerCase()}"
+              {t('editor.interests.create', { name: tagInput.trim().toLowerCase() })}
             </button>
           )}
         </div>
@@ -281,7 +290,7 @@ export default function Profile({ onDone, edit }) {
 
       {/* Privacidade */}
       <div className={s.privacyBox}>
-        <span className={s.sectionLabel}>Privacidade</span>
+        <span className={s.sectionLabel}>{t('editor.privacy.title')}</span>
         <label className={s.privacyRow}>
           <input
             type="checkbox"
@@ -290,8 +299,8 @@ export default function Profile({ onDone, edit }) {
             onChange={e => setShowActivities(e.target.checked)}
           />
           <div>
-            <span className={s.privacyLabel}>Mostrar atividades e rodas</span>
-            <span className={s.privacyHint}>Outros veem em quais atividades e rodas você participa</span>
+            <span className={s.privacyLabel}>{t('editor.privacy.showActivities')}</span>
+            <span className={s.privacyHint}>{t('editor.privacy.showActivitiesHint')}</span>
           </div>
         </label>
         <label className={`${s.privacyRow} ${s.privacyDisabled}`}>
@@ -302,17 +311,17 @@ export default function Profile({ onDone, edit }) {
             disabled
           />
           <div>
-            <span className={s.privacyLabel}>Mostrar registros</span>
-            <span className={s.privacyHint}>Em breve</span>
+            <span className={s.privacyLabel}>{t('editor.privacy.showRecords')}</span>
+            <span className={s.privacyHint}>{t('editor.privacy.soon')}</span>
           </div>
         </label>
       </div>
 
       {edit && (
         <div className={s.motionBox}>
-          <span className={s.sectionLabel}>Animações</span>
-          <div className={s.motionOptions} role="radiogroup" aria-label="Preferência de animações">
-            {MOTION_OPTIONS.map((option) => (
+          <span className={s.sectionLabel}>{t('settings.motion.title')}</span>
+          <div className={s.motionOptions} role="radiogroup" aria-label={t('settings.motion.aria')}>
+            {motionOptions.map((option) => (
               <button
                 key={option.mode}
                 type="button"
@@ -325,15 +334,15 @@ export default function Profile({ onDone, edit }) {
               </button>
             ))}
           </div>
-          <span className={s.motionHint}>Preferência salva neste aparelho.</span>
+          <span className={s.motionHint}>{t('settings.motion.hint')}</span>
         </div>
       )}
 
       {edit && (
         <div className={s.motionBox}>
-          <span className={s.sectionLabel}>Cabeçalho</span>
-          <div className={s.motionOptions} role="radiogroup" aria-label="Tamanho padrão de cabeçalho">
-            {HEADER_SIZE_OPTIONS.map((option) => (
+          <span className={s.sectionLabel}>{t('settings.header.title')}</span>
+          <div className={s.motionOptions} role="radiogroup" aria-label={t('settings.header.aria')}>
+            {headerSizeOptions.map((option) => (
               <button
                 key={option.size}
                 type="button"
@@ -346,13 +355,40 @@ export default function Profile({ onDone, edit }) {
               </button>
             ))}
           </div>
-          <span className={s.motionHint}>Padrão aplicado em todas as telas; no scroll ele recolhe.</span>
+          <span className={s.motionHint}>{t('settings.header.hint')}</span>
+        </div>
+      )}
+
+      {edit && (
+        <div className={s.motionBox}>
+          <span className={s.sectionLabel}>{tc('language.title')}</span>
+          <div className={s.motionOptions} role="radiogroup" aria-label={tc('language.title')}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={currentLocale === 'pt-BR'}
+              className={`${s.motionOption} ${currentLocale === 'pt-BR' ? s.motionOptionActive : ''}`}
+              onClick={() => handleLocaleChange('pt-BR')}
+            >
+              {tc('language.ptFull')}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={currentLocale === 'en-US'}
+              className={`${s.motionOption} ${currentLocale === 'en-US' ? s.motionOptionActive : ''}`}
+              onClick={() => handleLocaleChange('en-US')}
+            >
+              {tc('language.enFull')}
+            </button>
+          </div>
+          <span className={s.motionHint}>{tc('language.hint')}</span>
         </div>
       )}
 
       {saveError && <div className={s.saveError}>{saveError}</div>}
       <Button full onClick={handleSave} disabled={!name.trim() || saving}>
-        {saving ? 'Salvando...' : edit ? 'Salvar' : 'Continuar'}
+        {saving ? t('editor.actions.saving') : edit ? t('editor.actions.save') : t('editor.actions.continue')}
       </Button>
 
       {edit && (
@@ -360,10 +396,10 @@ export default function Profile({ onDone, edit }) {
           type="button"
           className={s.logoutBtn}
           onClick={() => {
-            if (window.confirm('Tem certeza que deseja sair?')) logout();
+            if (window.confirm(t('editor.actions.logoutConfirm'))) logout();
           }}
         >
-          Sair da conta
+          {t('editor.actions.logout')}
         </button>
       )}
       </div>

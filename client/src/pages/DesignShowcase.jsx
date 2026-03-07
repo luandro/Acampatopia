@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import css from './DesignShowcase.module.css';
 import Button from '../components/ui/Button.jsx';
@@ -27,7 +28,7 @@ function Section({ title, defaultOpen = false, children }) {
   );
 }
 
-function Toggle({ value, onChange, label }) {
+function Toggle({ value, onChange, label, onLabel, offLabel }) {
   return (
     <div className={css.monoToggle}>
       <button
@@ -36,27 +37,27 @@ function Toggle({ value, onChange, label }) {
       >
         <span className={`${css.toggleDot} ${value ? css.toggleDotOn : ''}`} />
       </button>
-      <span className={css.toggleLabel}>{label || (value ? 'On' : 'Off')}</span>
+      <span className={css.toggleLabel}>{label || (value ? onLabel : offLabel)}</span>
     </div>
   );
 }
 
 const MOTION_BAR_MAX = 700; // max across all modes (more wobble = 700ms)
 
-function MotionTokenPanel({ mode }) {
+function MotionTokenPanel({ mode, tokens }) {
   const [values, setValues] = useState({});
   useEffect(() => {
     // read after browser applies the new data-motion attribute
     const id = requestAnimationFrame(() => {
       const next = {};
-      for (const t of MOTION_TOKENS) next[t.name] = readMotionMs(t.var);
+      for (const t of tokens) next[t.name] = readMotionMs(t.var);
       setValues(next);
     });
     return () => cancelAnimationFrame(id);
-  }, [mode]);
+  }, [mode, tokens]);
   return (
     <div className={css.motionTokenList}>
-      {MOTION_TOKENS.map(t => {
+      {tokens.map(t => {
         const ms = values[t.name] || 0;
         return (
           <div key={t.name} className={css.motionTokenRow}>
@@ -75,64 +76,6 @@ function MotionTokenPanel({ mode }) {
 
 /* ── Data ── */
 
-const COLOR_GROUPS = [
-  {
-    title: 'Terra & neutros',
-    desc: 'A base terrosa. Soil (marrons) para presenca e peso visual, sand (beiges) para superficies, bordas e estados inativos, bg para o fundo da pagina.',
-    colors: [
-      { name: 'bg', var: '--bg' }, { name: 'white', var: '--white' },
-      { name: 'sand', var: '--sand' }, { name: 'sand-mid', var: '--sand-mid' },
-      { name: 'soil', var: '--soil' }, { name: 'soil-mid', var: '--soil-mid' },
-    ],
-  },
-  {
-    title: 'Tinta — hierarquia de texto',
-    desc: 'Quatro niveis de presenca: ink (leitura primaria), ink-soft (secundario), ink-muted (subtitulos, apoio), ink-light (timestamps, placeholders, desabilitado).',
-    colors: [
-      { name: 'ink', var: '--ink' }, { name: 'ink-soft', var: '--ink-soft' },
-      { name: 'ink-muted', var: '--ink-muted' }, { name: 'ink-light', var: '--ink-light' },
-    ],
-  },
-  {
-    title: 'Natureza — verde (leaf)',
-    desc: 'Estados positivos e ativos: interesse marcado, sync online, badges de sucesso, toggle ativo.',
-    colors: [
-      { name: 'leaf', var: '--leaf' }, { name: 'leaf-soft', var: '--leaf-soft' },
-      { name: 'leaf-bg', var: '--leaf-bg' },
-    ],
-  },
-  {
-    title: 'Calor — argila (clay)',
-    desc: 'Laranja terroso para acolhimento. Dia ativo nos DayPills, tipo "momento", badge do NowBanner.',
-    colors: [
-      { name: 'clay', var: '--clay' }, { name: 'clay-light', var: '--clay-light' },
-    ],
-  },
-  {
-    title: 'Semanticas',
-    desc: 'Papel funcional fixo: gold (ideias), red (urgencia, "acontecendo agora"), blue (duvidas), purple (espacos e rodas).',
-    colors: [
-      { name: 'gold', var: '--gold' }, { name: 'gold-bg', var: '--gold-bg' },
-      { name: 'red', var: '--red' }, { name: 'red-bg', var: '--red-bg' },
-      { name: 'blue', var: '--blue' }, { name: 'blue-bg', var: '--blue-bg' },
-      { name: 'purple', var: '--purple' },
-    ],
-  },
-  {
-    title: 'Referencias & topicos',
-    desc: 'Chips de referencia (links a atividades, pessoas, espacos) em verde suave. Topicos em sand/soil-mid.',
-    colors: [
-      { name: 'ref-bg', var: '--ref-bg' }, { name: 'ref-fg', var: '--ref-fg' },
-    ],
-  },
-];
-
-const FONT_FAMILIES = [
-  { var: '--font-body', label: 'Sans (system)', desc: 'Corpo de texto, interface, botoes — a fonte padrao de toda a UI.' },
-  { var: '--font-serif', label: 'Serif (Georgia)', desc: 'Titulos de pagina e secao — personalidade e peso editorial.' },
-  { var: '--font-mono', label: 'Mono (SF Mono)', desc: 'Labels, badges, timestamps, filtros, overlines — contraste funcional, voz tecnica.' },
-];
-
 const FONT_SIZES = [
   { name: '2xs', value: '10px' }, { name: 'xs', value: '11px' },
   { name: 'sm', value: '12px' }, { name: 'base', value: '14px' },
@@ -149,35 +92,6 @@ const SPACING = [
   { name: '3xl', var: '--space-3xl', value: '40px' },
 ];
 
-const RADII = [
-  { name: 'xs', var: '--radius-xs', value: '6px', desc: 'badges, chips internos' },
-  { name: 'sm', var: '--radius-sm', value: '8px', desc: 'tag pills, inputs' },
-  { name: 'pill', var: '--radius-pill', value: '10px', desc: 'filter rails, segmented controls' },
-  { name: 'md', var: '--radius-md', value: '12px', desc: 'cards, dropdowns, post cards' },
-  { name: 'lg', var: '--radius-lg', value: '16px', desc: 'section panels, botoes grandes' },
-  { name: 'full', var: '--radius-full', value: '9999px', desc: 'avatars, dots, pills circulares' },
-];
-
-const SHADOWS = [
-  { name: 'sm', var: '--shadow-sm', desc: 'Slider plates, pills ativas' },
-  { name: 'md', var: '--shadow-md', desc: 'Dropdowns, modais pequenos' },
-  { name: 'lg', var: '--shadow-lg', desc: 'Overlays, paineis flutuantes' },
-  { name: 'inset', var: '--shadow-inset', desc: 'Press feedback, inputs focados' },
-];
-
-const LINE_HEIGHTS = [
-  { name: 'tight', var: '--leading-tight', value: '1.15', desc: 'badges, labels mono' },
-  { name: 'heading', var: '--leading-heading', value: '1.25', desc: 'titulos, nomes' },
-  { name: 'snug', var: '--leading-snug', value: '1.35', desc: 'subtitulos, bios' },
-  { name: 'normal', var: '--leading-normal', value: '1.5', desc: 'corpo de texto' },
-  { name: 'relaxed', var: '--leading-relaxed', value: '1.6', desc: 'corpo longo, posts' },
-];
-
-const ALL_POST_TYPES = [
-  ...POST_TYPES,
-  { key: 'announce', label: 'Anuncio', icon: 'megaphone', color: 'var(--red)', bg: 'var(--red-bg)' },
-];
-
 const ICON_NAMES = [
   'calendar', 'board', 'people', 'map', 'back', 'check', 'plus', 'send',
   'camera', 'link', 'book', 'search', 'pin', 'sync', 'eye', 'chat',
@@ -185,46 +99,311 @@ const ICON_NAMES = [
   'megaphone', 'hash', 'hashtag', 'question', 'cloud-ok', 'cloud-off', 'chevron',
 ];
 
-const NAV_TABS = [
-  { icon: 'board', label: 'Rodas' },
-  { icon: 'book', label: 'Caderno' },
-  { icon: 'calendar', label: 'Agenda' },
-  { icon: 'people', label: 'Gente' },
-  { icon: 'map', label: 'Mapa' },
-];
-
-const MOTION_TOKENS = [
-  { name: 'press-in', var: '--motion-duration-press-in', desc: 'Compressao ao tocar' },
-  { name: 'press-out', var: '--motion-duration-press-out', desc: 'Retorno do toque' },
-  { name: 'fast', var: '--motion-duration-fast', desc: 'Dropdown, fade' },
-  { name: 'base', var: '--motion-duration-base', desc: 'Transicoes padrao' },
-  { name: 'slow', var: '--motion-duration-slow', desc: 'Transicoes longas' },
-  { name: 'lens-slide', var: '--motion-duration-lens-slide', desc: 'Slide do highlight' },
-  { name: 'wobble', var: '--motion-duration-wobble', desc: 'Settle pos-slide' },
-  { name: 'pulse', var: '--motion-duration-pulse', desc: 'Star pulse' },
-];
-
 function readMotionMs(varName) {
   const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
   return parseFloat(val) || 0;
 }
 
-const SLIDE_PILLS = ['Tudo', 'Notas', 'Ideias'];
-const SAMPLE_TEXT = 'Um acampamento educativo onde criancas e adultos aprendem juntos.';
-
-const MONO_CONTEXTS = [
-  { key: 'filter', label: 'Frase de filtro', sample: 'Tudo / notas / sobre "horta"' },
-  { key: 'timestamp', label: 'Timestamps / datas', sample: 'Hoje, 14:30 — ha 2h' },
-  { key: 'badge', label: 'Badges de tipo', sample: 'NOTA  MOMENTO  IDEIA' },
-  { key: 'bio', label: 'Bio de pessoa', sample: 'Educadora, apaixonada por permacultura e jogos cooperativos' },
-  { key: 'actTitle', label: 'Titulo de atividade', sample: 'Roda de Historias — Ciranda da Floresta' },
-  { key: 'overline', label: 'Overline / section label', sample: 'PROXIMAS ATIVIDADES' },
-];
-
-const DD_ITEMS = [
-  { id: '1', name: 'Sala Verde' }, { id: '2', name: 'Oficina' },
-  { id: '3', name: 'Campo' }, { id: '4', name: 'Lago' },
-];
+const DESIGN_TEXT = {
+  'pt-BR': {
+    back: 'Voltar',
+    pageTitle: 'Design System',
+    intro: {
+      text: 'O LabLab eh a plataforma digital de um acampamento educativo onde criancas e adultos aprendem juntos, misturando agroecologia, arte e tecnologia. A interface precisa funcionar ao ar livre, no celular, com maos sujas de terra — e ao mesmo tempo transmitir o calor e a intencionalidade de um espaco educativo.',
+      principles: [
+        { icon: '🌿', title: 'Organico, nao digital', desc: 'cores da terra, nao azuis corporativos. Areia, argila, folha, solo.' },
+        { icon: '🤲', title: 'Tatil', desc: 'cada toque tem feedback fisico. Wobble, press, pulse. Como se a interface tivesse peso e elasticidade.' },
+        { icon: '📝', title: 'Conteudo sobre decoracao', desc: 'a interface some; o que as pessoas escrevem, fazem e compartilham fica.' },
+        { icon: '🔤', title: 'Tipografia funcional', desc: 'mono para dados e labels, serif para identidade, sans para fluxo de leitura.' },
+      ],
+    },
+    data: {
+      colorGroups: [
+        {
+          title: 'Terra & neutros',
+          desc: 'A base terrosa. Soil (marrons) para presenca e peso visual, sand (beiges) para superficies, bordas e estados inativos, bg para o fundo da pagina.',
+          colors: [
+            { name: 'bg', var: '--bg' }, { name: 'white', var: '--white' },
+            { name: 'sand', var: '--sand' }, { name: 'sand-mid', var: '--sand-mid' },
+            { name: 'soil', var: '--soil' }, { name: 'soil-mid', var: '--soil-mid' },
+          ],
+        },
+        {
+          title: 'Tinta — hierarquia de texto',
+          desc: 'Quatro niveis de presenca: ink (leitura primaria), ink-soft (secundario), ink-muted (subtitulos, apoio), ink-light (timestamps, placeholders, desabilitado).',
+          colors: [
+            { name: 'ink', var: '--ink' }, { name: 'ink-soft', var: '--ink-soft' },
+            { name: 'ink-muted', var: '--ink-muted' }, { name: 'ink-light', var: '--ink-light' },
+          ],
+        },
+        {
+          title: 'Natureza — verde (leaf)',
+          desc: 'Estados positivos e ativos: interesse marcado, sync online, badges de sucesso, toggle ativo.',
+          colors: [
+            { name: 'leaf', var: '--leaf' }, { name: 'leaf-soft', var: '--leaf-soft' },
+            { name: 'leaf-bg', var: '--leaf-bg' },
+          ],
+        },
+        {
+          title: 'Calor — argila (clay)',
+          desc: 'Laranja terroso para acolhimento. Dia ativo nos DayPills, tipo "momento", badge do NowBanner.',
+          colors: [
+            { name: 'clay', var: '--clay' }, { name: 'clay-light', var: '--clay-light' },
+          ],
+        },
+        {
+          title: 'Semanticas',
+          desc: 'Papel funcional fixo: gold (ideias), red (urgencia, "acontecendo agora"), blue (duvidas), purple (espacos e rodas).',
+          colors: [
+            { name: 'gold', var: '--gold' }, { name: 'gold-bg', var: '--gold-bg' },
+            { name: 'red', var: '--red' }, { name: 'red-bg', var: '--red-bg' },
+            { name: 'blue', var: '--blue' }, { name: 'blue-bg', var: '--blue-bg' },
+            { name: 'purple', var: '--purple' },
+          ],
+        },
+        {
+          title: 'Referencias & topicos',
+          desc: 'Chips de referencia (links a atividades, pessoas, espacos) em verde suave. Topicos em sand/soil-mid.',
+          colors: [
+            { name: 'ref-bg', var: '--ref-bg' }, { name: 'ref-fg', var: '--ref-fg' },
+          ],
+        },
+      ],
+      fontFamilies: [
+        { var: '--font-body', label: 'Sans (system)', desc: 'Corpo de texto, interface, botoes — a fonte padrao de toda a UI.' },
+        { var: '--font-serif', label: 'Serif (Georgia)', desc: 'Titulos de pagina e secao — personalidade e peso editorial.' },
+        { var: '--font-mono', label: 'Mono (SF Mono)', desc: 'Labels, badges, timestamps, filtros, overlines — contraste funcional, voz tecnica.' },
+      ],
+      radii: [
+        { name: 'xs', var: '--radius-xs', value: '6px', desc: 'badges, chips internos' },
+        { name: 'sm', var: '--radius-sm', value: '8px', desc: 'tag pills, inputs' },
+        { name: 'pill', var: '--radius-pill', value: '10px', desc: 'filter rails, segmented controls' },
+        { name: 'md', var: '--radius-md', value: '12px', desc: 'cards, dropdowns, post cards' },
+        { name: 'lg', var: '--radius-lg', value: '16px', desc: 'section panels, botoes grandes' },
+        { name: 'full', var: '--radius-full', value: '9999px', desc: 'avatars, dots, pills circulares' },
+      ],
+      shadows: [
+        { name: 'sm', var: '--shadow-sm', desc: 'Slider plates, pills ativas' },
+        { name: 'md', var: '--shadow-md', desc: 'Dropdowns, modais pequenos' },
+        { name: 'lg', var: '--shadow-lg', desc: 'Overlays, paineis flutuantes' },
+        { name: 'inset', var: '--shadow-inset', desc: 'Press feedback, inputs focados' },
+      ],
+      lineHeights: [
+        { name: 'tight', var: '--leading-tight', value: '1.15', desc: 'badges, labels mono' },
+        { name: 'heading', var: '--leading-heading', value: '1.25', desc: 'titulos, nomes' },
+        { name: 'snug', var: '--leading-snug', value: '1.35', desc: 'subtitulos, bios' },
+        { name: 'normal', var: '--leading-normal', value: '1.5', desc: 'corpo de texto' },
+        { name: 'relaxed', var: '--leading-relaxed', value: '1.6', desc: 'corpo longo, posts' },
+      ],
+      navTabs: [
+        { icon: 'board', label: 'Rodas' },
+        { icon: 'book', label: 'Caderno' },
+        { icon: 'calendar', label: 'Agenda' },
+        { icon: 'people', label: 'Gente' },
+        { icon: 'map', label: 'Mapa' },
+      ],
+      motionTokens: [
+        { name: 'press-in', var: '--motion-duration-press-in', desc: 'Compressao ao tocar' },
+        { name: 'press-out', var: '--motion-duration-press-out', desc: 'Retorno do toque' },
+        { name: 'fast', var: '--motion-duration-fast', desc: 'Dropdown, fade' },
+        { name: 'base', var: '--motion-duration-base', desc: 'Transicoes padrao' },
+        { name: 'slow', var: '--motion-duration-slow', desc: 'Transicoes longas' },
+        { name: 'lens-slide', var: '--motion-duration-lens-slide', desc: 'Slide do highlight' },
+        { name: 'wobble', var: '--motion-duration-wobble', desc: 'Settle pos-slide' },
+        { name: 'pulse', var: '--motion-duration-pulse', desc: 'Star pulse' },
+      ],
+      slidePills: ['Tudo', 'Notas', 'Ideias'],
+      sampleText: 'Um acampamento educativo onde criancas e adultos aprendem juntos.',
+      monoContexts: [
+        { key: 'filter', label: 'Frase de filtro', sample: 'Tudo / notas / sobre "horta"' },
+        { key: 'timestamp', label: 'Timestamps / datas', sample: 'Hoje, 14:30 — ha 2h' },
+        { key: 'badge', label: 'Badges de tipo', sample: 'NOTA  MOMENTO  IDEIA' },
+        { key: 'bio', label: 'Bio de pessoa', sample: 'Educadora, apaixonada por permacultura e jogos cooperativos' },
+        { key: 'actTitle', label: 'Titulo de atividade', sample: 'Roda de Historias — Ciranda da Floresta' },
+        { key: 'overline', label: 'Overline / section label', sample: 'PROXIMAS ATIVIDADES' },
+      ],
+      dropdownItems: [
+        { id: '1', name: 'Sala Verde' }, { id: '2', name: 'Oficina' },
+        { id: '3', name: 'Campo' }, { id: '4', name: 'Lago' },
+      ],
+    },
+    sections: {
+      colorsTitle: 'Paleta de Cores',
+      colorsDesc: 'A paleta reflete o mundo natural do acampamento: terra, folha, argila, areia. Cada grupo de cor tem um papel semantico claro.',
+      typographyTitle: 'Tipografia',
+      typographyDesc: 'Tres familias com papeis distintos. A serif traz identidade editorial nos titulos, a sans eh a voz padrao da interface, e a mono cria contraste funcional — uma voz tecnica que ancora labels, filtros e badges.',
+      familiesTitle: 'Familias',
+      scaleTitle: 'Escala de tamanhos',
+      scaleDesc: '9 degraus de 10px a 30px. Baseline: 14px (--text-base) para corpo e inputs.',
+      lineHeightsTitle: 'Entrelinhas',
+      spacingTitle: 'Espacamento',
+      spacingDesc: 'Escala em multiplos de 4px. Ritmo base: 16px (padding de cards e paginas). Page padding: 20px.',
+      shapeTitle: 'Forma & Profundidade',
+      radiusTitle: 'Border-radius',
+      radiusDesc: 'De xs (6px) para badges ao full (9999px) para avatares. Padrao de cards: md (12px).',
+      shadowsTitle: 'Sombras',
+      shadowsDesc: 'A maioria dos cards usa borda (1px sand) sem sombra. Sombras so em elementos flutuantes (dropdowns, slider plates ativos).',
+      primitivesTitle: 'Componentes Primitivos',
+      primitivesDesc: 'Blocos atomicos reutilizaveis em toda a interface. Sem logica de dominio, controlados por props.',
+      layoutTitle: 'Estrutura & Layout',
+      layoutDesc: 'A aplicacao eh mobile-first, uma single-page com navegacao por tabs na base. Toda tela vive dentro do AppShell: barra de sync no topo, conteudo scrollavel no meio, e Nav fixa no fundo. Altura 100dvh, safe-area-inset para notches.',
+      compositionTitle: 'Padroes de Composicao',
+      compositionDesc: 'Padroes visuais recorrentes que conectam tokens a componentes de dominio.',
+      postTypesTitle: 'Tipos de Post',
+      postTypesDesc: '6 tipos de registro, cada um com cor, icone e semantica proprios. A cor aparece na borda left do card (3.5px) e no badge de tipo (icone 22x22). Os 5 primeiros aparecem como pills no Composer; "anuncio" eh exclusivo de admins de roda.',
+      domainTitle: 'Componentes de Dominio',
+      domainDesc: 'Composicoes que combinam primitivos + padroes com dados reais do sistema. Cada um representa uma entidade: registros, atividades, pessoas, conversas.',
+      motionTitle: 'Motion & Animacoes',
+      motionDesc: '3 modos (normal, more, off), 8 variaveis de duracao, 3 curvas de easing, e keyframes customizados. Filosofia: sutil mas tatil — cada interacao tem feedback fisico, como se a interface tivesse peso e elasticidade. Respeita prefers-reduced-motion automaticamente.',
+      monoTitle: 'Fonte Mono — Explorador',
+      monoDesc: 'A mono eh usada em contextos funcionais: labels, badges, timestamps, filtros. Compare o efeito visual em cada contexto.',
+    },
+    labels: {
+      announce: 'Anuncio',
+      buttonPrimary: 'Primary',
+      buttonSecondary: 'Secondary',
+      buttonDisabled: 'Disabled',
+      inputName: 'Nome',
+      inputNamePlaceholder: 'Marina Silva',
+      inputSpace: 'Espaco',
+      inputSpacePlaceholder: 'Sala Verde',
+      ddPlaceholder: 'Escolher espaco',
+      tagFilled: 'filled (default)',
+      tagOutline: 'outline',
+      tagRemovable: 'removivel',
+      inContextTitle: 'Estilo in-context (PersonCard, PostCard)',
+      mockBack: 'Voltar',
+      cardContent: 'Conteudo do card aqui. White bg, sand border, radius-md.',
+      listItem1: 'Item 1 — com separador sand',
+      listItem2: 'Item 2 — consistente',
+      listItem3: 'Item 3 — ultimo sem borda',
+      overline: 'PROXIMAS ATIVIDADES',
+      badgeParticipating: 'Participando',
+      badgeNow: 'Acontecendo agora',
+      badgePersonalNotebook: 'Caderno pessoal',
+      feedBody: 'As criancas montaram uma torre incrivel com os blocos de madeira hoje!',
+      feedRefPill: 'Sala Verde',
+      feedRefTag: 'marcenaria',
+      feedReplies: '3 respostas',
+      feedAuthor: 'Marina',
+      socialAuthor: 'Joao Ribeiro',
+      socialTime: '11px ink-light',
+      socialRefTag: 'leitura',
+      socialBody: 'Que tal a gente organizar uma roda de leitura na quinta?',
+      socialComment: 'Comentar',
+      replyAuthor: 'Ana Costa',
+      replyBody: 'Boa ideia! Posso trazer uns livros da biblioteca.',
+      activityTitle: 'Roda de Historias',
+      activityMetaPlace: 'Sala Verde',
+      activityInterested: '5 interessados',
+      activityInterestBadge: 'Tenho interesse',
+      personName: 'Marina Silva',
+      personBio: 'Educadora e contadora de historias',
+      personTag1: 'permacultura',
+      personTag2: 'historias',
+      personTag3: 'horta',
+      conversationName: 'Joao Ribeiro',
+      conversationMessage: 'Vamos organizar a oficina de argila amanha?',
+      composerPlaceholder: 'Compartilhar algo...',
+      nowLabel: 'Acontecendo agora',
+      nowTitle: 'Roda de Historias',
+      topBarTitle: 'Agenda',
+      topBarSub: 'Semana de 3 a 9 de marco',
+      modeNormal: 'normal',
+      modeMore: 'more',
+      modeOff: 'off',
+      toggleOn: 'On',
+      toggleOff: 'Off',
+      wobbleTap: 'Tap para wobble',
+      wobbleText: 'motion-wobble-settle',
+      pulseTap: 'Tap para pulse',
+      pressHint: 'Segure para sentir a micro-compressao',
+      dropdownOpen: 'Abrir dropdown',
+      dropdownClose: 'Fechar',
+      dropdownOptionA: 'Opcao A',
+      dropdownOptionB: 'Opcao B',
+      dropdownOptionC: 'Opcao C',
+    },
+    desc: {
+      button: 'Primary (soil bg) e secondary (sand bg). Scale 0.98 no :active. Disabled: opacity 0.4.',
+      input: 'Label em mono uppercase (section-label). Borda 1.5px sand, foco em soil.',
+      avatar: 'Emoji circular sobre leaf-bg. Tamanhos 20-48px. Prop ring = borda verde (perfil proprio). Default: 🌱. Cada pessoa escolhe entre 32 emojis.',
+      tag: 'Duas variantes: filled (soil escuro, texto claro) e outline (sand bg, ink text). Removivel com X. Nos cards de dominio, topicos usam um estilo in-context: mono 10px, sand bg, soil-mid text.',
+      icon: 'icones SVG stroke-based, 24x24 viewBox. Usados em nav, badges, botoes, indicadores.',
+      dropdown: 'Animacao dropdownReveal (opacity + translateY, 140ms). Color map semantico (leaf, clay, blue, red, gold, purple, sand). Suporta multi-select.',
+      referenceChip: 'Pill de referencia a outro item. Verde suave (ref-bg/ref-fg) para atividades, pessoas, espacos. Marrom (sand/soil-mid) para topicos. Clicavel (navega).',
+      syncIndicator: 'Dot verde (9px) com ripple organico (2 pseudo-elements, 9s/14s co-primos) no canto superior direito. Spinner de sync rotaciona a esquerda do dot. Tres estados de erro: "Desconectado" (badge clay), "Acesso perdido" (badge red), "Erro" (badge red). Painel expandivel mostra log de sync (max 30 entries).',
+      topBar: 'Titulo em serif 26px/700 soil, letter-spacing -0.3px (22px no modo compact). Subtitulo opcional em 12px ink-muted. Slot direito para acoes. Padding 2px 24px 16px. Row flex com space-between, align flex-end.',
+      nav: '5 tabs fixas na base: Rodas, Caderno, Agenda, Gente, Mapa. Icone 22px + label 11px. Icones inativos: opacity 0.32. Tab ativa: opacity 1, scale 1.06, soil color, 700 weight. Dot verde (leaf, 7px) em Gente quando ha mensagens nao-lidas. Min-height 72px, safe-area bottom.',
+      backButton: 'Icone back (20px) + label em 13px ink-muted. Gap 6px. Padding 8px 20px 2px. Press: translateX(-1px) scale(0.99).',
+      patternCard: 'Background white, borda 1px sand, radius 12-14px, padding 12-16px. Sem sombra (a sombra eh reservada para elementos flutuantes). Press feedback: scale(0.995) + shadow-inset no :active.',
+      patternList: 'Items em lista usam border-bottom 1px sand como separador (nao gap). Padding 14-16px, gap 14px entre avatar e info. Press: scale(0.996) + bg fade pra --bg.',
+      patternBadge: 'Overlines em mono 10px uppercase, ink-muted, letter-spacing 1.5px. Badges inline em mono 10px/700, coloridos por contexto (leaf para sucesso, red para urgencia, clay para privado).',
+      patternRail: 'Background sand, radius-pill, padding 3px. Slider plate absoluto com shadow-sm, posicionado via JS (offsetLeft/offsetWidth). Transicao CSS no left (lens-slide 128ms), wobble no settle via key remount. Usado em DayPills, CadernoFilterBar scope, tabs de Gente/Mapa.',
+      postFeed: 'Content-first. Topo: badge de tipo (icone 22x22 colorido, sem texto) + optional "editado" + badge "caderno pessoal". Corpo: texto 14px/relaxed, pre-wrap, break-word. Refs em feedRefPill (3px 9px, 10px, max 150px ellipsis). Tags separadas (sand/soil-mid). Footer: replyLink (chat 14px + count 12px) | feedAuthor (avatar 20px + name 12px/500 + time 11px). Borda left 3.5px colorida pelo tipo. Card: 14px radius, 14px 16px padding, 1px sand border, 8px margin-bottom. Press: scale(0.995) + bg fade.',
+      postSocial: 'Avatar-first, usado em rodas. Header: avatar 26px + nome 13px/600 + time 11px + icone de tipo (margin-left auto, opacity 0.5). Refs ANTES do texto (flex wrap, gap 6px, margin-top 10px, margin-bottom 4px). Footer: replyLink | miniAvatars (18px, leaf-bg, 1.5px white border, sobrepostos -5px).',
+      postReply: 'Versao minima para respostas em thread. Header: avatar 20px + nome 12px/600 ink + time 10px ink-light, gap 7px, margin-bottom 5px. Texto 13px/normal, pre-wrap. Radius 12px, padding 11px 14px, 1px sand border, 6px margin-bottom. Sem footer.',
+      activityCard: 'Layout button: hora (mono 13px/700, 48px width, padding-top 14px) | timeline (.line 12px width, dot 7px sand-mid default / 10px red+shadow "now" / leaf "mine", connector 1.5px sand, margin-top 3px) | card (radius-md, 12px 16px padding, 1px sand, 6px margin-bottom). Titulo text-md/600/snug. Meta 12px ink-muted. Badge "Tenho interesse" leaf-bg 10px/600. Now: card red-bg + 1.5px red border. Past: opacity 0.35. Press: scale(0.992).',
+      personCard: 'Button full-width. Avatar 44px | info (flex column gap 2px: nome 15px/600 ellipsis, bio 13px ink-muted ellipsis, tags flex-wrap gap 4px max-height 20px margin-top 2px) | chevron 20px/300 ink-light. Padding 14px 0 14px 14px. Border-bottom 1px sand. Tags: mono 10px, sand bg, soil-mid, 2px 7px padding, radius-sm. Press: scale(0.996) + bg fade.',
+      conversationRow: 'Button full-width. Avatar 46px | info (flex column gap 4px: topLine flex space-between nome 15px/600 ellipsis + time 12px ink-light flex-shrink-0, lastMsg 14px ink-muted ellipsis com variante unread ink/600) | badge (min-width 22px, height 22px, radius 11px, leaf bg, white text, font-body 11px/700, padding 0 6px). Padding 16px 0 16px 14px. Border-bottom sand. Press: scale(0.996) + bg fade.',
+      composer: 'Colapsado: button full-width, flex gap 10px, 12px 16px padding, white bg, 1.5px sand border, 14px radius. Placeholder 14px ink-light. Press: scale(0.995) + bg fade. Expandido (root): white bg, 14px radius, 1.5px soil border, 14px 16px padding. Topo-direita: toggle visibilidade (ref-bg ou clay-light, 3px 10px padding, 8px radius, 11px/500). Textarea sem borda, margin-bottom 36px. Actions: linkBtn (dashed sand-mid border, 11px ink-light) ou refSearch inline (ref-bg, ref-fg border). Bottom: type pills (4px 10px, 18px radius, 1.5px sand-mid border, 11px, ativo com cor do tipo e 600 weight) | cancelBtn 12px | submitBtn circular 34px soil. Reply: flex horizontal, link icon | textarea 24px radius | send 42px circular.',
+      nowBanner: 'Wrap: red-bg, 10px radius, 1px rgba(191,78,58,0.13) border. Header button: flex gap 8px, 8px 14px padding. Dot 7px red com box-shadow 0 0 6px rgba. Label font-body 13px/700 red (nao mono, nao uppercase). Title 13px/600 ink, flex 1, ellipsis. Count badge: mono 10px/600, red texto, rgba red bg, 2px 7px padding. Chevron com rotate transition. Lista colapsavel com grid-template-rows 0fr→1fr. Items: white bg, pill radius, 9px 10px padding, width calc(100%-28px).',
+      dayPills: 'Rail segmentado de 7 dias (3 antes + hoje + 3 depois). Slider highlight em clay-light com wobble no settle. Dia ativo: clay 700 weight. Hoje: barra verde (leaf-soft) na base. Weekdays em mono 10px uppercase acima ou abaixo.',
+      upcoming: 'Banner sand-bg colapsavel que mostra ate 3 atividades proximas com time label (em 30 min, amanha). Auto-colapsa apos 2.5s com wobble. Day labels para atividades de outros dias.',
+      interestToggle: 'Toggle estrela para marcar interesse. Star pulse animation ao ativar. Layout switch: circulo + knob que desliza. Leaf-bg quando ativo.',
+      filterRow: 'Pills "Minha agenda" (leaf-bg quando ativo, check icon) + dropdown de espaco com icones. Count display quando filtros ativos.',
+      cadernoFilterBar: 'Filtro multi-eixo colapsavel: scope rail (Tudo / Minhas atividades / Minhas rodas) com slide + wobble, type pills coloridas, busca overlay com picker de referencias. Frase natural clicavel resume filtros ativos. O scope slider eh a referencia de qualidade das animacoes (gold standard do wobble).',
+      referencePicker: 'Resultados de busca agrupados por tipo (atividade, pessoa, roda, topico, espaco). Ate 5 items por grupo. Plus icon para adicionar, desabilitado se ja selecionado. Integrado inline no Composer.',
+      bootstrapLoader: 'Tela de carregamento inicial com planta SVG que cresce (stem + 2 folhas + bud, animacao sequencial). Cards de boas-vindas rotativos (6 cards, 4.5s intervalo). Barra de progresso com gradiente (sand - clay - gold - leaf). Tagline: "tecnologia · agroecologia · comunidade".',
+      motionMode: 'Normal: wobble 400ms, escalas ~5%. More: wobble 700ms, escalas ~13%. Off: tudo 1ms.',
+      wobble: '5 etapas de deformacao scaleX/Y. Simula inercia elastica pos-movimento. Ativado via React key remount.',
+      slideWobble: 'Gold-standard do CadernoFilterBar: highlight desliza (CSS transition lens-slide), wobble no settle via onTransitionEnd + key remount. ScopeSettle adiciona micro translateY.',
+      starPulse: 'Scale ate --motion-pulse-scale (1.08 normal, 1.16 more). Ativado ao marcar interesse.',
+      pressFeedback: 'Scale(0.995) + shadow-inset. Press-in 90ms, press-out 140ms. Em cards, botoes, list items.',
+      dropdownReveal: 'Opacity 0-1 + translateY(-4px-0) em 140ms ease-out. Dropdowns, menus, paineis.',
+    },
+    labelsBySection: {
+      button: 'Button',
+      input: 'Input',
+      avatar: 'Avatar',
+      tag: 'Tag',
+      icon: 'Icon',
+      dropdown: 'Dropdown',
+      referenceChip: 'ReferenceChip',
+      syncIndicator: 'SyncIndicator',
+      topBar: 'TopBar',
+      nav: 'Nav (barra de navegacao)',
+      backButton: 'BackButton',
+      patternCard: 'Padrao: Card',
+      patternList: 'Padrao: List row',
+      patternBadge: 'Padrao: Badge / overline',
+      patternRail: 'Padrao: Rail segmentado',
+      postFeed: 'PostCard — variant "feed"',
+      postSocial: 'PostCard — variant "social"',
+      postReply: 'PostCard — reply',
+      activityCard: 'ActivityCard',
+      personCard: 'PersonCard',
+      conversationRow: 'ConversationRow',
+      composer: 'Composer',
+      nowBanner: 'NowBanner',
+      dayPills: 'DayPills',
+      upcoming: 'ProximasBanner',
+      interestToggle: 'InterestToggle',
+      filterRow: 'FilterRow (Agenda)',
+      cadernoFilterBar: 'CadernoFilterBar',
+      referencePicker: 'ReferencePicker',
+      bootstrapLoader: 'BootstrapLoader',
+      motionMode: 'Modo de motion',
+      durations: 'Duracoes',
+      wobble: 'Wobble settle',
+      slideWobble: 'Slide + Wobble (scope rail)',
+      starPulse: 'Star pulse',
+      pressFeedback: 'Press feedback',
+      dropdownReveal: 'Dropdown reveal',
+    },
+  },
+};
+DESIGN_TEXT['en-US'] = DESIGN_TEXT['pt-BR'];
 
 /* ── Agenda Variations ── */
 
@@ -543,9 +722,493 @@ const AGENDA_VARIATION_NOTES = [
   ['E — Pingo', 'Cor do espaco intensificada. Pinguinho vermelho brilhante no canto superior direito de cada card "agora".'],
 ];
 
+/* ══════════════════════════════════════════
+   ═══  RODAS — 5 propostas de redesign  ═══
+   ══════════════════════════════════════════ */
+
+const RODAS_MOCK_MINE = [
+  { id: 1, emoji: '🌿', title: 'Acampamento Geral', members: 42, pinned: true, tags: [], desc: 'Espaco aberto de todo o acampamento.' },
+  { id: 2, emoji: '🎨', title: 'Atelie Criativo', members: 14, pinned: false, tags: ['arte', 'criatividade'], desc: 'Pinturas, esculturas e experimentos visuais.' },
+  { id: 3, emoji: '🌱', title: 'Horta & Agroecologia', members: 9, pinned: false, tags: ['natureza', 'comida'], desc: 'Cultivo, compostagem e alimentacao consciente.' },
+  { id: 4, emoji: '🎵', title: 'Ciranda Musical', members: 11, pinned: false, tags: ['musica'], desc: 'Instrumentos, ritmos e cantigas.' },
+];
+
+const RODAS_MOCK_EXPLORE = [
+  { id: 5, emoji: '📖', title: 'Roda de Leitura', members: 7, tags: ['educacao'], desc: 'Historias compartilhadas e troca de livros.' },
+  { id: 6, emoji: '🔭', title: 'Astronomia', members: 5, tags: ['ciencia', 'natureza'], desc: 'Observacao do ceu e conversas cosmicas.' },
+  { id: 7, emoji: '🧶', title: 'Trabalhos Manuais', members: 8, tags: ['arte', 'artesanato'], desc: 'Trico, croche e tecidos naturais.' },
+  { id: 8, emoji: '🏊', title: 'Aquaticos', members: 12, tags: ['corpo'], desc: 'Natacao, brincadeiras na agua.' },
+];
+
+/* Reusable phone frame with "Rodas" active tab */
+const RodaPhoneFrame = ({ children, label }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, color: 'var(--ink-muted)', letterSpacing: 1.5, textTransform: 'uppercase' }}>{label}</span>
+    <div style={{
+      width: 340, height: 700, borderRadius: 36, background: '#1a1714',
+      padding: 6, boxShadow: '0 16px 48px rgba(0,0,0,0.2)',
+    }}>
+      <div style={{
+        width: '100%', height: '100%', borderRadius: 30, background: 'var(--bg)',
+        overflow: 'hidden', display: 'flex', flexDirection: 'column',
+      }}>
+        <div style={{ height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <div style={{ width: 110, height: 26, background: '#1a1714', borderRadius: 13 }} />
+        </div>
+        {children}
+        <div style={{
+          height: 48, borderTop: '1px solid var(--sand)', display: 'flex',
+          alignItems: 'center', justifyContent: 'space-around', flexShrink: 0, background: 'var(--bg)',
+        }}>
+          {['Agenda', 'Caderno', 'Gente', 'Rodas'].map((t, i) => (
+            <span key={t} style={{
+              fontFamily: 'var(--font-mono)', fontSize: 9, fontWeight: i === 3 ? 700 : 500,
+              color: i === 3 ? 'var(--soil)' : 'var(--ink-light)', letterSpacing: 0.5, textTransform: 'uppercase',
+            }}>{t}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const RodaTopBar = () => (
+  <div style={{ padding: '1px 20px 6px', flexShrink: 0 }}>
+    <div style={{ fontFamily: 'var(--font-body)', fontSize: 22, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.15 }}>Rodas</div>
+    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-muted)', marginTop: 2 }}>Conexoes do acampamento</div>
+  </div>
+);
+
+const RodaSearch = () => (
+  <div style={{ padding: '0 16px 8px', flexShrink: 0 }}>
+    <div style={{
+      padding: '8px 12px', background: 'var(--white)', borderRadius: 12,
+      border: '1.5px solid var(--sand)', display: 'flex', alignItems: 'center', gap: 8,
+    }}>
+      <Icon name="search" size={14} color="var(--ink-light)" />
+      <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-light)' }}>Buscar roda...</span>
+    </div>
+  </div>
+);
+
+const RodaSectionLabel = ({ children }) => (
+  <div style={{
+    fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 1.5,
+    textTransform: 'uppercase', color: 'var(--ink-light)', marginBottom: 6, paddingLeft: 2,
+  }}>{children}</div>
+);
+
+const RodaTagChip = ({ name }) => (
+  <span style={{
+    fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--soil-mid)',
+    background: 'var(--sand)', padding: '2px 6px', borderRadius: 6, whiteSpace: 'nowrap',
+  }}>{name}</span>
+);
+
+const RodaMemberCount = ({ count, size = 10 }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+    <Icon name="people" size={size} color="var(--ink-light)" />
+    <span style={{ fontFamily: 'var(--font-body)', fontSize: size, color: 'var(--ink-light)', fontWeight: 500 }}>{count}</span>
+  </span>
+);
+
+/* ── Deterministic watercolor for roda emoji ── */
+const RODA_PIGMENTS = [
+  [74, 155, 85],    // leaf green
+  [205, 145, 58],   // golden ochre
+  [85, 135, 180],   // cobalt wash
+  [195, 95, 68],    // terra rosa
+  [155, 115, 175],  // lilac
+  [48, 168, 140],   // viridian
+  [180, 125, 55],   // raw sienna
+  [192, 98, 118],   // coral
+];
+
+function rodaColor(emoji) {
+  let h = 0;
+  for (let i = 0; i < emoji.length; i++) h = ((h << 5) - h + emoji.charCodeAt(i)) | 0;
+  const [r, g, b] = RODA_PIGMENTS[Math.abs(h) % RODA_PIGMENTS.length];
+  return {
+    bg: `rgba(${r},${g},${b},0.18)`,
+    fg: `rgb(${Math.round(r * 0.62)},${Math.round(g * 0.62)},${Math.round(b * 0.62)})`,
+    light: `rgba(${r},${g},${b},0.08)`,
+  };
+}
+
+/* ════════════════════════════════════════════
+   V-A  "Tiras Aquarela"
+   Full-width watercolor strips matching agenda style.
+   Each roda gets a tinted bg from its emoji.
+   ════════════════════════════════════════════ */
+const RodaVariantA = () => {
+  const rc = (r) => rodaColor(r.emoji);
+  return (
+    <RodaPhoneFrame label="A — Tiras Aquarela">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        <RodaSectionLabel>Participando</RodaSectionLabel>
+        {RODAS_MOCK_MINE.map(r => {
+          const c = rc(r);
+          return (
+            <div key={r.id} style={{
+              padding: '10px 14px', borderRadius: 12, background: c.bg,
+              marginBottom: 6, ...(r.pinned ? { borderTop: '1.5px solid rgba(74,124,89,0.3)' } : {}),
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+                <span style={{ fontSize: 18 }}>{r.emoji}</span>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, color: 'var(--ink)', flex: 1 }}>{r.title}</span>
+                <RodaMemberCount count={r.members} />
+                {r.pinned && <span style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 9, color: c.fg, letterSpacing: 0.5,
+                  background: `rgba(255,255,255,0.5)`, padding: '2px 5px', borderRadius: 3,
+                }}>GERAL</span>}
+              </div>
+              {r.tags.length > 0 && (
+                <div style={{ display: 'flex', gap: 4, marginLeft: 28 }}>
+                  {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        <div style={{ marginTop: 18 }}>
+          <RodaSectionLabel>Explorar</RodaSectionLabel>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {RODAS_MOCK_EXPLORE.map(r => {
+              const c = rc(r);
+              return (
+                <div key={r.id} style={{
+                  flex: '1 1 calc(50% - 3px)', minWidth: 'calc(50% - 3px)',
+                  padding: '10px 12px', borderRadius: 10, background: c.bg,
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                    <span style={{ fontSize: 14 }}>{r.emoji}</span>
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, color: 'var(--ink)', flex: 1, lineHeight: 1.25 }}>{r.title}</span>
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-muted)', lineHeight: 1.3, marginBottom: 4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{r.desc}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    {r.tags.slice(0, 2).map(t => <RodaTagChip key={t} name={t} />)}
+                    <span style={{ flex: 1 }} />
+                    <RodaMemberCount count={r.members} size={9} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ════════════════════════════════════════════
+   V-B  "Cards Editoriais"
+   Large emoji centered, serif title, full-width cards.
+   Magazine editorial feel, description always visible.
+   ════════════════════════════════════════════ */
+const RodaVariantB = () => (
+  <RodaPhoneFrame label="B — Cards Editoriais">
+    <RodaTopBar />
+    <RodaSearch />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <RodaSectionLabel>Participando</RodaSectionLabel>
+      {RODAS_MOCK_MINE.map(r => (
+        <div key={r.id} style={{
+          background: 'var(--white)', borderRadius: 14, padding: '16px 16px 12px',
+          border: '1px solid var(--sand)', marginBottom: 8,
+          borderLeft: r.pinned ? '3.5px solid var(--leaf)' : '1px solid var(--sand)',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+            <div style={{
+              width: 48, height: 48, borderRadius: 12, background: 'var(--sand)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0,
+            }}>{r.emoji}</div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                <span style={{ fontFamily: 'var(--font-serif)', fontSize: 16, fontWeight: 700, color: 'var(--soil)', flex: 1 }}>{r.title}</span>
+                {r.pinned && <span style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--leaf)', letterSpacing: 0.5,
+                  background: 'var(--leaf-bg)', padding: '2px 6px', borderRadius: 4,
+                }}>GERAL</span>}
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.4, marginBottom: 6 }}>{r.desc}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                <span style={{ flex: 1 }} />
+                <RodaMemberCount count={r.members} />
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <div style={{ marginTop: 18 }}>
+        <RodaSectionLabel>Explorar</RodaSectionLabel>
+        {RODAS_MOCK_EXPLORE.map(r => (
+          <div key={r.id} style={{
+            background: 'var(--white)', borderRadius: 14, padding: '14px 16px 12px',
+            border: '1px solid var(--sand)', marginBottom: 8,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+              <span style={{ fontSize: 20 }}>{r.emoji}</span>
+              <span style={{ fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, color: 'var(--soil)', flex: 1 }}>{r.title}</span>
+              <RodaMemberCount count={r.members} />
+            </div>
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.4, marginBottom: 6, marginLeft: 30 }}>{r.desc}</div>
+            <div style={{ display: 'flex', gap: 4, marginLeft: 30 }}>
+              {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </RodaPhoneFrame>
+);
+
+/* ════════════════════════════════════════════
+   V-C  "Grade Viva"
+   All rodas (mine & explore) as 2-col grid of
+   emoji-centered tiles with watercolor tint.
+   ════════════════════════════════════════════ */
+const RodaVariantC = () => {
+  const rc = (r) => rodaColor(r.emoji);
+  return (
+    <RodaPhoneFrame label="C — Grade Viva">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        <RodaSectionLabel>Participando</RodaSectionLabel>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 18 }}>
+          {RODAS_MOCK_MINE.map(r => {
+            const c = rc(r);
+            return (
+              <div key={r.id} style={{
+                background: c.bg, borderRadius: 14, padding: '14px 10px 10px',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+                position: 'relative',
+                ...(r.pinned ? { border: '1.5px solid rgba(74,124,89,0.25)' } : {}),
+              }}>
+                {r.pinned && <span style={{
+                  position: 'absolute', top: 6, right: 6,
+                  fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--leaf)', letterSpacing: 0.5,
+                  background: 'rgba(255,255,255,0.6)', padding: '1px 4px', borderRadius: 3,
+                }}>GERAL</span>}
+                <span style={{ fontSize: 28 }}>{r.emoji}</span>
+                <span style={{
+                  fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600,
+                  color: 'var(--ink)', textAlign: 'center', lineHeight: 1.25,
+                }}>{r.title}</span>
+                <RodaMemberCount count={r.members} size={9} />
+                {r.tags.length > 0 && (
+                  <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap', justifyContent: 'center' }}>
+                    {r.tags.slice(0, 2).map(t => <RodaTagChip key={t} name={t} />)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <RodaSectionLabel>Explorar</RodaSectionLabel>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          {RODAS_MOCK_EXPLORE.map(r => {
+            const c = rc(r);
+            return (
+              <div key={r.id} style={{
+                background: c.light, borderRadius: 14, padding: '14px 10px 10px',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+                border: '1px dashed var(--sand-mid)',
+              }}>
+                <span style={{ fontSize: 24 }}>{r.emoji}</span>
+                <span style={{
+                  fontFamily: 'var(--font-body)', fontSize: 11, fontWeight: 600,
+                  color: 'var(--ink)', textAlign: 'center', lineHeight: 1.25,
+                }}>{r.title}</span>
+                <RodaMemberCount count={r.members} size={9} />
+              </div>
+            );
+          })}
+          <div style={{
+            borderRadius: 14, padding: '14px 10px 10px',
+            border: '2px dashed var(--sand-mid)',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4,
+          }}>
+            <Icon name="plus" size={18} color="var(--ink-muted)" />
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)' }}>Nova roda</span>
+          </div>
+        </div>
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ════════════════════════════════════════════
+   V-D  "Constelacoes"
+   Grouped by shared topic. Rodas clustered
+   under topic headers, emphasizing discovery
+   by interest rather than membership.
+   ════════════════════════════════════════════ */
+const RodaVariantD = () => {
+  const all = [...RODAS_MOCK_MINE.map(r => ({ ...r, mine: true })), ...RODAS_MOCK_EXPLORE.map(r => ({ ...r, mine: false }))];
+  const topicMap = {};
+  all.forEach(r => {
+    if (r.tags.length === 0) {
+      (topicMap['geral'] = topicMap['geral'] || []).push(r);
+    }
+    r.tags.forEach(t => {
+      (topicMap[t] = topicMap[t] || []).push(r);
+    });
+  });
+  const topics = Object.entries(topicMap).sort((a, b) => b[1].length - a[1].length);
+
+  return (
+    <RodaPhoneFrame label="D — Constelacoes">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {topics.map(([topic, rodas]) => (
+          <div key={topic} style={{ marginBottom: 16 }}>
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6,
+            }}>
+              <span style={{
+                fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase',
+                color: 'var(--soil-mid)', background: 'var(--sand)', padding: '3px 8px', borderRadius: 6,
+              }}>{topic}</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)' }}>{rodas.length}</span>
+            </div>
+            {rodas.map(r => (
+              <div key={r.id} style={{
+                display: 'flex', alignItems: 'center', gap: 10,
+                padding: '9px 0', borderBottom: '1px solid var(--sand)',
+              }}>
+                <span style={{ fontSize: 16 }}>{r.emoji}</span>
+                <span style={{
+                  fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600,
+                  color: 'var(--ink)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                }}>{r.title}</span>
+                <RodaMemberCount count={r.members} size={9} />
+                {r.mine && <span style={{
+                  width: 5, height: 5, borderRadius: '50%', background: 'var(--leaf)', flexShrink: 0,
+                }} />}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ════════════════════════════════════════════
+   V-E  "Rio Continuo"
+   No section headers. Single flowing stream.
+   Mine rodas have green leaf border-left.
+   Explore has dashed border. Minimal, content-first.
+   ════════════════════════════════════════════ */
+const RodaVariantE = () => {
+  const all = [
+    ...RODAS_MOCK_MINE.map(r => ({ ...r, mine: true })),
+    ...RODAS_MOCK_EXPLORE.map(r => ({ ...r, mine: false })),
+  ];
+  return (
+    <RodaPhoneFrame label="E — Rio Continuo">
+      <RodaTopBar />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {/* Inline search as first item in the stream */}
+        <div style={{
+          padding: '8px 12px', background: 'var(--white)', borderRadius: 10,
+          border: '1.5px solid var(--sand)', display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10,
+        }}>
+          <Icon name="search" size={14} color="var(--ink-light)" />
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-light)' }}>Buscar roda...</span>
+        </div>
+
+        {all.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              display: 'flex', gap: 12, padding: '12px 0',
+              borderBottom: '1px solid var(--sand)',
+            }}>
+              {/* Left accent bar */}
+              <div style={{
+                width: 3, borderRadius: 2, flexShrink: 0, alignSelf: 'stretch',
+                background: r.mine ? 'var(--leaf-soft)' : 'var(--sand-mid)',
+                ...(r.mine ? {} : { backgroundImage: 'repeating-linear-gradient(0deg, var(--sand-mid), var(--sand-mid) 3px, transparent 3px, transparent 6px)' }),
+              }} />
+              <div style={{
+                width: 38, height: 38, borderRadius: 10, background: c.bg,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0,
+              }}>{r.emoji}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, color: 'var(--ink)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</span>
+                  <RodaMemberCount count={r.members} />
+                </div>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)', lineHeight: 1.3, marginBottom: 4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical' }}>{r.desc}</div>
+                {r.tags.length > 0 && (
+                  <div style={{ display: 'flex', gap: 3 }}>
+                    {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Nova roda at the end */}
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+          padding: '16px 0', color: 'var(--ink-muted)',
+        }}>
+          <Icon name="plus" size={14} color="var(--ink-muted)" />
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 500 }}>Nova roda</span>
+        </div>
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+function RodasVariations() {
+  return (
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'center' }}>
+      <RodaVariantA />
+      <RodaVariantB />
+      <RodaVariantC />
+      <RodaVariantD />
+      <RodaVariantE />
+    </div>
+  );
+}
+
+const RODAS_VARIATION_NOTES = [
+  ['A — Tiras Aquarela', 'Cards com fundo aquarela determinístico baseado no emoji da roda (mesma técnica do ActivityCard na Agenda). Tiras full-width para "mine", grid compacto para "explorar". Visual orgânico e coeso com a agenda.'],
+  ['B — Cards Editoriais', 'Cards brancos com emoji grande (48px) em container sand, título em serif, descrição sempre visível. Border-left verde para rodas pinned (geral). Estilo magazine/editorial com mais espaço de leitura.'],
+  ['C — Grade Viva', 'Todas as rodas em grid 2-col de tiles centrados com emoji proeminente (28px). Fundo aquarela suave para "mine", borda dashed para "explorar". Mais visual, tipo app store. Bom para descoberta rápida.'],
+  ['D — Constelações', 'Organizadas por tópico em vez de membership. Rodas com tópicos em comum aparecem agrupadas. Bolinha verde indica membership. Bom para descoberta por interesse, mas perde a distinção mine/explore.'],
+  ['E — Rio Contínuo', 'Stream único sem seções. Barra lateral verde sólida = membro, barra tracejada = explorar. Busca inline como primeiro item. Minimal, content-first. Tudo flui como um rio — sem quebras visuais de seção.'],
+];
+
 /* ── Main ── */
 
 export default function DesignShowcase() {
+  const { i18n } = useTranslation('showcase');
+  const locale = i18n.resolvedLanguage?.startsWith('en') ? 'en-US' : 'pt-BR';
+  const text = DESIGN_TEXT[locale] || DESIGN_TEXT['pt-BR'];
+  const COLOR_GROUPS = text.data.colorGroups;
+  const FONT_FAMILIES = text.data.fontFamilies;
+  const RADII = text.data.radii;
+  const SHADOWS = text.data.shadows;
+  const LINE_HEIGHTS = text.data.lineHeights;
+  const NAV_TABS = text.data.navTabs;
+  const MOTION_TOKENS = text.data.motionTokens;
+  const SLIDE_PILLS = text.data.slidePills;
+  const SAMPLE_TEXT = text.data.sampleText;
+  const MONO_CONTEXTS = text.data.monoContexts;
+  const DD_ITEMS = text.data.dropdownItems;
   const [monoToggles, setMonoToggles] = useState({});
   const toggleMono = useCallback((k) => setMonoToggles(p => ({ ...p, [k]: !p[k] })), []);
   const [ddOpen, setDdOpen] = useState(false);
@@ -560,6 +1223,11 @@ export default function DesignShowcase() {
     document.documentElement.getAttribute('data-motion') || 'normal'
   );
 
+  const allPostTypes = [
+    ...POST_TYPES,
+    { key: 'announce', label: text.labels.announce, icon: 'megaphone', color: 'var(--red)', bg: 'var(--red-bg)' },
+  ];
+
   const handleSlideClick = useCallback((i) => { if (i !== slideIdx) setSlideIdx(i); }, [slideIdx]);
   const handleSlideTransitionEnd = useCallback(() => setSlideWobbleKey(k => k + 1), []);
   const handleMotionMode = useCallback((m) => { document.documentElement.setAttribute('data-motion', m); setMotionMode(m); }, []);
@@ -571,55 +1239,28 @@ export default function DesignShowcase() {
 
   return (
     <div className={css.page}>
-      <Link to="/agenda" className={css.backLink}><Icon name="back" size={16} /> Voltar</Link>
-      <h1 className={css.pageTitle}>Design System</h1>
+      <Link to="/agenda" className={css.backLink}><Icon name="back" size={16} /> {text.back}</Link>
+      <h1 className={css.pageTitle}>{text.pageTitle}</h1>
 
       {/* ── Proposta ── */}
       <div className={css.intro}>
-        <p className={css.introText}>
-          O LabLab eh a plataforma digital de um acampamento educativo onde criancas e adultos
-          aprendem juntos, misturando agroecologia, arte e tecnologia. A interface precisa
-          funcionar ao ar livre, no celular, com maos sujas de terra — e ao mesmo tempo
-          transmitir o calor e a intencionalidade de um espaco educativo.
-        </p>
+        <p className={css.introText}>{text.intro.text}</p>
         <div className={css.principles}>
-          <div className={css.principle}>
-            <span className={css.principleIcon}>🌿</span>
-            <div>
-              <strong>Organico, nao digital</strong>
-              <span> — cores da terra, nao azuis corporativos. Areia, argila, folha, solo.</span>
+          {text.intro.principles.map((p) => (
+            <div key={p.title} className={css.principle}>
+              <span className={css.principleIcon}>{p.icon}</span>
+              <div>
+                <strong>{p.title}</strong>
+                <span>{` — ${p.desc}`}</span>
+              </div>
             </div>
-          </div>
-          <div className={css.principle}>
-            <span className={css.principleIcon}>🤲</span>
-            <div>
-              <strong>Tatil</strong>
-              <span> — cada toque tem feedback fisico. Wobble, press, pulse. Como se a interface tivesse peso e elasticidade.</span>
-            </div>
-          </div>
-          <div className={css.principle}>
-            <span className={css.principleIcon}>📝</span>
-            <div>
-              <strong>Conteudo sobre decoracao</strong>
-              <span> — a interface some; o que as pessoas escrevem, fazem e compartilham fica.</span>
-            </div>
-          </div>
-          <div className={css.principle}>
-            <span className={css.principleIcon}>🔤</span>
-            <div>
-              <strong>Tipografia funcional</strong>
-              <span> — mono para dados e labels, serif para identidade, sans para fluxo de leitura.</span>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
       {/* ── 1. Paleta de Cores ── */}
-      <Section title="Paleta de Cores" defaultOpen>
-        <p className={css.desc}>
-          A paleta reflete o mundo natural do acampamento: terra, folha, argila, areia.
-          Cada grupo de cor tem um papel semantico claro.
-        </p>
+      <Section title={text.sections.colorsTitle} defaultOpen>
+        <p className={css.desc}>{text.sections.colorsDesc}</p>
         {COLOR_GROUPS.map(g => (
           <div key={g.title}>
             <div className={css.subTitle}>{g.title}</div>
@@ -637,13 +1278,9 @@ export default function DesignShowcase() {
       </Section>
 
       {/* ── 2. Tipografia ── */}
-      <Section title="Tipografia">
-        <p className={css.desc}>
-          Tres familias com papeis distintos. A serif traz identidade editorial nos titulos,
-          a sans eh a voz padrao da interface, e a mono cria contraste funcional — uma voz
-          tecnica que ancora labels, filtros e badges.
-        </p>
-        <div className={css.subTitle}>Familias</div>
+      <Section title={text.sections.typographyTitle}>
+        <p className={css.desc}>{text.sections.typographyDesc}</p>
+        <div className={css.subTitle}>{text.sections.familiesTitle}</div>
         {FONT_FAMILIES.map(f => (
           <div key={f.var} className={css.fontSample}>
             <div className={css.fontLabel}>{f.label}</div>
@@ -651,8 +1288,8 @@ export default function DesignShowcase() {
             <div className={css.fontDesc}>{f.desc}</div>
           </div>
         ))}
-        <div className={css.subTitle}>Escala de tamanhos</div>
-        <p className={css.desc}>9 degraus de 10px a 30px. Baseline: 14px (--text-base) para corpo e inputs.</p>
+        <div className={css.subTitle}>{text.sections.scaleTitle}</div>
+        <p className={css.desc}>{text.sections.scaleDesc}</p>
         {FONT_SIZES.map(s => (
           <div key={s.name} className={css.sizeRow}>
             <span className={css.sizeLabel}>{s.name}</span>
@@ -660,7 +1297,7 @@ export default function DesignShowcase() {
             <span style={{ fontSize: `var(--text-${s.name})` }} className={css.sizeSample}>{SAMPLE_TEXT.slice(0, 40)}</span>
           </div>
         ))}
-        <div className={css.subTitle}>Entrelinhas</div>
+        <div className={css.subTitle}>{text.sections.lineHeightsTitle}</div>
         {LINE_HEIGHTS.map(l => (
           <div key={l.name} className={css.leadingSample}>
             <div className={css.leadingHeader}>
@@ -675,10 +1312,8 @@ export default function DesignShowcase() {
       </Section>
 
       {/* ── 3. Espacamento ── */}
-      <Section title="Espacamento">
-        <p className={css.desc}>
-          Escala em multiplos de 4px. Ritmo base: 16px (padding de cards e paginas). Page padding: 20px.
-        </p>
+      <Section title={text.sections.spacingTitle}>
+        <p className={css.desc}>{text.sections.spacingDesc}</p>
         {SPACING.map(s => (
           <div key={s.name} className={css.spaceRow}>
             <span className={css.spaceLabel}>{s.name}</span>
@@ -689,9 +1324,9 @@ export default function DesignShowcase() {
       </Section>
 
       {/* ── 4. Forma & Profundidade ── */}
-      <Section title="Forma & Profundidade">
-        <div className={css.subTitle}>Border-radius</div>
-        <p className={css.desc}>De xs (6px) para badges ao full (9999px) para avatares. Padrao de cards: md (12px).</p>
+      <Section title={text.sections.shapeTitle}>
+        <div className={css.subTitle}>{text.sections.radiusTitle}</div>
+        <p className={css.desc}>{text.sections.radiusDesc}</p>
         <div className={css.radiusGrid}>
           {RADII.map(r => (
             <div key={r.name} className={css.radiusSample}>
@@ -701,11 +1336,8 @@ export default function DesignShowcase() {
             </div>
           ))}
         </div>
-        <div className={css.subTitle}>Sombras</div>
-        <p className={css.desc}>
-          A maioria dos cards usa borda (1px sand) sem sombra. Sombras so em
-          elementos flutuantes (dropdowns, slider plates ativos).
-        </p>
+        <div className={css.subTitle}>{text.sections.shadowsTitle}</div>
+        <p className={css.desc}>{text.sections.shadowsDesc}</p>
         <div className={css.shadowGrid}>
           {SHADOWS.map(s => (
             <div key={s.name} className={css.shadowSample}>
@@ -718,41 +1350,35 @@ export default function DesignShowcase() {
       </Section>
 
       {/* ── 5. Componentes Primitivos ── */}
-      <Section title="Componentes Primitivos">
-        <p className={css.desc}>
-          Blocos atomicos reutilizaveis em toda a interface. Sem logica de dominio,
-          controlados por props.
-        </p>
+      <Section title={text.sections.primitivesTitle}>
+        <p className={css.desc}>{text.sections.primitivesDesc}</p>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Button</div>
-          <p className={css.desc}>Primary (soil bg) e secondary (sand bg). Scale 0.98 no :active. Disabled: opacity 0.4.</p>
+          <div className={css.componentLabel}>{text.labelsBySection.button}</div>
+          <p className={css.desc}>{text.desc.button}</p>
           <div className={css.componentDemo}>
             <div className={css.btnRow}>
-              <Button>Primary</Button>
-              <Button variant="secondary">Secondary</Button>
-              <Button disabled>Disabled</Button>
+              <Button>{text.labels.buttonPrimary}</Button>
+              <Button variant="secondary">{text.labels.buttonSecondary}</Button>
+              <Button disabled>{text.labels.buttonDisabled}</Button>
             </div>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Input</div>
-          <p className={css.desc}>Label em mono uppercase (section-label). Borda 1.5px sand, foco em soil.</p>
+          <div className={css.componentLabel}>{text.labelsBySection.input}</div>
+          <p className={css.desc}>{text.desc.input}</p>
           <div className={css.componentDemo}>
             <div className={css.inputGrid}>
-              <Input label="Nome" placeholder="Marina Silva" />
-              <Input label="Espaco" placeholder="Sala Verde" />
+              <Input label={text.labels.inputName} placeholder={text.labels.inputNamePlaceholder} />
+              <Input label={text.labels.inputSpace} placeholder={text.labels.inputSpacePlaceholder} />
             </div>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Avatar</div>
-          <p className={css.desc}>
-            Emoji circular sobre leaf-bg. Tamanhos 20-48px. Prop ring = borda verde (perfil proprio).
-            Default: 🌱. Cada pessoa escolhe entre 32 emojis.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.avatar}</div>
+          <p className={css.desc}>{text.desc.avatar}</p>
           <div className={css.componentDemo}>
             <div className={css.btnRow}>
               <Avatar emoji="🌻" size={24} />
@@ -765,29 +1391,26 @@ export default function DesignShowcase() {
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Tag</div>
-          <p className={css.desc}>
-            Duas variantes: filled (soil escuro, texto claro) e outline (sand bg, ink text). Removivel com X.
-            Nos cards de dominio, topicos usam um estilo in-context: mono 10px, sand bg, soil-mid text.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.tag}</div>
+          <p className={css.desc}>{text.desc.tag}</p>
           <div className={css.componentDemo}>
             <div className={css.chipRow}>
-              <Tag>filled (default)</Tag>
-              <Tag variant="outline">outline</Tag>
-              <Tag onRemove={() => {}}>removivel</Tag>
+              <Tag>{text.labels.tagFilled}</Tag>
+              <Tag variant="outline">{text.labels.tagOutline}</Tag>
+              <Tag onRemove={() => {}}>{text.labels.tagRemovable}</Tag>
             </div>
-            <div className={css.subTitle}>Estilo in-context (PersonCard, PostCard)</div>
+            <div className={css.subTitle}>{text.labels.inContextTitle}</div>
             <div className={css.chipRow}>
-              <span className={css.inContextTag}>permacultura</span>
-              <span className={css.inContextTag}>historias</span>
-              <span className={css.inContextTag}>horta</span>
+              <span className={css.inContextTag}>{text.labels.personTag1}</span>
+              <span className={css.inContextTag}>{text.labels.personTag2}</span>
+              <span className={css.inContextTag}>{text.labels.personTag3}</span>
             </div>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Icon</div>
-          <p className={css.desc}>{ICON_NAMES.length} icones SVG stroke-based, 24x24 viewBox. Usados em nav, badges, botoes, indicadores.</p>
+          <div className={css.componentLabel}>{text.labelsBySection.icon}</div>
+          <p className={css.desc}>{`${ICON_NAMES.length} ${text.desc.icon}`}</p>
           <div className={css.componentDemo}>
             <div className={css.iconGrid}>
               {ICON_NAMES.map(n => (
@@ -801,15 +1424,12 @@ export default function DesignShowcase() {
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Dropdown</div>
-          <p className={css.desc}>
-            Animacao dropdownReveal (opacity + translateY, 140ms). Color map semantico
-            (leaf, clay, blue, red, gold, purple, sand). Suporta multi-select.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.dropdown}</div>
+          <p className={css.desc}>{text.desc.dropdown}</p>
           <div className={css.componentDemo}>
             <div className={css.ddWrap}>
               <button className={css.ddTriggerBtn} onClick={() => setDdOpen(o => !o)}>
-                {ddSelected ? DD_ITEMS.find(i => i.id === ddSelected)?.name : 'Escolher espaco'}{' '}
+                {ddSelected ? DD_ITEMS.find(i => i.id === ddSelected)?.name : text.labels.ddPlaceholder}{' '}
                 <Icon name="chevron" size={14} />
               </button>
               <Dropdown open={ddOpen} setOpen={setDdOpen} items={DD_ITEMS} selected={ddSelected} onSelect={setDdSelected} color="purple" />
@@ -818,53 +1438,37 @@ export default function DesignShowcase() {
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>ReferenceChip</div>
-          <p className={css.desc}>
-            Pill de referencia a outro item. Verde suave (ref-bg/ref-fg) para atividades, pessoas,
-            espacos. Marrom (sand/soil-mid) para topicos. Clicavel (navega).
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.referenceChip}</div>
+          <p className={css.desc}>{text.desc.referenceChip}</p>
           <div className={css.componentDemo}>
             <div className={css.chipRow}>
-              <ReferenceChip item={{ id: '1', type: 'activity', content: { title: 'Roda de Historias' } }} />
-              <ReferenceChip item={{ id: '2', type: 'person', content: { name: 'Marina', avatar_emoji: '🌻' } }} />
-              <ReferenceChip item={{ id: '3', type: 'tag', content: { name: 'permacultura' } }} />
-              <ReferenceChip item={{ id: '4', type: 'space', content: { name: 'Sala Verde', emoji: '🏕' } }} />
+              <ReferenceChip item={{ id: '1', type: 'activity', content: { title: text.labels.activityTitle } }} />
+              <ReferenceChip item={{ id: '2', type: 'person', content: { name: text.labels.feedAuthor, avatar_emoji: '🌻' } }} />
+              <ReferenceChip item={{ id: '3', type: 'tag', content: { name: text.labels.personTag1 } }} />
+              <ReferenceChip item={{ id: '4', type: 'space', content: { name: text.labels.feedRefPill, emoji: '🏕' } }} />
             </div>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>SyncIndicator</div>
-          <p className={css.desc}>
-            Dot verde (9px) com ripple organico (2 pseudo-elements, 9s/14s co-primos) no canto
-            superior direito. Spinner de sync rotaciona a esquerda do dot. Tres estados de erro:
-            "Desconectado" (badge clay), "Acesso perdido" (badge red), "Erro" (badge red).
-            Painel expandivel mostra log de sync (max 30 entries).
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.syncIndicator}</div>
+          <p className={css.desc}>{text.desc.syncIndicator}</p>
         </div>
       </Section>
 
       {/* ── 6. Estrutura & Layout ── */}
-      <Section title="Estrutura & Layout">
-        <p className={css.desc}>
-          A aplicacao eh mobile-first, uma single-page com navegacao por tabs na base.
-          Toda tela vive dentro do AppShell: barra de sync no topo, conteudo scrollavel no meio,
-          e Nav fixa no fundo. Altura 100dvh, safe-area-inset para notches.
-        </p>
+      <Section title={text.sections.layoutTitle}>
+        <p className={css.desc}>{text.sections.layoutDesc}</p>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>TopBar</div>
-          <p className={css.desc}>
-            Titulo em serif 26px/700 soil, letter-spacing -0.3px (22px no modo compact).
-            Subtitulo opcional em 12px ink-muted. Slot direito para acoes. Padding 2px 24px 16px.
-            Row flex com space-between, align flex-end.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.topBar}</div>
+          <p className={css.desc}>{text.desc.topBar}</p>
           <div className={css.componentDemo}>
             <div className={css.mockTopBar}>
               <div className={css.mockTopBarRow}>
                 <div>
-                  <h1 className={css.mockTopBarTitle}>Agenda</h1>
-                  <p className={css.mockTopBarSub}>Semana de 3 a 9 de marco</p>
+                  <h1 className={css.mockTopBarTitle}>{text.labels.topBarTitle}</h1>
+                  <p className={css.mockTopBarSub}>{text.labels.topBarSub}</p>
                 </div>
               </div>
             </div>
@@ -872,12 +1476,8 @@ export default function DesignShowcase() {
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Nav (barra de navegacao)</div>
-          <p className={css.desc}>
-            5 tabs fixas na base: Rodas, Caderno, Agenda, Gente, Mapa. Icone 22px + label 11px.
-            Icones inativos: opacity 0.32. Tab ativa: opacity 1, scale 1.06, soil color, 700 weight.
-            Dot verde (leaf, 7px) em Gente quando ha mensagens nao-lidas. Min-height 72px, safe-area bottom.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.nav}</div>
+          <p className={css.desc}>{text.desc.nav}</p>
           <div className={css.componentDemo}>
             <div className={css.mockNav}>
               {NAV_TABS.map((t, i) => (
@@ -894,92 +1494,67 @@ export default function DesignShowcase() {
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>BackButton</div>
-          <p className={css.desc}>
-            Icone back (20px) + label em 13px ink-muted. Gap 6px. Padding 8px 20px 2px.
-            Press: translateX(-1px) scale(0.99).
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.backButton}</div>
+          <p className={css.desc}>{text.desc.backButton}</p>
           <div className={css.componentDemo}>
             <div className={css.mockBackBtn}>
               <Icon name="back" size={20} color="var(--ink-muted)" />
-              <span>Voltar</span>
+              <span>{text.labels.mockBack}</span>
             </div>
           </div>
         </div>
       </Section>
 
       {/* ── 7. Padroes de composicao ── */}
-      <Section title="Padroes de Composicao">
-        <p className={css.desc}>
-          Padroes visuais recorrentes que conectam tokens a componentes de dominio.
-        </p>
+      <Section title={text.sections.compositionTitle}>
+        <p className={css.desc}>{text.sections.compositionDesc}</p>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Padrao: Card</div>
-          <p className={css.desc}>
-            Background white, borda 1px sand, radius 12-14px, padding 12-16px.
-            Sem sombra (a sombra eh reservada para elementos flutuantes).
-            Press feedback: scale(0.995) + shadow-inset no :active.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.patternCard}</div>
+          <p className={css.desc}>{text.desc.patternCard}</p>
           <div className={css.componentDemo}>
             <div className={css.patternCard}>
-              Conteudo do card aqui. White bg, sand border, radius-md.
+              {text.labels.cardContent}
             </div>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Padrao: List row</div>
-          <p className={css.desc}>
-            Items em lista usam border-bottom 1px sand como separador (nao gap).
-            Padding 14-16px, gap 14px entre avatar e info.
-            Press: scale(0.996) + bg fade pra --bg.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.patternList}</div>
+          <p className={css.desc}>{text.desc.patternList}</p>
           <div className={css.componentDemo}>
-            <div className={css.patternListRow}>Item 1 — com separador sand</div>
-            <div className={css.patternListRow}>Item 2 — consistente</div>
-            <div className={css.patternListRowLast}>Item 3 — ultimo sem borda</div>
+            <div className={css.patternListRow}>{text.labels.listItem1}</div>
+            <div className={css.patternListRow}>{text.labels.listItem2}</div>
+            <div className={css.patternListRowLast}>{text.labels.listItem3}</div>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Padrao: Badge / overline</div>
-          <p className={css.desc}>
-            Overlines em mono 10px uppercase, ink-muted, letter-spacing 1.5px. Badges inline
-            em mono 10px/700, coloridos por contexto (leaf para sucesso, red para urgencia,
-            clay para privado).
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.patternBadge}</div>
+          <p className={css.desc}>{text.desc.patternBadge}</p>
           <div className={css.componentDemo}>
             <div className={css.chipRow}>
-              <span className={css.patternOverline}>PROXIMAS ATIVIDADES</span>
+              <span className={css.patternOverline}>{text.labels.overline}</span>
             </div>
             <div className={css.chipRow}>
-              <span className={css.patternBadge} style={{ background: 'var(--leaf-bg)', color: 'var(--leaf)' }}>Participando</span>
-              <span className={css.patternBadge} style={{ background: 'var(--red-bg)', color: 'var(--red)' }}>Acontecendo agora</span>
-              <span className={css.patternBadge} style={{ background: 'var(--clay-light)', color: 'var(--clay)' }}>Caderno pessoal</span>
+              <span className={css.patternBadge} style={{ background: 'var(--leaf-bg)', color: 'var(--leaf)' }}>{text.labels.badgeParticipating}</span>
+              <span className={css.patternBadge} style={{ background: 'var(--red-bg)', color: 'var(--red)' }}>{text.labels.badgeNow}</span>
+              <span className={css.patternBadge} style={{ background: 'var(--clay-light)', color: 'var(--clay)' }}>{text.labels.badgePersonalNotebook}</span>
             </div>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Padrao: Rail segmentado</div>
-          <p className={css.desc}>
-            Background sand, radius-pill, padding 3px. Slider plate absoluto com shadow-sm,
-            posicionado via JS (offsetLeft/offsetWidth). Transicao CSS no left (lens-slide 128ms),
-            wobble no settle via key remount. Usado em DayPills, CadernoFilterBar scope, tabs de Gente/Mapa.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.patternRail}</div>
+          <p className={css.desc}>{text.desc.patternRail}</p>
         </div>
       </Section>
 
       {/* ── 8. Tipos de Post ── */}
-      <Section title="Tipos de Post">
-        <p className={css.desc}>
-          6 tipos de registro, cada um com cor, icone e semantica proprios. A cor aparece
-          na borda left do card (3.5px) e no badge de tipo (icone 22x22). Os 5 primeiros
-          aparecem como pills no Composer; "anuncio" eh exclusivo de admins de roda.
-        </p>
+      <Section title={text.sections.postTypesTitle}>
+        <p className={css.desc}>{text.sections.postTypesDesc}</p>
         <div className={css.typeGrid}>
-          {ALL_POST_TYPES.map(t => (
+          {allPostTypes.map(t => (
             <div key={t.key} className={css.typeCard} style={{ borderLeftColor: t.color }}>
               <div className={css.typeBadge} style={{ color: t.color, background: t.bg }}>
                 <Icon name={t.icon} size={14} color={t.color} />
@@ -992,22 +1567,13 @@ export default function DesignShowcase() {
       </Section>
 
       {/* ── 9. Componentes de Dominio ── */}
-      <Section title="Componentes de Dominio">
-        <p className={css.desc}>
-          Composicoes que combinam primitivos + padroes com dados reais do sistema.
-          Cada um representa uma entidade: registros, atividades, pessoas, conversas.
-        </p>
+      <Section title={text.sections.domainTitle}>
+        <p className={css.desc}>{text.sections.domainDesc}</p>
 
         {/* PostCard feed */}
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>PostCard — variant "feed"</div>
-          <p className={css.desc}>
-            Content-first. Topo: badge de tipo (icone 22x22 colorido, sem texto) + optional "editado" + badge "caderno pessoal".
-            Corpo: texto 14px/relaxed, pre-wrap, break-word. Refs em feedRefPill (3px 9px, 10px, max 150px ellipsis).
-            Tags separadas (sand/soil-mid). Footer: replyLink (chat 14px + count 12px) | feedAuthor (avatar 20px + name 12px/500 + time 11px).
-            Borda left 3.5px colorida pelo tipo. Card: 14px radius, 14px 16px padding, 1px sand border, 8px margin-bottom.
-            Press: scale(0.995) + bg fade.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.postFeed}</div>
+          <p className={css.desc}>{text.desc.postFeed}</p>
           <div className={css.componentDemo}>
             <div className={css.mockPost}>
               <div className={css.mockPostTop}>
@@ -1018,20 +1584,20 @@ export default function DesignShowcase() {
                 </div>
               </div>
               <p className={css.mockPostBody}>
-                As criancas montaram uma torre incrivel com os blocos de madeira hoje!
+                {text.labels.feedBody}
               </p>
               <div className={css.mockPostFeedRefs}>
-                <button className={css.mockFeedRefPill}><Icon name="pin" size={10} color="var(--ref-fg)" /> Sala Verde</button>
-                <button className={css.mockFeedRefTag}>marcenaria</button>
+                <button className={css.mockFeedRefPill}><Icon name="pin" size={10} color="var(--ref-fg)" /> {text.labels.feedRefPill}</button>
+                <button className={css.mockFeedRefTag}>{text.labels.feedRefTag}</button>
               </div>
               <div className={css.mockPostFooter}>
                 <div className={css.mockReplyLink}>
                   <Icon name="chat" size={14} color="var(--ink-light)" />
-                  <span className={css.mockReplyCount}>3 respostas</span>
+                  <span className={css.mockReplyCount}>{text.labels.feedReplies}</span>
                 </div>
                 <div className={css.mockFeedAuthor}>
                   <Avatar emoji="🌻" size={20} />
-                  <span className={css.mockFeedAuthorName}>Marina</span>
+                  <span className={css.mockFeedAuthorName}>{text.labels.feedAuthor}</span>
                   <span className={css.mockFeedAuthorTime}>14:30</span>
                 </div>
               </div>
@@ -1041,32 +1607,28 @@ export default function DesignShowcase() {
 
         {/* PostCard social */}
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>PostCard — variant "social"</div>
-          <p className={css.desc}>
-            Avatar-first, usado em rodas. Header: avatar 26px + nome 13px/600 + time 11px + icone de tipo
-            (margin-left auto, opacity 0.5). Refs ANTES do texto (flex wrap, gap 6px, margin-top 10px, margin-bottom 4px).
-            Footer: replyLink | miniAvatars (18px, leaf-bg, 1.5px white border, sobrepostos -5px).
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.postSocial}</div>
+          <p className={css.desc}>{text.desc.postSocial}</p>
           <div className={css.componentDemo}>
             <div className={css.mockPostSocial}>
               <div className={css.mockPostSocialHeader}>
                 <Avatar emoji="🦋" size={26} />
-                <span className={css.mockSocialName}>Joao Ribeiro</span>
-                <span className={css.mockSocialTime}>11px ink-light</span>
+                <span className={css.mockSocialName}>{text.labels.socialAuthor}</span>
+                <span className={css.mockSocialTime}>{text.labels.socialTime}</span>
                 <span className={css.mockPostTypeIcon}>
                   <Icon name="question" size={14} color="var(--blue)" />
                 </span>
               </div>
               <div className={css.mockSocialRefs}>
-                <button className={css.mockFeedRefTag}>leitura</button>
+                <button className={css.mockFeedRefTag}>{text.labels.socialRefTag}</button>
               </div>
               <p className={css.mockPostBody}>
-                Que tal a gente organizar uma roda de leitura na quinta?
+                {text.labels.socialBody}
               </p>
               <div className={css.mockPostFooter}>
                 <div className={css.mockReplyLink}>
                   <Icon name="chat" size={14} color="var(--ink-light)" />
-                  <span className={css.mockReplyCount}>Comentar</span>
+                  <span className={css.mockReplyCount}>{text.labels.socialComment}</span>
                 </div>
                 <div className={css.mockMiniAvatars}>
                   <span className={css.mockMiniAvatar}>🌻</span>
@@ -1079,34 +1641,24 @@ export default function DesignShowcase() {
 
         {/* PostCard reply */}
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>PostCard — reply</div>
-          <p className={css.desc}>
-            Versao minima para respostas em thread. Header: avatar 20px + nome 12px/600 ink + time 10px ink-light,
-            gap 7px, margin-bottom 5px. Texto 13px/normal, pre-wrap. Radius 12px, padding 11px 14px, 1px sand border,
-            6px margin-bottom. Sem footer.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.postReply}</div>
+          <p className={css.desc}>{text.desc.postReply}</p>
           <div className={css.componentDemo}>
             <div className={css.mockReply}>
               <div className={css.mockReplyHeader}>
                 <Avatar emoji="🌿" size={20} />
-                <span className={css.mockReplyName}>Ana Costa</span>
+                <span className={css.mockReplyName}>{text.labels.replyAuthor}</span>
                 <span className={css.mockReplyTime}>10:42</span>
               </div>
-              <p className={css.mockReplyBody}>Boa ideia! Posso trazer uns livros da biblioteca.</p>
+              <p className={css.mockReplyBody}>{text.labels.replyBody}</p>
             </div>
           </div>
         </div>
 
         {/* ActivityCard */}
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>ActivityCard</div>
-          <p className={css.desc}>
-            Layout button: hora (mono 13px/700, 48px width, padding-top 14px) | timeline (.line 12px width,
-            dot 7px sand-mid default / 10px red+shadow "now" / leaf "mine", connector 1.5px sand, margin-top 3px)
-            | card (radius-md, 12px 16px padding, 1px sand, 6px margin-bottom).
-            Titulo text-md/600/snug. Meta 12px ink-muted. Badge "Tenho interesse" leaf-bg 10px/600.
-            Now: card red-bg + 1.5px red border. Past: opacity 0.35. Press: scale(0.992).
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.activityCard}</div>
+          <p className={css.desc}>{text.desc.activityCard}</p>
           <div className={css.componentDemo}>
             <div className={css.mockActivity}>
               <div className={css.mockActivityTime}>09:30</div>
@@ -1115,12 +1667,12 @@ export default function DesignShowcase() {
                 <div className={css.mockActivityConnector} />
               </div>
               <div className={css.mockActivityCard}>
-                <div className={css.mockActivityTitle}>Roda de Historias</div>
+                <div className={css.mockActivityTitle}>{text.labels.activityTitle}</div>
                 <div className={css.mockActivityMeta}>
-                  Sala Verde · <span className={css.mockActivityMetaLight}>5 interessados</span>
+                  {text.labels.activityMetaPlace} · <span className={css.mockActivityMetaLight}>{text.labels.activityInterested}</span>
                 </div>
                 <div className={css.mockActivityBadge}>
-                  <Icon name="check" size={12} color="var(--leaf)" /> Tenho interesse
+                  <Icon name="check" size={12} color="var(--leaf)" /> {text.labels.activityInterestBadge}
                 </div>
               </div>
             </div>
@@ -1129,22 +1681,17 @@ export default function DesignShowcase() {
 
         {/* PersonCard */}
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>PersonCard</div>
-          <p className={css.desc}>
-            Button full-width. Avatar 44px | info (flex column gap 2px: nome 15px/600 ellipsis,
-            bio 13px ink-muted ellipsis, tags flex-wrap gap 4px max-height 20px margin-top 2px)
-            | chevron 20px/300 ink-light. Padding 14px 0 14px 14px. Border-bottom 1px sand.
-            Tags: mono 10px, sand bg, soil-mid, 2px 7px padding, radius-sm. Press: scale(0.996) + bg fade.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.personCard}</div>
+          <p className={css.desc}>{text.desc.personCard}</p>
           <div className={css.componentDemo}>
             <div className={css.mockPerson}>
               <Avatar emoji="🌻" size={44} />
               <div className={css.mockPersonInfo}>
-                <span className={css.mockPersonName}>Marina Silva</span>
-                <span className={css.mockPersonBio}>Educadora e contadora de historias</span>
+                <span className={css.mockPersonName}>{text.labels.personName}</span>
+                <span className={css.mockPersonBio}>{text.labels.personBio}</span>
                 <div className={css.mockPersonTags}>
-                  <span className={css.mockPersonTag}>permacultura</span>
-                  <span className={css.mockPersonTag}>historias</span>
+                  <span className={css.mockPersonTag}>{text.labels.personTag1}</span>
+                  <span className={css.mockPersonTag}>{text.labels.personTag2}</span>
                 </div>
               </div>
               <span className={css.mockChevron}>{'›'}</span>
@@ -1154,23 +1701,17 @@ export default function DesignShowcase() {
 
         {/* ConversationRow */}
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>ConversationRow</div>
-          <p className={css.desc}>
-            Button full-width. Avatar 46px | info (flex column gap 4px: topLine flex space-between
-            nome 15px/600 ellipsis + time 12px ink-light flex-shrink-0, lastMsg 14px ink-muted ellipsis
-            com variante unread ink/600) | badge (min-width 22px, height 22px, radius 11px, leaf bg,
-            white text, font-body 11px/700, padding 0 6px). Padding 16px 0 16px 14px. Border-bottom sand.
-            Press: scale(0.996) + bg fade.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.conversationRow}</div>
+          <p className={css.desc}>{text.desc.conversationRow}</p>
           <div className={css.componentDemo}>
             <div className={css.mockConversation}>
               <Avatar emoji="🦋" size={46} />
               <div className={css.mockConversationInfo}>
                 <div className={css.mockConversationTop}>
-                  <span className={css.mockConversationName}>Joao Ribeiro</span>
+                  <span className={css.mockConversationName}>{text.labels.conversationName}</span>
                   <span className={css.mockConversationTime}>14:30</span>
                 </div>
-                <span className={css.mockConversationMsgUnread}>Vamos organizar a oficina de argila amanha?</span>
+                <span className={css.mockConversationMsgUnread}>{text.labels.conversationMessage}</span>
               </div>
               <span className={css.mockConversationBadge}>2</span>
             </div>
@@ -1179,39 +1720,24 @@ export default function DesignShowcase() {
 
         {/* Composer */}
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Composer</div>
-          <p className={css.desc}>
-            Colapsado: button full-width, flex gap 10px, 12px 16px padding, white bg, 1.5px sand border,
-            14px radius. Placeholder 14px ink-light. Press: scale(0.995) + bg fade.
-            Expandido (root): white bg, 14px radius, 1.5px soil border, 14px 16px padding.
-            Topo-direita: toggle visibilidade (ref-bg ou clay-light, 3px 10px padding, 8px radius, 11px/500).
-            Textarea sem borda, margin-bottom 36px. Actions: linkBtn (dashed sand-mid border, 11px ink-light)
-            ou refSearch inline (ref-bg, ref-fg border). Bottom: type pills (4px 10px, 18px radius, 1.5px sand-mid border,
-            11px, ativo com cor do tipo e 600 weight) | cancelBtn 12px | submitBtn circular 34px soil.
-            Reply: flex horizontal, link icon | textarea 24px radius | send 42px circular.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.composer}</div>
+          <p className={css.desc}>{text.desc.composer}</p>
           <div className={css.componentDemo}>
             <div className={css.mockComposer}>
-              <span className={css.mockComposerPlaceholder}>Compartilhar algo...</span>
+              <span className={css.mockComposerPlaceholder}>{text.labels.composerPlaceholder}</span>
             </div>
           </div>
         </div>
 
         {/* NowBanner */}
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>NowBanner</div>
-          <p className={css.desc}>
-            Wrap: red-bg, 10px radius, 1px rgba(191,78,58,0.13) border. Header button: flex gap 8px,
-            8px 14px padding. Dot 7px red com box-shadow 0 0 6px rgba. Label font-body 13px/700 red
-            (nao mono, nao uppercase). Title 13px/600 ink, flex 1, ellipsis. Count badge: mono 10px/600,
-            red texto, rgba red bg, 2px 7px padding. Chevron com rotate transition. Lista colapsavel com
-            grid-template-rows 0fr→1fr. Items: white bg, pill radius, 9px 10px padding, width calc(100%-28px).
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.nowBanner}</div>
+          <p className={css.desc}>{text.desc.nowBanner}</p>
           <div className={css.componentDemo}>
             <div className={css.mockNowBanner}>
               <span className={css.mockNowDot} />
-              <span className={css.mockNowLabel}>Acontecendo agora</span>
-              <span className={css.mockNowTitle}>Roda de Historias</span>
+              <span className={css.mockNowLabel}>{text.labels.nowLabel}</span>
+              <span className={css.mockNowTitle}>{text.labels.nowTitle}</span>
               <span className={css.mockNowCount}>+2</span>
               <Icon name="chevron" size={14} color="var(--ink-light)" />
             </div>
@@ -1220,116 +1746,79 @@ export default function DesignShowcase() {
 
         {/* Text-only descriptions */}
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>DayPills</div>
-          <p className={css.desc}>
-            Rail segmentado de 7 dias (3 antes + hoje + 3 depois). Slider highlight
-            em clay-light com wobble no settle. Dia ativo: clay 700 weight. Hoje:
-            barra verde (leaf-soft) na base. Weekdays em mono 10px uppercase acima ou abaixo.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.dayPills}</div>
+          <p className={css.desc}>{text.desc.dayPills}</p>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>ProximasBanner</div>
-          <p className={css.desc}>
-            Banner sand-bg colapsavel que mostra ate 3 atividades proximas com time label
-            (em 30 min, amanha). Auto-colapsa apos 2.5s com wobble. Day labels para atividades
-            de outros dias.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.upcoming}</div>
+          <p className={css.desc}>{text.desc.upcoming}</p>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>InterestToggle</div>
-          <p className={css.desc}>
-            Toggle estrela para marcar interesse. Star pulse animation ao ativar.
-            Layout switch: circulo + knob que desliza. Leaf-bg quando ativo.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.interestToggle}</div>
+          <p className={css.desc}>{text.desc.interestToggle}</p>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>FilterRow (Agenda)</div>
-          <p className={css.desc}>
-            Pills "Minha agenda" (leaf-bg quando ativo, check icon) + dropdown de espaco
-            com icones. Count display quando filtros ativos.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.filterRow}</div>
+          <p className={css.desc}>{text.desc.filterRow}</p>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>CadernoFilterBar</div>
-          <p className={css.desc}>
-            Filtro multi-eixo colapsavel: scope rail (Tudo / Minhas atividades / Minhas rodas)
-            com slide + wobble, type pills coloridas, busca overlay com picker de referencias.
-            Frase natural clicavel resume filtros ativos. O scope slider eh a referencia
-            de qualidade das animacoes (gold standard do wobble).
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.cadernoFilterBar}</div>
+          <p className={css.desc}>{text.desc.cadernoFilterBar}</p>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>ReferencePicker</div>
-          <p className={css.desc}>
-            Resultados de busca agrupados por tipo (atividade, pessoa, roda, topico, espaco).
-            Ate 5 items por grupo. Plus icon para adicionar, desabilitado se ja selecionado.
-            Integrado inline no Composer.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.referencePicker}</div>
+          <p className={css.desc}>{text.desc.referencePicker}</p>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>BootstrapLoader</div>
-          <p className={css.desc}>
-            Tela de carregamento inicial com planta SVG que cresce (stem + 2 folhas + bud,
-            animacao sequencial). Cards de boas-vindas rotativos (6 cards, 4.5s intervalo).
-            Barra de progresso com gradiente (sand - clay - gold - leaf).
-            Tagline: "tecnologia · agroecologia · comunidade".
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.bootstrapLoader}</div>
+          <p className={css.desc}>{text.desc.bootstrapLoader}</p>
         </div>
       </Section>
 
       {/* ── 10. Motion & Animacoes ── */}
-      <Section title="Motion & Animacoes">
-        <p className={css.desc}>
-          3 modos (normal, more, off), 8 variaveis de duracao, 3 curvas de easing,
-          e keyframes customizados. Filosofia: sutil mas tatil — cada interacao tem
-          feedback fisico, como se a interface tivesse peso e elasticidade.
-          Respeita prefers-reduced-motion automaticamente.
-        </p>
+      <Section title={text.sections.motionTitle}>
+        <p className={css.desc}>{text.sections.motionDesc}</p>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Modo de motion</div>
-          <p className={css.desc}>
-            Normal: wobble 400ms, escalas ~5%. More: wobble 700ms, escalas ~13%. Off: tudo 1ms.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.motionMode}</div>
+          <p className={css.desc}>{text.desc.motionMode}</p>
           <div className={css.motionModeRow}>
-            {['normal', 'more', 'off'].map(m => (
-              <button key={m} className={`${css.motionModeBtn} ${motionMode === m ? css.motionModeBtnActive : ''}`} onClick={() => handleMotionMode(m)}>{m}</button>
+            {[
+              { value: 'normal', label: text.labels.modeNormal },
+              { value: 'more', label: text.labels.modeMore },
+              { value: 'off', label: text.labels.modeOff },
+            ].map((m) => (
+              <button key={m.value} className={`${css.motionModeBtn} ${motionMode === m.value ? css.motionModeBtnActive : ''}`} onClick={() => handleMotionMode(m.value)}>{m.label}</button>
             ))}
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Duracoes</div>
-          <MotionTokenPanel mode={motionMode} />
+          <div className={css.componentLabel}>{text.labelsBySection.durations}</div>
+          <MotionTokenPanel mode={motionMode} tokens={MOTION_TOKENS} />
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Wobble settle</div>
-          <p className={css.desc}>
-            5 etapas de deformacao scaleX/Y. Simula inercia elastica pos-movimento.
-            Ativado via React key remount.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.wobble}</div>
+          <p className={css.desc}>{text.desc.wobble}</p>
           <div className={css.componentDemo}>
-            <button className={css.wobbleTapBtn} onClick={() => setWobbleKey(k => k + 1)}>Tap para wobble</button>
+            <button className={css.wobbleTapBtn} onClick={() => setWobbleKey(k => k + 1)}>{text.labels.wobbleTap}</button>
             <div key={`wobble-${wobbleKey}`} className={css.wobbleCard}>
               <span className={css.wobbleCardEmoji}>🌿</span>
-              <span className={css.wobbleCardText}>motion-wobble-settle</span>
+              <span className={css.wobbleCardText}>{text.labels.wobbleText}</span>
             </div>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Slide + Wobble (scope rail)</div>
-          <p className={css.desc}>
-            Gold-standard do CadernoFilterBar: highlight desliza (CSS transition lens-slide),
-            wobble no settle via onTransitionEnd + key remount. ScopeSettle adiciona micro translateY.
-          </p>
+          <div className={css.componentLabel}>{text.labelsBySection.slideWobble}</div>
+          <p className={css.desc}>{text.desc.slideWobble}</p>
           <div className={css.componentDemo}>
             <div className={css.slideRail}>
               {SLIDE_PILLS.map((label, i) => (
@@ -1343,37 +1832,37 @@ export default function DesignShowcase() {
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Star pulse</div>
-          <p className={css.desc}>Scale ate --motion-pulse-scale (1.08 normal, 1.16 more). Ativado ao marcar interesse.</p>
+          <div className={css.componentLabel}>{text.labelsBySection.starPulse}</div>
+          <p className={css.desc}>{text.desc.starPulse}</p>
           <div className={css.componentDemo}>
             <button className={css.pulseTapBtn} onClick={() => setPulseKey(k => k + 1)}>
               <span key={`pulse-${pulseKey}`} className={css.pulseStar}>{'★'}</span>
-              <span>Tap para pulse</span>
+              <span>{text.labels.pulseTap}</span>
             </button>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Press feedback</div>
-          <p className={css.desc}>Scale(0.995) + shadow-inset. Press-in 90ms, press-out 140ms. Em cards, botoes, list items.</p>
+          <div className={css.componentLabel}>{text.labelsBySection.pressFeedback}</div>
+          <p className={css.desc}>{text.desc.pressFeedback}</p>
           <div className={css.componentDemo}>
-            <div className={css.pressCard}>Segure para sentir a micro-compressao</div>
+            <div className={css.pressCard}>{text.labels.pressHint}</div>
           </div>
         </div>
 
         <div className={css.componentRow}>
-          <div className={css.componentLabel}>Dropdown reveal</div>
-          <p className={css.desc}>Opacity 0-1 + translateY(-4px-0) em 140ms ease-out. Dropdowns, menus, paineis.</p>
+          <div className={css.componentLabel}>{text.labelsBySection.dropdownReveal}</div>
+          <p className={css.desc}>{text.desc.dropdownReveal}</p>
           <div className={css.componentDemo}>
             <div className={css.dropdownWrap}>
               <button className={css.dropdownTrigger} onClick={() => { const w = !dropdownOpen; setDropdownOpen(w); if (w) setDropdownKey(k => k + 1); }}>
-                {dropdownOpen ? 'Fechar' : 'Abrir dropdown'}
+                {dropdownOpen ? text.labels.dropdownClose : text.labels.dropdownOpen}
               </button>
               {dropdownOpen && (
                 <div key={`dd-${dropdownKey}`} className={css.dropdownPanel}>
-                  <div className={css.dropdownItem}>Opcao A</div>
-                  <div className={css.dropdownItem}>Opcao B</div>
-                  <div className={css.dropdownItem}>Opcao C</div>
+                  <div className={css.dropdownItem}>{text.labels.dropdownOptionA}</div>
+                  <div className={css.dropdownItem}>{text.labels.dropdownOptionB}</div>
+                  <div className={css.dropdownItem}>{text.labels.dropdownOptionC}</div>
                 </div>
               )}
             </div>
@@ -1382,11 +1871,8 @@ export default function DesignShowcase() {
       </Section>
 
       {/* ── 11. Fonte mono — explorador ── */}
-      <Section title="Fonte Mono — Explorador">
-        <p className={css.desc}>
-          A mono eh usada em contextos funcionais: labels, badges, timestamps, filtros.
-          Compare o efeito visual em cada contexto.
-        </p>
+      <Section title={text.sections.monoTitle}>
+        <p className={css.desc}>{text.sections.monoDesc}</p>
         {MONO_CONTEXTS.map(ctx => (
           <div key={ctx.key} className={css.monoRow}>
             <div>
@@ -1395,7 +1881,7 @@ export default function DesignShowcase() {
                 {ctx.sample}
               </div>
             </div>
-            <Toggle value={!!monoToggles[ctx.key]} onChange={() => toggleMono(ctx.key)} />
+            <Toggle value={!!monoToggles[ctx.key]} onChange={() => toggleMono(ctx.key)} onLabel={text.labels.toggleOn} offLabel={text.labels.toggleOff} />
           </div>
         ))}
       </Section>
@@ -1410,6 +1896,24 @@ export default function DesignShowcase() {
         <div style={{ marginTop: 20 }}>
           <div className={css.subTitle}>Notas sobre cada versao</div>
           {AGENDA_VARIATION_NOTES.map(([title, desc]) => (
+            <div key={title} style={{ marginBottom: 8 }}>
+              <span className={css.componentLabel} style={{ fontSize: 12 }}>{title}</span>
+              <p className={css.desc} style={{ marginTop: 2 }}>{desc}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* ── 13. Rodas — Propostas de Redesign ── */}
+      <Section title="Rodas — Propostas de Redesign" defaultOpen>
+        <p className={css.desc}>
+          5 exploracoes de redesign para a tela de Rodas, harmonizadas com o design system
+          e o ultimo redesign da Agenda (tiras aquarela, tipografia funcional, paleta terrosa).
+        </p>
+        <RodasVariations />
+        <div style={{ marginTop: 20 }}>
+          <div className={css.subTitle}>Notas sobre cada versao</div>
+          {RODAS_VARIATION_NOTES.map(([title, desc]) => (
             <div key={title} style={{ marginBottom: 8 }}>
               <span className={css.componentLabel} style={{ fontSize: 12 }}>{title}</span>
               <p className={css.desc} style={{ marginTop: 2 }}>{desc}</p>

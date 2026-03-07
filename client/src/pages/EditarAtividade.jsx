@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -9,6 +10,7 @@ import { Days, DayLabels } from 'shared/types.js';
 import s from './NovaRoda.module.css';
 
 export default function EditarAtividade() {
+  const { t } = useTranslation('agenda');
   const navigate = useNavigate();
   const { id } = useParams();
 
@@ -113,15 +115,15 @@ export default function EditarAtividade() {
   const submit = () => {
     setError('');
     if (!title.trim()) {
-      setError('Digite um título para a atividade.');
+      setError(t('errors.titleRequired'));
       return;
     }
     if (!day) {
-      setError('Selecione um dia.');
+      setError(t('errors.dayRequired'));
       return;
     }
     if (!timeStart) {
-      setError('Informe o horário de início.');
+      setError(t('errors.startTimeRequired'));
       return;
     }
 
@@ -135,9 +137,9 @@ export default function EditarAtividade() {
     });
 
     if (!result?.ok) {
-      if (result?.reason === 'forbidden') setError('Você não tem permissão para editar esta atividade.');
-      else if (result?.reason === 'not-found') setError('Atividade não encontrada.');
-      else setError('Não foi possível salvar as alterações.');
+      if (result?.reason === 'forbidden') setError(t('errors.forbiddenEdit'));
+      else if (result?.reason === 'not-found') setError(t('errors.notFound'));
+      else setError(t('errors.saveFailed'));
       return;
     }
 
@@ -148,9 +150,9 @@ export default function EditarAtividade() {
   if (!activity) {
     return (
       <div className={s.page}>
-        <BackButton label="Agenda" />
+        <BackButton label={t('detail.backAgenda')} />
         <div className={s.scroll}>
-          <div className={s.error}>Atividade não encontrada.</div>
+          <div className={s.error}>{t('errors.notFound')}</div>
         </div>
       </div>
     );
@@ -160,10 +162,10 @@ export default function EditarAtividade() {
   if (!canEdit) {
     return (
       <div className={s.page}>
-        <BackButton label="Atividade" />
+        <BackButton label={t('detail.backActivity')} />
         <div className={s.scroll}>
-          <h1 className={s.title}>Editar atividade</h1>
-          <div className={s.error}>Só o criador ou facilitadores podem editar esta atividade.</div>
+          <h1 className={s.title}>{t('form.editTitle')}</h1>
+          <div className={s.error}>{t('errors.editForbiddenDetail')}</div>
         </div>
       </div>
     );
@@ -171,35 +173,35 @@ export default function EditarAtividade() {
 
   return (
     <div className={s.page}>
-      <BackButton label="Atividade" />
+      <BackButton label={t('detail.backActivity')} />
 
       <div className={s.scroll}>
-        <h1 className={s.title}>Editar atividade</h1>
-        <p className={s.sub}>Atualize os detalhes e gerencie a facilitação.</p>
+        <h1 className={s.title}>{t('form.editTitle')}</h1>
+        <p className={s.sub}>{t('form.editSub')}</p>
 
         <div className={s.block}>
-          <div className={s.label}>Título</div>
+          <div className={s.label}>{t('form.title')}</div>
           <input
             className={s.input}
-            placeholder="Ex.: Roda de conversa sobre agroecologia"
+            placeholder={t('form.titlePlaceholder')}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Descrição <span className={s.optional}>(opcional)</span></div>
+          <div className={s.label}>{t('form.description')} <span className={s.optional}>{t('form.optional')}</span></div>
           <textarea
             className={s.textarea}
             rows={3}
-            placeholder="O que vai acontecer nessa atividade?"
+            placeholder={t('form.descriptionPlaceholder')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Dia</div>
+          <div className={s.label}>{t('form.day')}</div>
           <div className={s.dayPills}>
             {Days.map((d) => {
               const label = DayLabels[d];
@@ -219,7 +221,7 @@ export default function EditarAtividade() {
         </div>
 
         <div className={s.block}>
-          <div className={s.label}>Horário</div>
+          <div className={s.label}>{t('form.time')}</div>
           <div className={s.timeRow}>
             <input
               type="time"
@@ -239,13 +241,13 @@ export default function EditarAtividade() {
 
         {spaces.length > 0 && (
           <div className={s.block}>
-            <div className={s.label}>Local <span className={s.optional}>(opcional)</span></div>
+            <div className={s.label}>{t('form.location')} <span className={s.optional}>{t('form.optional')}</span></div>
             <select
               className={s.select}
               value={spaceId}
               onChange={(e) => setSpaceId(e.target.value)}
             >
-              <option value="">Nenhum</option>
+              <option value="">{t('form.none')}</option>
               {spaces.map((sp) => (
                 <option key={sp.id} value={sp.id}>{sp.name}</option>
               ))}
@@ -255,7 +257,7 @@ export default function EditarAtividade() {
 
         {/* Facilitação */}
         <div className={s.block}>
-          <div className={s.label}>Facilitação <span className={s.optional}>(opcional)</span></div>
+          <div className={s.label}>{t('form.facilitation')} <span className={s.optional}>{t('form.optional')}</span></div>
 
           {presenters.length > 0 && (
             <div className={s.tagsList}>
@@ -267,7 +269,7 @@ export default function EditarAtividade() {
                     type="button"
                     className={s.tagRemove}
                     onClick={() => removePresenter(p.id)}
-                    aria-label={`Remover ${p.name}`}
+                    aria-label={t('form.removePerson', { name: p.name })}
                   >
                     ×
                   </button>
@@ -299,7 +301,7 @@ export default function EditarAtividade() {
             )}
             <input
               className={s.input}
-              placeholder="Buscar pessoa"
+              placeholder={t('form.searchPerson')}
               value={facSearch}
               onFocus={() => setShowFacSuggestions(true)}
               onChange={(e) => {
@@ -312,12 +314,12 @@ export default function EditarAtividade() {
 
         {/* Tópicos */}
         <div className={s.block}>
-          <div className={s.label}>Tópicos <span className={s.optional}>(opcional)</span></div>
-          <p className={s.hint}>Conecte a atividade a temas para facilitar a descoberta.</p>
+          <div className={s.label}>{t('form.topics')} <span className={s.optional}>{t('form.optional')}</span></div>
+          <p className={s.hint}>{t('form.topicsHint')}</p>
 
           <div className={s.tagsEditor} ref={tagsWrapRef}>
             <div className={s.tagsList}>
-              {activityTags.length === 0 && <span className={s.tagsEmpty}>Nenhum tópico ainda.</span>}
+              {activityTags.length === 0 && <span className={s.tagsEmpty}>{t('form.noTopicsYet')}</span>}
               {activityTags.map((tag) => (
                 <span key={tag.id} className={s.tagChip}>
                   {tag.name}
@@ -325,7 +327,7 @@ export default function EditarAtividade() {
                     type="button"
                     className={s.tagRemove}
                     onClick={() => removeActivityTag(tag.id)}
-                    aria-label={`Remover tópico ${tag.name}`}
+                    aria-label={t('form.removeTopic', { name: tag.name })}
                   >
                     ×
                   </button>
@@ -335,7 +337,7 @@ export default function EditarAtividade() {
 
             <input
               className={s.input}
-              placeholder="Buscar ou criar tópico"
+              placeholder={t('form.searchOrCreateTopic')}
               value={tagInput}
               onFocus={() => setShowTagSuggestions(true)}
               onChange={(e) => {
@@ -377,7 +379,7 @@ export default function EditarAtividade() {
                 className={s.tagCreate}
                 onClick={() => handleAddTag(tagInput)}
               >
-                Criar tópico "{tagInput.trim()}"
+                {t('form.createTopic', { name: tagInput.trim() })}
               </button>
             )}
           </div>
@@ -387,7 +389,7 @@ export default function EditarAtividade() {
 
         <button className={s.submit} onClick={submit}>
           <Icon name="check" size={16} color="var(--bg)" />
-          Salvar alterações
+          {t('form.saveAction')}
         </button>
       </div>
     </div>

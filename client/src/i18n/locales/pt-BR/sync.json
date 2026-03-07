@@ -1,0 +1,126 @@
+{
+  "cards": {
+    "welcome": {
+      "title": "Bem-vindo ao LabLab!",
+      "body": "Este é o aplicativo do acampamento — aqui você encontra a programação, se conecta com outras pessoas e registra suas experiências."
+    },
+    "agenda": {
+      "title": "Agenda",
+      "body": "Veja as atividades do dia, descubra o que está acontecendo agora e marque interesse nas que te chamam atenção."
+    },
+    "people": {
+      "title": "Gente",
+      "body": "Conheça quem participa do acampamento, veja os tópicos de cada pessoa e troque mensagens."
+    },
+    "records": {
+      "title": "Registros",
+      "body": "Compartilhe ideias, momentos, perguntas e dicas. Seu caderno pessoal guarda suas anotações privadas."
+    },
+    "groups": {
+      "title": "Rodas",
+      "body": "Participe de rodas de conversa, grupos temáticos e espaços colaborativos do acampamento."
+    },
+    "topics": {
+      "title": "Tópicos",
+      "body": "Explore os temas do acampamento, marque seus interesses e encontre atividades e pessoas conectadas."
+    }
+  },
+  "eyebrow": "acampamento",
+  "actions": {
+    "logoutAgain": "Sair e entrar de novo",
+    "retry": "Tentar de novo"
+  },
+  "errorBlock": {
+    "sessionExpired": "Sessão expirada",
+    "cannotLoad": "Não foi possível carregar",
+    "sessionExpiredDetail": "Seu acesso expirou ou ficou inválido. Saia e entre novamente para continuar.",
+    "unexpectedDetail": "Ocorreu um erro inesperado ao carregar os dados."
+  },
+  "counter": {
+    "records": "{{processed}} / {{total}} registros"
+  },
+  "tagline": "tecnologia · agroecologia · comunidade",
+  "badge": {
+    "disconnected": "Desconectado",
+    "accessLost": "Acesso perdido",
+    "error": "Erro",
+    "connectionError": "Erro de conexão",
+    "updating": "Atualizando",
+    "connected": "Conectado"
+  },
+  "confirmLogout": {
+    "line1": "Você perdeu acesso.",
+    "line2": "Deseja sair e entrar de novo?",
+    "line3": "Seus dados locais serão apagados.",
+    "cancel": "Cancelar",
+    "logout": "Sair"
+  },
+  "panel": {
+    "title": "Sincronização",
+    "close": "Fechar",
+    "empty": "Nenhuma atividade ainda",
+    "pending_one": "{{count}} pendente",
+    "pending_other": "{{count}} pendentes"
+  },
+  "log": {
+    "sent_one": "{{count}} enviado",
+    "sent_other": "{{count}} enviados",
+    "received_one": "{{count}} recebido",
+    "received_other": "{{count}} recebidos",
+    "error": "Erro",
+    "accessLost": "Acesso perdido",
+    "rejected_one": "{{count}} rejeitado",
+    "rejected_other": "{{count}} rejeitados",
+    "disconnected": "Desconectado"
+  },
+  "loader": {
+    "preparing": "Preparando",
+    "preparingEllipsis": "Preparando...",
+    "catchup": {
+      "title": "Sincronizando novidades",
+      "firstDetail": "Atualizando dados desde o ultimo acesso...",
+      "roundDetail": "Puxando lote {{round}} (ja chegaram {{total}} ops)",
+      "upToDateTitle": "Sincronizacao em dia",
+      "upToDateWithOps": "{{count}} ops aplicadas antes de abrir",
+      "nothingNew": "Nada novo para baixar"
+    },
+    "fromDevice": {
+      "title": "Carregando do dispositivo",
+      "detail": "Abrindo seu caderno local e buscando atualizacoes..."
+    },
+    "fetch": {
+      "title": "Buscando o acampamento",
+      "detail": "Baixando dados do servidor...",
+      "progress": "{{downloadedKb}} KB / {{totalKb}} KB"
+    },
+    "processing": "Processando dados",
+    "planting": {
+      "title": "Plantando a base",
+      "detail": "Guardando pessoas, atividades e registros ({{processed}}/{{total}})"
+    },
+    "connecting": {
+      "title": "Conectando tudo",
+      "detail": "Montando relacoes e conversas ({{processed}}/{{total}})"
+    },
+    "saving": {
+      "title": "Guardando no dispositivo",
+      "detail": "Salvando snapshot local para abrir rapido depois..."
+    },
+    "done": {
+      "title": "Pronto",
+      "saved": "Dados carregados e salvos no dispositivo.",
+      "sessionOnly": "Dados carregados (sem persistencia local nesta sessao)."
+    },
+    "failed": "Falha ao carregar"
+  },
+  "errors": {
+    "network": "Não foi possível conectar ao servidor configurado.",
+    "invalidServerHtml": "Servidor inválido: recebemos uma página web no lugar da API.",
+    "invalidBootstrapResponse": "Resposta inválida do servidor durante o bootstrap.",
+    "serverRestartedReloadingBase": "Servidor reiniciado; recarregando base local.",
+    "serverResetReloadingData": "Servidor resetado; recarregando dados...",
+    "pushFailed": "Push falhou: {{status}}",
+    "pullFailed": "Pull falhou: {{status}}",
+    "bootstrapFailed": "Bootstrap falhou: {{status}}"
+  }
+}

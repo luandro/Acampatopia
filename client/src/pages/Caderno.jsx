@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import BackButton from '../components/layout/BackButton.jsx';
 import TopBar from '../components/layout/TopBar.jsx';
 import FeedSkeleton from '../components/ui/FeedSkeleton.jsx';
@@ -13,6 +14,7 @@ import s from './Caderno.module.css';
 const BATCH_SIZE = 10;
 
 export default function Caderno() {
+  const { t } = useTranslation('registros');
   useNavAlwaysHidden();
   const { person } = useAuth();
   const [ready, setReady] = useState(false);
@@ -65,14 +67,14 @@ export default function Caderno() {
 
   return (
     <>
-      <BackButton label="Caderno" />
-      <TopBar title="Caderno" sub="Só você vê" />
+      <BackButton label={t('personal.back')} />
+      <TopBar title={t('personal.topBar.title')} sub={t('personal.topBar.sub')} />
 
       <Composer
         mode="root"
         forcePrivate
         onSubmit={handlePost}
-        placeholder="Anotar algo rápido..."
+        placeholder={t('personal.composerPlaceholder')}
       />
 
       <div className={s.content}>
@@ -80,8 +82,8 @@ export default function Caderno() {
           <FeedSkeleton count={3} />
         ) : visibleGroups.length === 0 && !hasMore ? (
           <div className={s.empty}>
-            Nenhuma anotação ainda.<br />
-            Use o campo acima para anotar algo rápido.
+            {t('personal.emptyLine1')}<br />
+            {t('personal.emptyLine2')}
           </div>
         ) : (
           <>

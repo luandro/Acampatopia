@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -13,6 +14,7 @@ const THREAD_PAGE_SIZE = 80;
  * Hook para uma thread: post raiz + replies + refs.
  */
 export function useThread(postId) {
+  const { t, i18n } = useTranslation('registros');
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
@@ -172,9 +174,9 @@ export function useThread(postId) {
     for (const a of authorRows) {
       try {
         const c = typeof a.content === 'string' ? JSON.parse(a.content) : a.content;
-        authorsById[a.id] = { id: a.id, name: c?.name || 'Sem nome', avatar_emoji: c?.avatar_emoji || undefined };
+        authorsById[a.id] = { id: a.id, name: c?.name || t('common.unnamed'), avatar_emoji: c?.avatar_emoji || undefined };
       } catch {
-        authorsById[a.id] = { id: a.id, name: 'Sem nome', avatar_emoji: undefined };
+        authorsById[a.id] = { id: a.id, name: t('common.unnamed'), avatar_emoji: undefined };
       }
     }
 
@@ -257,7 +259,7 @@ export function useThread(postId) {
       canReply,
       replyRestrictionReason,
     };
-  }, [postId, personId, replyLimit, syncVersion, localVersion]);
+  }, [postId, personId, replyLimit, syncVersion, localVersion, t, i18n.resolvedLanguage]);
 
   const sendReply = useCallback(({ text, referenceIds = [] }) => {
     if (!personId || !postId || !rootPost || !text.trim()) return { ok: false, reason: 'invalid' };

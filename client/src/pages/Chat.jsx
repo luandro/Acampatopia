@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import Avatar from '../components/ui/Avatar.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -7,10 +8,10 @@ import { useChat } from '../hooks/useChat.js';
 import { useNavAlwaysHidden } from '../hooks/useShellNav.js';
 import s from './Chat.module.css';
 
-function formatTime(isoStr) {
+function formatTime(isoStr, locale) {
   if (!isoStr) return '';
   const d = new Date(isoStr);
-  return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 
 const EMOJIS = [
@@ -20,6 +21,7 @@ const EMOJIS = [
 ];
 
 export default function Chat() {
+  const { t, i18n } = useTranslation('people');
   useNavAlwaysHidden();
   const { personId } = useParams();
   const navigate = useNavigate();
@@ -85,6 +87,7 @@ export default function Chat() {
       handleSend();
     }
   };
+  const locale = i18n.resolvedLanguage?.toLowerCase().startsWith('en') ? 'en-US' : 'pt-BR';
 
   const handleLoadOlder = () => {
     const node = listRef.current;
@@ -99,10 +102,10 @@ export default function Chat() {
     return (
       <div className={s.page}>
         <div className={s.header}>
-          <button type="button" className={s.backBtn} onClick={handleBack} aria-label="Voltar">
+          <button type="button" className={s.backBtn} onClick={handleBack} aria-label={t('chat.backAria')}>
             <Icon name="back" size={20} color="var(--ink-muted)" />
           </button>
-          <span className={s.headerName}>Pessoa não encontrada</span>
+          <span className={s.headerName}>{t('chat.notFound')}</span>
         </div>
       </div>
     );
@@ -111,7 +114,7 @@ export default function Chat() {
   return (
     <div className={s.page}>
       <div className={s.header}>
-        <button type="button" className={s.backBtn} onClick={handleBack} aria-label="Voltar">
+        <button type="button" className={s.backBtn} onClick={handleBack} aria-label={t('chat.backAria')}>
           <Icon name="back" size={20} color="var(--ink-muted)" />
         </button>
         <Avatar size={34} emoji={otherPerson.avatar_emoji} />
@@ -128,7 +131,7 @@ export default function Chat() {
         )}
         {messages.length === 0 && (
           <div className={s.empty}>
-            <p>Nenhuma mensagem ainda</p>
+            <p>{t('chat.empty')}</p>
           </div>
         )}
         {messages.map(msg => (
@@ -137,7 +140,7 @@ export default function Chat() {
               {msg.text}
             </div>
             <div className={`${s.time} ${msg.isMine ? s.timeRight : ''}`}>
-              {formatTime(msg.createdAt)}
+              {formatTime(msg.createdAt, locale)}
             </div>
           </div>
         ))}
@@ -158,7 +161,7 @@ export default function Chat() {
             type="button"
             className={`${s.emojiToggle} ${showEmoji ? s.emojiToggleOpen : ''}`}
             onClick={() => setShowEmoji(v => !v)}
-            aria-label="Emojis"
+            aria-label={t('chat.emojisAria')}
           >
             {showEmoji
               ? <Icon name="x" size={18} color="var(--ink-muted)" />
@@ -169,7 +172,7 @@ export default function Chat() {
             ref={inputRef}
             className={s.input}
             type="text"
-            placeholder="Mensagem..."
+            placeholder={t('chat.messagePlaceholder')}
             value={text}
             onChange={e => setText(e.target.value)}
             onKeyDown={handleKeyDown}
