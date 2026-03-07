@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
+import i18next from 'i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -43,7 +44,7 @@ function parseNodePreview(row) {
   return {
     id: row.id,
     emoji: content?.emoji || '#',
-    title: content?.title || 'Sem título',
+    title: content?.title || i18next.t('common:fallback.untitled'),
   };
 }
 
@@ -135,7 +136,7 @@ function computeRodaBase(nodeId, personId, { loadDetails = true } = {}) {
         const pc = parseJsonContent(p.content, {});
         return {
           id: p.id,
-          name: pc.name || 'Sem nome',
+          name: pc.name || i18next.t('common:fallback.unnamed'),
           avatar_emoji: pc.avatar_emoji || undefined,
           isAdmin: adminIds.includes(p.id),
         };
@@ -232,7 +233,7 @@ function computeRodaBase(nodeId, personId, { loadDetails = true } = {}) {
     id: row.id,
     creatorId: row.creator_id,
     emoji: content.emoji || '#',
-    title: content.title || 'Sem título',
+    title: content.title || i18next.t('common:fallback.untitled'),
     description: content.description || '',
     pinned: !!content.pinned,
     sections,
@@ -249,7 +250,7 @@ function computeRodaBase(nodeId, personId, { loadDetails = true } = {}) {
     isMember,
     isAdmin,
     canWrite,
-    creatorName: creatorContent?.name || 'Sem nome',
+    creatorName: creatorContent?.name || i18next.t('common:fallback.unnamed'),
     memberCount,
     members,
     relatedNodes,

@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -9,6 +10,7 @@ import { Relation } from 'shared/relations.js';
 const CHAT_PAGE_SIZE = 50;
 
 export function useChat(otherPersonId) {
+  const { t } = useTranslation('common');
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
@@ -23,7 +25,7 @@ export function useChat(otherPersonId) {
     const row = queryOne(`SELECT * FROM items WHERE id = ? AND type = 'person'`, [otherPersonId]);
     if (!row) return null;
     const c = typeof row.content === 'string' ? JSON.parse(row.content) : row.content;
-    return { id: row.id, name: c.name || 'Sem nome', avatar_emoji: c.avatar_emoji || undefined };
+    return { id: row.id, name: c.name || t('fallback.unnamed'), avatar_emoji: c.avatar_emoji || undefined };
   }, [otherPersonId, syncVersion]);
 
   // Mensagens entre eu e a outra pessoa

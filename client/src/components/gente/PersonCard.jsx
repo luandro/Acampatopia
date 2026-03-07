@@ -1,16 +1,18 @@
 import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Avatar from '../ui/Avatar.jsx';
 import s from './PersonCard.module.css';
 
 function PersonCard({ person }) {
+  const { t } = useTranslation('common');
   const navigate = useNavigate();
 
   return (
     <button className={s.card} onClick={() => navigate(`/gente/${person.id}`)}>
       <Avatar size={44} emoji={person.avatar_emoji} />
       <div className={s.info}>
-        <span className={s.name}>{person.name || 'Sem nome'}</span>
+        <span className={s.name}>{person.name || t('fallback.unnamed')}</span>
         {person.bio && <span className={s.bio}>{person.bio}</span>}
         {person.interests.length > 0 && (
           <div className={s.tags}>

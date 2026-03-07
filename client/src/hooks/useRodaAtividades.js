@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
+import i18next from 'i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -18,12 +19,12 @@ function mapActivities(parsedRows, interestById, spaceById) {
     const dayLabel = DayLabels[c.day];
     return {
       id: r.id,
-      title: c.title || 'Sem título',
+      title: c.title || i18next.t('common:fallback.untitled'),
       day: c.day,
       dayLabel: dayLabel?.short || c.day,
       timeStart: c.time_start || '',
       timeEnd: c.time_end || '',
-      spaceName: c.space_id ? (spaceById[c.space_id] || 'Sem local') : 'Sem local',
+      spaceName: c.space_id ? (spaceById[c.space_id] || i18next.t('common:fallback.noLocation')) : i18next.t('common:fallback.noLocation'),
       interestedCount: interestById[r.id] || 0,
     };
   });
@@ -119,7 +120,7 @@ export function useRodaAtividades(nodeId, { canView = false, canWrite = false, s
         try {
           const parsed = parseItemContent(s.content, {});
           const sc = parsed && typeof parsed === 'object' ? parsed : {};
-          spaceById[s.id] = sc.name || 'Sem local';
+          spaceById[s.id] = sc.name || i18next.t('common:fallback.noLocation');
         } catch (err) {
           console.warn('[useRodaAtividades] content corrompido em space, pulando', s.id, err);
         }

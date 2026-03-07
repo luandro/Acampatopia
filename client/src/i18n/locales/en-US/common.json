@@ -15,7 +15,11 @@
   },
   "fallback": {
     "unnamed": "Unnamed",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "noLocation": "No location"
+  },
+  "errors": {
+    "dbInit": "Could not initialize the database."
   },
   "time": {
     "now": "now"

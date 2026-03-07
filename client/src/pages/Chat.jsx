@@ -125,7 +125,7 @@ export default function Chat() {
         {hasOlder && (
           <div className={s.loadOlderWrap}>
             <button type="button" className={s.loadOlderBtn} onClick={handleLoadOlder}>
-              Carregar mensagens anteriores
+              {t('chat.loadOlder')}
             </button>
           </div>
         )}

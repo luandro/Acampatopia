@@ -27,7 +27,8 @@
     "notFound": "Person not found",
     "empty": "No message yet",
     "emojisAria": "Emojis",
-    "messagePlaceholder": "Message..."
+    "messagePlaceholder": "Message...",
+    "loadOlder": "Load older messages"
   },
   "profile": {
     "backList": "People",

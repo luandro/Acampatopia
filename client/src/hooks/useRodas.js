@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
+import i18next from 'i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -108,7 +109,7 @@ export function useRodas() {
       const nodeId = r.id;
       const discovery = content.discovery || 'listed';
       const membershipDefault = content.membership_default || 'manual';
-      const title = content.title || 'Sem título';
+      const title = content.title || i18next.t('common:fallback.untitled');
       const description = content.description || '';
       const searchable = normalizeText(`${title} ${description}`);
       if (q && !searchable.includes(q)) continue;

@@ -729,8 +729,8 @@ const AGENDA_VARIATION_NOTES = [
 const RODAS_MOCK_MINE = [
   { id: 1, emoji: '🌿', title: 'Acampamento Geral', members: 42, pinned: true, tags: [], desc: 'Espaco aberto de todo o acampamento.' },
   { id: 2, emoji: '🎨', title: 'Atelie Criativo', members: 14, pinned: false, tags: ['arte', 'criatividade'], desc: 'Pinturas, esculturas e experimentos visuais.' },
-  { id: 3, emoji: '🌱', title: 'Horta & Agroecologia', members: 9, pinned: false, tags: ['natureza', 'comida'], desc: 'Cultivo, compostagem e alimentacao consciente.' },
-  { id: 4, emoji: '🎵', title: 'Ciranda Musical', members: 11, pinned: false, tags: ['musica'], desc: 'Instrumentos, ritmos e cantigas.' },
+  { id: 3, emoji: '🌱', title: 'Horta Comunitaria & Agroecologia Regenerativa', members: 9, pinned: false, tags: ['natureza', 'comida'], desc: 'Cultivo, compostagem e alimentacao consciente.' },
+  { id: 4, emoji: '🎵', title: 'Ciranda Musical do Cerrado', members: 11, pinned: false, tags: ['musica'], desc: 'Instrumentos, ritmos e cantigas.' },
 ];
 
 const RODAS_MOCK_EXPLORE = [
@@ -1172,24 +1172,1136 @@ const RodaVariantE = () => {
   );
 };
 
+/* ════════════════════════════════════════════
+   V-F  "Destaque + Fluxo"
+   Pinned rodas as big watercolor hero cards.
+   Regular mine + explore as a compact list below.
+   Two visual weights: hero vs scannable.
+   ════════════════════════════════════════════ */
+const RodaVariantF = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="F — Destaque + Fluxo">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {/* Hero pinned cards — big watercolor */}
+        {pinned.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              padding: '14px 16px', borderRadius: 14, background: c.bg,
+              marginBottom: 8, borderTop: '1.5px solid rgba(74,124,89,0.3)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                <span style={{ fontSize: 22 }}>{r.emoji}</span>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 16, fontWeight: 700, color: 'var(--ink)', flex: 1 }}>{r.title}</span>
+                <span style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 9, color: c.fg, letterSpacing: 0.5,
+                  background: 'rgba(255,255,255,0.5)', padding: '2px 6px', borderRadius: 3,
+                }}>GERAL</span>
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.4, marginLeft: 32, marginBottom: 4 }}>{r.desc}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 32 }}>
+                <RodaMemberCount count={r.members} />
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Regular mine — compact list, no bg */}
+        <RodaSectionLabel>Minhas rodas</RodaSectionLabel>
+        {regular.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'center', gap: 10,
+              padding: '10px 0', borderBottom: '1px solid var(--sand)',
+            }}>
+              <div style={{
+                width: 36, height: 36, borderRadius: 8, background: c.bg,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0,
+              }}>{r.emoji}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, color: 'var(--ink)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</span>
+                  <RodaMemberCount count={r.members} size={9} />
+                </div>
+                {r.tags.length > 0 && (
+                  <div style={{ display: 'flex', gap: 3, marginTop: 3 }}>
+                    {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                  </div>
+                )}
+              </div>
+              <span style={{ fontSize: 12, color: 'var(--sand-mid)', flexShrink: 0 }}>›</span>
+            </div>
+          );
+        })}
+
+        {/* Explore — same compact list, lighter */}
+        <div style={{ marginTop: 16 }}>
+          <RodaSectionLabel>Explorar</RodaSectionLabel>
+          {RODAS_MOCK_EXPLORE.map(r => {
+            const c = rodaColor(r.emoji);
+            return (
+              <div key={r.id} style={{
+                display: 'flex', alignItems: 'center', gap: 10,
+                padding: '10px 0', borderBottom: '1px solid var(--sand)',
+              }}>
+                <div style={{
+                  width: 36, height: 36, borderRadius: 8, background: c.light,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0,
+                  border: '1px dashed var(--sand-mid)',
+                }}>{r.emoji}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{r.title}</span>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-light)', marginTop: 1 }}>{r.desc}</div>
+                </div>
+                <RodaMemberCount count={r.members} size={9} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ════════════════════════════════════════════
+   V-G  "Tiras Minhas + Lista Explorar"
+   Mine rodas as full watercolor strips with
+   desc and tags. Explore as tight minimal list
+   (just emoji + name + count). Clear hierarchy.
+   ════════════════════════════════════════════ */
+const RodaVariantG = () => (
+  <RodaPhoneFrame label="G — Tiras + Lista">
+    <RodaTopBar />
+    <RodaSearch />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <RodaSectionLabel>Participando</RodaSectionLabel>
+      {RODAS_MOCK_MINE.map(r => {
+        const c = rodaColor(r.emoji);
+        return (
+          <div key={r.id} style={{
+            padding: '10px 14px', borderRadius: 12, background: c.bg,
+            marginBottom: 6, ...(r.pinned ? { borderTop: '1.5px solid rgba(74,124,89,0.3)' } : {}),
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
+              <span style={{ fontSize: 18 }}>{r.emoji}</span>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, color: 'var(--ink)', flex: 1 }}>{r.title}</span>
+              <RodaMemberCount count={r.members} />
+              {r.pinned && <span style={{
+                fontFamily: 'var(--font-mono)', fontSize: 9, color: c.fg, letterSpacing: 0.5,
+                background: 'rgba(255,255,255,0.5)', padding: '2px 5px', borderRadius: 3,
+              }}>GERAL</span>}
+            </div>
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)', lineHeight: 1.3, marginLeft: 28, marginBottom: 3 }}>{r.desc}</div>
+            {r.tags.length > 0 && (
+              <div style={{ display: 'flex', gap: 3, marginLeft: 28 }}>
+                {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      <div style={{ marginTop: 18 }}>
+        <RodaSectionLabel>Explorar</RodaSectionLabel>
+        {RODAS_MOCK_EXPLORE.map(r => (
+          <div key={r.id} style={{
+            display: 'flex', alignItems: 'center', gap: 10,
+            padding: '9px 0', borderBottom: '1px solid var(--sand)',
+          }}>
+            <span style={{ fontSize: 16 }}>{r.emoji}</span>
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</span>
+            {r.tags.length > 0 && (
+              <div style={{ display: 'flex', gap: 3 }}>
+                {r.tags.slice(0, 1).map(t => <RodaTagChip key={t} name={t} />)}
+              </div>
+            )}
+            <RodaMemberCount count={r.members} size={9} />
+            <span style={{ fontSize: 12, color: 'var(--sand-mid)' }}>›</span>
+          </div>
+        ))}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 6, padding: '12px 0',
+          borderBottom: '1px solid var(--sand)',
+        }}>
+          <Icon name="plus" size={14} color="var(--ink-muted)" />
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink-muted)', fontWeight: 500 }}>Nova roda</span>
+        </div>
+      </div>
+    </div>
+  </RodaPhoneFrame>
+);
+
+/* ════════════════════════════════════════════
+   V-H  "Pílulas + Tiras"
+   Pinned as a horizontal scroll row of compact
+   watercolor pills (like ProximasBanner).
+   Regular mine as watercolor strips.
+   Explore as minimal list.
+   ════════════════════════════════════════════ */
+const RodaVariantH = () => (
+  <RodaPhoneFrame label="H — Pilulas + Tiras">
+    <RodaTopBar />
+    <RodaSearch />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 0 14px' }}>
+      {/* Horizontal scroll pills for pinned */}
+      <div style={{
+        display: 'flex', gap: 8, overflowX: 'auto', padding: '0 16px 10px',
+        flexShrink: 0,
+      }}>
+        {RODAS_MOCK_MINE.filter(r => r.pinned).map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'center', gap: 8,
+              padding: '8px 14px 8px 10px', borderRadius: 10, background: c.bg,
+              flexShrink: 0, borderTop: '1.5px solid rgba(74,124,89,0.25)',
+            }}>
+              <span style={{ fontSize: 16 }}>{r.emoji}</span>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap' }}>{r.title}</span>
+              <RodaMemberCount count={r.members} size={9} />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Regular mine — watercolor strips */}
+      <div style={{ padding: '0 16px' }}>
+        <RodaSectionLabel>Minhas rodas</RodaSectionLabel>
+        {RODAS_MOCK_MINE.filter(r => !r.pinned).map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              padding: '10px 14px', borderRadius: 12, background: c.bg, marginBottom: 6,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
+                <span style={{ fontSize: 18 }}>{r.emoji}</span>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, color: 'var(--ink)', flex: 1 }}>{r.title}</span>
+                <RodaMemberCount count={r.members} />
+              </div>
+              {r.tags.length > 0 && (
+                <div style={{ display: 'flex', gap: 3, marginLeft: 28 }}>
+                  {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Explore — minimal list */}
+        <div style={{ marginTop: 16 }}>
+          <RodaSectionLabel>Explorar</RodaSectionLabel>
+          {RODAS_MOCK_EXPLORE.map(r => (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'center', gap: 10,
+              padding: '9px 0', borderBottom: '1px solid var(--sand)',
+            }}>
+              <span style={{ fontSize: 16 }}>{r.emoji}</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{r.title}</span>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-light)', marginTop: 1 }}>{r.desc}</div>
+              </div>
+              <RodaMemberCount count={r.members} size={9} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </RodaPhoneFrame>
+);
+
+/* ════════════════════════════════════════════
+   V-I  "Aquarela Compacta"
+   All items as single-line watercolor strips.
+   No descriptions. Dense but warm. Emoji + title
+   + tags inline + count. Like agenda compact pills
+   applied vertically.
+   ════════════════════════════════════════════ */
+const RodaVariantI = () => {
+  const all = [
+    ...RODAS_MOCK_MINE.map(r => ({ ...r, mine: true })),
+    ...RODAS_MOCK_EXPLORE.map(r => ({ ...r, mine: false })),
+  ];
+  return (
+    <RodaPhoneFrame label="I — Aquarela Compacta">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {all.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'center', gap: 8,
+              padding: '8px 12px', borderRadius: 10, marginBottom: 4,
+              background: r.mine ? c.bg : c.light,
+              ...(r.mine ? {} : { border: '1px dashed var(--sand-mid)' }),
+            }}>
+              <span style={{ fontSize: 16 }}>{r.emoji}</span>
+              <span style={{
+                fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600,
+                color: 'var(--ink)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+              }}>{r.title}</span>
+              {r.tags.slice(0, 1).map(t => <RodaTagChip key={t} name={t} />)}
+              <RodaMemberCount count={r.members} size={9} />
+              {r.mine && <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--leaf)', flexShrink: 0 }} />}
+            </div>
+          );
+        })}
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+          padding: '12px 0', color: 'var(--ink-muted)',
+        }}>
+          <Icon name="plus" size={14} color="var(--ink-muted)" />
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 500 }}>Nova roda</span>
+        </div>
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ════════════════════════════════════════════
+   V-J  "Tiras Empilhadas"
+   Mine as stacked watercolor cards with left
+   accent bar (subtle, integrated). Explore as
+   a 2-col watercolor grid below. Combines the
+   warmth of A with the accent-bar signal of E.
+   ════════════════════════════════════════════ */
+const RodaVariantJ = () => (
+  <RodaPhoneFrame label="J — Tiras Empilhadas">
+    <RodaTopBar />
+    <RodaSearch />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <RodaSectionLabel>Participando</RodaSectionLabel>
+      {RODAS_MOCK_MINE.map(r => {
+        const c = rodaColor(r.emoji);
+        return (
+          <div key={r.id} style={{ display: 'flex', gap: 0, marginBottom: 6 }}>
+            <div style={{
+              width: 3, borderRadius: '3px 0 0 3px', flexShrink: 0,
+              background: r.pinned ? 'var(--leaf)' : 'var(--leaf-soft)',
+            }} />
+            <div style={{
+              flex: 1, padding: '10px 14px', borderRadius: '0 12px 12px 0', background: c.bg,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
+                <span style={{ fontSize: 18 }}>{r.emoji}</span>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, color: 'var(--ink)', flex: 1 }}>{r.title}</span>
+                <RodaMemberCount count={r.members} />
+                {r.pinned && <span style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 9, color: c.fg, letterSpacing: 0.5,
+                  background: 'rgba(255,255,255,0.5)', padding: '2px 5px', borderRadius: 3,
+                }}>GERAL</span>}
+              </div>
+              {r.tags.length > 0 && (
+                <div style={{ display: 'flex', gap: 3, marginLeft: 28 }}>
+                  {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+
+      <div style={{ marginTop: 18 }}>
+        <RodaSectionLabel>Explorar</RodaSectionLabel>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {RODAS_MOCK_EXPLORE.map(r => {
+            const c = rodaColor(r.emoji);
+            return (
+              <div key={r.id} style={{
+                flex: '1 1 calc(50% - 3px)', minWidth: 'calc(50% - 3px)',
+                padding: '10px 12px', borderRadius: 10, background: c.light,
+                border: '1px dashed var(--sand-mid)',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
+                  <span style={{ fontSize: 14 }}>{r.emoji}</span>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, color: 'var(--ink)', flex: 1, lineHeight: 1.25 }}>{r.title}</span>
+                </div>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-muted)', lineHeight: 1.3, marginBottom: 3, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{r.desc}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                  {r.tags.slice(0, 1).map(t => <RodaTagChip key={t} name={t} />)}
+                  <span style={{ flex: 1 }} />
+                  <RodaMemberCount count={r.members} size={9} />
+                </div>
+              </div>
+            );
+          })}
+          <div style={{
+            flex: '1 1 calc(50% - 3px)', minWidth: 'calc(50% - 3px)',
+            borderRadius: 10, padding: '10px 12px',
+            border: '2px dashed var(--sand-mid)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 60,
+          }}>
+            <Icon name="plus" size={16} color="var(--ink-muted)" />
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)' }}>Nova roda</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </RodaPhoneFrame>
+);
+
+/* ════════════════════════════════════════════════
+   ROUND 3 — 5 variações da F (Destaque + Fluxo)
+   Tom: revista amigável, não infantil. Serif para
+   títulos, espaçamento editorial, hierarquia clara.
+   ════════════════════════════════════════════════ */
+
+/* Shared: hero card for pinned (used by all F variants) */
+const FHeroCard = ({ r, variant }) => {
+  const c = rodaColor(r.emoji);
+  /* V1/V3: white card editorial. V2/V4/V5: watercolor */
+  const isWhite = variant === '1' || variant === '3';
+  return (
+    <div style={{
+      padding: '16px 18px 14px', borderRadius: 16, marginBottom: 10,
+      background: isWhite ? 'var(--white)' : c.bg,
+      ...(isWhite ? { border: '1px solid var(--sand)', borderLeft: `3px solid ${c.fg}` } : {}),
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+        <div style={{
+          width: 44, height: 44, borderRadius: 12,
+          background: isWhite ? c.bg : 'rgba(255,255,255,0.35)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0,
+        }}>{r.emoji}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700, color: 'var(--soil)', lineHeight: 1.2 }}>{r.title}</div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: isWhite ? c.fg : 'var(--ink-muted)', letterSpacing: 0.5, marginTop: 2 }}>
+            {r.members} participantes
+          </div>
+        </div>
+      </div>
+      <div style={{
+        fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-muted)',
+        lineHeight: 1.5, fontStyle: 'italic', marginLeft: 56,
+      }}>{r.desc}</div>
+    </div>
+  );
+};
+
+/* ── F1: "Revista Clássica"
+   White hero with color accent. Mine as list.
+   Explore as 2-col white cards with serif titles.
+   Clean, sophisticated editorial spacing. ── */
+const RodaVariantF1 = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="F1 — Revista Classica">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {pinned.map(r => <FHeroCard key={r.id} r={r} variant="1" />)}
+
+        <RodaSectionLabel>Minhas rodas</RodaSectionLabel>
+        {regular.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'center', gap: 12,
+              padding: '12px 0', borderBottom: '1px solid var(--sand)',
+            }}>
+              <div style={{
+                width: 38, height: 38, borderRadius: 10, background: c.bg,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0,
+              }}>{r.emoji}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, color: 'var(--soil)' }}>{r.title}</span>
+                {r.tags.length > 0 && (
+                  <div style={{ display: 'flex', gap: 3, marginTop: 3 }}>
+                    {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                  </div>
+                )}
+              </div>
+              <RodaMemberCount count={r.members} size={9} />
+            </div>
+          );
+        })}
+
+        <div style={{ marginTop: 20 }}>
+          <RodaSectionLabel>Explorar</RodaSectionLabel>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            {RODAS_MOCK_EXPLORE.map(r => {
+              const c = rodaColor(r.emoji);
+              return (
+                <div key={r.id} style={{
+                  background: 'var(--white)', borderRadius: 14, padding: '14px 12px 10px',
+                  border: '1px solid var(--sand)',
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                    <span style={{ fontSize: 16 }}>{r.emoji}</span>
+                    <span style={{ fontFamily: 'var(--font-serif)', fontSize: 13, fontWeight: 700, color: 'var(--soil)', flex: 1, lineHeight: 1.2 }}>{r.title}</span>
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-muted)', lineHeight: 1.4, marginBottom: 6, fontStyle: 'italic', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{r.desc}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                    {r.tags.slice(0, 1).map(t => <RodaTagChip key={t} name={t} />)}
+                    <span style={{ flex: 1 }} />
+                    <RodaMemberCount count={r.members} size={9} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ── F2: "Destaque + Grade Aquarela"
+   Watercolor hero. Mine as list.
+   Explore as 2-col watercolor grid (not white).
+   Warmer explore, the whole page feels cohesive. ── */
+const RodaVariantF2 = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="F2 — Destaque + Grade">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {pinned.map(r => <FHeroCard key={r.id} r={r} variant="2" />)}
+
+        <RodaSectionLabel>Minhas rodas</RodaSectionLabel>
+        {regular.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'center', gap: 12,
+              padding: '11px 0', borderBottom: '1px solid var(--sand)',
+            }}>
+              <div style={{
+                width: 38, height: 38, borderRadius: 10, background: c.bg,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0,
+              }}>{r.emoji}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, color: 'var(--soil)' }}>{r.title}</span>
+                {r.tags.length > 0 && (
+                  <div style={{ display: 'flex', gap: 3, marginTop: 3 }}>
+                    {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                  </div>
+                )}
+              </div>
+              <RodaMemberCount count={r.members} size={9} />
+            </div>
+          );
+        })}
+
+        <div style={{ marginTop: 20 }}>
+          <RodaSectionLabel>Explorar</RodaSectionLabel>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            {RODAS_MOCK_EXPLORE.map(r => {
+              const c = rodaColor(r.emoji);
+              return (
+                <div key={r.id} style={{
+                  background: c.bg, borderRadius: 14, padding: '14px 12px 10px',
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                    <span style={{ fontSize: 16 }}>{r.emoji}</span>
+                    <span style={{ fontFamily: 'var(--font-serif)', fontSize: 13, fontWeight: 700, color: 'var(--soil)', flex: 1, lineHeight: 1.2 }}>{r.title}</span>
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-muted)', lineHeight: 1.4, marginBottom: 6, fontStyle: 'italic', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{r.desc}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                    {r.tags.slice(0, 1).map(t => (
+                      <span key={t} style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: c.fg, letterSpacing: 0.3 }}>{t}</span>
+                    ))}
+                    <span style={{ flex: 1 }} />
+                    <RodaMemberCount count={r.members} size={9} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ── F3: "Capa + Índice"
+   White hero very large (cover). Mine as tight
+   "table of contents" — no emoji container, raw
+   emoji + serif name + right-aligned count.
+   Explore as full-width cards with desc. Most editorial. ── */
+const RodaVariantF3 = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="F3 — Capa + Indice">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {pinned.map(r => <FHeroCard key={r.id} r={r} variant="3" />)}
+
+        {/* Table of contents style */}
+        <div style={{ marginBottom: 20 }}>
+          {regular.map(r => (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'baseline', gap: 8,
+              padding: '10px 0', borderBottom: '1px solid var(--sand)',
+            }}>
+              <span style={{ fontSize: 15 }}>{r.emoji}</span>
+              <span style={{ fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, color: 'var(--soil)', flex: 1 }}>{r.title}</span>
+              {r.tags.length > 0 && (
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', letterSpacing: 0.3 }}>
+                  {r.tags.join(' · ')}
+                </span>
+              )}
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', flexShrink: 0 }}>{r.members}</span>
+            </div>
+          ))}
+        </div>
+
+        <RodaSectionLabel>Explorar</RodaSectionLabel>
+        {RODAS_MOCK_EXPLORE.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              background: 'var(--white)', borderRadius: 14, padding: '14px 16px 12px',
+              border: '1px solid var(--sand)', marginBottom: 8, borderLeft: `3px solid ${c.fg}`,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+                <span style={{ fontSize: 18 }}>{r.emoji}</span>
+                <span style={{ fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, color: 'var(--soil)', flex: 1 }}>{r.title}</span>
+                <RodaMemberCount count={r.members} />
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5, fontStyle: 'italic', marginLeft: 28 }}>{r.desc}</div>
+              {r.tags.length > 0 && (
+                <div style={{ display: 'flex', gap: 3, marginTop: 6, marginLeft: 28 }}>
+                  {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ── F4: "Destaque + Mosaico"
+   Watercolor hero. Mine as 2-col compact watercolor
+   tiles (emoji + serif title). Explore as list with
+   desc. Grid for mine = visual, list for explore = readable. ── */
+const RodaVariantF4 = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="F4 — Destaque + Mosaico">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {pinned.map(r => <FHeroCard key={r.id} r={r} variant="4" />)}
+
+        <RodaSectionLabel>Minhas rodas</RodaSectionLabel>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 20 }}>
+          {regular.map(r => {
+            const c = rodaColor(r.emoji);
+            return (
+              <div key={r.id} style={{
+                background: c.bg, borderRadius: 14, padding: '14px 12px 10px',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                  <span style={{ fontSize: 20 }}>{r.emoji}</span>
+                  <RodaMemberCount count={r.members} size={9} />
+                </div>
+                <div style={{ fontFamily: 'var(--font-serif)', fontSize: 14, fontWeight: 700, color: 'var(--soil)', lineHeight: 1.25, marginBottom: 4 }}>{r.title}</div>
+                {r.tags.length > 0 && (
+                  <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+                    {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <RodaSectionLabel>Explorar</RodaSectionLabel>
+        {RODAS_MOCK_EXPLORE.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'flex-start', gap: 10,
+              padding: '11px 0', borderBottom: '1px solid var(--sand)',
+            }}>
+              <div style={{
+                width: 34, height: 34, borderRadius: 8, background: c.light,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, flexShrink: 0,
+              }}>{r.emoji}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontFamily: 'var(--font-serif)', fontSize: 14, fontWeight: 700, color: 'var(--soil)', flex: 1 }}>{r.title}</span>
+                  <RodaMemberCount count={r.members} size={9} />
+                </div>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)', lineHeight: 1.4, fontStyle: 'italic', marginTop: 2 }}>{r.desc}</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ── F5: "Editorial Aberto"
+   Watercolor hero. Mine as medium white cards with
+   desc + border-left accent. Explore as horizontal
+   scroll pills. Most spacious, open magazine layout. ── */
+const RodaVariantF5 = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="F5 — Editorial Aberto">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {pinned.map(r => <FHeroCard key={r.id} r={r} variant="5" />)}
+
+        <RodaSectionLabel>Minhas rodas</RodaSectionLabel>
+        {regular.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              background: 'var(--white)', borderRadius: 14, padding: '14px 16px 12px',
+              border: '1px solid var(--sand)', borderLeft: `3px solid ${c.fg}`,
+              marginBottom: 8,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+                <span style={{ fontSize: 18 }}>{r.emoji}</span>
+                <span style={{ fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, color: 'var(--soil)', flex: 1 }}>{r.title}</span>
+                <RodaMemberCount count={r.members} />
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5, fontStyle: 'italic', marginLeft: 28, marginBottom: 6 }}>{r.desc}</div>
+              {r.tags.length > 0 && (
+                <div style={{ display: 'flex', gap: 3, marginLeft: 28 }}>
+                  {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        <div style={{ marginTop: 20 }}>
+          <RodaSectionLabel>Explorar</RodaSectionLabel>
+          {/* Horizontal scroll pills */}
+          <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+            {RODAS_MOCK_EXPLORE.map(r => {
+              const c = rodaColor(r.emoji);
+              return (
+                <div key={r.id} style={{
+                  flexShrink: 0, width: 150, padding: '12px 12px 10px',
+                  background: 'var(--white)', borderRadius: 14, border: '1px solid var(--sand)',
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                    <span style={{ fontSize: 16 }}>{r.emoji}</span>
+                    <RodaMemberCount count={r.members} size={9} />
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: 13, fontWeight: 700, color: 'var(--soil)', lineHeight: 1.25, marginBottom: 4 }}>{r.title}</div>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-muted)', lineHeight: 1.3, fontStyle: 'italic', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{r.desc}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ════════════════════════════════════════════════
+   ROUND 4 — 3 retoques finais da F4
+   Mesma estrutura: hero pinned + grid mine + lista explore
+   Foco: legibilidade dos labels, elegância editorial,
+   tom amigável sem infantilizar.
+   ════════════════════════════════════════════════ */
+
+/* ── F4a: "Refinada"
+   Section labels em body (não mono uppercase).
+   Desc sem itálico — tom mais direto e confiante.
+   Grid tiles com título antes do emoji. Espaçamento
+   generoso. Count por extenso ("9 pessoas"). ── */
+const RodaVariantF4a = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="F4a — Refinada">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {/* Hero */}
+        {pinned.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              padding: '16px 18px 14px', borderRadius: 16, marginBottom: 12, background: c.bg,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+                <div style={{
+                  width: 42, height: 42, borderRadius: 12, background: 'rgba(255,255,255,0.35)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0,
+                }}>{r.emoji}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: 17, fontWeight: 700, color: 'var(--soil)', lineHeight: 1.2 }}>{r.title}</div>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)', marginTop: 3 }}>
+                    {r.members} pessoas
+                  </div>
+                </div>
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.5, marginLeft: 54 }}>{r.desc}</div>
+            </div>
+          );
+        })}
+
+        {/* Section label — body, warm, readable */}
+        <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink-soft)', marginBottom: 8 }}>
+          Minhas rodas
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 22 }}>
+          {regular.map(r => {
+            const c = rodaColor(r.emoji);
+            return (
+              <div key={r.id} style={{ background: c.bg, borderRadius: 14, padding: '12px 12px 10px' }}>
+                <div style={{ fontFamily: 'var(--font-serif)', fontSize: 14, fontWeight: 700, color: 'var(--soil)', lineHeight: 1.3, marginBottom: 6 }}>{r.title}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                  <span style={{ fontSize: 18 }}>{r.emoji}</span>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-muted)' }}>{r.members} pessoas</span>
+                </div>
+                {r.tags.length > 0 && (
+                  <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+                    {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink-soft)', marginBottom: 8 }}>
+          Explorar
+        </div>
+        {RODAS_MOCK_EXPLORE.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'flex-start', gap: 12,
+              padding: '12px 0', borderBottom: '1px solid var(--sand)',
+            }}>
+              <div style={{
+                width: 36, height: 36, borderRadius: 10, background: c.light,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0,
+              }}>{r.emoji}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontFamily: 'var(--font-serif)', fontSize: 14, fontWeight: 700, color: 'var(--soil)', flex: 1 }}>{r.title}</span>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-light)', flexShrink: 0 }}>{r.members}</span>
+                </div>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)', lineHeight: 1.4, marginTop: 2 }}>{r.desc}</div>
+                {r.tags.length > 0 && (
+                  <div style={{ display: 'flex', gap: 3, marginTop: 4 }}>
+                    {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ── F4b: "Tipográfica"
+   Serif nos section labels (como cabeçalho de revista).
+   Fio fino abaixo do label. Grid tiles com emoji à
+   esquerda do título (inline). Explore com tags.
+   Hierarquia toda feita por tipografia. ── */
+const RodaVariantF4b = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="F4b — Tipografica">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {/* Hero */}
+        {pinned.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              padding: '16px 18px 14px', borderRadius: 16, marginBottom: 12, background: c.bg,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+                <div style={{
+                  width: 44, height: 44, borderRadius: 12, background: 'rgba(255,255,255,0.35)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0,
+                }}>{r.emoji}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700, color: 'var(--soil)', lineHeight: 1.2 }}>{r.title}</div>
+                  <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)', marginTop: 3 }}>
+                    {r.members} participantes
+                  </div>
+                </div>
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.5, marginLeft: 56 }}>{r.desc}</div>
+            </div>
+          );
+        })}
+
+        {/* Section label — serif, editorial */}
+        <div style={{ fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, color: 'var(--soil)', marginBottom: 4 }}>
+          Minhas rodas
+        </div>
+        <div style={{ height: 1, background: 'var(--sand)', marginBottom: 10 }} />
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 22 }}>
+          {regular.map(r => {
+            const c = rodaColor(r.emoji);
+            return (
+              <div key={r.id} style={{ background: c.bg, borderRadius: 14, padding: '12px 12px 10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                  <span style={{ fontSize: 18 }}>{r.emoji}</span>
+                  <span style={{ fontFamily: 'var(--font-serif)', fontSize: 14, fontWeight: 700, color: 'var(--soil)', flex: 1, lineHeight: 1.25 }}>{r.title}</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 26 }}>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-muted)' }}>{r.members}</span>
+                  {r.tags.length > 0 && (
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-light)' }}>
+                      · {r.tags.join(', ')}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, color: 'var(--soil)', marginBottom: 4 }}>
+          Explorar
+        </div>
+        <div style={{ height: 1, background: 'var(--sand)', marginBottom: 10 }} />
+
+        {RODAS_MOCK_EXPLORE.map(r => {
+          const c = rodaColor(r.emoji);
+          return (
+            <div key={r.id} style={{
+              display: 'flex', alignItems: 'flex-start', gap: 12,
+              padding: '12px 0', borderBottom: '1px solid var(--sand)',
+            }}>
+              <div style={{
+                width: 36, height: 36, borderRadius: 10, background: c.light,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0,
+              }}>{r.emoji}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontFamily: 'var(--font-serif)', fontSize: 14, fontWeight: 700, color: 'var(--soil)', flex: 1 }}>{r.title}</span>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-light)', flexShrink: 0 }}>{r.members}</span>
+                </div>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)', lineHeight: 1.4, marginTop: 2 }}>{r.desc}</div>
+                {r.tags.length > 0 && (
+                  <div style={{ display: 'flex', gap: 3, marginTop: 4 }}>
+                    {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ════════════════════════════════════════════════
+   ROUND 5 — 3 retoques do grid card da F4c
+   Mesmo hero, mesmos labels, mesmo explore.
+   Só o card do grid "Minhas rodas" muda.
+   ════════════════════════════════════════════════ */
+
+/* Shared parts: hero, label, explore (identical in all 3) */
+const F4FinalHero = ({ r }) => {
+  const c = rodaColor(r.emoji);
+  return (
+    <div style={{
+      padding: '14px 16px 12px', borderRadius: 14, marginBottom: 10, background: c.bg,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+        <div style={{
+          width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,0.35)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0,
+        }}>{r.emoji}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontFamily: 'var(--font-serif)', fontSize: 16, fontWeight: 700, color: 'var(--soil)', lineHeight: 1.2 }}>{r.title}</div>
+          <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)', marginTop: 2 }}>
+            {r.members} participantes
+          </div>
+        </div>
+      </div>
+      <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-soft)', lineHeight: 1.35, marginLeft: 46 }}>{r.desc}</div>
+    </div>
+  );
+};
+
+const F4FinalLabel = ({ children }) => (
+  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color: 'var(--ink-soft)', marginBottom: 8, letterSpacing: 0.3 }}>
+    {children}
+  </div>
+);
+
+const F4FinalExplore = () => (
+  <>
+    <F4FinalLabel>Explorar</F4FinalLabel>
+    {RODAS_MOCK_EXPLORE.map(r => {
+      const c = rodaColor(r.emoji);
+      return (
+        <div key={r.id} style={{
+          display: 'flex', alignItems: 'flex-start', gap: 12,
+          padding: '12px 0', borderBottom: '1px solid var(--sand)',
+        }}>
+          <div style={{
+            width: 38, height: 38, borderRadius: 10, background: c.light,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0,
+          }}>{r.emoji}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ fontFamily: 'var(--font-serif)', fontSize: 14, fontWeight: 700, color: 'var(--soil)', flex: 1 }}>{r.title}</span>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-light)', flexShrink: 0 }}>{r.members}</span>
+            </div>
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.4, marginTop: 2 }}>{r.desc}</div>
+            {r.tags.length > 0 && (
+              <div style={{ display: 'flex', gap: 3, marginTop: 4 }}>
+                {r.tags.map(t => <RodaTagChip key={t} name={t} />)}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    })}
+  </>
+);
+
+/* ── V1: "Linha única"
+   Emoji+título top. Count e tags juntos numa
+   única linha de texto corrido embaixo.
+   "9 · arte, criatividade" — sem pills, sem quebra. ── */
+const RodaFinal1 = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="V1 — Linha unica">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {pinned.map(r => <F4FinalHero key={r.id} r={r} />)}
+        <F4FinalLabel>Minhas rodas</F4FinalLabel>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 22 }}>
+          {regular.map(r => {
+            const c = rodaColor(r.emoji);
+            return (
+              <div key={r.id} style={{ background: c.bg, borderRadius: 10, padding: '14px 14px 12px', position: 'relative', overflow: 'hidden', minHeight: 72 }}>
+                <span style={{ fontSize: 14, display: 'block', marginBottom: 6 }}>{r.emoji}</span>
+                <span style={{
+                  fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, color: 'var(--soil)',
+                  lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                }}>{r.title}</span>
+              </div>
+            );
+          })}
+        </div>
+        <F4FinalExplore />
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ── V2: "Rodapé integrado"
+   Emoji+título top. Rodapé com count à esquerda
+   e tags à direita, tudo na mesma linha.
+   Aproveitamento horizontal, sem empilhar. ── */
+const RodaFinal2 = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="V2 — Rodape integrado">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {pinned.map(r => <F4FinalHero key={r.id} r={r} />)}
+        <F4FinalLabel>Minhas rodas</F4FinalLabel>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 22 }}>
+          {regular.map(r => {
+            const c = rodaColor(r.emoji);
+            return (
+              <div key={r.id} style={{ background: c.bg, borderRadius: 10, padding: '16px 14px 14px', position: 'relative', overflow: 'hidden', minHeight: 72 }}>
+                <span style={{ position: 'absolute', top: -4, right: -2, fontSize: 36, opacity: 0.1 }}>{r.emoji}</span>
+                <span style={{
+                  fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, fontStyle: 'italic',
+                  color: 'var(--soil)', lineHeight: 1.35, position: 'relative',
+                  display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                }}>{r.title}</span>
+              </div>
+            );
+          })}
+        </div>
+        <F4FinalExplore />
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
+/* ── V3: "Compacto denso"
+   Title em cima (sem emoji ao lado). Embaixo: emoji
+   pequeno + count + tags numa faixa horizontal.
+   O título respira, os metadados ficam compactos. ── */
+const RodaFinal3 = () => {
+  const pinned = RODAS_MOCK_MINE.filter(r => r.pinned);
+  const regular = RODAS_MOCK_MINE.filter(r => !r.pinned);
+  return (
+    <RodaPhoneFrame label="V3 — Compacto denso">
+      <RodaTopBar />
+      <RodaSearch />
+      <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+        {pinned.map(r => <F4FinalHero key={r.id} r={r} />)}
+        <F4FinalLabel>Minhas rodas</F4FinalLabel>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 22 }}>
+          {regular.map(r => {
+            const c = rodaColor(r.emoji);
+            return (
+              <div key={r.id} style={{ background: c.bg, borderRadius: 10, padding: '16px 14px 14px', position: 'relative', overflow: 'hidden', minHeight: 72, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                <span style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: 44, opacity: 0.08 }}>{r.emoji}</span>
+                <span style={{
+                  fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 700, color: 'var(--soil)',
+                  lineHeight: 1.3, letterSpacing: 0.2, position: 'relative',
+                  display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                }}>{r.title}</span>
+              </div>
+            );
+          })}
+        </div>
+        <F4FinalExplore />
+      </div>
+    </RodaPhoneFrame>
+  );
+};
+
 function RodasVariations() {
   return (
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'center' }}>
-      <RodaVariantA />
-      <RodaVariantB />
-      <RodaVariantC />
-      <RodaVariantD />
-      <RodaVariantE />
+      <RodaFinal1 />
+      <RodaFinal2 />
+      <RodaFinal3 />
     </div>
   );
 }
 
 const RODAS_VARIATION_NOTES = [
-  ['A — Tiras Aquarela', 'Cards com fundo aquarela determinístico baseado no emoji da roda (mesma técnica do ActivityCard na Agenda). Tiras full-width para "mine", grid compacto para "explorar". Visual orgânico e coeso com a agenda.'],
-  ['B — Cards Editoriais', 'Cards brancos com emoji grande (48px) em container sand, título em serif, descrição sempre visível. Border-left verde para rodas pinned (geral). Estilo magazine/editorial com mais espaço de leitura.'],
-  ['C — Grade Viva', 'Todas as rodas em grid 2-col de tiles centrados com emoji proeminente (28px). Fundo aquarela suave para "mine", borda dashed para "explorar". Mais visual, tipo app store. Bom para descoberta rápida.'],
-  ['D — Constelações', 'Organizadas por tópico em vez de membership. Rodas com tópicos em comum aparecem agrupadas. Bolinha verde indica membership. Bom para descoberta por interesse, mas perde a distinção mine/explore.'],
-  ['E — Rio Contínuo', 'Stream único sem seções. Barra lateral verde sólida = membro, barra tracejada = explorar. Busca inline como primeiro item. Minimal, content-first. Tudo flui como um rio — sem quebras visuais de seção.'],
+  ['V1 — Linha única', 'Emoji+título em cima. Embaixo uma única linha de texto: "9 · arte, criatividade". Sem pills, sem quebra, sem empilhar. O mais limpo — count e tags integrados num fluxo de leitura natural, trunca se não couber.'],
+  ['V2 — Rodapé integrado', 'Emoji+título em cima com mais espaço. Rodapé com ícone people + count à esquerda, tags em mono à direita (truncáveis). Tudo numa faixa horizontal no fundo do card. Metadados organizados sem fragmentar.'],
+  ['V3 — Compacto denso', 'Título em cima sozinho (respira, serif legível). Embaixo: emoji pequeno (14px) + count + tags em mono separadas por · numa faixa compacta. O título domina, os metadados são secundários e não competem.'],
 ];
 
 /* ── Main ── */

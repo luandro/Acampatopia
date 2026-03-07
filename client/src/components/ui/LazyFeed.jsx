@@ -52,11 +52,7 @@ export default function LazyFeed({
         {hasMore && loadMore ? (
           <div ref={sentinelRef}><FeedSkeleton count={2} /></div>
         ) : (
-          emptyMessage && <div style={{
-            textAlign: 'center', padding: '48px 24px',
-            fontFamily: 'var(--font-mono)', fontSize: 12,
-            color: 'var(--ink-muted)', letterSpacing: 0.3,
-          }}>{emptyMessage}</div>
+          emptyMessage && <div className="feedEmpty">{emptyMessage}</div>
         )}
       </div>
     );

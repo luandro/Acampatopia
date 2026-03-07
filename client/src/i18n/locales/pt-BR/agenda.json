@@ -3,7 +3,9 @@
     "title": "Agenda"
   },
   "page": {
-    "emptyFiltered": "Nenhuma atividade encontrada com esses filtros."
+    "emptyFiltered": "Nenhuma atividade encontrada com esses filtros.",
+    "now": "agora",
+    "slotCount": "{{count}} opções"
   },
   "activityCard": {
     "happeningNow": "● acontecendo agora",
@@ -44,7 +46,8 @@
     "activityRecords": "Registros desta atividade",
     "scopeAll": "Geral",
     "scopePersonal": "Pessoal",
-    "composerPlaceholder": "Registrar algo sobre esta atividade..."
+    "composerPlaceholder": "Registrar algo sobre esta atividade...",
+    "emptyRecords": "Nenhum registro desta atividade ainda."
   },
   "form": {
     "newTitle": "Nova atividade",

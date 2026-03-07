@@ -1,9 +1,11 @@
 import { useState, useEffect, useContext, createContext } from 'react';
+import { useTranslation } from 'react-i18next';
 import { openDb, getDb, saveDb } from '../db/init.js';
 
 const DbContext = createContext(null);
 
 export function DbProvider({ children }) {
+  const { t } = useTranslation('common');
   const [db, setDb] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -40,7 +42,7 @@ export function DbProvider({ children }) {
   if (error) {
     return (
       <div style={{ padding: 24, textAlign: 'center', color: '#BF4E3A' }}>
-        Erro ao inicializar o banco de dados.
+        {t('errors.dbInit')}
       </div>
     );
   }

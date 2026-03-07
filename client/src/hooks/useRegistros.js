@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18next from 'i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -922,13 +923,11 @@ export function formatDayHeader(dateKey) {
  */
 export function formatTimeAgo(isoStr) {
   if (!isoStr) return '';
-  const rawLocale = String(globalThis?.__LABLAB_LOCALE__ || 'pt-BR').toLowerCase();
-  const isEn = rawLocale.startsWith('en');
   const now = Date.now();
   const then = new Date(isoStr).getTime();
   const diff = now - then;
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return isEn ? 'now' : 'agora';
+  if (mins < 1) return i18next.t('common:time.now');
   if (mins < 60) return `${mins}min`;
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `${hours}h`;

@@ -15,7 +15,11 @@
   },
   "fallback": {
     "unnamed": "Sem nome",
-    "untitled": "Sem titulo"
+    "untitled": "Sem título",
+    "noLocation": "Sem local"
+  },
+  "errors": {
+    "dbInit": "Erro ao inicializar o banco de dados."
   },
   "time": {
     "now": "agora"

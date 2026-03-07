@@ -327,6 +327,16 @@ img {
 .color-red { color: var(--red); }
 .color-gold { color: var(--gold); }
 
+/* ── Feed empty ── */
+.feedEmpty {
+  text-align: center;
+  padding: 48px 24px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  letter-spacing: 0.3px;
+}
+
 /* ── Section label ── */
 .section-label {
   font-family: var(--font-mono);

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll } from '../db/helpers.js';
@@ -7,6 +8,7 @@ import { Relation } from 'shared/relations.js';
 const IN_CHUNK_SIZE = 200;
 
 export function useConversas() {
+  const { t } = useTranslation('common');
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion } = useSyncContext();
@@ -82,12 +84,12 @@ export function useConversas() {
         try {
           const pc = typeof personRow.content === 'string' ? JSON.parse(personRow.content) : personRow.content;
           peopleById[personRow.id] = {
-            name: pc.name || 'Sem nome',
+            name: pc.name || t('fallback.unnamed'),
             avatar_emoji: pc.avatar_emoji || undefined,
           };
         } catch {
           peopleById[personRow.id] = {
-            name: 'Sem nome',
+            name: t('fallback.unnamed'),
             avatar_emoji: undefined,
           };
         }
@@ -99,7 +101,7 @@ export function useConversas() {
     let totalUnread = 0;
     for (const conv of convMap.values()) {
       const personInfo = peopleById[conv.personId];
-      conv.name = personInfo?.name || 'Sem nome';
+      conv.name = personInfo?.name || t('fallback.unnamed');
       conv.avatar_emoji = personInfo?.avatar_emoji;
       totalUnread += conv.unread;
       result.push(conv);

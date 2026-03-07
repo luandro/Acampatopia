@@ -1,3 +1,4 @@
+import i18next from 'i18next';
 import { queryAll } from './helpers.js';
 
 function safeParseContent(raw, fallback = {}) {
@@ -74,7 +75,7 @@ export function hydratePosts(postRows, { includeGroupedByDay = false } = {}) {
       const content = parsed && typeof parsed === 'object' ? parsed : {};
       authorsById[row.id] = {
         id: row.id,
-        name: content.name || 'Sem nome',
+        name: content.name || i18next.t('common:fallback.unnamed'),
         avatar_emoji: content.avatar_emoji || undefined,
       };
     }

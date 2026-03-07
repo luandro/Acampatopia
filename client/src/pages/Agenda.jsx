@@ -2,7 +2,6 @@ import { useRef, useCallback, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import TopBar from '../components/layout/TopBar.jsx';
-import NowBanner from '../components/agenda/NowBanner.jsx';
 import ProximasBanner from '../components/agenda/ProximasBanner.jsx';
 import ActivityCard from '../components/agenda/ActivityCard.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -30,7 +29,7 @@ export default function Agenda() {
     textFilter, setTextFilter,
     personFilter, setPersonFilter,
     activities,
-    nowActivities, upcomingActivities,
+    upcomingActivities,
     dayLabel,
   } = useAgenda();
 
@@ -39,7 +38,9 @@ export default function Agenda() {
   const { setNavHidden } = useNavHiddenOnScroll(collapsed);
 
   useEffect(() => () => reset(), [reset]);
+
   const tapRef = useRef({ count: 0, timer: null });
+  useEffect(() => () => clearTimeout(tapRef.current.timer), []);
   const handleTitleTap = useCallback(() => {
     clearTimeout(tapRef.current.timer);
     tapRef.current.count += 1;
@@ -148,7 +149,6 @@ export default function Agenda() {
     <div className={s.page}>
       <TopBar title={t('topBar.title')} sub={dayLabel?.full} collapsed={collapsed} onTitleClick={handleTitleTap} />
 
-      {/* <NowBanner activities={nowActivities} onScrollToNow={scrollToNow} /> */}
       <div className={`${s.proximasWrap} ${collapsed ? s.chromeHidden : ''}`}>
         <ProximasBanner activities={upcomingActivities} />
       </div>
@@ -186,9 +186,9 @@ export default function Agenda() {
                 {isNow && <div className={s.nowLine} />}
                 <div className={s.timeRow}>
                   <span className={s.timeText}>{group.time}</span>
-                  {isNow && <span className={s.agoraLabel}>agora</span>}
+                  {isNow && <span className={s.agoraLabel}>{t('page.now')}</span>}
                   {group.acts.length > 1 && (
-                    <span className={s.slotCount}>{group.acts.length} opcoes</span>
+                    <span className={s.slotCount}>{t('page.slotCount', { count: group.acts.length })}</span>
                   )}
                   <span className={s.spacer} />
                   {isNow && <span className={s.redDot} />}

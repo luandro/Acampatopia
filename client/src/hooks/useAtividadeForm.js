@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll, queryOne } from '../db/helpers.js';
@@ -12,6 +13,7 @@ import { normalizeTag } from 'shared/normalize.js';
  * @param {string|null} activityId — null for creation mode
  */
 export function useAtividadeForm(activityId) {
+  const { t } = useTranslation('common');
   const { person } = useAuth();
   const personId = person?.id;
   const { syncVersion, schedulePush, bumpSyncVersion } = useSyncContext();
@@ -51,9 +53,9 @@ export function useAtividadeForm(activityId) {
     return rows.map((r) => {
       try {
         const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
-        return { id: r.id, name: c.name || 'Sem nome', avatar_emoji: c.avatar_emoji || undefined };
+        return { id: r.id, name: c.name || t('fallback.unnamed'), avatar_emoji: c.avatar_emoji || undefined };
       } catch {
-        return { id: r.id, name: 'Sem nome', avatar_emoji: undefined };
+        return { id: r.id, name: t('fallback.unnamed'), avatar_emoji: undefined };
       }
     });
   }, [activityId, localVersion, syncVersion]);
@@ -69,9 +71,9 @@ export function useAtividadeForm(activityId) {
     return rows.map((r) => {
       try {
         const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
-        return { id: r.id, name: c.name || 'Sem nome' };
+        return { id: r.id, name: c.name || t('fallback.unnamed') };
       } catch {
-        return { id: r.id, name: 'Sem nome' };
+        return { id: r.id, name: t('fallback.unnamed') };
       }
     });
   }, [syncVersion]);

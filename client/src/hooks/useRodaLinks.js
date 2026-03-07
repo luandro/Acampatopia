@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
+import i18next from 'i18next';
 import { useAuth } from './useAuth.jsx';
 import { useSyncContext } from '../contexts/SyncContext.jsx';
 import { queryAll } from '../db/helpers.js';
@@ -32,7 +33,7 @@ export function useRodaLinks(nodeId, { canView = false, canWrite = false, skip =
         const c = parsed && typeof parsed === 'object' ? parsed : {};
         parsedRows.push({
           id: r.id,
-          title: c.title || c.url || 'Sem título',
+          title: c.title || c.url || i18next.t('common:fallback.untitled'),
           url: c.url || '',
           description: c.description || '',
           creatorId: r.creator_id,

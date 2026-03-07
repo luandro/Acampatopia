@@ -4,15 +4,15 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '../components/ui/Icon.jsx';
 import Dropdown from '../components/ui/Dropdown.jsx';
 import { Days, DayLabels, TodayKey } from 'shared/types.js';
+import { useReferencePicker } from '../hooks/useReferencePicker.js';
+import { useSyncContext } from '../contexts/SyncContext.jsx';
+import { queryAll } from '../db/helpers.js';
 
 function formatList(list) {
   if (list.length === 0) return '';
   if (list.length === 1) return list[0];
   return list.slice(0, -1).join(', ') + ' e ' + list[list.length - 1];
 }
-import { useReferencePicker } from '../hooks/useReferencePicker.js';
-import { useSyncContext } from '../contexts/SyncContext.jsx';
-import { queryAll } from '../db/helpers.js';
 
 function useFilterLists() {
   const { t, i18n } = useTranslation('showcase');

@@ -227,7 +227,7 @@ export default function Atividade() {
           <LazyFeed
             items={posts}
             loading={(!hasCachedFeed || isPending) && posts.length === 0}
-            emptyMessage="Nenhum registro desta atividade ainda."
+            emptyMessage={t('detail.emptyRecords')}
             renderItem={(post) => (
               <PostCard
                 key={post.id}

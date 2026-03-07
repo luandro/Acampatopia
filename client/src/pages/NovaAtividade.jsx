@@ -13,6 +13,7 @@ export default function NovaAtividade() {
   const { t } = useTranslation('agenda');
   const navigate = useNavigate();
   const { spaces, allPeople, allTags, createActivity } = useAtividadeForm(null);
+  const aDecidir = useMemo(() => spaces.find(sp => sp.name === 'A decidir'), [spaces]);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -20,6 +21,7 @@ export default function NovaAtividade() {
   const [timeStart, setTimeStart] = useState('');
   const [timeEnd, setTimeEnd] = useState('');
   const [spaceId, setSpaceId] = useState('');
+  useEffect(() => { if (aDecidir && !spaceId) setSpaceId(aDecidir.id); }, [aDecidir]);
   const [facilitators, setFacilitators] = useState([]);
   const [facSearch, setFacSearch] = useState('');
   const [showFacSuggestions, setShowFacSuggestions] = useState(false);
@@ -208,23 +210,19 @@ export default function NovaAtividade() {
           </div>
         </div>
 
-        {spaces.length > 0 && (() => {
-          const aDecidir = spaces.find(sp => sp.name === 'A decidir');
-          return (
-            <div className={s.block}>
-              <div className={s.label}>{t('form.location')} <span className={s.optional}>{t('form.optional')}</span></div>
-              <select
-                className={s.select}
-                value={spaceId}
-                onChange={(e) => setSpaceId(e.target.value)}
-              >
-                <option value="">{t('form.none')}</option>
-                {aDecidir && <option value={aDecidir.id}>{aDecidir.name}</option>}
-              </select>
-              <p className={s.hint}>{t('form.spaceHint')}</p>
-            </div>
-          );
-        })()}
+        {aDecidir && (
+          <div className={s.block}>
+            <div className={s.label}>{t('form.location')} <span className={s.optional}>{t('form.optional')}</span></div>
+            <select
+              className={s.select}
+              value={spaceId}
+              onChange={(e) => setSpaceId(e.target.value)}
+            >
+              <option value={aDecidir.id}>{aDecidir.name}</option>
+            </select>
+            <p className={s.hint}>{t('form.spaceHint')}</p>
+          </div>
+        )}
 
         {/* Facilitação */}
         <div className={s.block}>
