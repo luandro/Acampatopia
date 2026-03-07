@@ -25,5 +25,6 @@
   "errors": {
     "enter": "Failed to sign in"
   },
-  "tagline": "technology · agroecology · community"
+  "tagline": "technology · agroecology · community",
+  "boilerplate": "prototype in development — mock data"
 }

@@ -2,7 +2,7 @@
   "cards": {
     "welcome": {
       "title": "Welcome to LabLab!",
-      "body": "This is the camp app — here you can find the schedule, connect with others, and record your experiences."
+      "body": "Prototype in development. The data here is fictional — the real camp hasn't started yet."
     },
     "agenda": {
       "title": "Agenda",
@@ -40,6 +40,7 @@
     "records": "{{processed}} / {{total}} records"
   },
   "tagline": "technology · agroecology · community",
+  "boilerplate": "prototype in development — mock data",
   "badge": {
     "disconnected": "Disconnected",
     "accessLost": "Access lost",

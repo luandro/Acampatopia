@@ -6,6 +6,7 @@ import SectionEditor, { DEFAULT_SECTIONS, SECTION_OPTIONS } from '../components/
 import Icon from '../components/ui/Icon.jsx';
 import { useRodas } from '../hooks/useRodas.js';
 import { normalizeTag } from 'shared/normalize.js';
+import { RODA_PALETTE, swatchColor } from '../config/rodaColors.js';
 import s from './NovaRoda.module.css';
 
 const EMOJIS = ['🌱', '💻', '🎵', '📸', '🍳', '🔧', '🎨', '📚', '⚡', '🌍', '🧪', '🤝', '♻️', '🏕️', '💡', '🔍'];
@@ -18,6 +19,7 @@ export default function NovaRoda() {
   const { createNode, allTags } = useRodas();
 
   const [emoji, setEmoji] = useState('🌱');
+  const [color, setColor] = useState(0);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [writePolicy, setWritePolicy] = useState('all');
@@ -31,6 +33,8 @@ export default function NovaRoda() {
   const [selectedTags, setSelectedTags] = useState([]);
   const [tagInput, setTagInput] = useState('');
   const [showTagSuggestions, setShowTagSuggestions] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
   const [error, setError] = useState('');
   const tagsWrapRef = useRef(null);
 
@@ -154,6 +158,7 @@ export default function NovaRoda() {
 
     const nodeId = createNode({
       emoji,
+      color,
       title,
       description,
       sections: selectedOrderedSections,
@@ -177,19 +182,47 @@ export default function NovaRoda() {
         <h1 className={s.title}>{t('form.newTitle')}</h1>
         <p className={s.sub}>{t('form.newSub')}</p>
 
-        <div className={s.block}>
-          <div className={s.label}>{t('form.icon')}</div>
-          <div className={s.emojiStrip}>
-            {EMOJIS.map((e) => (
-              <button
-                key={e}
-                className={`${s.emojiBtn} ${emoji === e ? s.emojiBtnOn : ''}`}
-                onClick={() => setEmoji(e)}
-              >
-                {e}
+        <div className={s.pickerWrap}>
+          <div className={s.pickerRow}>
+            <div className={s.pickerItem}>
+              <button type="button" className={`${s.pickerBtn} ${showEmojiPicker ? s.pickerBtnOpen : ''}`} onClick={() => { setShowEmojiPicker(v => !v); setShowColorPicker(false); }}>
+                <span className={s.pickerEmoji}>{emoji}</span>
               </button>
-            ))}
+              <span className={s.pickerLabel}>{t('form.icon')}</span>
+            </div>
+            <div className={s.pickerItem}>
+              <button type="button" className={`${s.pickerBtn} ${showColorPicker ? s.pickerBtnOpen : ''}`} onClick={() => { setShowColorPicker(v => !v); setShowEmojiPicker(false); }}>
+                <span className={s.pickerSwatch} style={{ background: swatchColor(color) }} />
+              </button>
+              <span className={s.pickerLabel}>{t('form.color')}</span>
+            </div>
           </div>
+          {showEmojiPicker && (
+            <div className={s.emojiStrip}>
+              {EMOJIS.map((e) => (
+                <button
+                  key={e}
+                  className={`${s.emojiBtn} ${emoji === e ? s.emojiBtnOn : ''}`}
+                  onClick={() => { setEmoji(e); setShowEmojiPicker(false); }}
+                >
+                  {e}
+                </button>
+              ))}
+            </div>
+          )}
+          {showColorPicker && (
+            <div className={s.colorStrip}>
+              {RODA_PALETTE.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`${s.colorSwatch} ${color === i ? s.colorSwatchOn : ''}`}
+                  style={{ background: swatchColor(i) }}
+                  onClick={() => { setColor(i); setShowColorPicker(false); }}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         <div className={s.block}>
@@ -346,7 +379,7 @@ export default function NovaRoda() {
 
         {error && <div className={s.error}>{error}</div>}
 
-        <button className={s.submit} onClick={submit}>
+        <button type="button" className={s.submit} onClick={submit}>
           <Icon name="plus" size={16} color="var(--bg)" />
           {t('form.createAction')}
         </button>

@@ -13,6 +13,7 @@
     "badges": {
       "general": "GERAL"
     },
+    "memberCount": "{{count}} participantes",
     "emptyParticipating": "Você ainda não entrou em nenhuma roda.",
     "exploreLabel": "Explorar",
     "newNode": "Nova roda",
@@ -70,6 +71,7 @@
     "editTitle": "Editar roda",
     "editSub": "Atualize nome, seções e política de escrita desta roda.",
     "icon": "Ícone",
+    "color": "Cor",
     "title": "Nome da roda",
     "titlePlaceholder": "Ex.: Agroecologia",
     "description": "Descrição",

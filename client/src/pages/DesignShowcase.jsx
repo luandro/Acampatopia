@@ -2202,11 +2202,12 @@ const RodaFinal1 = () => {
           {regular.map(r => {
             const c = rodaColor(r.emoji);
             return (
-              <div key={r.id} style={{ background: c.bg, borderRadius: 10, padding: '14px 14px 12px', position: 'relative', overflow: 'hidden', minHeight: 72 }}>
-                <span style={{ fontSize: 14, display: 'block', marginBottom: 6 }}>{r.emoji}</span>
+              <div key={r.id} style={{ background: c.bg, borderRadius: 8, padding: '14px 14px 12px', position: 'relative', overflow: 'visible', minHeight: 72, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+                <span style={{ position: 'absolute', bottom: -9, left: '50%', transform: 'translateX(-50%)', fontSize: 13, opacity: 0.5 }}>{r.emoji}</span>
                 <span style={{
-                  fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, color: 'var(--soil)',
-                  lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                  fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, fontStyle: 'italic',
+                  color: 'var(--soil)', lineHeight: 1.35, position: 'relative',
+                  display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
                 }}>{r.title}</span>
               </div>
             );
@@ -2236,11 +2237,11 @@ const RodaFinal2 = () => {
           {regular.map(r => {
             const c = rodaColor(r.emoji);
             return (
-              <div key={r.id} style={{ background: c.bg, borderRadius: 10, padding: '16px 14px 14px', position: 'relative', overflow: 'hidden', minHeight: 72 }}>
-                <span style={{ position: 'absolute', top: -4, right: -2, fontSize: 36, opacity: 0.1 }}>{r.emoji}</span>
+              <div key={r.id} style={{ background: c.bg, borderRadius: 8, padding: '16px 14px 14px', position: 'relative', overflow: 'visible', minHeight: 72, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+                <span style={{ position: 'absolute', bottom: -9, left: '50%', transform: 'translateX(-50%)', fontSize: 13, opacity: 0.5 }}>{r.emoji}</span>
                 <span style={{
-                  fontFamily: 'var(--font-serif)', fontSize: 15, fontWeight: 700, fontStyle: 'italic',
-                  color: 'var(--soil)', lineHeight: 1.35, position: 'relative',
+                  fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700,
+                  color: 'var(--soil)', lineHeight: 1.4, position: 'relative',
                   display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
                 }}>{r.title}</span>
               </div>
@@ -2271,11 +2272,11 @@ const RodaFinal3 = () => {
           {regular.map(r => {
             const c = rodaColor(r.emoji);
             return (
-              <div key={r.id} style={{ background: c.bg, borderRadius: 10, padding: '16px 14px 14px', position: 'relative', overflow: 'hidden', minHeight: 72, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-                <span style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: 44, opacity: 0.08 }}>{r.emoji}</span>
+              <div key={r.id} style={{ background: c.bg, borderRadius: 8, padding: '16px 14px 14px', position: 'relative', overflow: 'visible', minHeight: 72, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+                <span style={{ position: 'absolute', bottom: -9, left: '50%', transform: 'translateX(-50%)', fontSize: 13, opacity: 0.5 }}>{r.emoji}</span>
                 <span style={{
-                  fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 700, color: 'var(--soil)',
-                  lineHeight: 1.3, letterSpacing: 0.2, position: 'relative',
+                  fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700, color: 'var(--soil)',
+                  lineHeight: 1.4, letterSpacing: 0.2, position: 'relative',
                   display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
                 }}>{r.title}</span>
               </div>

@@ -43,7 +43,8 @@ const LAST_NAMES = ['Silva', 'Souza', 'Rocha', 'Santos', 'Almeida', 'Pereira', '
 const MIDDLE_NAMES = ['Maria', 'Jose', 'Clara', 'Rosa', 'Helena', 'Luisa', 'Miguel', 'Mateus', 'Cecilia', 'Noa', 'Iris', 'Sofia', 'Alice', 'Theo', 'Davi', 'Gael', 'Olivia', 'Nara', 'Caetano', 'Cora', 'Yara', 'Tereza', 'Isabel', 'Manuel'];
 const TAG_WORDS = ['agroecologia', 'permacultura', 'dados', 'mapas', 'radio', 'cozinha', 'fermentacao', 'sementes', 'mutirao', 'madeira', 'bambu', 'argila', 'arduino', 'esp32', 'energia', 'agua', 'residuos', 'compostagem', 'openstreetmap', 'territorio', 'musica', 'sarau', 'poesia', 'cartografia', 'solda', 'hacklab', 'bioconstrucao', 'cultivo', 'educacao', 'saude', 'fitoterapia', 'trilhas', 'video', 'audio', 'documentacao', 'biblioteca', 'comunidade', 'cuidados', 'facilitacao', 'governanca', 'acessibilidade', 'cuidado-coletivo', 'economia-solidaria', 'agrofloresta', 'energia-solar', 'captacao-de-agua', 'saneamento', 'media-livre', 'mapeamento-afetivo', 'educacao-popular'];
 const NODE_EMOJIS = ['🔥', '🌱', '🛠️', '📡', '🗺️', '🍲', '🎶', '📚', '🧪', '🪵', '🧵', '🌀'];
-const NODE_TITLES = ['Radio livre', 'Mutirao de cozinha', 'Mapeamento do sitio', 'Grupo de compostagem', 'Roda de musica', 'Cuidado e saude', 'Documentacao coletiva', 'Bioconstrucao', 'Energia e sensores', 'Sementes crioulas'];
+const NODE_TITLES = ['Radio livre', 'Mutirao de cozinha', 'Mapeamento do sitio', 'Grupo de compostagem', 'Roda de musica', 'Cuidado e saude', 'Documentacao coletiva', 'Bioconstrucao', 'Energia e sensores', 'Sementes crioulas', 'Biblioteca aberta', 'Horta coletiva', 'Trilhas e observacao', 'Ferramentaria', 'Agua e saneamento', 'Media livre', 'Economia solidaria', 'Fitoterapia', 'Educacao popular', 'Hacklab'];
+const NODE_SUFFIXES = ['', '', '', '', '', 'do campo', 'da mata', 'do rio', 'do cerrado', 'da quebrada', 'noturno', 'matinal', 'permanente', 'itinerante', 'aberto'];
 const ACTIVITY_FORMATS = ['Roda', 'Oficina', 'Mutirao', 'Laboratorio aberto', 'Vivencia', 'Clinica', 'Circuito pratico', 'Sessao guiada'];
 const ACTIVITY_THEMES = ['de compostagem', 'de fermentacao', 'de cartografia comunitaria', 'de sensores e dados', 'de escuta e facilitacao', 'de sementes crioulas', 'de bioconstrucao com bambu', 'de radio livre', 'de cuidados coletivos', 'de agua e infraestrutura', 'de documentacao colaborativa', 'de energia solar de baixo custo', 'de trilhas e observacao', 'de cozinha coletiva'];
 const ACTIVITY_CONTEXT = ['com foco em iniciantes', 'com pratica em grupo pequeno', 'com registro para o caderno coletivo', 'com espaco para perguntas no final', 'com materiais compartilhados', 'com exemplos do territorio'];
@@ -356,8 +357,37 @@ function buildNodes(config, rng, ids, days, activitiesByDay) {
   const baseItems = [];
   const plannedConnections = [];
   const nodes = [];
+
+  // Roda geral — sempre presente
+  const generalId = ids.baseItem('node');
+  nodes.push({ id: generalId, title: 'Acampamento LabLab' });
+  baseItems.push({
+    id: generalId,
+    type: 'node',
+    creator_id: 'seed',
+    content: {
+      emoji: '🏕️',
+      title: 'Acampamento LabLab',
+      description: 'Roda geral do acampamento. Avisos, logística e conversas abertas.',
+      pinned: true,
+      sections: DEFAULT_NODE_SECTIONS,
+      discovery: 'listed',
+      join_policy: 'open',
+      membership_default: 'all_participants',
+      write_policy: 'admins',
+      section_write_policy: DEFAULT_NODE_SECTION_WRITE_POLICY,
+      invite_code: null,
+      custom_tabs: [],
+    },
+    created_at: days[0].dateIso,
+    updated_at: days[0].dateIso,
+  });
+
+  const shuffledTitles = [...NODE_TITLES].sort(() => rng() - 0.5);
   for (let i = 0; i < config.nodesTotal; i++) {
-    const title = `${randChoice(rng, NODE_TITLES)} ${String(i + 1).padStart(2, '0')}`;
+    const base = shuffledTitles[i % shuffledTitles.length];
+    const suffix = (i >= shuffledTitles.length || rng() < 0.3) ? ` ${randChoice(rng, NODE_SUFFIXES.filter(s => s))}` : '';
+    const title = `${base}${suffix}`.trim();
     const id = ids.baseItem('node');
     nodes.push({ id, title });
     baseItems.push({

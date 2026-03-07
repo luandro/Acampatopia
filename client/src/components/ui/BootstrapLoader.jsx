@@ -213,6 +213,7 @@ export default function BootstrapLoader({ status, error, onRetry, onLogout }) {
         )}
 
         <p className={s.tagline}>{t('tagline')}</p>
+        <p className={s.boilerplate}>{t('boilerplate')}</p>
       </div>
     </div>
   );

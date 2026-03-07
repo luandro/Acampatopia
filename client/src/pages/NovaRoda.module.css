@@ -52,12 +52,76 @@
   line-height: 1.4;
 }
 
+.pickerWrap {
+  min-height: 96px;
+  margin-top: 8px;
+  margin-bottom: 14px;
+}
+
+.pickerRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.pickerItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pickerBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--sand);
+  border-radius: 12px;
+  background: var(--white);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.pickerBtn:active {
+  transform: scale(0.94);
+}
+
+.pickerBtnOpen {
+  border-color: var(--sand-mid);
+  background: var(--sand);
+}
+
+.pickerEmoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.pickerSwatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.pickerLabel {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: 0.3px;
+}
+
 .emojiStrip {
   display: flex;
+  justify-content: center;
   gap: 6px;
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding-bottom: 2px;
-  scrollbar-width: none;
 }
 
 .emojiStrip::-webkit-scrollbar {
@@ -89,6 +153,33 @@
 .emojiBtnOn {
   border-color: rgba(94, 122, 94, 0.5);
   background: var(--leaf-bg);
+}
+
+.colorStrip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.colorSwatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition:
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.colorSwatch:active {
+  transform: scale(0.9);
+}
+
+.colorSwatchOn {
+  border-color: var(--soil);
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px var(--soil);
 }
 
 .input,

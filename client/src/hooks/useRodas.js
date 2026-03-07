@@ -126,6 +126,7 @@ export function useRodas() {
       const node = {
         id: nodeId,
         emoji: content.emoji || '#',
+        color: content.color,
         title,
         description,
         pinned: !!content.pinned,
@@ -189,7 +190,7 @@ export function useRodas() {
     return tags;
   }, [syncVersion, localVersion]);
 
-  const createNode = useCallback(({ emoji, title, description, sections, writePolicy, customTabs, sectionWritePolicy, tags }) => {
+  const createNode = useCallback(({ emoji, color, title, description, sections, writePolicy, customTabs, sectionWritePolicy, tags }) => {
     if (!personId || !title?.trim()) return null;
 
     const now = new Date().toISOString();
@@ -211,6 +212,7 @@ export function useRodas() {
     );
     const nodeContent = {
       emoji: emoji || '✨',
+      color: typeof color === 'number' ? color : undefined,
       title: title.trim(),
       description: description?.trim() || '',
       pinned: false,

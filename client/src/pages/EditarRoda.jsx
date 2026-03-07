@@ -6,6 +6,7 @@ import SectionEditor, { DEFAULT_SECTIONS, SECTION_OPTIONS } from '../components/
 import Icon from '../components/ui/Icon.jsx';
 import { useRodaBase } from '../hooks/useRodaBase.js';
 import { normalizeTag } from 'shared/normalize.js';
+import { RODA_PALETTE, swatchColor } from '../config/rodaColors.js';
 import s from './NovaRoda.module.css';
 
 const EMOJIS = ['🌱', '💻', '🎵', '📸', '🍳', '🔧', '🎨', '📚', '⚡', '🌍', '🧪', '🤝', '♻️', '🏕️', '💡', '🔍'];
@@ -104,6 +105,7 @@ export default function EditarRoda() {
   const canView = !!node && (node.discovery === 'listed' || isMember);
 
   const [emoji, setEmoji] = useState('🌱');
+  const [color, setColor] = useState(0);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [writePolicy, setWritePolicy] = useState('all');
@@ -116,6 +118,8 @@ export default function EditarRoda() {
   const [customSectionName, setCustomSectionName] = useState('');
   const [showCustomCreator, setShowCustomCreator] = useState(false);
   const [openSectionConfigId, setOpenSectionConfigId] = useState('');
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
   const [tagInput, setTagInput] = useState('');
   const [showTagSuggestions, setShowTagSuggestions] = useState(false);
   const [error, setError] = useState('');
@@ -126,6 +130,7 @@ export default function EditarRoda() {
     if (!node || initializedNodeId === node.id) return;
     const hydrated = hydrateFromNode(node, t('detail.customSectionFallback'));
     setEmoji(node.emoji || '🌱');
+    setColor(typeof node.color === 'number' ? node.color : 0);
     setTitle(node.title || '');
     setDescription(node.description || '');
     setWritePolicy(node.writePolicy === 'admins' ? 'admins' : 'all');
@@ -263,6 +268,7 @@ export default function EditarRoda() {
 
     const result = updateNodeConfig({
       emoji,
+      color,
       title,
       description,
       sections: selectedOrderedSections,
@@ -344,20 +350,48 @@ export default function EditarRoda() {
         <h1 className={s.title}>{t('form.editTitle')}</h1>
         <p className={s.sub}>{t('form.editSub')}</p>
 
-        <div className={s.block}>
-          <div className={s.label}>{t('form.icon')}</div>
-          <div className={s.emojiStrip}>
-            {EMOJIS.map((e) => (
-              <button
-                key={e}
-                type="button"
-                className={`${s.emojiBtn} ${emoji === e ? s.emojiBtnOn : ''}`}
-                onClick={() => setEmoji(e)}
-              >
-                {e}
+        <div className={s.pickerWrap}>
+          <div className={s.pickerRow}>
+            <div className={s.pickerItem}>
+              <button type="button" className={`${s.pickerBtn} ${showEmojiPicker ? s.pickerBtnOpen : ''}`} onClick={() => { setShowEmojiPicker(v => !v); setShowColorPicker(false); }}>
+                <span className={s.pickerEmoji}>{emoji}</span>
               </button>
-            ))}
+              <span className={s.pickerLabel}>{t('form.icon')}</span>
+            </div>
+            <div className={s.pickerItem}>
+              <button type="button" className={`${s.pickerBtn} ${showColorPicker ? s.pickerBtnOpen : ''}`} onClick={() => { setShowColorPicker(v => !v); setShowEmojiPicker(false); }}>
+                <span className={s.pickerSwatch} style={{ background: swatchColor(color) }} />
+              </button>
+              <span className={s.pickerLabel}>{t('form.color')}</span>
+            </div>
           </div>
+          {showEmojiPicker && (
+            <div className={s.emojiStrip}>
+              {EMOJIS.map((e) => (
+                <button
+                  key={e}
+                  type="button"
+                  className={`${s.emojiBtn} ${emoji === e ? s.emojiBtnOn : ''}`}
+                  onClick={() => { setEmoji(e); setShowEmojiPicker(false); }}
+                >
+                  {e}
+                </button>
+              ))}
+            </div>
+          )}
+          {showColorPicker && (
+            <div className={s.colorStrip}>
+              {RODA_PALETTE.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`${s.colorSwatch} ${color === i ? s.colorSwatchOn : ''}`}
+                  style={{ background: swatchColor(i) }}
+                  onClick={() => { setColor(i); setShowColorPicker(false); }}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         <div className={s.block}>
@@ -518,7 +552,7 @@ export default function EditarRoda() {
 
         {error && <div className={s.error}>{error}</div>}
 
-        <button className={s.submit} onClick={submit}>
+        <button type="button" className={s.submit} onClick={submit}>
           <Icon name="check" size={16} color="var(--bg)" />
           {t('form.saveAction')}
         </button>

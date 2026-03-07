@@ -2,7 +2,7 @@
   "cards": {
     "welcome": {
       "title": "Bem-vindo ao LabLab!",
-      "body": "Este é o aplicativo do acampamento — aqui você encontra a programação, se conecta com outras pessoas e registra suas experiências."
+      "body": "Protótipo em desenvolvimento. Os dados aqui são fictícios — o acampamento de verdade ainda não começou."
     },
     "agenda": {
       "title": "Agenda",
@@ -40,6 +40,7 @@
     "records": "{{processed}} / {{total}} registros"
   },
   "tagline": "tecnologia · agroecologia · comunidade",
+  "boilerplate": "protótipo em desenvolvimento — dados fictícios",
   "badge": {
     "disconnected": "Desconectado",
     "accessLost": "Acesso perdido",

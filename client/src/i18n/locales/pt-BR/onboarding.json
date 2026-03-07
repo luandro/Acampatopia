@@ -25,5 +25,6 @@
   "errors": {
     "enter": "Erro ao entrar"
   },
-  "tagline": "tecnologia · agroecologia · comunidade"
+  "tagline": "tecnologia · agroecologia · comunidade",
+  "boilerplate": "protótipo em desenvolvimento — dados fictícios"
 }

@@ -13,6 +13,7 @@
     "badges": {
       "general": "GENERAL"
     },
+    "memberCount": "{{count}} participants",
     "emptyParticipating": "You have not joined any node yet.",
     "exploreLabel": "Explore",
     "newNode": "New node",
@@ -70,6 +71,7 @@
     "editTitle": "Edit node",
     "editSub": "Update this node name, sections, and write policy.",
     "icon": "Icon",
+    "color": "Color",
     "title": "Node name",
     "titlePlaceholder": "Ex.: Agroecology",
     "description": "Description",

@@ -233,6 +233,7 @@ function computeRodaBase(nodeId, personId, { loadDetails = true } = {}) {
     id: row.id,
     creatorId: row.creator_id,
     emoji: content.emoji || '#',
+    color: content.color,
     title: content.title || i18next.t('common:fallback.untitled'),
     description: content.description || '',
     pinned: !!content.pinned,
@@ -365,6 +366,7 @@ export function useRodaBase(nodeId, { skip = false, loadDetails = true } = {}) {
     const nextContent = {
       ...current,
       emoji: (draft?.emoji || '').trim() || current.emoji || '#',
+      color: typeof draft?.color === 'number' ? draft.color : current.color,
       title,
       description: (draft?.description || '').trim(),
       sections: normalizedSections,
