@@ -44,12 +44,12 @@
     },
     "sections": {
       "contacts": "Contatos",
-      "participatesIn": "Participa de",
-      "interestedIn": "Tem interesse em",
-      "yourRecords": "Seus registros"
+      "participatesIn": "Participa dessas rodas",
+      "interestedIn": "Interesse nessas atividades",
+      "yourRecords": "Seus Registros"
     },
-    "privacyHint": "Só você está vendo estas seções por causa das suas configurações de privacidade.",
-    "recordsHint": "Só você pode ver estes registros.",
+    "privacyHint": "Só você está vendo essas seções no seu perfil por causa das suas configurações de privacidade.",
+    "recordsHint": "Só você vê estes registros nesta página do perfil. Eles ainda podem aparecer nos contextos em que foram publicados.",
     "recordsEmpty": "Você ainda não escreveu registros.",
     "records": {
       "postedInNodePrefix": "Postado em roda",
@@ -61,7 +61,7 @@
   "editor": {
     "titleEdit": "Editar perfil",
     "titleCreate": "Seu perfil",
-    "subtitle": "Preencha o que quiser.",
+    "subtitle": "Preencha o que fizer sentido agora. Dá para voltar depois.",
     "changeAvatar": "trocar avatar",
     "fields": {
       "name": "Nome *",
@@ -86,10 +86,10 @@
     },
     "privacy": {
       "title": "Privacidade",
-      "showActivities": "Mostrar atividades e rodas",
-      "showActivitiesHint": "Outros veem em quais atividades e rodas você participa",
-      "showRecords": "Mostrar registros",
-      "soon": "Em breve"
+      "showActivities": "Mostrar rodas e atividades no perfil",
+      "showActivitiesHint": "Isso só muda o que outras pessoas veem na sua página de perfil.",
+      "showRecords": "Mostrar registros no perfil",
+      "soon": "Em breve. Hoje seus registros nesta página só aparecem para você."
     },
     "actions": {
       "saving": "Salvando...",

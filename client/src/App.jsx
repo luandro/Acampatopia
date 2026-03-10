@@ -74,8 +74,8 @@ function AuthenticatedApp() {
           <Route path="/chat/:personId" element={<Chat />} />
           <Route path="/topicos/:tagId" element={<Topico />} />
           <Route path="/mapa" element={<Mapa />} />
-          <Route path="/" element={<Navigate to="/agenda" replace />} />
-          <Route path="*" element={<Navigate to="/agenda" replace />} />
+          <Route path="/" element={<Navigate to="/rodas" replace />} />
+          <Route path="*" element={<Navigate to="/rodas" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>

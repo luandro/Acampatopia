@@ -1,9 +1,9 @@
 {
   "eyebrow": "camp",
-  "instructions": "Enter your name and the 2 words you received",
+  "instructions": "Enter your name and the 2 words you received at camp.",
   "fields": {
-    "name": "your name",
-    "word": "word {{index}}"
+    "name": "Your name",
+    "word": "Word {{index}}"
   },
   "server": {
     "sameDomain": "same app domain",
@@ -26,5 +26,5 @@
     "enter": "Failed to sign in"
   },
   "tagline": "technology · agroecology · community",
-  "boilerplate": "prototype in development — mock data"
+  "boilerplate": "Works best on the camp local network."
 }

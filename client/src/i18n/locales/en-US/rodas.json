@@ -171,6 +171,7 @@
       "hideConnectNode": "Hide node connection",
       "connectNode": "Connect node",
       "reverseSuggestions": "Suggestions (reverse connection)",
+      "people": "People",
       "peopleCount": "People · {{count}}",
       "memberAdmin": "admin",
       "disconnectConfirm": "Disconnect \"{{title}}\" from this node?",

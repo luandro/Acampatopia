@@ -5,9 +5,9 @@ import { useHasUnread } from '../../hooks/useHasUnread.js';
 import s from './Nav.module.css';
 
 const tabs = [
-  { path: '/rodas', icon: 'hash', labelKey: 'tabs.rodas' },
   { path: '/caderno', icon: 'board', labelKey: 'tabs.caderno' },
   { path: '/agenda', icon: 'calendar', labelKey: 'tabs.agenda' },
+  { path: '/rodas', icon: 'hash', labelKey: 'tabs.rodas' },
   { path: '/gente', icon: 'people', labelKey: 'tabs.gente' },
   { path: '/mapa', icon: 'map', labelKey: 'tabs.mapa' },
 ];

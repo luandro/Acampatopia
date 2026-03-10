@@ -137,7 +137,7 @@ export default function NovaAtividade() {
       setError(t('errors.createFailed'));
       return;
     }
-    navigate(`/atividade/${actId}`);
+    navigate(`/atividade/${actId}`, { replace: true });
   };
 
   return (

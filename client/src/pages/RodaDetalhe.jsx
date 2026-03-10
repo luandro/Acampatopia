@@ -33,6 +33,11 @@ function normalizeSection(section) {
   return null;
 }
 
+function getDefaultTabId(tabs) {
+  const firstContentTab = tabs.find((item) => item.id !== 'info');
+  return firstContentTab?.id || tabs[0]?.id || 'info';
+}
+
 function normalizeText(value) {
   return (value || '')
     .normalize('NFD')
@@ -52,7 +57,7 @@ export default function RodaDetalhe() {
   const { nodeId } = useParams();
   const { person } = useAuth();
 
-  const [tab, setTab] = useState('conversas');
+  const [tab, setTab] = useState('');
   const [actionError, setActionError] = useState('');
   const [onlyMyRegistros, setOnlyMyRegistros] = useState(false);
   const [showLinkForm, setShowLinkForm] = useState(false);
@@ -178,13 +183,23 @@ export default function RodaDetalhe() {
     ordered.push({ id: 'info', label: t(TAB_LABEL_KEY.info) });
     return ordered;
   }, [node, t]);
+  const defaultTabId = useMemo(() => getDefaultTabId(tabs), [tabs]);
+  const activeTab = useMemo(
+    () => tabs.find((item) => item.id === tab) || null,
+    [tabs, tab]
+  );
 
   useEffect(() => {
-    if (!node) return;
-    if (!tabs.some(t => t.id === tab)) {
-      setTab(tabs.find((t) => t.id === 'conversas')?.id || tabs[0]?.id || 'conversas');
+    if (!nodeId || !defaultTabId) return;
+    setTab(defaultTabId);
+  }, [nodeId, defaultTabId]);
+
+  useEffect(() => {
+    if (!node || !defaultTabId) return;
+    if (!tabs.some((item) => item.id === tab)) {
+      setTab(defaultTabId);
     }
-  }, [node, tabs, tab]);
+  }, [node, tabs, tab, defaultTabId]);
 
   useEffect(() => {
     if (!showActivitySuggestions && !showNodeSuggestions) return;
@@ -295,6 +310,8 @@ export default function RodaDetalhe() {
       </div>
     );
   }
+
+  const isDefaultMembershipNode = node.membershipDefault === 'all_participants';
 
   const handleMembership = () => {
     setActionError('');
@@ -461,31 +478,30 @@ export default function RodaDetalhe() {
             <div className={s.headerTop}>
               <div className={s.headerTitleWrap}>
                 <h1 className={s.headerTitle}>{node.title}</h1>
-                <span className={s.headerPeople}>
-                  <Icon name="people" size={12} color="var(--ink-light)" />
-                  <span>{memberCount}</span>
-                </span>
-              </div>
-              {isAdmin ? (
-                <button className={`${s.followBtn} ${s.followBtnOn}`} disabled>
-                  <Icon name="star" size={14} color="var(--gold)" />
-                  <span className={`${s.followLabel} ${s.followLabelOn}`}>{t('detail.membership.admin')}</span>
-                </button>
-              ) : node.membershipDefault === 'all_participants' ? (
-                <button className={`${s.followBtn} ${s.followBtnOn}`} disabled>
-                  <Icon name="check" size={14} color="var(--gold)" />
-                  <span className={`${s.followLabel} ${s.followLabelOn}`}>{t('detail.membership.participating')}</span>
-                </button>
-              ) : (
-                <button
-                  className={`${s.followBtn} ${isMember ? s.followBtnOn : s.followBtnOff}`}
-                  onClick={handleMembership}
-                >
-                  <Icon name={isMember ? 'check' : 'plus'} size={14} color={isMember ? 'var(--gold)' : 'var(--ink-light)'} />
-                  <span className={`${s.followLabel} ${isMember ? s.followLabelOn : s.followLabelOff}`}>
-                    {isMember ? t('detail.membership.leave') : t('detail.membership.enter')}
+                {!isDefaultMembershipNode && (
+                  <span className={s.headerPeople}>
+                    <Icon name="people" size={12} color="var(--ink-light)" />
+                    <span>{memberCount}</span>
                   </span>
-                </button>
+                )}
+              </div>
+              {!isDefaultMembershipNode && (
+                isAdmin ? (
+                  <button className={`${s.followBtn} ${s.followBtnOn}`} disabled>
+                    <Icon name="star" size={14} color="var(--gold)" />
+                    <span className={`${s.followLabel} ${s.followLabelOn}`}>{t('detail.membership.admin')}</span>
+                  </button>
+                ) : (
+                  <button
+                    className={`${s.followBtn} ${isMember ? s.followBtnOn : s.followBtnOff}`}
+                    onClick={handleMembership}
+                  >
+                    <Icon name={isMember ? 'check' : 'plus'} size={14} color={isMember ? 'var(--gold)' : 'var(--ink-light)'} />
+                    <span className={`${s.followLabel} ${isMember ? s.followLabelOn : s.followLabelOff}`}>
+                      {isMember ? t('detail.membership.leave') : t('detail.membership.enter')}
+                    </span>
+                  </button>
+                )
               )}
             </div>
             <p className={s.headerDesc}>{node.description}</p>
@@ -746,8 +762,11 @@ export default function RodaDetalhe() {
         )}
 
         {tab.startsWith('custom:') && (
-          <div className={s.emptyState}>
-            {t('detail.customSectionEmpty')}
+          <div className={s.customSectionCard}>
+            <div className={s.customSectionBadge}>
+              {activeTab?.label || t('detail.customSectionFallback')}
+            </div>
+            <p className={s.customSectionText}>{t('detail.customSectionEmpty')}</p>
           </div>
         )}
 
@@ -944,7 +963,9 @@ export default function RodaDetalhe() {
             </div>
 
             <div className={s.infoCard}>
-              <div className={s.infoLabel}>{t('detail.info.peopleCount', { count: memberCount })}</div>
+              <div className={s.infoLabel}>
+                {isDefaultMembershipNode ? t('detail.info.people') : t('detail.info.peopleCount', { count: memberCount })}
+              </div>
               <div className={s.memberList}>
                 {members.map((m) => (
                   <ListRow

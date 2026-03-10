@@ -239,7 +239,7 @@
 
 .tagline {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   color: var(--ink-light);
   letter-spacing: 1px;
   margin: 0;

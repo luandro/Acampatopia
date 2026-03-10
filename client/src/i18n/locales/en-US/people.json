@@ -44,12 +44,12 @@
     },
     "sections": {
       "contacts": "Contacts",
-      "participatesIn": "Participates in",
-      "interestedIn": "Interested in",
-      "yourRecords": "Your records"
+      "participatesIn": "Nodes on this profile",
+      "interestedIn": "Activity interests",
+      "yourRecords": "Your profile records"
     },
-    "privacyHint": "Only you are seeing these sections because of your privacy settings.",
-    "recordsHint": "Only you can see these records.",
+    "privacyHint": "Only you are seeing these sections on your profile because of your privacy settings.",
+    "recordsHint": "Only you see these records on this profile page. They can still appear in the places where they were posted.",
     "recordsEmpty": "You have not written records yet.",
     "records": {
       "postedInNodePrefix": "Posted in node",
@@ -61,7 +61,7 @@
   "editor": {
     "titleEdit": "Edit profile",
     "titleCreate": "Your profile",
-    "subtitle": "Fill what you want.",
+    "subtitle": "Fill in what makes sense now. You can come back later.",
     "changeAvatar": "change avatar",
     "fields": {
       "name": "Name *",
@@ -86,10 +86,10 @@
     },
     "privacy": {
       "title": "Privacy",
-      "showActivities": "Show activities and nodes",
-      "showActivitiesHint": "Others can see which activities and nodes you participate in",
-      "showRecords": "Show records",
-      "soon": "Coming soon"
+      "showActivities": "Show nodes and activities on profile",
+      "showActivitiesHint": "This only changes what other people see on your profile page.",
+      "showRecords": "Show records on profile",
+      "soon": "Coming soon. Today these records only appear to you on this page."
     },
     "actions": {
       "saving": "Saving...",

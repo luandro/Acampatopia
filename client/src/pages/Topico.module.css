@@ -44,7 +44,7 @@
   font-size: var(--text-2xs);
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--ink-light);
+  color: var(--soil-mid);
   background: var(--sand);
   padding: 2px 7px;
   border-radius: 4px;
@@ -393,4 +393,3 @@
   box-shadow: -10px 0 var(--sand-mid), 10px 0 var(--sand-mid);
   animation: sentinel-breathe 1.6s ease-in-out infinite;
 }
-

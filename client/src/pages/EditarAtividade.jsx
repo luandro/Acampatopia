@@ -143,7 +143,7 @@ export default function EditarAtividade() {
       return;
     }
 
-    navigate(`/atividade/${id}`);
+    navigate(`/atividade/${id}`, { replace: true });
   };
 
   // Loading / not found

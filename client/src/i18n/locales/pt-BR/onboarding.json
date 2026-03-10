@@ -1,9 +1,9 @@
 {
   "eyebrow": "acampamento",
-  "instructions": "Digite seu nome e as 2 palavras que você recebeu",
+  "instructions": "Digite seu nome e as 2 palavras que você recebeu no acampamento.",
   "fields": {
-    "name": "seu nome",
-    "word": "palavra {{index}}"
+    "name": "Seu nome",
+    "word": "Palavra {{index}}"
   },
   "server": {
     "sameDomain": "mesmo domínio do app",
@@ -26,5 +26,5 @@
     "enter": "Erro ao entrar"
   },
   "tagline": "tecnologia · agroecologia · comunidade",
-  "boilerplate": "protótipo em desenvolvimento — dados fictícios"
+  "boilerplate": "Funciona melhor na rede local do acampamento."
 }

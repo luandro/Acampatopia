@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import s from './BackButton.module.css';
 
-const DEFAULT_FALLBACK = '/agenda';
+const DEFAULT_FALLBACK = '/rodas';
 
 export function canNavigateBack() {
   if (typeof window === 'undefined') return false;

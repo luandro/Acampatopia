@@ -171,7 +171,7 @@ export default function NovaRoda() {
       setError(t('errors.createFailed'));
       return;
     }
-    navigate(`/rodas/${nodeId}`);
+    navigate(`/rodas/${nodeId}`, { replace: true });
   };
 
   return (

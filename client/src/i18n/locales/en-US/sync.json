@@ -1,28 +1,28 @@
 {
   "cards": {
     "welcome": {
-      "title": "Welcome to LabLab!",
-      "body": "Prototype in development. The data here is fictional — the real camp hasn't started yet."
+      "title": "Welcome to LabLab",
+      "body": "This app brings agenda, people, nodes, and records together to help follow what is happening at camp."
     },
     "agenda": {
       "title": "Agenda",
-      "body": "See today's activities, discover what's happening now, and mark the ones you're interested in."
+      "body": "See what is happening now, what comes next, and what you want to follow."
     },
     "people": {
       "title": "People",
-      "body": "Get to know camp participants, see each person's topics, and exchange messages."
+      "body": "See who is around, shared interests, and start a conversation with someone."
     },
     "records": {
       "title": "Records",
-      "body": "Share ideas, moments, questions, and tips. Your personal notebook keeps your private notes."
+      "body": "Records are for keeping ideas, questions, links, and agreements. Your personal notebook stays private."
     },
     "groups": {
       "title": "Nodes",
-      "body": "Join conversation nodes, thematic groups, and collaborative spaces at camp."
+      "body": "In nodes you can follow the conversations, records, and activities connected to each theme."
     },
     "topics": {
       "title": "Topics",
-      "body": "Explore camp themes, mark your interests, and find connected activities and people."
+      "body": "Topics help connect people, activities, and records around the same subject."
     }
   },
   "eyebrow": "camp",
@@ -40,7 +40,7 @@
     "records": "{{processed}} / {{total}} records"
   },
   "tagline": "technology · agroecology · community",
-  "boilerplate": "prototype in development — mock data",
+  "boilerplate": "Works best on the camp local network.",
   "badge": {
     "disconnected": "Disconnected",
     "accessLost": "Access lost",

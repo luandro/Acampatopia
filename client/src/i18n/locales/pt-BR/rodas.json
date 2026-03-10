@@ -171,6 +171,7 @@
       "hideConnectNode": "Ocultar conexão de roda",
       "connectNode": "Conectar roda",
       "reverseSuggestions": "Sugestões (conexão reversa)",
+      "people": "Pessoas",
       "peopleCount": "Pessoas · {{count}}",
       "memberAdmin": "admin",
       "disconnectConfirm": "Desconectar \"{{title}}\" desta roda?",

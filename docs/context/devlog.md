@@ -4,6 +4,25 @@ Histórico de desenvolvimento. Cada entrada registra o que foi feito, decisões 
 
 ---
 
+## 2026-03-10 — Plano de sprint final pré-evento (demanda -> etapas -> riscos)
+
+### Contexto
+Foi solicitada a consolidação da demanda final pré-evento em um documento único, mantendo rastreabilidade com a lista original e vinculando com frentes de implementação.
+
+### O que foi feito
+- Criado `docs/plano-sprint-final-pre-evento.md` com:
+  - mapeamento ponto a ponto da demanda original (P01..P17),
+  - vínculo de cada ponto com etapa sugerida e áreas de código impactadas,
+  - overview geral das etapas E1..E9 com escopo, pré-requisitos e saída esperada,
+  - considerações gerais de sequência e priorização,
+  - riscos preliminares (produto/UX, técnico e operação) e checklist de preparação.
+
+### Decisões
+- Mantida a estratégia de entrega incremental: pequenas correções primeiro (E1/E2), integrações médias depois (E3-E7) e operação crítica no fechamento (E8/E9).
+- Upload de imagens com fila offline permanece explicitamente faseado (MVP online primeiro).
+
+---
+
 ## 2026-03-06 — Handoff: Performance e Responsividade (snapshot)
 
 ### O que falta (prioridade)

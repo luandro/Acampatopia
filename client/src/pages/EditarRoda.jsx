@@ -283,7 +283,7 @@ export default function EditarRoda() {
       return;
     }
 
-    navigate(`/rodas/${nodeId}`);
+    navigate(`/rodas/${nodeId}`, { replace: true });
   };
 
   const handleAddTag = (name) => {

@@ -1,28 +1,28 @@
 {
   "cards": {
     "welcome": {
-      "title": "Bem-vindo ao LabLab!",
-      "body": "Protótipo em desenvolvimento. Os dados aqui são fictícios — o acampamento de verdade ainda não começou."
+      "title": "Bem-vindo ao LabLab",
+      "body": "Esse app junta agenda, gente, rodas e registros para ajudar a acompanhar o que está acontecendo no acampamento."
     },
     "agenda": {
       "title": "Agenda",
-      "body": "Veja as atividades do dia, descubra o que está acontecendo agora e marque interesse nas que te chamam atenção."
+      "body": "Aqui você vê o que está acontecendo agora, o que vem depois e o que quer acompanhar."
     },
     "people": {
       "title": "Gente",
-      "body": "Conheça quem participa do acampamento, veja os tópicos de cada pessoa e troque mensagens."
+      "body": "Aqui dá para ver quem está por perto, interesses em comum e abrir conversa com alguém."
     },
     "records": {
       "title": "Registros",
-      "body": "Compartilhe ideias, momentos, perguntas e dicas. Seu caderno pessoal guarda suas anotações privadas."
+      "body": "Registros servem para guardar ideias, perguntas, links e combinados. O caderno pessoal continua só seu."
     },
     "groups": {
       "title": "Rodas",
-      "body": "Participe de rodas de conversa, grupos temáticos e espaços colaborativos do acampamento."
+      "body": "Nas rodas você acompanha conversas, registros e atividades ligadas a cada tema."
     },
     "topics": {
       "title": "Tópicos",
-      "body": "Explore os temas do acampamento, marque seus interesses e encontre atividades e pessoas conectadas."
+      "body": "Tópicos ajudam a ligar pessoas, atividades e registros pelo mesmo assunto."
     }
   },
   "eyebrow": "acampamento",
@@ -40,7 +40,7 @@
     "records": "{{processed}} / {{total}} registros"
   },
   "tagline": "tecnologia · agroecologia · comunidade",
-  "boilerplate": "protótipo em desenvolvimento — dados fictícios",
+  "boilerplate": "Funciona melhor na rede local do acampamento.",
   "badge": {
     "disconnected": "Desconectado",
     "accessLost": "Acesso perdido",
