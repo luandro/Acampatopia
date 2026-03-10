@@ -27,7 +27,10 @@ export default function Mapa() {
   const [showAddPoint, setShowAddPoint] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [focused, setFocused] = useState(null);
-  const [hidden, setHidden] = useState(new Set());
+  const [hidden, setHidden] = useState(() => {
+    const cols = t('demo.collections', { returnObjects: true });
+    return new Set(Array.isArray(cols) ? cols.map(c => c.id) : []);
+  });
   const [sheetPhase, setSheetPhase] = useState(1);
   const tabsRef = useRef(null);
   const wobbleTimerRef = useRef(null);
