@@ -80,7 +80,7 @@ export default function Atividade() {
 
   const {
     title, description, dayLabel,
-    time_start, time_end, spaceName,
+    time_start, time_end, spaceName, space_id,
     isMine, participants, interestCount,
     relatedNodes, tags, canEdit, presenters,
   } = activity;
@@ -136,12 +136,18 @@ export default function Atividade() {
             <div className={s.infoIcon}>
               <Icon name="pin" size={18} color="var(--ink-muted)" />
             </div>
-            <div>
-              <div className={s.infoMain}>{spaceName || t('detail.locationUndefined')}</div>
-              <button className={s.infoLink} onClick={() => navigate('/mapa')}>
-                {t('detail.viewOnMap')}
-              </button>
+            <div className={s.infoFlex}>
+              {space_id ? (
+                <button className={s.infoMainLink} onClick={() => navigate(`/espaco/${space_id}`)}>
+                  {spaceName || t('detail.locationUndefined')}
+                </button>
+              ) : (
+                <div className={s.infoMain}>{t('detail.locationUndefined')}</div>
+              )}
             </div>
+            <button className={s.infoLink} onClick={() => navigate('/mapa')}>
+              {t('detail.viewOnMap')}
+            </button>
           </div>
         </div>
 

@@ -1535,3 +1535,400 @@
 .dropdownItem + .dropdownItem {
   border-top: 1px solid var(--sand);
 }
+
+/* ══════════════════════════════════════════════════════════
+   14. Seletor de Tipo — Variações
+   ══════════════════════════════════════════════════════════ */
+
+.tsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.tsVariation {
+  background: var(--white);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.tsVariationTitle {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--soil-mid);
+  margin-bottom: 4px;
+}
+
+.tsVariationDesc {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
+.tsDemo {
+  padding: 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--sand);
+}
+
+/* ── A: Pill + Dropdown ── */
+
+.tsPillTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 8px;
+  border-radius: 20px;
+  border: 1.5px solid var(--sand-mid);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tsPillTrigger:active {
+  transform: scale(0.98);
+}
+
+.tsPillChevron {
+  font-size: 10px;
+  color: var(--ink-light);
+  margin-left: 2px;
+}
+
+.tsDropdownWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.tsDropdownMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: var(--white);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  z-index: 10;
+  min-width: 160px;
+  overflow: hidden;
+}
+
+.tsDropdownOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.tsDropdownOption:hover {
+  background: var(--sand);
+}
+
+.tsDropdownOptionActive {
+  font-weight: 600;
+}
+
+/* ── B: Segmented ── */
+
+.tsSegmented {
+  display: inline-flex;
+  background: var(--sand);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+  gap: 2px;
+}
+
+.tsSegment {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-muted);
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.tsSegmentActive {
+  background: var(--white);
+  font-weight: 600;
+  border-color: var(--sand-mid);
+}
+
+/* ── C: Icon bar ── */
+
+.tsIconBar {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.tsIconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid transparent;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tsIconBtn:active {
+  transform: scale(0.95);
+}
+
+.tsIconBtnActive {
+  border-color: currentColor;
+}
+
+.tsIconLabel {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* ── D: Collapsed row ── */
+
+.tsCollapsedRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tsActivePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 18px;
+  border: 1.5px solid;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tsActivePill:active {
+  transform: scale(0.98);
+}
+
+.tsExpandBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--sand-mid);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tsExpandBtn:active {
+  background: var(--sand);
+  transform: scale(0.95);
+}
+
+.tsInlineIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--sand);
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tsInlineIcon:active {
+  transform: scale(0.95);
+}
+
+/* ── E: Mini pills ── */
+
+.tsMiniPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tsMiniPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 14px;
+  border: 1.5px solid var(--sand-mid);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tsMiniPill:active {
+  transform: scale(0.98);
+}
+
+.tsMiniPillActive {
+  font-weight: 600;
+}
+
+/* ── V2: Segmented icons + external label ── */
+
+.tsV2Row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tsV2Seg {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tsV2Seg:active {
+  transform: scale(0.95);
+}
+
+.tsV2SegActive {
+  border-color: currentColor;
+}
+
+.tsV2Label {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding-left: 4px;
+  border-left: 1px solid var(--sand);
+}
+
+/* ── V3: Collapsed with labeled options ── */
+
+.tsV3Option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--sand);
+  background: var(--white);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tsV3Option:active {
+  background: var(--sand);
+  transform: scale(0.97);
+}
+
+/* ── V5: Dot ── */
+
+.tsV5Dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+/* ── V6: Collapsed + strip below ── */
+
+.tsV6Wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tsV6Strip {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tsV6Option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--sand);
+  background: var(--white);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 11px;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.tsV6Option:active {
+  background: var(--sand);
+  transform: scale(0.97);
+}

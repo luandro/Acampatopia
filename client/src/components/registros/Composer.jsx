@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
 import ReferencePicker from './ReferencePicker.jsx';
@@ -17,6 +17,69 @@ import s from './Composer.module.css';
  * onCancel — callback for edit mode cancel
  * hideTypePills — hide type selector (e.g. for replies)
  */
+const VISIBLE_LIMIT = 5;
+
+// Glass-style rgba backgrounds per type (matches filter pill pattern)
+const TYPE_GLASS = {
+  note:     { bg: 'rgba(138,130,120,0.18)', border: 'rgba(138,130,120,0.15)' },
+  moment:   { bg: 'rgba(198,125,74,0.18)',  border: 'rgba(198,125,74,0.15)' },
+  idea:     { bg: 'rgba(200,155,42,0.18)',  border: 'rgba(200,155,42,0.15)' },
+  question: { bg: 'rgba(91,127,166,0.18)',  border: 'rgba(91,127,166,0.15)' },
+  tip:      { bg: 'rgba(74,124,89,0.18)',   border: 'rgba(74,124,89,0.15)' },
+};
+
+function TypeSegmented({ postType, onSelect }) {
+  const [showAll, setShowAll] = useState(false);
+
+  // Ensure active type is always among visible items
+  const visibleTypes = useMemo(() => {
+    const activeIdx = POST_TYPES.findIndex(t => t.key === postType);
+    if (activeIdx < VISIBLE_LIMIT || showAll) return POST_TYPES;
+    // Swap the active type into the visible set (replace the last visible)
+    const result = [...POST_TYPES];
+    const tmp = result[VISIBLE_LIMIT - 1];
+    result[VISIBLE_LIMIT - 1] = result[activeIdx];
+    result[activeIdx] = tmp;
+    return result;
+  }, [postType, showAll]);
+
+  const hasOverflow = POST_TYPES.length > VISIBLE_LIMIT;
+  const displayed = showAll ? visibleTypes : visibleTypes.slice(0, VISIBLE_LIMIT);
+
+  return (
+    <div className={s.typeSegmented}>
+      {displayed.map(t => {
+        const active = postType === t.key;
+        return (
+          <button
+            key={t.key}
+            type="button"
+            className={`${s.typeSeg} ${active ? s.typeSegActive : ''}`}
+            style={active ? {
+              background: (TYPE_GLASS[t.key] || {}).bg,
+              borderColor: (TYPE_GLASS[t.key] || {}).border,
+              color: t.color,
+            } : undefined}
+            onClick={() => { onSelect(t.key); setShowAll(false); }}
+          >
+            <Icon name={t.icon} size={13} color={active ? t.color : 'var(--ink-light)'} />
+            {active && <span>{t.label}</span>}
+          </button>
+        );
+      })}
+      {hasOverflow && !showAll && (
+        <button
+          type="button"
+          className={s.typeSegMore}
+          onClick={() => setShowAll(true)}
+        >
+          +{POST_TYPES.length - VISIBLE_LIMIT}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function Composer({
   mode = 'root',
   onSubmit,
@@ -331,27 +394,7 @@ export default function Composer({
       ) : (
         <div className={s.bottomRow}>
           {!hideTypePills && (
-            <div className={s.types}>
-              {POST_TYPES.map(t => {
-                const active = postType === t.key;
-                return (
-                  <button
-                    key={t.key}
-                    type="button"
-                    className={`${s.typeBtn} ${active ? s.typeBtnActive : ''}`}
-                    style={active ? {
-                      background: t.bg,
-                      borderColor: t.color,
-                      color: t.color,
-                    } : undefined}
-                    onClick={() => setPostType(t.key)}
-                  >
-                    <Icon name={t.icon} size={13} color={active ? t.color : 'var(--ink-light)'} />
-                    {active && t.label}
-                  </button>
-                );
-              })}
-            </div>
+            <TypeSegmented postType={postType} onSelect={setPostType} />
           )}
           <div className={s.actionsRight}>
             <button type="button" className={s.cancelBtn} onClick={handleCancelClick}>

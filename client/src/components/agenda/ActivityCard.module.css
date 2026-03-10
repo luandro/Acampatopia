@@ -94,6 +94,17 @@
   letter-spacing: 0.5px;
 }
 
+.spaceLink {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
 .count {
   font-family: var(--font-body);
   font-size: 11px;

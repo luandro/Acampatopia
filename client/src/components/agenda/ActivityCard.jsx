@@ -55,7 +55,7 @@ function spaceColor(name) {
 function ActivityCard({ activity, compact }) {
   const { t } = useTranslation('agenda');
   const navigate = useNavigate();
-  const { id, title, spaceName, interestCount, status, isMine } = activity;
+  const { id, title, spaceName, space_id, interestCount, status, isMine } = activity;
   const isNow = status === 'now';
   const isPast = status === 'past';
 
@@ -79,7 +79,12 @@ function ActivityCard({ activity, compact }) {
     >
       <div className={compact ? s.pillTitle : s.title}>{title}</div>
       <div className={compact ? s.pillMeta : s.meta}>
-        <span className={s.space} style={{ color: sp.fg }}>{spaceName}</span>
+        <span
+          className={space_id ? s.spaceLink : s.space}
+          style={{ color: sp.fg }}
+          onClick={space_id ? (e) => { e.stopPropagation(); navigate(`/espaco/${space_id}`); } : undefined}
+          role={space_id ? 'link' : undefined}
+        >{spaceName}</span>
         {!compact && interestCount > 0 && (
           <span className={s.count}>{t('activityCard.interested', { count: interestCount })}</span>
         )}
@@ -97,7 +102,7 @@ function areEqual(prev, next) {
   const b = next.activity;
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.id === b.id && a.title === b.title && a.spaceName === b.spaceName
+  return a.id === b.id && a.title === b.title && a.spaceName === b.spaceName && a.space_id === b.space_id
     && a.interestCount === b.interestCount && a.status === b.status && a.isMine === b.isMine;
 }
 

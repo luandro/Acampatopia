@@ -1,0 +1,194 @@
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* ── Header ── */
+
+.header {
+  padding: 6px 20px 14px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.iconBox {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--sand), var(--bg));
+  border: 2px solid rgba(92, 74, 55, 0.19);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.headerInfo {
+  flex: 1;
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--soil-mid);
+  background: var(--sand);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.title {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--soil);
+  letter-spacing: -0.3px;
+}
+
+/* ── Description ── */
+
+.description {
+  margin: 12px 0 0;
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  color: var(--ink-soft);
+  line-height: var(--leading-normal);
+}
+
+/* ── Map link ── */
+
+.mapLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(74, 124, 89, 0.27);
+  background: var(--leaf-bg);
+  color: var(--leaf);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.mapLink:active {
+  transform: scale(0.98);
+}
+
+/* ── Divider ── */
+
+.divider {
+  height: 6px;
+  background: rgba(234, 228, 218, 0.4);
+  margin: 0 0 4px;
+}
+
+/* ── Sections ── */
+
+.sections {
+  padding: 8px 20px 24px;
+}
+
+.section {
+  margin-bottom: 20px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.sectionTitle {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--soil);
+}
+
+.sectionCount {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-light);
+  background: var(--sand);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+}
+
+/* ── Activities (agenda-style) ── */
+
+.timeSlot {
+  margin-top: 6px;
+}
+
+.timeHeader {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.dayLabel {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--ink-light);
+}
+
+.timeText {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--soil);
+  letter-spacing: -0.5px;
+}
+
+.slotCount {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-light);
+}
+
+.timeCards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ── Posts ── */
+
+.postList {
+  display: flex;
+  flex-direction: column;
+}
+
+.emptySection {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--ink-light);
+  padding: 8px 0;
+}

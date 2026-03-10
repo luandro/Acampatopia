@@ -2289,6 +2289,233 @@ const RodaFinal3 = () => {
   );
 };
 
+/* ── Type Selector Variations ── */
+
+function TypeSelectorVariations() {
+  const [type1, setType1] = useState('note');
+  const [type2, setType2] = useState('note');
+  const [type3, setType3] = useState('note');
+  const [expanded3, setExpanded3] = useState(false);
+  const [type4, setType4] = useState('note');
+  const [expanded4, setExpanded4] = useState(false);
+  const [type5, setType5] = useState('note');
+  const [type6, setType6] = useState('note');
+  const [expanded6, setExpanded6] = useState(false);
+
+  const active3 = POST_TYPES.find(t => t.key === type3) || POST_TYPES[0];
+  const active4 = POST_TYPES.find(t => t.key === type4) || POST_TYPES[0];
+  const active6 = POST_TYPES.find(t => t.key === type6) || POST_TYPES[0];
+
+  return (
+    <div className={css.tsGrid}>
+      {/* V1 — Segmented: todos com label, ativo colorido */}
+      <div className={css.tsVariation}>
+        <div className={css.tsVariationTitle}>V1 — Segmented com labels</div>
+        <div className={css.tsVariationDesc}>
+          Segmented control onde TODOS mostram icone + label sempre.
+          Ativo ganha fundo colorido + borda. Inativos ficam neutros.
+          Mais legivel pra quem nao conhece os icones.
+        </div>
+        <div className={css.tsDemo}>
+          <div className={css.tsSegmented}>
+            {POST_TYPES.map(t => {
+              const active = t.key === type1;
+              return (
+                <button
+                  key={t.key}
+                  className={`${css.tsSegment} ${active ? css.tsSegmentActive : ''}`}
+                  style={active ? { color: t.color, background: t.bg, borderColor: t.color } : undefined}
+                  onClick={() => setType1(t.key)}
+                >
+                  <Icon name={t.icon} size={11} color={active ? t.color : 'var(--ink-light)'} />
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* V2 — Segmented: icone-only, label flutuante */}
+      <div className={css.tsVariation}>
+        <div className={css.tsVariationTitle}>V2 — Segmented icones + label externo</div>
+        <div className={css.tsVariationDesc}>
+          Segmented so com icones (ultra-compacto). Ativo ganha fundo colorido.
+          Label do tipo ativo aparece a direita, fora do controle.
+          Combina a compacidade do segmented com a clareza de um label explicito.
+        </div>
+        <div className={css.tsDemo}>
+          <div className={css.tsV2Row}>
+            <div className={css.tsSegmented}>
+              {POST_TYPES.map(t => {
+                const active = t.key === type2;
+                return (
+                  <button
+                    key={t.key}
+                    className={`${css.tsV2Seg} ${active ? css.tsV2SegActive : ''}`}
+                    style={active ? { background: t.bg, borderColor: t.color } : undefined}
+                    onClick={() => setType2(t.key)}
+                  >
+                    <Icon name={t.icon} size={13} color={active ? t.color : 'var(--ink-light)'} />
+                  </button>
+                );
+              })}
+            </div>
+            <span className={css.tsV2Label} style={{ color: (POST_TYPES.find(t => t.key === type2) || POST_TYPES[0]).color }}>
+              {(POST_TYPES.find(t => t.key === type2) || POST_TYPES[0]).label}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* V3 — Collapsed: pill ativo + icones com labels ao expandir */}
+      <div className={css.tsVariation}>
+        <div className={css.tsVariationTitle}>V3 — Colapsavel com labels</div>
+        <div className={css.tsVariationDesc}>
+          Pill ativo (icone + label) + &quot;...&quot;. Ao expandir, os demais aparecem
+          como mini pills com icone + label (nao so icones). Mais didatico que D original.
+        </div>
+        <div className={css.tsDemo}>
+          <div className={css.tsCollapsedRow}>
+            <button
+              className={css.tsActivePill}
+              style={{ background: active3.bg, borderColor: active3.color, color: active3.color }}
+              onClick={() => setExpanded3(!expanded3)}
+            >
+              <Icon name={active3.icon} size={12} color={active3.color} />
+              {active3.label}
+            </button>
+            {!expanded3 ? (
+              <button className={css.tsExpandBtn} onClick={() => setExpanded3(true)}>
+                ···
+              </button>
+            ) : (
+              POST_TYPES.filter(t => t.key !== type3).map(t => (
+                <button
+                  key={t.key}
+                  className={css.tsV3Option}
+                  onClick={() => { setType3(t.key); setExpanded3(false); }}
+                >
+                  <Icon name={t.icon} size={11} color={t.color} />
+                  <span style={{ color: t.color }}>{t.label}</span>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* V4 — Híbrido: collapsed vira segmented */}
+      <div className={css.tsVariation}>
+        <div className={css.tsVariationTitle}>V4 — Hibrido colapsavel→segmented</div>
+        <div className={css.tsVariationDesc}>
+          Fechado: pill ativo + &quot;...&quot; (como D). Aberto: vira segmented completo
+          com todos os tipos lado a lado (como B). O melhor dos dois mundos.
+        </div>
+        <div className={css.tsDemo}>
+          {!expanded4 ? (
+            <div className={css.tsCollapsedRow}>
+              <button
+                className={css.tsActivePill}
+                style={{ background: active4.bg, borderColor: active4.color, color: active4.color }}
+                onClick={() => setExpanded4(true)}
+              >
+                <Icon name={active4.icon} size={12} color={active4.color} />
+                {active4.label}
+              </button>
+              <button className={css.tsExpandBtn} onClick={() => setExpanded4(true)}>
+                ···
+              </button>
+            </div>
+          ) : (
+            <div className={css.tsSegmented}>
+              {POST_TYPES.map(t => {
+                const active = t.key === type4;
+                return (
+                  <button
+                    key={t.key}
+                    className={`${css.tsSegment} ${active ? css.tsSegmentActive : ''}`}
+                    style={active ? { color: t.color, background: t.bg, borderColor: t.color } : undefined}
+                    onClick={() => { setType4(t.key); setExpanded4(false); }}
+                  >
+                    <Icon name={t.icon} size={12} color={active ? t.color : 'var(--ink-muted)'} />
+                    {active && <span>{t.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* V5 — Segmented com dot colorido + label */}
+      <div className={css.tsVariation}>
+        <div className={css.tsVariationTitle}>V5 — Segmented com dot</div>
+        <div className={css.tsVariationDesc}>
+          Segmented onde cada segmento tem um dot colorido (circulo 6px) + label.
+          Sem icones — a cor faz o trabalho de diferenciar. Leitura rapida e limpa.
+        </div>
+        <div className={css.tsDemo}>
+          <div className={css.tsSegmented}>
+            {POST_TYPES.map(t => {
+              const active = t.key === type5;
+              return (
+                <button
+                  key={t.key}
+                  className={`${css.tsSegment} ${active ? css.tsSegmentActive : ''}`}
+                  style={active ? { color: t.color, borderColor: t.color } : undefined}
+                  onClick={() => setType5(t.key)}
+                >
+                  <span className={css.tsV5Dot} style={{ background: t.color }} />
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* V6 — Collapsed com segmented parcial */}
+      <div className={css.tsVariation}>
+        <div className={css.tsVariationTitle}>V6 — Colapsavel + faixa segmentada</div>
+        <div className={css.tsVariationDesc}>
+          Fechado: pill ativo grande com icone + label. Aberto: faixa segmentada aparece
+          ABAIXO do pill (em vez de ao lado), usando toda a largura. Boa pra mobile.
+        </div>
+        <div className={css.tsDemo}>
+          <div className={css.tsV6Wrap}>
+            <div className={css.tsCollapsedRow}>
+              <button
+                className={css.tsActivePill}
+                style={{ background: active6.bg, borderColor: active6.color, color: active6.color }}
+                onClick={() => setExpanded6(!expanded6)}
+              >
+                <Icon name={active6.icon} size={12} color={active6.color} />
+                {active6.label}
+                <span className={css.tsPillChevron}>{expanded6 ? '▴' : '▾'}</span>
+              </button>
+            </div>
+            {expanded6 && (
+              <div className={css.tsV6Strip}>
+                {POST_TYPES.filter(t => t.key !== type6).map(t => (
+                  <button
+                    key={t.key}
+                    className={css.tsV6Option}
+                    onClick={() => { setType6(t.key); setExpanded6(false); }}
+                  >
+                    <Icon name={t.icon} size={12} color={t.color} />
+                    <span style={{ color: t.color }}>{t.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RodasVariations() {
   return (
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -3015,6 +3242,16 @@ export default function DesignShowcase() {
             </div>
           ))}
         </div>
+      </Section>
+
+      {/* ── 14. Seletor de Tipo — Variações ── */}
+      <Section title="Seletor de Tipo — Variações" defaultOpen>
+        <p className={css.desc}>
+          6 variações de design para o seletor de tipo de post no Composer,
+          explorando abordagens segmented (B) e colapsavel (D) — e misturas dos dois.
+          Cada demo é interativa.
+        </p>
+        <TypeSelectorVariations />
       </Section>
 
       {/* ── 13. Rodas — Propostas de Redesign ── */}

@@ -61,7 +61,7 @@
     background var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-/* ── Type pills ── */
+/* ── Type segmented ── */
 .bottomRow {
   display: flex;
   align-items: center;
@@ -69,25 +69,28 @@
   margin-top: 10px;
 }
 
-.types {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+.typeSegmented {
+  display: inline-flex;
+  background: var(--sand);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+  align-items: center;
 }
 
-.typeBtn {
+.typeSeg {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  border-radius: 18px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1.5px solid transparent;
+  background: none;
   cursor: pointer;
-  background: transparent;
-  border: 1.5px solid var(--sand-mid);
   font-family: var(--font-body);
   font-size: 11px;
-  color: var(--ink-muted);
-  font-weight: 400;
+  font-weight: 500;
+  color: var(--ink-light);
   transition:
     background var(--motion-duration-fast) var(--motion-ease-standard),
     border-color var(--motion-duration-fast) var(--motion-ease-standard),
@@ -95,12 +98,35 @@
     transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
-.typeBtn:active {
+.typeSeg:active {
   transform: scale(0.98);
 }
 
-.typeBtnActive {
+.typeSegActive {
   font-weight: 600;
+}
+
+.typeSegMore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-light);
+  transition:
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    transform var(--motion-duration-press-out) var(--motion-ease-standard);
+}
+
+.typeSegMore:active {
+  color: var(--ink-muted);
+  transform: scale(0.95);
 }
 
 /* ── Textarea ── */
@@ -235,10 +261,10 @@
   align-items: center;
   gap: 5px;
   margin: -8px -10px 10px auto;
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: 8px;
-  background: var(--ref-bg);
-  border: none;
+  background: var(--leaf-bg);
+  border: 1px solid var(--leaf-border);
   cursor: pointer;
   font-family: var(--font-body);
   transition:
@@ -252,11 +278,12 @@
 
 .visibilityRowPrivate {
   background: var(--clay-light);
+  border-color: var(--clay-border);
 }
 
 .visibilityText {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .visibilityBtn {

@@ -1,0 +1,13 @@
+{
+  "detail": {
+    "back": "Voltar",
+    "badge": "espaço",
+    "viewOnMap": "Ver no mapa",
+    "description": "Sobre este espaço",
+    "activities": "Atividades neste espaço",
+    "records": "Registros relacionados",
+    "emptyActivities": "Nenhuma atividade neste espaço ainda.",
+    "emptyRecords": "Nenhum registro relacionado a este espaço.",
+    "notFound": "Espaço não encontrado."
+  }
+}

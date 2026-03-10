@@ -21,6 +21,7 @@ import Pessoa from './pages/Pessoa.jsx';
 import Chat from './pages/Chat.jsx';
 import Mapa from './pages/Mapa.jsx';
 import Topico from './pages/Topico.jsx';
+import Espaco from './pages/Espaco.jsx';
 import DesignShowcase from './pages/DesignShowcase.jsx';
 import BootstrapLoader from './components/ui/BootstrapLoader.jsx';
 
@@ -73,6 +74,7 @@ function AuthenticatedApp() {
           <Route path="/perfil" element={<Profile edit />} />
           <Route path="/chat/:personId" element={<Chat />} />
           <Route path="/topicos/:tagId" element={<Topico />} />
+          <Route path="/espaco/:spaceId" element={<Espaco />} />
           <Route path="/mapa" element={<Mapa />} />
           <Route path="/" element={<Navigate to="/rodas" replace />} />
           <Route path="*" element={<Navigate to="/rodas" replace />} />

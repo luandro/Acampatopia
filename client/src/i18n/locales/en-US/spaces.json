@@ -1,0 +1,13 @@
+{
+  "detail": {
+    "back": "Back",
+    "badge": "space",
+    "viewOnMap": "View on map",
+    "description": "About this space",
+    "activities": "Activities in this space",
+    "records": "Related records",
+    "emptyActivities": "No activities in this space yet.",
+    "emptyRecords": "No records related to this space.",
+    "notFound": "Space not found."
+  }
+}

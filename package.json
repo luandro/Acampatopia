@@ -26,6 +26,7 @@
     "db:passphrases": "node scripts/generate-passphrases.js",
     "db:seed": "node scripts/seed-activities.js --force",
     "db:accounts": "node tools/scenario-sim/accounts-report.js",
+    "db:export": "node scripts/export-posts.js",
     "db:reset": "node tools/scenario-sim/db-reset.js",
     "db:reset:force": "node tools/scenario-sim/db-reset.js --force",
     "db:scenario:build": "node tools/scenario-sim/scenario-build.js",

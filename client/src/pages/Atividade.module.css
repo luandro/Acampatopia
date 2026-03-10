@@ -30,8 +30,13 @@
 
 .infoRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
+}
+
+.infoFlex {
+  flex: 1;
+  min-width: 0;
 }
 
 .infoIcon {
@@ -44,6 +49,25 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
+}
+
+.infoMainLink {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--sand-mid);
+  text-underline-offset: 2px;
+  transition: color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.infoMainLink:active {
+  color: var(--soil);
 }
 
 .infoSub {
