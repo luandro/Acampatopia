@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "banheiros",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "id": 1 }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -45.823772772477824, -23.082790050348265 ], [ -45.823713622662595, -23.082727044371687 ], [ -45.823672114020326, -23.082749955639319 ], [ -45.823734376983737, -23.082808188426963 ], [ -45.823772772477824, -23.082790050348265 ] ] ] ] } }
+]
+}

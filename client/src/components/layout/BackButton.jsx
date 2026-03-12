@@ -12,12 +12,13 @@ export function canNavigateBack() {
   return window.history.length > 1;
 }
 
-export default function BackButton({ to, label }) {
+export default function BackButton({ to, label, onBack }) {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
   const displayLabel = label ?? t('actions.back');
 
   const handleClick = () => {
+    if (typeof onBack === 'function' && onBack()) return;
     if (canNavigateBack()) {
       navigate(-1);
       return;

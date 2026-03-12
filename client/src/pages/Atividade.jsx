@@ -145,7 +145,7 @@ export default function Atividade() {
                 <div className={s.infoMain}>{t('detail.locationUndefined')}</div>
               )}
             </div>
-            <button className={s.infoLink} onClick={() => navigate('/mapa')}>
+            <button className={s.infoLink} onClick={() => navigate(space_id ? `/mapa?spaceId=${space_id}` : '/mapa')}>
               {t('detail.viewOnMap')}
             </button>
           </div>

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import BackButton from '../components/layout/BackButton.jsx';
 import Icon from '../components/ui/Icon.jsx';
@@ -18,8 +18,15 @@ export default function Espaco() {
   useNavAlwaysHidden();
   const { spaceId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { person } = useAuth();
   const { space, activities, posts, authorsById, refsByPostId, refItemsById, replyCountByRootId } = useEspaco(spaceId);
+  const mapHref = space ? `/mapa?spaceId=${space.id}` : '/mapa';
+  const handleBack = () => {
+    if (typeof location.state?.backTo !== 'string' || !location.state.backTo) return false;
+    navigate(location.state.backTo);
+    return true;
+  };
 
   // Group activities by time slot, with day short label
   const timeSlots = useMemo(() => {
@@ -43,7 +50,7 @@ export default function Espaco() {
   if (!space) {
     return (
       <div className={s.page}>
-        <BackButton label={t('detail.back')} />
+        <BackButton to="/mapa" label={t('detail.back')} />
         <div className={s.empty}>{t('detail.notFound')}</div>
       </div>
     );
@@ -51,7 +58,7 @@ export default function Espaco() {
 
   return (
     <div className={s.page}>
-      <BackButton label={t('detail.back')} />
+      <BackButton to={mapHref} label={t('detail.back')} onBack={handleBack} />
 
       {/* Header */}
       <div className={s.header}>
@@ -69,7 +76,7 @@ export default function Espaco() {
           <p className={s.description}>{space.description}</p>
         )}
 
-        <button className={s.mapLink} onClick={() => navigate('/mapa')}>
+        <button className={s.mapLink} onClick={() => navigate(mapHref)}>
           <Icon name="map" size={16} color="var(--leaf)" />
           <span>{t('detail.viewOnMap')}</span>
         </button>
@@ -142,4 +149,3 @@ export default function Espaco() {
     </div>
   );
 }
-

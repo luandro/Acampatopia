@@ -5,11 +5,14 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { Days, DayLabels } from '../shared/types.js';
 import { normalizeTag } from '../shared/normalize.js';
+import { runMigrations, serverMigrationsDir } from '../tools/scenario-sim/db.js';
+import { OFFICIAL_SPACE_GEO } from '../shared/campMap.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.join(__dirname, '..');
 const DB_PATH = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
-  : path.join(__dirname, '..', 'server', 'lablab.db');
+  : path.join(REPO_ROOT, 'server', 'lablab.db');
 
 if (!process.argv.includes('--force')) {
   console.log('⚠️  Este script apaga e recria dados de seed no banco.');
@@ -20,6 +23,9 @@ if (!process.argv.includes('--force')) {
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = Database(DB_PATH);
 db.pragma('journal_mode = WAL');
+
+// Run migrations first to ensure tables exist
+runMigrations(db, serverMigrationsDir(REPO_ROOT));
 
 const SEED_CREATOR = 'seed';
 const uuid = () => crypto.randomUUID();
@@ -175,14 +181,26 @@ const baseSeedTags = [
 ];
 
 // ── Espaços ──
+function withGeo(name, base) {
+  const geo = OFFICIAL_SPACE_GEO[name];
+  if (!geo) return base;
+  return {
+    ...base,
+    x: geo.x,
+    y: geo.y,
+    lat: geo.lat,
+    lng: geo.lng,
+  };
+}
+
 const spaces = [
-  { id: uuid(), name: 'Comedoria', x: 80, y: 180, description: 'Refeitório e refeições coletivas' },
-  { id: uuid(), name: 'Quintal', x: 100, y: 260, description: 'Área aberta, encontros e convívio' },
-  { id: uuid(), name: 'Tenda Casa', x: 280, y: 170, description: 'Tenda principal, rodas e plenárias' },
-  { id: uuid(), name: 'Tenda Café', x: 180, y: 270, description: 'Café, conversas e descanso' },
-  { id: uuid(), name: 'Tenda Agrofloresta', x: 280, y: 60, description: 'Práticas de agrofloresta e plantio' },
-  { id: uuid(), name: 'Cozinha', x: 180, y: 150, description: 'Preparo coletivo de refeições' },
-  { id: uuid(), name: 'A decidir', x: 0, y: 0, description: 'Local a ser definido na reunião da manhã' },
+  withGeo('Comedoria', { id: uuid(), name: 'Comedoria', x: 80, y: 180, description: 'Refeitório e refeições coletivas' }),
+  withGeo('Quintal', { id: uuid(), name: 'Quintal', x: 100, y: 260, description: 'Área aberta, encontros e convívio' }),
+  withGeo('Tenda Casa', { id: uuid(), name: 'Tenda Casa', x: 280, y: 170, description: 'Tenda principal, rodas e plenárias' }),
+  withGeo('Tenda Café', { id: uuid(), name: 'Tenda Café', x: 180, y: 270, description: 'Café, conversas e descanso' }),
+  withGeo('Tenda Agrofloresta', { id: uuid(), name: 'Tenda Agrofloresta', x: 280, y: 60, description: 'Práticas de agrofloresta e plantio' }),
+  withGeo('Cozinha', { id: uuid(), name: 'Cozinha', x: 180, y: 150, description: 'Preparo coletivo de refeições' }),
+  { id: uuid(), name: 'A decidir', x: 0, y: 0, lat: null, lng: null, description: 'Local a ser definido na reunião da manhã' },
 ];
 
 // ── Atividades (29, distribuídas em 7 dias dinâmicos) ──
@@ -361,7 +379,21 @@ const seed = db.transaction(() => {
   // ── Inserir espaços ──
   const spaceMap = {};
   for (const sp of spaces) {
-    insertItem.run(sp.id, 'space', SEED_CREATOR, JSON.stringify({ name: sp.name, x: sp.x, y: sp.y, description: sp.description }), now, now);
+    insertItem.run(
+      sp.id,
+      'space',
+      SEED_CREATOR,
+      JSON.stringify({
+        name: sp.name,
+        x: sp.x,
+        y: sp.y,
+        lat: sp.lat ?? null,
+        lng: sp.lng ?? null,
+        description: sp.description,
+      }),
+      now,
+      now
+    );
     spaceMap[sp.name] = sp.id;
   }
   console.log(`  ${spaces.length} espaços inseridos`);

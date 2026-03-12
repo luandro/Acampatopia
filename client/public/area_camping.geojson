@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "area_camping",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "id": 1 }, "geometry": { "type": "MultiPolygon", "coordinates": [ [ [ [ -45.822944062406741, -23.08206272358197 ], [ -45.822039200844095, -23.081955602181505 ], [ -45.821980979188609, -23.082145296269925 ], [ -45.822878563044291, -23.082299283039003 ], [ -45.822944062406741, -23.08206272358197 ] ] ] ] } }
+]
+}
