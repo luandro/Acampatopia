@@ -17,7 +17,7 @@ Referência oficial:
 ## O que você precisa antes de começar
 
 - A imagem do mapa ilustrado:
-  - GeoTIFF fonte em [`map_assets/sitio_ecologico.tif`](/home/luandro/Dev/coolab/Acampatopia/map_assets/sitio_ecologico.tif)
+  - GeoTIFF fonte local, guardado fora do git ou em `map_assets/` local ignorado
   - PNG gerado atual em [`client/public/camp-mapa-georef.png`](/home/luandro/Dev/coolab/Acampatopia/client/public/camp-mapa-georef.png)
 - Pelo menos **4 pontos reais** identificáveis tanto no desenho quanto no mundo real
 - Coordenadas GPS desses pontos, de preferência coletadas no local com o celular após a precisão estabilizar
@@ -59,7 +59,7 @@ No menu principal:
 Depois:
 
 - clique em `Open raster`
-- abra `map_assets/sitio_ecologico.tif`
+- abra o seu GeoTIFF fonte local
 
 ## Passo 3: adicionar GCPs
 
@@ -202,6 +202,15 @@ E reexporta no client em:
 
 - [`client/src/config/campMap.js`](/home/luandro/Dev/coolab/Acampatopia/client/src/config/campMap.js)
 
+Os artefatos rastreados pelo repositório são apenas os gerados para runtime:
+
+- [`client/public/camp-mapa-georef.tif`](/home/luandro/Dev/coolab/Acampatopia/client/public/camp-mapa-georef.tif)
+- [`client/public/camp-mapa-georef.png`](/home/luandro/Dev/coolab/Acampatopia/client/public/camp-mapa-georef.png)
+- [`client/public/camp-mapa-georef.points`](/home/luandro/Dev/coolab/Acampatopia/client/public/camp-mapa-georef.points)
+- [`client/public/tiles`](/home/luandro/Dev/coolab/Acampatopia/client/public/tiles)
+
+O GeoTIFF bruto usado como fonte não deve ser commitado.
+
 Depois da calibração final, atualize:
 
 1. `BOUNDS`
@@ -216,6 +225,16 @@ Troque:
 Por algo como:
 
 - `qgis-polynomial1-4gcps`
+
+Ou regenere os artefatos do app via script, passando os caminhos locais explicitamente:
+
+```bash
+node scripts/update-map-assets.js \
+  --tif /caminho/para/camp-mapa-georef.tif \
+  --points /caminho/para/camp-mapa-georef.points \
+  --tile-dir /caminho/para/tiles \
+  --calibration qgis-polynomial1-4gcps
+```
 
 ## Fluxo recomendado para este projeto
 

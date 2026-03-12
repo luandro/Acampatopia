@@ -135,15 +135,6 @@ async function pickDefaultPointsPath(tifPath) {
   const siblingCandidates = await listSiblingPointsCandidates(tifPath);
   if (siblingCandidates.length) return siblingCandidates[0];
 
-  const fallbackCandidates = [
-    path.join(REPO_ROOT, 'map_assets', `${path.basename(withoutExtension(tifPath))}.points`),
-    path.join(REPO_ROOT, 'map_assets', `${path.basename(withoutExtension(tifPath))}.png.points`),
-  ];
-
-  for (const candidate of fallbackCandidates) {
-    if (await exists(candidate)) return candidate;
-  }
-
   return '';
 }
 
@@ -294,9 +285,7 @@ async function main() {
   const rl = readline.createInterface({ input, output });
 
   try {
-    const tifFallback = await exists(path.join(REPO_ROOT, 'map_assets', 'sitio_ecologico.tif'))
-      ? path.join(REPO_ROOT, 'map_assets', 'sitio_ecologico.tif')
-      : '';
+    const tifFallback = '';
     const tileFallback = await exists(DEFAULT_DEST.tilesDir) ? DEFAULT_DEST.tilesDir : '';
     const sampleFallback = '';
 

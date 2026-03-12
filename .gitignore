@@ -10,6 +10,8 @@ dist/
 passphrases.csv
 playwright-report/
 test-results/
+map_assets/
+.local/
 
 # Mobile release secrets
 android/keystore.properties
