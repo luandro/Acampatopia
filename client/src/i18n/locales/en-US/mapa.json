@@ -15,16 +15,6 @@
     "provisional": "Provisional calibration: the overlay still relies on a single anchor point and may drift.",
     "worldOffline": "Local map tiles could not be loaded right now."
   },
-  "sheet": {
-    "spaceBadge": "official space",
-    "noDescription": "No description is available for this space yet.",
-    "activities_one": "{{count}} activity linked to this space",
-    "activities_other": "{{count}} activities linked to this space",
-    "focusedFromLink": "Opened from the space detail page.",
-    "openSpace": "Open space page",
-    "clear": "Clear focus",
-    "empty": "Tap an official space to view details and open its page."
-  },
   "actions": {
     "locateMe": "Center on my position",
     "centerOnMe": "Go to my position"

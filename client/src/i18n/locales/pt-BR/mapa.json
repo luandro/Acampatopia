@@ -15,16 +15,6 @@
     "provisional": "Calibração provisória: o overlay ainda usa um único ponto de referência e pode ter desvio.",
     "worldOffline": "Os tiles locais do mapa não puderam ser carregados agora."
   },
-  "sheet": {
-    "spaceBadge": "espaço oficial",
-    "noDescription": "Sem descrição disponível para este espaço.",
-    "activities_one": "{{count}} atividade ligada a este espaço",
-    "activities_other": "{{count}} atividades ligadas a este espaço",
-    "focusedFromLink": "Aberto a partir da página do espaço.",
-    "openSpace": "Abrir página do espaço",
-    "clear": "Limpar foco",
-    "empty": "Toque em um espaço oficial para ver detalhes e abrir a página correspondente."
-  },
   "actions": {
     "locateMe": "Centralizar na minha posição",
     "centerOnMe": "Ir para minha posição"

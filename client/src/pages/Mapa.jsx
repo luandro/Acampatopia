@@ -299,7 +299,6 @@ export default function Mapa() {
   const [tab, setTab] = useState('camp');
   const [tabWobbleKey, setTabWobbleKey] = useState(0);
   const [tabSlider, setTabSlider] = useState({ left: 0, width: 0, ready: false });
-  const [selectedSpaceId, setSelectedSpaceId] = useState(requestedSpaceId || null);
   const [geoState, setGeoState] = useState(() => (
     typeof navigator === 'undefined' || !navigator.geolocation ? 'unsupported' : 'locating'
   ));
@@ -369,12 +368,11 @@ export default function Mapa() {
   }, [syncVersion, t]);
 
   const selectedSpace = useMemo(
-    () => spaces.find((space) => space.id === selectedSpaceId) || null,
-    [spaces, selectedSpaceId]
+    () => spaces.find((space) => space.id === requestedSpaceId) || null,
+    [requestedSpaceId, spaces]
   );
 
   useEffect(() => {
-    setSelectedSpaceId(requestedSpaceId || null);
     if (requestedSpaceId) setTab('camp');
   }, [requestedSpaceId]);
 
@@ -537,12 +535,12 @@ export default function Mapa() {
       });
       tooltip.on('click', openSpace);
       marker.addTo(layer);
-      if (space.id === selectedSpaceId) {
+      if (space.id === requestedSpaceId) {
         selectedMarkerRef.current = marker;
         marker.openTooltip();
       }
     }
-  }, [navigate, searchParams, selectedSpaceId, spaces]);
+  }, [navigate, requestedSpaceId, searchParams, spaces]);
 
   useEffect(() => {
     const layer = infoPointsLayerRef.current;
@@ -653,7 +651,6 @@ export default function Mapa() {
 
   const handleCenterOnMe = () => {
     if (!geoPosition || !mapRef.current) return;
-    setSelectedSpaceId(null);
     const next = new URLSearchParams(searchParams);
     next.delete('spaceId');
     setSearchParams(next, { replace: true });
@@ -735,53 +732,6 @@ export default function Mapa() {
         >
           <Icon name="pin" size={18} color={geoPosition ? 'var(--leaf)' : 'var(--ink-light)'} />
         </button>
-
-        {selectedSpace ? (
-          <div className={s.spaceDetail}>
-            <div className={s.spaceDetailInner}>
-              <div className={s.spaceIconBox}>
-                <Icon name="pin" size={22} color="var(--soil)" />
-              </div>
-              <div className={s.spaceBody}>
-                <div className={s.spaceHeader}>
-                  <span className={s.spaceTitle}>{selectedSpace.name}</span>
-                  <span className={s.spaceBadge}>{t('sheet.spaceBadge')}</span>
-                </div>
-                <p className={s.spaceDescription}>
-                  {selectedSpace.description || t('sheet.noDescription')}
-                </p>
-                <div className={s.spaceMeta}>
-                  <span>{t('sheet.activities', { count: selectedSpace.activityCount })}</span>
-                  {requestedSpaceId === selectedSpace.id && (
-                    <span>{t('sheet.focusedFromLink')}</span>
-                  )}
-                </div>
-                <div className={s.spaceActions}>
-                  <button className={s.spaceActionPrimary} onClick={() => openSpaceFromMap(navigate, searchParams, selectedSpace.id)}>
-                    <Icon name="map" size={14} color="var(--leaf)" />
-                    <span>{t('sheet.openSpace')}</span>
-                  </button>
-                  <button
-                    className={s.spaceActionSecondary}
-                    onClick={() => {
-                      setSelectedSpaceId(null);
-                      const next = new URLSearchParams(searchParams);
-                      next.delete('spaceId');
-                      setSearchParams(next, { replace: true });
-                    }}
-                  >
-                    {t('sheet.clear')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className={s.spaceHint}>
-            <Icon name="pin" size={16} color="var(--ink-light)" />
-            <span>{t('sheet.empty')}</span>
-          </div>
-        )}
       </div>
     </div>
   );

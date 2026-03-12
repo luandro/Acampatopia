@@ -30,7 +30,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,wasm,png,svg,ico,geojson,tif,points}'],
         navigateFallback: '/index.html',
         navigateFallbackAllowlist: [/^(?!\/(api|uploads))/],
