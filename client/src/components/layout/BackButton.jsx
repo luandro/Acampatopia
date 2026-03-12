@@ -12,14 +12,24 @@ export function canNavigateBack() {
   return window.history.length > 1;
 }
 
-export default function BackButton({ to, label, onBack }) {
+function canNavigateWithinApp() {
+  if (typeof window === 'undefined') return false;
+  const idx = window.history?.state?.idx;
+  return typeof idx === 'number' ? idx > 0 : false;
+}
+
+export default function BackButton({ to, label, onBack, preferFallback = false }) {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
   const displayLabel = label ?? t('actions.back');
 
   const handleClick = () => {
     if (typeof onBack === 'function' && onBack()) return;
-    if (canNavigateBack()) {
+    if (preferFallback && canNavigateWithinApp()) {
+      navigate(-1);
+      return;
+    }
+    if (!preferFallback && canNavigateBack()) {
       navigate(-1);
       return;
     }

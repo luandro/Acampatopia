@@ -24,7 +24,7 @@ export default function Espaco() {
   const mapHref = space ? `/mapa?spaceId=${space.id}` : '/mapa';
   const handleBack = () => {
     if (typeof location.state?.backTo !== 'string' || !location.state.backTo) return false;
-    navigate(location.state.backTo);
+    navigate(location.state.backTo, { replace: true });
     return true;
   };
 
@@ -50,7 +50,7 @@ export default function Espaco() {
   if (!space) {
     return (
       <div className={s.page}>
-        <BackButton to="/mapa" label={t('detail.back')} />
+        <BackButton to="/mapa" label={t('detail.back')} preferFallback />
         <div className={s.empty}>{t('detail.notFound')}</div>
       </div>
     );
@@ -58,7 +58,7 @@ export default function Espaco() {
 
   return (
     <div className={s.page}>
-      <BackButton to={mapHref} label={t('detail.back')} onBack={handleBack} />
+      <BackButton to={mapHref} label={t('detail.back')} onBack={handleBack} preferFallback />
 
       {/* Header */}
       <div className={s.header}>

@@ -316,6 +316,7 @@ export default function Mapa() {
   const gpsAccuracyRef = useRef(null);
   const selectedMarkerRef = useRef(null);
   const tileErrorsRef = useRef(0);
+  const skipNextAutoFitRef = useRef(false);
   const tabRef = useRef(tab);
   const mapBounds = useMemo(() => L.latLngBounds(CAMP_MAP_CONFIG.bounds), []);
   const tileConfig = CAMP_TILE_CONFIG;
@@ -500,10 +501,18 @@ export default function Mapa() {
 
     if (tab === 'camp') {
       if (imageLayer && !map.hasLayer(imageLayer)) imageLayer.addTo(map);
-      if (!selectedSpace) map.fitBounds(mapBounds, { padding: [18, 18] });
+      if (!selectedSpace && skipNextAutoFitRef.current) {
+        skipNextAutoFitRef.current = false;
+      } else if (!selectedSpace) {
+        map.fitBounds(mapBounds, { padding: [18, 18] });
+      }
     } else {
       if (imageLayer && map.hasLayer(imageLayer)) map.removeLayer(imageLayer);
-      if (!selectedSpace) map.fitBounds(mapBounds, { padding: [18, 18] });
+      if (!selectedSpace && skipNextAutoFitRef.current) {
+        skipNextAutoFitRef.current = false;
+      } else if (!selectedSpace) {
+        map.fitBounds(mapBounds, { padding: [18, 18] });
+      }
     }
 
     window.requestAnimationFrame(() => {
@@ -645,6 +654,7 @@ export default function Mapa() {
   const handleCenterOnMe = () => {
     if (!geoPosition || !mapRef.current) return;
     const next = new URLSearchParams(searchParams);
+    skipNextAutoFitRef.current = requestedSpaceId != null;
     next.delete('spaceId');
     setSearchParams(next, { replace: true });
     const zoom = tab === 'camp' ? CAMP_MAP_CONFIG.defaultZoom : CAMP_MAP_CONFIG.worldZoom;

@@ -75,4 +75,14 @@ test.describe('Smoke - Etapas 2/3', () => {
     await page.getByRole('button', { name: /voltar/i }).click();
     await expect(page).toHaveURL(/\/mapa$/);
   });
+
+  test('espaco direto com historico ainda volta para o mapa', async ({ page }) => {
+    await seedAuthenticatedSession(page);
+    await page.goto('/agenda');
+    await page.goto('/espaco/inexistente');
+
+    await expect(page).toHaveURL(/\/espaco\/inexistente$/);
+    await page.getByRole('button', { name: /voltar/i }).click();
+    await expect(page).toHaveURL(/\/mapa$/);
+  });
 });
