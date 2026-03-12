@@ -135,11 +135,130 @@ const GENERATED_MAP_ASSETS = {
 };
 /* GENERATED:END */
 
-function imagePointToLatLngInternal(x, y) {
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+function determinant3(matrix) {
+  return (
+    (matrix[0][0] * ((matrix[1][1] * matrix[2][2]) - (matrix[1][2] * matrix[2][1])))
+    - (matrix[0][1] * ((matrix[1][0] * matrix[2][2]) - (matrix[1][2] * matrix[2][0])))
+    + (matrix[0][2] * ((matrix[1][0] * matrix[2][1]) - (matrix[1][1] * matrix[2][0])))
+  );
+}
+
+function solve3x3(matrix, values) {
+  const denominator = determinant3(matrix);
+  if (Math.abs(denominator) < 1e-12) return null;
+
+  return [0, 1, 2].map((column) => {
+    const replaced = matrix.map((row, rowIndex) => row.map((cell, cellIndex) => (
+      cellIndex === column ? values[rowIndex] : cell
+    )));
+    return determinant3(replaced) / denominator;
+  });
+}
+
+function buildAffineCalibration(anchors) {
+  if (!Array.isArray(anchors) || anchors.length < 3) return null;
+
+  let sumX = 0;
+  let sumY = 0;
+  let sumXX = 0;
+  let sumYY = 0;
+  let sumXY = 0;
+  let sumLat = 0;
+  let sumLng = 0;
+  let sumXLat = 0;
+  let sumYLat = 0;
+  let sumXLng = 0;
+  let sumYLng = 0;
+
+  for (const anchor of anchors) {
+    sumX += anchor.x;
+    sumY += anchor.y;
+    sumXX += anchor.x * anchor.x;
+    sumYY += anchor.y * anchor.y;
+    sumXY += anchor.x * anchor.y;
+    sumLat += anchor.lat;
+    sumLng += anchor.lng;
+    sumXLat += anchor.x * anchor.lat;
+    sumYLat += anchor.y * anchor.lat;
+    sumXLng += anchor.x * anchor.lng;
+    sumYLng += anchor.y * anchor.lng;
+  }
+
+  const normalMatrix = [
+    [sumXX, sumXY, sumX],
+    [sumXY, sumYY, sumY],
+    [sumX, sumY, anchors.length],
+  ];
+  const latTerms = solve3x3(normalMatrix, [sumXLat, sumYLat, sumLat]);
+  const lngTerms = solve3x3(normalMatrix, [sumXLng, sumYLng, sumLng]);
+  if (!latTerms || !lngTerms) return null;
+
+  const transformMatrix = [
+    [lngTerms[0], lngTerms[1]],
+    [latTerms[0], latTerms[1]],
+  ];
+  const determinant = (transformMatrix[0][0] * transformMatrix[1][1]) - (transformMatrix[0][1] * transformMatrix[1][0]);
+  if (Math.abs(determinant) < 1e-16) return null;
+
+  const inverseMatrix = [
+    [transformMatrix[1][1] / determinant, -transformMatrix[0][1] / determinant],
+    [-transformMatrix[1][0] / determinant, transformMatrix[0][0] / determinant],
+  ];
+
+  return {
+    pixelToGeo(x, y) {
+      return {
+        lat: (latTerms[0] * x) + (latTerms[1] * y) + latTerms[2],
+        lng: (lngTerms[0] * x) + (lngTerms[1] * y) + lngTerms[2],
+      };
+    },
+    geoToPixel(lat, lng) {
+      const lngOffset = lng - lngTerms[2];
+      const latOffset = lat - latTerms[2];
+      return {
+        x: (inverseMatrix[0][0] * lngOffset) + (inverseMatrix[0][1] * latOffset),
+        y: (inverseMatrix[1][0] * lngOffset) + (inverseMatrix[1][1] * latOffset),
+      };
+    },
+  };
+}
+
+const OFFICIAL_GEO_ANCHORS = Object.entries(KNOWN_SPACE_COORDS)
+  .map(([name, geo]) => {
+    const pixel = OFFICIAL_SPACE_PIXELS[name];
+    if (!pixel) return null;
+    return {
+      name,
+      x: pixel.x,
+      y: pixel.y,
+      lat: geo.lat,
+      lng: geo.lng,
+    };
+  })
+  .filter(Boolean);
+
+const AFFINE_CALIBRATION = buildAffineCalibration(OFFICIAL_GEO_ANCHORS);
+
+function fallbackImagePointToLatLng(x, y) {
   const lng = GENERATED_MAP_ASSETS.bounds.west + ((x / GENERATED_MAP_ASSETS.imageWidth) * (GENERATED_MAP_ASSETS.bounds.east - GENERATED_MAP_ASSETS.bounds.west));
   const lat = GENERATED_MAP_ASSETS.bounds.north - ((y / GENERATED_MAP_ASSETS.imageHeight) * (GENERATED_MAP_ASSETS.bounds.north - GENERATED_MAP_ASSETS.bounds.south));
   return { lat, lng };
+}
+
+function officialGeoFromPixel(x, y) {
+  return OFFICIAL_GEO_ANCHORS.find((anchor) => anchor.x === x && anchor.y === y) || null;
+}
+
+function officialPixelFromGeo(lat, lng) {
+  return OFFICIAL_GEO_ANCHORS.find((anchor) => anchor.lat === lat && anchor.lng === lng) || null;
+}
+
+function imagePointToLatLngInternal(x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const official = officialGeoFromPixel(x, y);
+  if (official) return { lat: official.lat, lng: official.lng };
+  if (AFFINE_CALIBRATION) return AFFINE_CALIBRATION.pixelToGeo(x, y);
+  return fallbackImagePointToLatLng(x, y);
 }
 
 export function imagePointToLatLng(x, y) {
@@ -148,6 +267,9 @@ export function imagePointToLatLng(x, y) {
 
 export function latLngToImagePoint(lat, lng) {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const official = officialPixelFromGeo(lat, lng);
+  if (official) return { x: official.x, y: official.y };
+  if (AFFINE_CALIBRATION) return AFFINE_CALIBRATION.geoToPixel(lat, lng);
   const x = ((lng - GENERATED_MAP_ASSETS.bounds.west) / (GENERATED_MAP_ASSETS.bounds.east - GENERATED_MAP_ASSETS.bounds.west)) * GENERATED_MAP_ASSETS.imageWidth;
   const y = ((GENERATED_MAP_ASSETS.bounds.north - lat) / (GENERATED_MAP_ASSETS.bounds.north - GENERATED_MAP_ASSETS.bounds.south)) * GENERATED_MAP_ASSETS.imageHeight;
   return { x, y };
@@ -191,7 +313,9 @@ export function resolveSpaceLatLng(content) {
 
 export const CAMP_MAP_CONFIG = {
   version: 3,
-  calibration: GENERATED_MAP_ASSETS.calibration,
+  calibration: AFFINE_CALIBRATION
+    ? `${GENERATED_MAP_ASSETS.calibration}+official-anchor-affine`
+    : GENERATED_MAP_ASSETS.calibration,
   imageUrl: GENERATED_MAP_ASSETS.imageUrl,
   rasterUrl: GENERATED_MAP_ASSETS.rasterUrl,
   pointsUrl: GENERATED_MAP_ASSETS.pointsUrl,
