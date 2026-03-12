@@ -90,10 +90,10 @@
     "feedEdited": "(edited)",
     "personalNotebook": "personal notebook",
     "announce": "announcement",
-    "reply": "Reply",
+    "reply": "Comment",
     "comment": "Comment",
-    "repliesCount_one": "{{count}} reply",
-    "repliesCount_other": "{{count}} replies",
+    "repliesCount_one": "{{count}} comment",
+    "repliesCount_other": "{{count}} comments",
     "commentsCount_one": "{{count}} comment",
     "commentsCount_other": "{{count}} comments",
     "missingRef": "..."

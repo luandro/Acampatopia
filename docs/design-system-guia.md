@@ -123,3 +123,14 @@ Se precisar de um valor que nao existe nos tokens:
 | lens-slide | 128ms | 150ms | 1ms |
 | wobble | 400ms | 700ms | 1ms |
 | pulse | 280ms | 430ms | 1ms |
+
+### Chips de relacao — semantica
+
+| Tipo | Background | Texto/icone |
+|---|---|---|
+| atividade, pessoa | `--ref-bg` | `--ref-fg` |
+| espaco | `--purple-bg` | `--purple` |
+| roda | `--red-bg` | `--red` |
+| topico | `--sand` | `--soil-mid` |
+
+Badge de urgencia (`agora`, `aviso`): usar pill compacta vermelha, com texto claro, em vez de lavar o card inteiro de vermelho.

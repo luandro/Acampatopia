@@ -3,34 +3,43 @@
   align-items: center;
   gap: 3px;
   padding: 2px 8px;
-  background: var(--ref-bg);
   border-radius: var(--radius-xs);
   font-family: var(--font-body);
   font-size: 10px;
-  color: var(--ref-fg);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: var(--leading-tight);
   white-space: nowrap;
   max-width: 160px;
   overflow: hidden;
+  transition: transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
-.tag {
+.toneDefault {
+  background: var(--ref-bg);
+  color: var(--ref-fg);
+}
+
+.toneTag {
   background: var(--sand);
   color: var(--soil-mid);
 }
 
+.toneSpace {
+  background: var(--purple-bg);
+  color: var(--purple);
+}
+
+.toneNode {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
 .clickable {
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 .clickable:active {
-  background: var(--ref-bg-active);
-}
-
-.tag.clickable:active {
-  background: var(--sand-mid);
+  transform: scale(0.99);
 }
 
 .label {
@@ -48,6 +57,7 @@
   flex-shrink: 0;
   opacity: 0.6;
   transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+  color: inherit;
 }
 
 .remove:hover {

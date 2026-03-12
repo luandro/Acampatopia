@@ -77,32 +77,42 @@
   align-items: center;
   gap: 3px;
   padding: 3px 9px;
-  background: var(--ref-bg);
   border-radius: var(--radius-pill);
   border: none;
   font-family: var(--font-body);
   font-size: 10px;
   font-weight: 500;
-  color: var(--ref-fg);
+  line-height: var(--leading-tight);
   white-space: nowrap;
   max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
-  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
+  transition: transform var(--motion-duration-press-out) var(--motion-ease-standard);
 }
 
 .feedRefPill:active {
-  background: var(--ref-bg-active);
+  transform: scale(0.99);
 }
 
-.feedRefTag {
+.feedRefToneDefault {
+  background: var(--ref-bg);
+  color: var(--ref-fg);
+}
+
+.feedRefToneTag {
   background: var(--sand);
   color: var(--soil-mid);
 }
 
-.feedRefTag:active {
-  background: var(--sand-mid);
+.feedRefToneSpace {
+  background: var(--purple-bg);
+  color: var(--purple);
+}
+
+.feedRefToneNode {
+  background: var(--red-bg);
+  color: var(--red);
 }
 
 .feedRefMore {
@@ -152,8 +162,8 @@
 
 /* Announce background */
 .announce {
-  background: var(--red-bg);
-  border-color: rgba(191, 78, 58, 0.2);
+  background: var(--white);
+  border-color: var(--red-border);
 }
 
 /* ── Reply card ── */
@@ -206,8 +216,14 @@
   color: var(--ink-light);
 }
 
-.typeIcon {
+.typeMeta {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.typeIcon {
   opacity: 0.5;
   display: flex;
   align-items: center;
@@ -217,18 +233,17 @@
 .announceBadge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  background: rgba(191, 78, 58, 0.09);
-  border-radius: 6px;
-  margin-bottom: 6px;
+  padding: 2px 7px;
+  background: var(--red);
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
 }
 
 .announceBadgeText {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   font-weight: 700;
-  color: var(--red);
+  color: var(--white);
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
@@ -275,7 +290,7 @@
 }
 
 .footerAnnounce {
-  border-top-color: rgba(191, 78, 58, 0.12);
+  border-top-color: var(--red-border);
 }
 
 .replyLink {

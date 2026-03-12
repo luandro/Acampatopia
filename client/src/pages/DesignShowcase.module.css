@@ -690,13 +690,13 @@
   align-items: center;
   gap: 3px;
   padding: 3px 9px;
-  background: var(--ref-bg);
+  background: var(--purple-bg);
   border-radius: var(--radius-pill);
   border: none;
   font-family: var(--font-body);
   font-size: 10px;
   font-weight: 500;
-  color: var(--ref-fg);
+  color: var(--purple);
   white-space: nowrap;
   max-width: 150px;
   overflow: hidden;

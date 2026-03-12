@@ -7,6 +7,7 @@ import ReferenceChip from './ReferenceChip.jsx';
 import Composer from './Composer.jsx';
 import { formatTimeAgo } from '../../hooks/useRegistros.js';
 import { POST_TYPES } from 'shared/types.js';
+import { getReferenceTone } from './referenceTone.js';
 import s from './PostCard.module.css';
 
 const TYPE_CONFIG = Object.fromEntries(
@@ -14,7 +15,7 @@ const TYPE_CONFIG = Object.fromEntries(
 );
 TYPE_CONFIG.announce = { icon: 'megaphone', color: 'var(--red)', bg: 'var(--red-bg)', border: 'borderAnnounce' };
 
-const REF_ROUTES = { activity: (id) => `/atividade/${id}`, person: (id) => `/gente/${id}`, node: (id) => `/rodas/${id}`, tag: (id) => `/topicos/${encodeURIComponent(id)}` };
+const REF_ROUTES = { activity: (id) => `/atividade/${id}`, person: (id) => `/gente/${id}`, node: (id) => `/rodas/${id}`, tag: (id) => `/topicos/${encodeURIComponent(id)}`, space: (id) => `/espaco/${id}` };
 const REF_ICONS = { activity: 'calendar', person: 'people', node: 'hash', tag: 'hashtag', space: 'pin' };
 
 function PostCard({
@@ -115,6 +116,11 @@ function PostCard({
             <div className={s.typeBadge} style={{ background: tc.bg }}>
               <Icon name={tc.icon} size={13} color={tc.color} />
             </div>
+            {isAnnounce && (
+              <div className={s.announceBadge}>
+                <span className={s.announceBadgeText}>{t('postCard.announce')}</span>
+              </div>
+            )}
             {wasEdited && <span className={s.feedEdited}>{t('postCard.feedEdited')}</span>}
             {post.isPrivate && (
               <span className={s.privateBadge}>
@@ -125,13 +131,6 @@ function PostCard({
           </div>
           {editBtn}
         </div>
-
-        {isAnnounce && (
-          <div className={s.announceBadge}>
-            <Icon name="megaphone" size={11} color="var(--red)" />
-            <span className={s.announceBadgeText}>{t('postCard.announce')}</span>
-          </div>
-        )}
 
         {editing ? renderEditBlock() : <p className={s.text}>{post.text}</p>}
 
@@ -145,17 +144,23 @@ function PostCard({
             const label = getRefLabel(item);
             const route = item && REF_ROUTES[item.type]?.(item.id);
             const icon = item && (REF_ICONS[item.type] || 'link');
-            const isTag = item?.type === 'tag';
-            const pillCls = `${s.feedRefPill} ${isTag ? s.feedRefTag : ''}`;
-            const iconColor = isTag ? 'var(--soil-mid)' : 'var(--ref-fg)';
+            const tone = getReferenceTone(item?.type);
+            const pillToneClass = tone === 'space'
+              ? s.feedRefToneSpace
+              : tone === 'node'
+                ? s.feedRefToneNode
+                : tone === 'tag'
+                  ? s.feedRefToneTag
+                  : s.feedRefToneDefault;
+            const pillCls = `${s.feedRefPill} ${pillToneClass}`;
             return route ? (
               <button key={r.targetId} type="button" className={pillCls} onClick={(e) => { e.stopPropagation(); navigate(route); }}>
-                <Icon name={icon} size={10} color={iconColor} />
+                <Icon name={icon} size={10} color="currentColor" />
                 {label}
               </button>
             ) : (
               <span key={r.targetId} className={pillCls}>
-                <Icon name={icon} size={10} color={iconColor} />
+                <Icon name={icon} size={10} color="currentColor" />
                 {label}
               </span>
             );
@@ -198,8 +203,8 @@ function PostCard({
               <Icon name="chat" size={14} color="var(--ink-light)" />
               <span className={`${s.replyCount} ${replyCount > 0 ? s.replyCountActive : ''}`}>
                 {replyCount > 0
-                  ? t('postCard.repliesCount', { count: replyCount })
-                  : t('postCard.reply')}
+                  ? t('postCard.commentsCount', { count: replyCount })
+                  : t('postCard.comment')}
               </span>
             </div>
             {!hideAuthor && (
@@ -223,17 +228,17 @@ function PostCard({
         {!hideAuthor && <span className={s.authorName}>{author?.name || t('common.unnamed')}</span>}
         <span className={s.time}>{hideAuthor ? formatTimeAgo(post.createdAt) : `· ${formatTimeAgo(post.createdAt)}`}{wasEdited && <span className={s.edited}> {t('postCard.dotEdited')}</span>}</span>
         {editBtn}
-        <span className={s.typeIcon}>
-          <Icon name={tc.icon} size={14} color={tc.color} />
+        <span className={s.typeMeta}>
+          <span className={s.typeIcon}>
+            <Icon name={tc.icon} size={14} color={tc.color} />
+          </span>
+          {isAnnounce && (
+            <span className={s.announceBadge}>
+              <span className={s.announceBadgeText}>{t('postCard.announce')}</span>
+            </span>
+          )}
         </span>
       </div>
-
-      {isAnnounce && (
-        <div className={s.announceBadge}>
-          <Icon name="megaphone" size={11} color="var(--red)" />
-          <span className={s.announceBadgeText}>{t('postCard.announce')}</span>
-        </div>
-      )}
 
       {!editing && refs.length > 0 && (
         <div className={s.refs}>

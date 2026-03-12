@@ -2532,6 +2532,1398 @@ const RODAS_VARIATION_NOTES = [
   ['V3 — Compacto denso', 'Título em cima sozinho (respira, serif legível). Embaixo: emoji pequeno (14px) + count + tags em mono separadas por · numa faixa compacta. O título domina, os metadados são secundários e não competem.'],
 ];
 
+
+/* ═══════════════════════════════════════════════════
+   Custom Sections — Phone-frame mockups
+   ═══════════════════════════════════════════════════ */
+
+const CSPhoneFrame = ({ children, label }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, color: 'var(--ink-muted)', letterSpacing: 1.5, textTransform: 'uppercase' }}>{label}</span>
+    <div style={{
+      width: 340, height: 700, borderRadius: 36, background: '#1a1714',
+      padding: 6, boxShadow: '0 16px 48px rgba(0,0,0,0.2)',
+    }}>
+      <div style={{
+        width: '100%', height: '100%', borderRadius: 30, background: 'var(--bg)',
+        overflow: 'hidden', display: 'flex', flexDirection: 'column',
+      }}>
+        <div style={{ height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <div style={{ width: 110, height: 26, background: '#1a1714', borderRadius: 13 }} />
+        </div>
+        {children}
+        <div style={{ height: 20, flexShrink: 0 }} />
+      </div>
+    </div>
+  </div>
+);
+
+const CSRodaHeader = ({ emoji, title, tabs, activeTab }) => (
+  <div style={{ flexShrink: 0 }}>
+    <div style={{ padding: '2px 16px 6px', display: 'flex', alignItems: 'center', gap: 8 }}>
+      <Icon name="back" size={18} color="var(--ink-muted)" />
+      <span style={{ fontSize: 22 }}>{emoji}</span>
+      <span style={{ fontFamily: 'var(--font-body)', fontSize: 17, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.2, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
+    </div>
+    <div style={{ display: 'flex', gap: 0, padding: '0 16px', borderBottom: '1px solid var(--sand)' }}>
+      {tabs.map(tab => (
+        <span key={tab} style={{
+          fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: 0.8, textTransform: 'uppercase',
+          padding: '8px 12px 7px', color: tab === activeTab ? 'var(--soil)' : 'var(--ink-light)',
+          borderBottom: tab === activeTab ? '2px solid var(--soil)' : '2px solid transparent',
+          fontWeight: tab === activeTab ? 700 : 500,
+        }}>{tab}</span>
+      ))}
+    </div>
+  </div>
+);
+
+/* ── V1: Pagina (blocos editaveis) ── */
+const CSPagina = () => (
+  <CSPhoneFrame label="Pagina — Blocos">
+    <CSRodaHeader emoji="📖" title="Guia do Acampamento" tabs={['Conversas', 'Guia']} activeTab="Guia" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      {/* bloco: heading */}
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontFamily: 'var(--font-serif)', fontSize: 20, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.2 }}>Bem-vindos ao acampamento</div>
+      </div>
+      {/* bloco: paragraph */}
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.6 }}>
+          Este guia contem tudo que voce precisa saber para aproveitar ao maximo
+          sua experiencia. Leia com calma e volte sempre que precisar.
+        </div>
+      </div>
+      {/* bloco: list */}
+      <div style={{ marginBottom: 14 }}>
+        {['Traga protetor solar', 'Respeite os horarios', 'Cuide da natureza'].map((item, i) => (
+          <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'flex-start' }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--leaf)', marginTop: 6, flexShrink: 0 }} />
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink)', lineHeight: 1.5 }}>{item}</span>
+          </div>
+        ))}
+      </div>
+      {/* bloco: reference */}
+      <div style={{ marginBottom: 14, background: 'var(--white)', borderRadius: 10, border: '1px solid var(--sand)', padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--leaf-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Icon name="calendar" size={16} color="var(--leaf)" />
+        </div>
+        <div>
+          <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>Abertura oficial</div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)' }}>atividade · sex 14h</div>
+        </div>
+      </div>
+      {/* add block button */}
+      <button style={{ width: '100%', padding: '10px', borderRadius: 10, border: '1.5px dashed var(--sand-mid)', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer' }}>
+        <Icon name="plus" size={14} color="var(--ink-muted)" />
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-muted)' }}>Adicionar bloco</span>
+      </button>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ── V2: Caixa em lista ── */
+const CSCaixaLista = () => (
+  <CSPhoneFrame label="Caixa — Lista">
+    <CSRodaHeader emoji="🌱" title="Horta Comunitaria" tabs={['Conversas', 'Receitas']} activeTab="Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      {/* toggle lista/grid */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
+        <div style={{ display: 'flex', background: 'var(--sand)', borderRadius: 8, padding: 2 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '4px 10px', borderRadius: 6, background: 'var(--white)', color: 'var(--ink)', fontWeight: 600 }}>Lista</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '4px 10px', borderRadius: 6, color: 'var(--ink-light)' }}>Grid</span>
+        </div>
+      </div>
+      {/* entries */}
+      {[
+        { title: 'Bolo de cenoura', badge: 'facil', badgeColor: 'var(--leaf)', link: 'receitas.com/bolo' },
+        { title: 'Pao de queijo', badge: 'medio', badgeColor: 'var(--gold)', link: null },
+        { title: 'Feijoada vegana', badge: 'dificil', badgeColor: 'var(--red)', link: 'receitas.com/feij' },
+      ].map((e, i) => (
+        <div key={i} style={{ background: 'var(--white)', borderRadius: 10, border: '1px solid var(--sand)', padding: '10px 12px', marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)', flex: 1 }}>{e.title}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '2px 7px', borderRadius: 6, background: `${e.badgeColor}15`, color: e.badgeColor }}>{e.badge}</span>
+          </div>
+          {e.link && (
+            <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+              <Icon name="link" size={10} color="var(--blue)" />
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--blue)', textDecoration: 'underline' }}>{e.link}</span>
+            </div>
+          )}
+        </div>
+      ))}
+      {/* add button */}
+      <button style={{ width: '100%', padding: '10px', borderRadius: 10, border: '1.5px dashed var(--leaf-soft)', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer' }}>
+        <Icon name="plus" size={14} color="var(--leaf)" />
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--leaf)' }}>Nova receita</span>
+      </button>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ── V3: Caixa em grid ── */
+const CSCaixaGrid = () => (
+  <CSPhoneFrame label="Caixa — Grid">
+    <CSRodaHeader emoji="📷" title="Galeria de Fotos" tabs={['Conversas', 'Fotos']} activeTab="Fotos" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        {['Nascer do sol', 'Trilha na mata', 'Fogueira', 'Rio cristalino', 'Flores do campo'].map((title, i) => (
+          <div key={i} style={{ borderRadius: 10, overflow: 'hidden', background: 'var(--white)', border: '1px solid var(--sand)' }}>
+            <div style={{ height: 80, background: `hsl(${100 + i * 30}, 30%, ${85 + (i % 3) * 3}%)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="image" size={20} color="var(--ink-light)" />
+            </div>
+            <div style={{ padding: '6px 8px' }}>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink)', fontWeight: 500 }}>{title}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* FAB */}
+      <div style={{ position: 'sticky', bottom: 16, display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
+        <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--leaf)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(74,155,85,0.3)' }}>
+          <Icon name="plus" size={22} color="var(--white)" />
+        </div>
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ── V4: Drawer — Cifra ── */
+const CSDrawer = () => (
+  <CSPhoneFrame label="Drawer — Cifra">
+    <CSRodaHeader emoji="🎸" title="Cifras do Fogo" tabs={['Conversas', 'Cifras']} activeTab="Cifras" />
+    <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+      {/* list behind */}
+      <div style={{ padding: '14px 16px', opacity: 0.3 }}>
+        {['Asa Branca', 'Aquarela', 'Trem Bala'].map((t, i) => (
+          <div key={i} style={{ background: 'var(--white)', borderRadius: 10, border: '1px solid var(--sand)', padding: '10px 12px', marginBottom: 8 }}>
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{t}</span>
+          </div>
+        ))}
+      </div>
+      {/* backdrop */}
+      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.3)' }} />
+      {/* drawer */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0,
+        background: 'var(--bg)', borderRadius: '16px 16px 0 0',
+        boxShadow: '0 -8px 32px rgba(0,0,0,0.12)',
+        display: 'flex', flexDirection: 'column', maxHeight: '82%',
+      }}>
+        {/* handle */}
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '8px 0 4px' }}>
+          <div style={{ width: 32, height: 4, borderRadius: 2, background: 'var(--sand-mid)' }} />
+        </div>
+        {/* header */}
+        <div style={{ padding: '4px 16px 12px', borderBottom: '1px solid var(--sand)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: 18, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.2 }}>Asa Branca</div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-soft)' }}>Luiz Gonzaga</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', padding: '1px 6px', background: 'var(--sand)', borderRadius: 4 }}>Sol Maior</span>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
+            <Icon name="edit" size={16} color="var(--ink-light)" />
+          </div>
+        </div>
+        {/* cifra content */}
+        <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px 20px' }}>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8 }}>Cifra</div>
+          <pre style={{
+            fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink)',
+            lineHeight: 1.7, whiteSpace: 'pre-wrap', margin: 0,
+            background: 'var(--white)', padding: '14px 16px', borderRadius: 10,
+            border: '1px solid var(--sand)',
+          }}>
+{`   D          A7
+Quando olhei a terra ardendo
+   Bm         G
+Qual fogueira de Sao Joao
+   D          A7
+Eu perguntei a Deus do ceu
+   D
+Por que tamanha judiacão`}
+          </pre>
+        </div>
+        {/* footer */}
+        <div style={{ padding: '10px 16px', borderTop: '1px solid var(--sand)', display: 'flex', gap: 8 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)' }}>Adicionado por Joao · 12 mar</span>
+        </div>
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ── Shared: field configs for FormBuilder variations ── */
+const FB_CIFRA_FIELDS = [
+  { label: 'Musica', type: 'text', primary: true, card: true },
+  { label: 'Artista', type: 'text', primary: false, card: true },
+  { label: 'Tom', type: 'text', primary: false, card: true },
+  { label: 'Cifra', type: 'longtext', primary: false, card: false, format: 'pre' },
+];
+const FB_GALERIA_FIELDS = [
+  { label: 'Imagem', type: 'image', primary: true, card: true },
+  { label: 'Legenda', type: 'text', primary: false, card: true },
+];
+const FB_RECEITA_FIELDS = [
+  { label: 'Titulo', type: 'text', primary: true, card: true },
+  { label: 'Ingredientes', type: 'longtext', primary: false, card: false },
+  { label: 'Link', type: 'url', primary: false, card: true },
+  { label: 'Dificuldade', type: 'select', primary: false, card: true, options: ['facil', 'medio', 'dificil'] },
+];
+const FB_TYPES = ['text', 'longtext', 'url', 'select', 'number', 'image'];
+
+/* Shared checkbox component */
+const FBCheck = ({ on, label }) => (
+  <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)' }}>
+    <span style={{
+      width: 14, height: 14, borderRadius: 3,
+      border: `1.5px solid ${on ? 'var(--leaf)' : 'var(--sand-mid)'}`,
+      background: on ? 'var(--leaf-bg)' : 'transparent',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+    }}>
+      {on && <Icon name="check" size={9} color="var(--leaf)" />}
+    </span>
+    {label}
+  </label>
+);
+
+/* Shared "card preview" */
+const FBCardPreview = ({ fields, display = 'list', sampleValues = {} }) => {
+  const primary = fields.find(f => f.primary) || fields[0];
+  const cardFields = fields.filter(f => f.card && !f.primary);
+  const isGrid = display === 'grid';
+  const hasImage = fields.some(f => f.type === 'image' && f.card);
+
+  if (isGrid) {
+    return (
+      <div style={{ borderRadius: 10, overflow: 'hidden', background: 'var(--white)', border: '1px solid var(--sand)', width: '100%' }}>
+        {hasImage && (
+          <div style={{ height: 70, background: 'rgba(74,155,85,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="image" size={20} color="var(--ink-light)" />
+          </div>
+        )}
+        <div style={{ padding: '8px 10px' }}>
+          <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.2 }}>
+            {sampleValues[primary?.label] || primary?.label || '...'}
+          </div>
+          {cardFields.filter(f => f.type !== 'image').map(f => (
+            <div key={f.label} style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-light)', marginTop: 2 }}>
+              {sampleValues[f.label] || f.label}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div style={{
+      borderRadius: 10, background: 'var(--white)', border: '1px solid var(--sand)',
+      padding: '10px 12px', width: '100%',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {sampleValues[primary?.label] || primary?.label || '...'}
+        </span>
+        {cardFields.filter(f => f.type === 'select').map(f => (
+          <span key={f.label} style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '2px 7px', borderRadius: 6, background: 'var(--leaf-bg)', color: 'var(--leaf)', flexShrink: 0 }}>
+            {sampleValues[f.label] || (f.options ? f.options[0] : f.label)}
+          </span>
+        ))}
+      </div>
+      {cardFields.filter(f => f.type !== 'select').map(f => (
+        <div key={f.label} style={{ marginTop: 3, display: 'flex', alignItems: 'center', gap: 4 }}>
+          {f.type === 'url' && <Icon name="link" size={10} color="var(--ink-light)" />}
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: f.type === 'url' ? 'var(--blue)' : 'var(--ink-muted)', textDecoration: f.type === 'url' ? 'underline' : 'none' }}>
+            {sampleValues[f.label] || f.label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/* ════════════════════════════════════════════════
+   SHARED: Slot system for all D variations
+   ════════════════════════════════════════════════ */
+
+const SLOT_COLORS = {
+  titulo:   { color: 'var(--gold)',  bg: 'rgba(218,165,32,0.06)' },
+  subtexto: { color: 'var(--leaf)',  bg: 'rgba(74,124,89,0.04)' },
+  badge:    { color: 'var(--blue)',  bg: 'rgba(91,127,166,0.05)' },
+  imagem:   { color: 'var(--clay)',  bg: 'rgba(198,132,88,0.06)' },
+  detalhe:  { color: 'var(--ink-light)', bg: 'var(--sand)' },
+};
+const SLOT_OPTIONS = ['titulo', 'subtexto', 'badge', 'detalhe'];
+
+/* Slot zone — dashed border, colored */
+const FBSlotZone = ({ zone, fields, color, bg, compact }) => (
+  <div style={{
+    border: `1.5px dashed ${color}`, borderRadius: 6,
+    padding: compact ? '3px 6px' : '4px 8px',
+    background: bg, flex: zone === 'badge' ? '0 0 auto' : 1, minWidth: 0,
+  }}>
+    <span style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 6 : 7, color, letterSpacing: 0.8, textTransform: 'uppercase', display: 'block', marginBottom: 1 }}>{zone}</span>
+    {fields.map(f => (
+      <div key={f.label} style={{ fontFamily: 'var(--font-body)', fontSize: zone === 'titulo' ? (compact ? 10 : 13) : (compact ? 8 : 10), fontWeight: zone === 'titulo' ? 600 : 400, color: zone === 'titulo' ? 'var(--ink)' : 'var(--ink-muted)', lineHeight: 1.4 }}>
+        {f.label}
+      </div>
+    ))}
+    {fields.length === 0 && <span style={{ fontFamily: 'var(--font-body)', fontSize: compact ? 8 : 10, color: 'var(--ink-light)', fontStyle: 'italic' }}>vazio</span>}
+  </div>
+);
+
+/* Shared slot diagram — list + grid side by side */
+const FBSlotDiagram = ({ fields, compact }) => {
+  const bySlot = (s) => fields.filter(f => f.slot === s);
+  return (
+    <div style={{ display: 'flex', gap: compact ? 6 : 10, marginBottom: compact ? 4 : 6 }}>
+      <div style={{ flex: 1 }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 7 : 8, color: 'var(--ink-light)', marginBottom: compact ? 2 : 4, textAlign: 'center' }}>LISTA</div>
+        <div style={{ background: 'var(--white)', borderRadius: compact ? 8 : 10, border: '1.5px solid var(--sand)', padding: compact ? 5 : 8 }}>
+          <FBSlotZone zone="titulo" fields={bySlot('titulo')} {...SLOT_COLORS.titulo} compact={compact} />
+          <div style={{ display: 'flex', gap: compact ? 3 : 4, marginTop: compact ? 3 : 4 }}>
+            <FBSlotZone zone="subtexto" fields={bySlot('subtexto')} {...SLOT_COLORS.subtexto} compact={compact} />
+            <FBSlotZone zone="badge" fields={bySlot('badge')} {...SLOT_COLORS.badge} compact={compact} />
+          </div>
+        </div>
+      </div>
+      <div style={{ flex: 1 }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 7 : 8, color: 'var(--ink-light)', marginBottom: compact ? 2 : 4, textAlign: 'center' }}>GRID</div>
+        <div style={{ background: 'var(--white)', borderRadius: compact ? 8 : 10, border: '1.5px solid var(--sand)', padding: compact ? 5 : 8 }}>
+          {bySlot('imagem').length > 0 ? (
+            <FBSlotZone zone="imagem" fields={bySlot('imagem')} {...SLOT_COLORS.imagem} compact={compact} />
+          ) : (
+            <div style={{ height: compact ? 24 : 40, background: 'var(--sand)', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 7 : 8, color: 'var(--ink-light)' }}>sem imagem</span>
+            </div>
+          )}
+          <div style={{ marginTop: compact ? 3 : 4 }}>
+            <FBSlotZone zone="titulo" fields={bySlot('titulo')} {...SLOT_COLORS.titulo} compact={compact} />
+          </div>
+          <div style={{ marginTop: compact ? 3 : 4 }}>
+            <FBSlotZone zone="subtexto" fields={[...bySlot('subtexto'), ...bySlot('badge')]} {...SLOT_COLORS.subtexto} compact={compact} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* Shared "detalhe" bar */
+const FBDetalheBar = ({ fields }) => {
+  const detalhe = fields.filter(f => f.slot === 'detalhe');
+  if (!detalhe.length) return null;
+  return (
+    <div style={{ background: 'var(--sand)', borderRadius: 8, padding: '6px 10px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+      <Icon name="eye" size={11} color="var(--ink-light)" />
+      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', letterSpacing: 0.5 }}>So no detalhe:</span>
+      {detalhe.map(f => <span key={f.label} style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-muted)' }}>{f.label}</span>)}
+    </div>
+  );
+};
+
+/* Shared header */
+const FBHeader = ({ title }) => (
+  <div style={{ padding: '2px 16px 8px', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+    <Icon name="back" size={18} color="var(--ink-muted)" />
+    <span style={{ fontFamily: 'var(--font-body)', fontSize: 17, fontWeight: 700, color: 'var(--ink)' }}>{title}</span>
+  </div>
+);
+
+/* Shared add field button */
+const FBAddFieldBtn = ({ label = 'Adicionar campo' }) => (
+  <button style={{ width: '100%', padding: '10px', borderRadius: 10, border: '1.5px dashed var(--sand-mid)', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer' }}>
+    <Icon name="plus" size={14} color="var(--ink-muted)" />
+    <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-muted)' }}>{label}</span>
+  </button>
+);
+
+/* Shared mono section label */
+const FBLabel = ({ children }) => (
+  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8 }}>{children}</div>
+);
+
+/* ── Receita fields for all variations ── */
+const FB_FIELDS = [
+  { label: 'Titulo', type: 'text', slot: 'titulo' },
+  { label: 'Dificuldade', type: 'select', slot: 'badge', options: ['facil', 'medio', 'dificil'] },
+  { label: 'Link', type: 'url', slot: 'subtexto' },
+  { label: 'Ingredientes', type: 'longtext', slot: 'detalhe', format: 'plain' },
+];
+
+/* Shared Composer bottom row — used across all EFD variations */
+const EFComposerBottomRow = ({ disabled = false, conectar = true }) => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      {conectar && (
+        <button style={{ border: '1px dashed var(--sand-mid)', borderRadius: 8, background: 'transparent', padding: '5px 10px', display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+          <Icon name="link" size={11} color="var(--ink-light)" />
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-light)' }}>Conectar</span>
+        </button>
+      )}
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-light)', cursor: 'pointer' }}>Cancelar</span>
+      <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--soil)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : 1 }}>
+        <Icon name="check" size={16} color="var(--white)" />
+      </div>
+    </div>
+  </div>
+);
+
+/* Shared Composer visibility pill */
+const EFVisibilityPill = ({ isPrivate = false }) => (
+  <div style={{
+    alignSelf: 'flex-end',
+    display: 'inline-flex', alignItems: 'center', gap: 4,
+    padding: '3px 10px', borderRadius: 12,
+    background: isPrivate ? 'var(--clay-light)' : 'var(--leaf-bg)',
+    fontSize: 10, fontFamily: 'var(--font-mono)',
+    color: isPrivate ? 'var(--clay)' : 'var(--leaf)',
+    fontWeight: 600, letterSpacing: 0.5,
+  }}>
+    <Icon name="eye" size={10} color={isPrivate ? 'var(--clay)' : 'var(--leaf)'} />
+    {isPrivate ? 'Privado' : 'Publico'}
+  </div>
+);
+/* ════════════════════════════════════════════════
+   D1 — "Accordion classico"
+   Diagram on top, fields as expandable accordion.
+   The original D, polished. Familiar, safe.
+   ════════════════════════════════════════════════ */
+const FBD1 = () => (
+  <CSPhoneFrame label="D1 — Accordion">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <FBLabel>Layout do card</FBLabel>
+      <FBSlotDiagram fields={FB_FIELDS} />
+      <FBDetalheBar fields={FB_FIELDS} />
+      <FBLabel>Campos</FBLabel>
+      {FB_FIELDS.map((c, i) => {
+        const sc = SLOT_COLORS[c.slot] || SLOT_COLORS.detalhe;
+        const expanded = i === 1;
+        return (
+          <div key={i} style={{ background: 'var(--white)', borderRadius: 10, border: '1px solid var(--sand)', marginBottom: 8, overflow: 'hidden' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 12px' }}>
+              <span style={{ color: 'var(--ink-light)', fontSize: 12 }}>{'\u2807'}</span>
+              <span style={{ flex: 1, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{c.label}</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '2px 8px', borderRadius: 6, background: sc.bg, color: sc.color, border: `1px solid ${sc.color}` }}>{c.slot}</span>
+              <Icon name="chevron" size={12} color="var(--ink-light)" />
+            </div>
+            {expanded && (
+              <div style={{ padding: '0 12px 12px', borderTop: '1px solid var(--sand)' }}>
+                <div style={{ marginTop: 10, marginBottom: 10 }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', marginBottom: 4 }}>TIPO</div>
+                  <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                    {FB_TYPES.map(t => <span key={t} style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '3px 8px', borderRadius: 6, background: t === c.type ? 'var(--soil)' : 'var(--sand)', color: t === c.type ? 'var(--white)' : 'var(--ink-muted)', fontWeight: t === c.type ? 600 : 400 }}>{t}</span>)}
+                  </div>
+                </div>
+                <div style={{ marginBottom: 10 }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', marginBottom: 4 }}>POSICAO</div>
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    {SLOT_OPTIONS.map(s => { const scc = SLOT_COLORS[s]; const on = s === c.slot; return <span key={s} style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '3px 8px', borderRadius: 6, background: on ? scc.bg : 'var(--sand)', color: on ? scc.color : 'var(--ink-muted)', border: on ? `1.5px solid ${scc.color}` : '1.5px solid transparent', fontWeight: on ? 600 : 400 }}>{s}</span>; })}
+                  </div>
+                </div>
+                {c.options && <div style={{ marginBottom: 8 }}><div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', marginBottom: 4 }}>OPCOES</div><div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink)', padding: '6px 10px', background: 'var(--bg)', borderRadius: 6, border: '1px solid var(--sand)' }}>{c.options.join(', ')}</div></div>}
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}><span style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--red)', display: 'flex', alignItems: 'center', gap: 4 }}><Icon name="x" size={12} color="var(--red)" /> Remover</span></div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <FBAddFieldBtn />
+    </div>
+  </CSPhoneFrame>
+);
+
+/* Entry form for D1 — standard stacked */
+const EFD1 = () => (
+  <CSPhoneFrame label="D1 — Form empilhado">
+    <CSRodaHeader emoji="🌱" title="Horta Comunitaria" tabs={['Conversas', 'Receitas']} activeTab="Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      <div style={{ fontFamily: 'var(--font-body)', fontSize: 16, fontWeight: 700, color: 'var(--ink)', marginBottom: 14 }}>Nova receita</div>
+      {/* titulo */}
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', letterSpacing: 0.5, marginBottom: 4 }}>Titulo *</div>
+        <div style={{ padding: '10px 12px', background: 'var(--white)', borderRadius: 8, border: '1.5px solid var(--sand)' }}>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink)' }}>Bolo de cenoura</span>
+        </div>
+      </div>
+      {/* dificuldade — pills */}
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', letterSpacing: 0.5, marginBottom: 4 }}>Dificuldade</div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          {['facil', 'medio', 'dificil'].map((o, i) => <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 12, padding: '6px 14px', borderRadius: 20, background: i === 0 ? 'var(--leaf-bg)' : 'var(--sand)', color: i === 0 ? 'var(--leaf)' : 'var(--ink-muted)', fontWeight: i === 0 ? 600 : 400, border: i === 0 ? '1.5px solid var(--leaf)' : '1.5px solid transparent' }}>{o}</span>)}
+        </div>
+      </div>
+      {/* link */}
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', letterSpacing: 0.5, marginBottom: 4 }}>Link</div>
+        <div style={{ padding: '10px 12px', background: 'var(--white)', borderRadius: 8, border: '1.5px solid var(--sand)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <Icon name="link" size={14} color="var(--ink-light)" />
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-light)' }}>https://...</span>
+        </div>
+      </div>
+      {/* ingredientes — textarea */}
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', letterSpacing: 0.5, marginBottom: 4 }}>Ingredientes</div>
+        <div style={{ padding: '10px 12px', background: 'var(--white)', borderRadius: 8, border: '1.5px solid var(--sand)', minHeight: 80 }}>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink)', lineHeight: 1.6 }}>3 cenouras{'\n'}2 ovos{'\n'}1 xicara de acucar...</span>
+        </div>
+      </div>
+      {/* submit */}
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink-muted)', padding: '8px 16px' }}>Cancelar</span>
+        <div style={{ padding: '8px 20px', background: 'var(--leaf)', borderRadius: 20, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--white)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <Icon name="check" size={14} color="var(--white)" /> Salvar
+        </div>
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ════════════════════════════════════════════════
+   D2 — "Tudo inline"
+   No accordion — all fields always visible, compact.
+   ════════════════════════════════════════════════ */
+const FBD2 = () => (
+  <CSPhoneFrame label="D2 — Tudo inline">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <FBLabel>Layout do card</FBLabel>
+      <FBSlotDiagram fields={FB_FIELDS} compact />
+      <FBDetalheBar fields={FB_FIELDS} />
+      <FBLabel>Campos</FBLabel>
+      {FB_FIELDS.map((c, i) => {
+        const sc = SLOT_COLORS[c.slot];
+        return (
+          <div key={i} style={{ background: 'var(--white)', borderRadius: 10, border: '1px solid var(--sand)', borderLeft: `3px solid ${sc.color}`, padding: '10px 12px', marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+              <span style={{ color: 'var(--ink-light)', fontSize: 12 }}>{'\u2807'}</span>
+              <span style={{ flex: 1, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{c.label}</span>
+              <Icon name="x" size={12} color="var(--ink-light)" />
+            </div>
+            <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap', marginBottom: 6 }}>
+              {FB_TYPES.map(t => <span key={t} style={{ fontFamily: 'var(--font-mono)', fontSize: 8, padding: '2px 6px', borderRadius: 4, background: t === c.type ? 'var(--soil)' : 'var(--sand)', color: t === c.type ? 'var(--white)' : 'var(--ink-muted)' }}>{t}</span>)}
+            </div>
+            <div style={{ display: 'flex', gap: 3, marginBottom: c.options ? 6 : 0 }}>
+              {SLOT_OPTIONS.map(s => { const scc = SLOT_COLORS[s]; const on = s === c.slot; return <span key={s} style={{ fontFamily: 'var(--font-mono)', fontSize: 8, padding: '2px 6px', borderRadius: 4, background: on ? scc.bg : 'transparent', color: on ? scc.color : 'var(--ink-light)', fontWeight: on ? 600 : 400, border: on ? `1px solid ${scc.color}` : '1px solid transparent' }}>{s}</span>; })}
+            </div>
+            {c.options && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', marginTop: 2 }}>opcoes: {c.options.join(' \u00b7 ')}</div>}
+            {c.type === 'longtext' && <FBCheck on={c.format === 'pre'} label="Preservar formatacao" />}
+          </div>
+        );
+      })}
+      <FBAddFieldBtn />
+    </div>
+  </CSPhoneFrame>
+);
+
+/* Entry form D2 — card-style, each field is a colored card */
+const EFD2 = () => (
+  <CSPhoneFrame label="D2 — Form em cards">
+    <CSRodaHeader emoji="🌱" title="Horta Comunitaria" tabs={['Conversas', 'Receitas']} activeTab="Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      <div style={{ fontFamily: 'var(--font-body)', fontSize: 16, fontWeight: 700, color: 'var(--ink)', marginBottom: 14 }}>Nova receita</div>
+      {[
+        { label: 'Titulo', slot: 'titulo', value: 'Bolo de cenoura' },
+        { label: 'Dificuldade', slot: 'badge', value: null, options: ['facil', 'medio', 'dificil'] },
+        { label: 'Link', slot: 'subtexto', value: '', placeholder: 'https://...' },
+        { label: 'Ingredientes', slot: 'detalhe', value: '', placeholder: 'Lista de ingredientes...', long: true },
+      ].map((f, i) => {
+        const sc = SLOT_COLORS[f.slot];
+        return (
+          <div key={i} style={{ background: 'var(--white)', borderRadius: 10, border: '1px solid var(--sand)', borderLeft: `3px solid ${sc.color}`, padding: '10px 12px', marginBottom: 10 }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: sc.color, letterSpacing: 0.5, marginBottom: 4 }}>{f.label.toUpperCase()}</div>
+            {f.options ? (
+              <div style={{ display: 'flex', gap: 6 }}>
+                {f.options.map((o, j) => <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 12, padding: '6px 14px', borderRadius: 20, background: j === 0 ? `${sc.color}15` : 'var(--sand)', color: j === 0 ? sc.color : 'var(--ink-muted)', fontWeight: j === 0 ? 600 : 400 }}>{o}</span>)}
+              </div>
+            ) : (
+              <div style={{ padding: f.long ? '10px 0' : 0, minHeight: f.long ? 60 : 'auto' }}>
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: f.value ? 'var(--ink)' : 'var(--ink-light)' }}>{f.value || f.placeholder}</span>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink-muted)', padding: '8px 16px' }}>Cancelar</span>
+        <div style={{ padding: '8px 20px', background: 'var(--leaf)', borderRadius: 20, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--white)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <Icon name="check" size={14} color="var(--white)" /> Salvar
+        </div>
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ════════════════════════════════════════════════
+   D3 — "Drawer de campo"
+   Compact field list, tap opens drawer with config.
+   ════════════════════════════════════════════════ */
+const FBD3 = () => (
+  <CSPhoneFrame label="D3 — Drawer de campo">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <FBLabel>Layout do card</FBLabel>
+      <FBSlotDiagram fields={FB_FIELDS} compact />
+      <FBDetalheBar fields={FB_FIELDS} />
+      <FBLabel>Campos</FBLabel>
+      {FB_FIELDS.map((c, i) => {
+        const sc = SLOT_COLORS[c.slot];
+        return (
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', background: 'var(--white)', borderRadius: 8, border: '1px solid var(--sand)', marginBottom: 6 }}>
+            <span style={{ color: 'var(--ink-light)', fontSize: 12 }}>{'\u2807'}</span>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: sc.color, flexShrink: 0 }} />
+            <span style={{ flex: 1, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{c.label}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-muted)' }}>{c.type}</span>
+            <Icon name="chevron" size={12} color="var(--ink-light)" />
+          </div>
+        );
+      })}
+      <FBAddFieldBtn />
+    </div>
+  </CSPhoneFrame>
+);
+
+const EFD3 = () => (
+  <CSPhoneFrame label="D3 — Form drawer">
+    <CSRodaHeader emoji="🌱" title="Horta Comunitaria" tabs={['Conversas', 'Receitas']} activeTab="Receitas" />
+    <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+      {/* list behind */}
+      <div style={{ padding: '14px 16px', opacity: 0.3 }}>
+        {['Bolo de cenoura', 'Pao de queijo'].map((t, i) => (
+          <div key={i} style={{ background: 'var(--white)', borderRadius: 10, border: '1px solid var(--sand)', padding: '10px 12px', marginBottom: 8 }}>
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{t}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.3)' }} />
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--bg)', borderRadius: '16px 16px 0 0', boxShadow: '0 -8px 32px rgba(0,0,0,0.12)', display: 'flex', flexDirection: 'column', maxHeight: '82%' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '8px 0 4px' }}>
+          <div style={{ width: 32, height: 4, borderRadius: 2, background: 'var(--sand-mid)' }} />
+        </div>
+        <div style={{ padding: '4px 16px 12px', borderBottom: '1px solid var(--sand)', display: 'flex', justifyContent: 'space-between' }}>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>Nova receita</span>
+          <div style={{ padding: '6px 16px', background: 'var(--leaf)', borderRadius: 16, fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, color: 'var(--white)' }}>Salvar</div>
+        </div>
+        <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', marginBottom: 4 }}>TITULO</div>
+            <div style={{ padding: '10px 12px', background: 'var(--white)', borderRadius: 8, border: '1.5px solid var(--sand)' }}>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink)' }}>Bolo de cenoura</span>
+            </div>
+          </div>
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--ink-light)', marginBottom: 4 }}>DIFICULDADE</div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              {['facil', 'medio', 'dificil'].map((o, i) => <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 12, padding: '6px 14px', borderRadius: 20, background: i === 0 ? 'var(--leaf-bg)' : 'var(--sand)', color: i === 0 ? 'var(--leaf)' : 'var(--ink-muted)' }}>{o}</span>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ════════════════════════════════════════════════
+   D4 — "Tabela compacta"
+   Fields in a tabular grid — dense, efficient.
+   ════════════════════════════════════════════════ */
+const FBD4 = () => (
+  <CSPhoneFrame label="D4 — Tabela compacta">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <FBLabel>Layout do card</FBLabel>
+      <FBSlotDiagram fields={FB_FIELDS} compact />
+      <FBDetalheBar fields={FB_FIELDS} />
+      <FBLabel>Campos</FBLabel>
+      {/* table header */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 60px 60px 24px', gap: 4, padding: '4px 8px', marginBottom: 4 }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)', letterSpacing: 0.5 }}>NOME</span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)', letterSpacing: 0.5 }}>TIPO</span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)', letterSpacing: 0.5 }}>LOCAL</span>
+        <span />
+      </div>
+      {FB_FIELDS.map((c, i) => {
+        const sc = SLOT_COLORS[c.slot];
+        return (
+          <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 60px 60px 24px', gap: 4, padding: '8px', background: 'var(--white)', borderRadius: 6, border: '1px solid var(--sand)', marginBottom: 4, alignItems: 'center' }}>
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, color: 'var(--ink)' }}>{c.label}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-muted)' }}>{c.type}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: sc.color, fontWeight: 600 }}>{c.slot}</span>
+            <Icon name="edit" size={12} color="var(--ink-light)" />
+          </div>
+        );
+      })}
+      <FBAddFieldBtn />
+    </div>
+  </CSPhoneFrame>
+);
+
+const EFD4 = () => (
+  <CSPhoneFrame label="D4 — Form grid">
+    <CSRodaHeader emoji="🌱" title="Horta Comunitaria" tabs={['Conversas', 'Receitas']} activeTab="Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      <div style={{ fontFamily: 'var(--font-body)', fontSize: 16, fontWeight: 700, color: 'var(--ink)', marginBottom: 14 }}>Nova receita</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
+        <div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', marginBottom: 4 }}>TITULO</div>
+          <div style={{ padding: '10px 12px', background: 'var(--white)', borderRadius: 8, border: '1.5px solid var(--sand)' }}>
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink)' }}>Bolo de cenoura</span>
+          </div>
+        </div>
+        <div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', marginBottom: 4 }}>DIFICULDADE</div>
+          <div style={{ display: 'flex', gap: 4 }}>
+            {['facil', 'medio'].map((o, i) => <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 11, padding: '8px 10px', borderRadius: 8, background: i === 0 ? 'var(--leaf-bg)' : 'var(--sand)', color: i === 0 ? 'var(--leaf)' : 'var(--ink-muted)', flex: 1, textAlign: 'center' }}>{o}</span>)}
+          </div>
+        </div>
+      </div>
+      <div style={{ marginBottom: 10 }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', marginBottom: 4 }}>LINK</div>
+        <div style={{ padding: '10px 12px', background: 'var(--white)', borderRadius: 8, border: '1.5px solid var(--sand)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <Icon name="link" size={12} color="var(--ink-light)" />
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink-light)' }}>https://...</span>
+        </div>
+      </div>
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', marginBottom: 4 }}>INGREDIENTES</div>
+        <div style={{ padding: '10px 12px', background: 'var(--white)', borderRadius: 8, border: '1.5px solid var(--sand)', minHeight: 60 }}>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink-light)' }}>Lista de ingredientes...</span>
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink-muted)', padding: '8px 16px' }}>Cancelar</span>
+        <div style={{ padding: '8px 20px', background: 'var(--leaf)', borderRadius: 20, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--white)' }}>Salvar</div>
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ════════════════════════════════════════════════
+   D5 — "Conversa guiada"
+   Each field as a chat-like prompt bubble.
+   ════════════════════════════════════════════════ */
+const FBD5 = () => (
+  <CSPhoneFrame label="D5 — Conversa guiada">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <FBLabel>Campos da receita</FBLabel>
+      {FB_FIELDS.map((c, i) => {
+        const sc = SLOT_COLORS[c.slot];
+        return (
+          <div key={i} style={{ marginBottom: 14 }}>
+            <div style={{ background: 'var(--white)', borderRadius: '14px 14px 14px 4px', border: '1px solid var(--sand)', padding: '12px 14px', maxWidth: '88%' }}>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 4 }}>
+                {i === 0 ? 'Qual o titulo da receita?' : i === 1 ? 'Tem nivel de dificuldade?' : i === 2 ? 'Link de referencia?' : 'Que ingredientes leva?'}
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--ink-light)', marginBottom: 8 }}>
+                {i === 0 ? 'Vai aparecer no topo do card' : i === 1 ? 'Opcoes: facil, medio, dificil' : i === 2 ? 'URL externa para a receita' : 'Lista livre, so aparece no detalhe'}
+              </div>
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, padding: '2px 6px', borderRadius: 4, background: 'var(--soil)', color: 'var(--white)' }}>{c.type}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, padding: '2px 6px', borderRadius: 4, background: sc.bg, color: sc.color, border: `1px solid ${sc.color}` }}>{c.slot}</span>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+      <FBAddFieldBtn label="Fazer nova pergunta" />
+    </div>
+  </CSPhoneFrame>
+);
+
+const EFD5 = () => (
+  <CSPhoneFrame label="D5 — Form conversa">
+    <CSRodaHeader emoji="🌱" title="Horta Comunitaria" tabs={['Conversas', 'Receitas']} activeTab="Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      {[
+        { q: 'Qual o titulo?', a: 'Bolo de cenoura', done: true },
+        { q: 'Nivel de dificuldade?', a: null, options: ['facil', 'medio', 'dificil'], done: true },
+        { q: 'Link de referencia?', a: '', placeholder: 'Cole a URL aqui...', done: false },
+        { q: 'Ingredientes?', a: '', placeholder: 'Escreva os ingredientes...', done: false, long: true },
+      ].map((f, i) => (
+        <div key={i} style={{ marginBottom: 16 }}>
+          <div style={{ background: 'var(--sand)', borderRadius: '14px 14px 14px 4px', padding: '8px 12px', maxWidth: '80%', marginBottom: 6 }}>
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink)' }}>{f.q}</span>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div style={{ maxWidth: '85%' }}>
+              {f.options ? (
+                <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                  {f.options.map((o, j) => <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 12, padding: '6px 14px', borderRadius: 20, background: j === 0 ? 'var(--leaf)' : 'var(--sand)', color: j === 0 ? 'var(--white)' : 'var(--ink-muted)' }}>{o}</span>)}
+                </div>
+              ) : (
+                <div style={{ background: f.done ? 'var(--leaf-bg)' : 'var(--white)', borderRadius: '14px 14px 4px 14px', border: `1.5px solid ${f.done ? 'var(--leaf-soft)' : 'var(--sand)'}`, padding: '8px 12px', minHeight: f.long ? 50 : 'auto' }}>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: f.done ? 'var(--ink)' : 'var(--ink-light)' }}>{f.a || f.placeholder}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+        <div style={{ padding: '8px 20px', background: 'var(--leaf)', borderRadius: 20, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600, color: 'var(--white)', opacity: 0.5 }}>Salvar</div>
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+/* ════════════════════════════════════════════════
+   CAMPOS COM HELPER: dados de campo + helpers/perguntas
+   ════════════════════════════════════════════════ */
+const RECIPE_FIELDS = [
+  { label: 'Titulo', type: 'text', slot: 'titulo', helper: 'Como se chama a receita?', value: 'Bolo de cenoura' },
+  { label: 'Dificuldade', type: 'select', slot: 'badge', helper: 'Qual o nivel?', options: ['facil', 'medio', 'dificil'], value: 'facil' },
+  { label: 'Link', type: 'url', slot: 'subtexto', helper: 'Tem uma referencia online?', value: 'https://receita.com/bolo' },
+  { label: 'Ingredientes', type: 'longtext', slot: 'detalhe', helper: 'O que vai precisar?', value: '3 cenouras, 2 ovos...' },
+];
+
+/* Slot color to rgba helper */
+const slotRgba = (slot, alpha) => {
+  const map = { titulo: '218,165,32', badge: '91,127,166', subtexto: '74,124,89', detalhe: '130,120,110', imagem: '160,140,120' };
+  return `rgba(${map[slot] || '130,120,110'},${alpha})`;
+};
+
+/* ════════════════════════════════════════════════
+   D6 — "Accordion orgânico + Sticker grid"
+   Builder: Accordion com bordas orgânicas, fundo slot,
+   dots coloridos, separadores suaves. Tap expande.
+   Grid mode: stickers 2x2 com pins e rotação.
+   Entry: Composer com labels discretos (mono)
+   ════════════════════════════════════════════════ */
+
+/* ─── D6 Builder: Accordion organico ─── */
+const FBD6 = () => (
+  <CSPhoneFrame label="D6 — Builder: Accordion">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <FBLabel>Campos da receita</FBLabel>
+      {FB_FIELDS.map((c, i) => {
+        const sc = SLOT_COLORS[c.slot]; const expanded = i === 0;
+        return (
+          <div key={i} style={{ marginBottom: 6 }}>
+            <div style={{
+              background: slotRgba(c.slot, 0.05), borderRadius: 14,
+              border: expanded ? `1.5px solid ${slotRgba(c.slot, 0.18)}` : '1.5px solid transparent',
+              overflow: 'hidden',
+            }}>
+              {/* header row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', cursor: 'pointer' }}>
+                <span style={{ width: 8, height: 8, borderRadius: '50%', background: sc.color, flexShrink: 0 }} />
+                <span style={{ flex: 1, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: expanded ? 700 : 500, color: 'var(--ink)' }}>{c.label}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, padding: '2px 6px', borderRadius: 4, background: 'rgba(255,255,255,0.6)', color: 'var(--ink-muted)' }}>{c.type}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 7, padding: '1px 5px', borderRadius: 4, background: sc.bg, color: sc.color, textTransform: 'uppercase', letterSpacing: 0.5 }}>{c.slot}</span>
+                <Icon name="chevron" size={11} color="var(--ink-light)" />
+              </div>
+              {/* expanded body */}
+              {expanded && (
+                <div style={{ padding: '0 14px 14px' }}>
+                  <div style={{ height: 1, background: slotRgba(c.slot, 0.12), marginBottom: 10 }} />
+                  {/* tipo pills */}
+                  <div style={{ marginBottom: 10 }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)', letterSpacing: 0.8 }}>TIPO</span>
+                    <div style={{ display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
+                      {FB_TYPES.map(t => (
+                        <span key={t} style={{
+                          fontFamily: 'var(--font-mono)', fontSize: 9, padding: '3px 8px', borderRadius: 10,
+                          background: t === c.type ? 'var(--soil)' : 'var(--white)',
+                          color: t === c.type ? 'var(--white)' : 'var(--ink-light)',
+                        }}>{t}</span>
+                      ))}
+                    </div>
+                  </div>
+                  {/* posicao pills */}
+                  <div style={{ marginBottom: 10 }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)', letterSpacing: 0.8 }}>POSICAO</span>
+                    <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
+                      {SLOT_OPTIONS.map(s => {
+                        const scc = SLOT_COLORS[s]; const on = s === c.slot;
+                        return <span key={s} style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '3px 8px', borderRadius: 10, background: on ? scc.color : 'var(--white)', color: on ? 'var(--white)' : 'var(--ink-light)', fontWeight: on ? 600 : 400 }}>{s}</span>;
+                      })}
+                    </div>
+                  </div>
+                  {/* helper text */}
+                  <div>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)', letterSpacing: 0.8 }}>HELPER (OPCIONAL)</span>
+                    <div style={{ marginTop: 4, fontFamily: 'var(--font-body)', fontSize: 12, fontStyle: 'italic', color: 'var(--ink-muted)', padding: '6px 10px', background: 'var(--white)', borderRadius: 8, border: '1px solid var(--sand)' }}>
+                      Como se chama a receita?
+                    </div>
+                  </div>
+                  {c.options && (
+                    <div style={{ marginTop: 10 }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)', letterSpacing: 0.8 }}>OPCOES</span>
+                      <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
+                        {c.options.map(o => <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 11, padding: '3px 8px', borderRadius: 10, background: 'var(--white)', color: 'var(--ink-muted)' }}>{o}</span>)}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+      <FBAddFieldBtn />
+      <div style={{ marginTop: 14 }}>
+        <FBLabel>Preview do card</FBLabel>
+        <FBCardPreview fields={FB_FIELDS.map((f, i) => ({ ...f, primary: i === 0, card: i < 3 }))} sampleValues={{ Titulo: 'Bolo de cenoura', Dificuldade: 'facil', Link: 'receita.com/bolo' }} />
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ─── D6 Grid: Stickers organicos em grid 2x2 ─── */
+const FBD6_ROTS = [-1.8, 1.4, -0.8, 1.6];
+const FBD6Grid = () => (
+  <CSPhoneFrame label="D6 — Grid: Stickers">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 14px 14px' }}>
+      <FBLabel>Quadro de campos</FBLabel>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
+        {FB_FIELDS.map((f, i) => {
+          const sc = SLOT_COLORS[f.slot];
+          return (
+            <div key={i} style={{ transform: `rotate(${FBD6_ROTS[i]}deg)` }}>
+              {/* pin */}
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: -6, position: 'relative', zIndex: 2 }}>
+                <div style={{ width: 10, height: 10, borderRadius: '50%', background: sc.color, boxShadow: '0 2px 4px rgba(0,0,0,0.15)', border: '2px solid var(--white)' }} />
+              </div>
+              <div style={{
+                background: sc.bg, borderRadius: 6, padding: '14px 10px 10px',
+                boxShadow: '2px 3px 8px rgba(0,0,0,0.06)', minHeight: 76,
+              }}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 700, color: 'var(--ink)', marginBottom: 4, lineHeight: 1.2 }}>{f.label}</div>
+                <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, padding: '1px 5px', borderRadius: 3, background: 'rgba(255,255,255,0.7)', color: 'var(--ink-muted)' }}>{f.type}</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 7, padding: '1px 5px', borderRadius: 3, background: sc.color, color: 'var(--white)', letterSpacing: 0.5, textTransform: 'uppercase' }}>{f.slot}</span>
+                </div>
+                {f.options && (
+                  <div style={{ marginTop: 5, display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                    {f.options.map(o => <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 8, padding: '1px 4px', borderRadius: 3, background: 'rgba(255,255,255,0.6)', color: 'var(--ink-light)' }}>{o}</span>)}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        {/* add sticker */}
+        <div style={{ border: '2px dashed var(--sand-mid)', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 76, gap: 4, opacity: 0.5 }}>
+          <Icon name="plus" size={16} color="var(--ink-light)" />
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 10, color: 'var(--ink-light)' }}>Novo campo</span>
+        </div>
+      </div>
+      <FBLabel>Preview do card</FBLabel>
+      <FBCardPreview fields={FB_FIELDS.map((f, i) => ({ ...f, primary: i === 0, card: i < 3 }))} sampleValues={{ Titulo: 'Bolo de cenoura', Dificuldade: 'facil', Link: 'receita.com/bolo' }} />
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ─── D6 Entry: Composer com label discreto (mono) ─── */
+const EFD6 = () => (
+  <CSPhoneFrame label="D6 — Entry: Labels discretos">
+    <CSRodaHeader emoji="🌱" title="Horta Comunitaria" tabs={['Conversas', 'Receitas']} activeTab="Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      <div style={{ background: 'var(--white)', border: '1.5px solid var(--soil)', borderRadius: 14, padding: '14px 16px' }}>
+        {/* Titulo */}
+        <div style={{ marginBottom: 14 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', letterSpacing: 0.8 }}>TITULO</span>
+          <div style={{ marginTop: 4, fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink)', fontWeight: 600, paddingBottom: 6, borderBottom: `2px solid var(--gold)` }}>Bolo de cenoura</div>
+        </div>
+        {/* Dificuldade */}
+        <div style={{ marginBottom: 14 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', letterSpacing: 0.8 }}>DIFICULDADE</span>
+          <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+            {['facil', 'medio', 'dificil'].map((o, j) => (
+              <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 12, padding: '5px 12px', borderRadius: 16, background: j === 0 ? 'var(--leaf-bg)' : 'var(--sand)', color: j === 0 ? 'var(--leaf)' : 'var(--ink-muted)', fontWeight: j === 0 ? 600 : 400 }}>{o}</span>
+            ))}
+          </div>
+        </div>
+        {/* Link */}
+        <div style={{ marginBottom: 14 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', letterSpacing: 0.8 }}>LINK</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, paddingBottom: 6, borderBottom: '1px solid var(--sand)' }}>
+            <Icon name="link" size={13} color="var(--ink-light)" />
+            <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-light)' }}>https://receita.com/bolo</span>
+          </div>
+        </div>
+        {/* Ingredientes */}
+        <div style={{ marginBottom: 10 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', letterSpacing: 0.8 }}>INGREDIENTES</span>
+          <div style={{ marginTop: 4, minHeight: 50, fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-light)', lineHeight: 1.6 }}>3 cenouras, 2 ovos...</div>
+        </div>
+        {/* Reference pills */}
+        <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, padding: '3px 10px', borderRadius: 8, background: 'var(--ref-bg)', color: 'var(--ref-fg)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="calendar" size={10} color="var(--ref-fg)" /> Horta Comunitaria</span>
+        </div>
+        <EFComposerBottomRow />
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+
+/* ════════════════════════════════════════════════
+   D7 — "Accordion earth + Sticker corkboard"
+   Builder: Accordion com fundos terrosos por slot,
+   formas suaves, sem bordas duras.
+   Grid: Stickers sobre fundo de cortica.
+   Entry: Composer com perguntas helper (serif italic)
+   ════════════════════════════════════════════════ */
+
+/* ─── D7 Builder: Accordion terroso ─── */
+const FBD7 = () => (
+  <CSPhoneFrame label="D7 — Builder: Accordion terra">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 16px 14px' }}>
+      <FBLabel>Campos da receita</FBLabel>
+      {FB_FIELDS.map((c, i) => {
+        const sc = SLOT_COLORS[c.slot]; const expanded = i === 0;
+        return (
+          <div key={i} style={{
+            marginBottom: 4,
+            background: slotRgba(c.slot, expanded ? 0.07 : 0.03),
+            borderRadius: 12, padding: expanded ? '12px 14px' : '10px 14px',
+            transition: 'background 0.2s',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+              <div style={{ width: 6, height: 6, borderRadius: '50%', background: sc.color, flexShrink: 0 }} />
+              <span style={{ flex: 1, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: expanded ? 700 : 500, color: 'var(--ink)' }}>{c.label}</span>
+              {!expanded && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-muted)' }}>{c.type} · {c.slot}</span>}
+              <Icon name="chevron" size={11} color="var(--ink-light)" />
+            </div>
+            {expanded && (
+              <div style={{ marginTop: 10, paddingLeft: 14 }}>
+                <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
+                  <div>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)' }}>TIPO</span>
+                    <div style={{ display: 'flex', gap: 3, marginTop: 3, flexWrap: 'wrap' }}>
+                      {FB_TYPES.map(t => <span key={t} style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '2px 7px', borderRadius: 8, background: t === c.type ? 'var(--soil)' : 'var(--white)', color: t === c.type ? 'var(--white)' : 'var(--ink-light)' }}>{t}</span>)}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ marginBottom: 10 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)' }}>POSICAO</span>
+                  <div style={{ display: 'flex', gap: 3, marginTop: 3 }}>
+                    {SLOT_OPTIONS.map(s => {
+                      const scc = SLOT_COLORS[s]; const on = s === c.slot;
+                      return <span key={s} style={{ fontFamily: 'var(--font-mono)', fontSize: 9, padding: '2px 7px', borderRadius: 8, background: on ? scc.color : 'var(--white)', color: on ? 'var(--white)' : 'var(--ink-light)' }}>{s}</span>;
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)' }}>PERGUNTA / HELPER</span>
+                  <div style={{ marginTop: 3, fontFamily: 'var(--font-serif)', fontSize: 12, fontStyle: 'italic', color: 'var(--ink-muted)', padding: '5px 10px', background: 'var(--white)', borderRadius: 8, border: '1px dashed var(--sand)' }}>
+                    Como se chama a receita?
+                  </div>
+                </div>
+                {c.options && (
+                  <div style={{ marginTop: 8 }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)' }}>OPCOES</span>
+                    <div style={{ display: 'flex', gap: 3, marginTop: 3 }}>{c.options.map(o => <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 11, padding: '2px 7px', borderRadius: 8, background: 'var(--white)', color: 'var(--ink-muted)' }}>{o}</span>)}</div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <FBAddFieldBtn />
+      <div style={{ marginTop: 14 }}>
+        <FBLabel>Preview</FBLabel>
+        <FBCardPreview fields={FB_FIELDS.map((f, i) => ({ ...f, primary: i === 0, card: i < 3 }))} sampleValues={{ Titulo: 'Bolo de cenoura', Dificuldade: 'facil', Link: 'receita.com/bolo' }} />
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ─── D7 Grid: Stickers cortica ─── */
+const FBD7_ROTS = [-2.5, 1.8, -1.2, 2.2];
+const FBD7_TINTS = ['rgba(218,165,32,0.10)', 'rgba(91,127,166,0.08)', 'rgba(74,124,89,0.08)', 'rgba(198,132,88,0.08)'];
+const FBD7Grid = () => (
+  <CSPhoneFrame label="D7 — Grid: Stickers cortica">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 12px 14px' }}>
+      <FBLabel>Quadro de cortica</FBLabel>
+      <div style={{ background: 'rgba(160,150,135,0.07)', borderRadius: 12, padding: 10, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        {FB_FIELDS.map((f, i) => {
+          const sc = SLOT_COLORS[f.slot];
+          return (
+            <div key={i} style={{ transform: `rotate(${FBD7_ROTS[i]}deg)` }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: -5, position: 'relative', zIndex: 2 }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: sc.color, boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+              </div>
+              <div style={{ background: FBD7_TINTS[i], borderRadius: 4, padding: '12px 10px 10px', boxShadow: '1px 2px 6px rgba(0,0,0,0.06)', minHeight: 68 }}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 700, color: 'var(--ink)', marginBottom: 3 }}>{f.label}</div>
+                <div style={{ display: 'flex', gap: 3 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 7, padding: '1px 4px', borderRadius: 3, background: 'rgba(255,255,255,0.6)', color: 'var(--ink-muted)' }}>{f.type}</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 7, padding: '1px 4px', borderRadius: 3, background: sc.bg, color: sc.color }}>{f.slot}</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        <div style={{ border: '1.5px dashed var(--sand-mid)', borderRadius: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 68, gap: 3, opacity: 0.5 }}>
+          <Icon name="plus" size={14} color="var(--ink-light)" />
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 9, color: 'var(--ink-light)' }}>Novo</span>
+        </div>
+      </div>
+      <div style={{ marginTop: 14 }}>
+        <FBLabel>Preview</FBLabel>
+        <FBCardPreview fields={FB_FIELDS.map((f, i) => ({ ...f, primary: i === 0, card: i < 3 }))} sampleValues={{ Titulo: 'Bolo de cenoura', Dificuldade: 'facil', Link: 'receita.com/bolo' }} />
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ─── D7 Entry: Composer com perguntas helper ─── */
+const EFD7 = () => (
+  <CSPhoneFrame label="D7 — Entry: Perguntas helper">
+    <CSRodaHeader emoji="🌱" title="Horta Comunitaria" tabs={['Conversas', 'Receitas']} activeTab="Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      <div style={{ background: 'var(--white)', border: '1.5px solid var(--soil)', borderRadius: 14, padding: '14px 16px' }}>
+        {RECIPE_FIELDS.map((f, i) => (
+          <div key={i} style={{ marginBottom: i < RECIPE_FIELDS.length - 1 ? 14 : 10 }}>
+            {/* helper question */}
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 13, fontStyle: 'italic', color: 'var(--ink-muted)', marginBottom: 5, lineHeight: 1.3 }}>{f.helper}</div>
+            {/* input by type */}
+            {f.type === 'select' ? (
+              <div style={{ display: 'flex', gap: 6 }}>
+                {f.options.map((o, j) => (
+                  <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 12, padding: '5px 12px', borderRadius: 16, background: j === 0 ? 'var(--leaf-bg)' : 'var(--sand)', color: j === 0 ? 'var(--leaf)' : 'var(--ink-muted)', fontWeight: j === 0 ? 600 : 400 }}>{o}</span>
+                ))}
+              </div>
+            ) : f.type === 'url' ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingBottom: 6, borderBottom: '1px solid var(--sand)' }}>
+                <Icon name="link" size={13} color="var(--ink-light)" />
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-light)' }}>{f.value}</span>
+              </div>
+            ) : f.type === 'longtext' ? (
+              <div style={{ minHeight: 50, fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-light)', lineHeight: 1.6, paddingBottom: 4, borderBottom: '1px solid var(--sand)' }}>{f.value}</div>
+            ) : (
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink)', fontWeight: 600, paddingBottom: 6, borderBottom: `2px solid var(--gold)` }}>{f.value}</div>
+            )}
+          </div>
+        ))}
+        {/* Reference pills */}
+        <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, padding: '3px 10px', borderRadius: 8, background: 'var(--ref-bg)', color: 'var(--ref-fg)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="calendar" size={10} color="var(--ref-fg)" /> Horta Comunitaria</span>
+        </div>
+        <EFComposerBottomRow />
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+
+/* ════════════════════════════════════════════════
+   D8 — "Accordion minimal + Sticker wall"
+   Builder: Accordion ultra-limpo, dots coloridos,
+   whitespace generoso, serif headers.
+   Grid: Stickers freeform, tamanhos variados.
+   Entry: Composer misto — label discreto mono +
+   pergunta helper (ambos opcionais, mostra os dois)
+   ════════════════════════════════════════════════ */
+
+/* ─── D8 Builder: Accordion minimal ─── */
+const FBD8 = () => (
+  <CSPhoneFrame label="D8 — Builder: Accordion minimal">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '4px 20px 14px' }}>
+      {/* dot legend */}
+      <div style={{ display: 'flex', gap: 10, marginBottom: 16, padding: '4px 0' }}>
+        {SLOT_OPTIONS.map(s => (
+          <div key={s} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ width: 5, height: 5, borderRadius: '50%', background: SLOT_COLORS[s].color }} />
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)' }}>{s}</span>
+          </div>
+        ))}
+      </div>
+      {FB_FIELDS.map((c, i) => {
+        const sc = SLOT_COLORS[c.slot]; const expanded = i === 0;
+        return (
+          <div key={i} style={{ padding: expanded ? '12px 0' : '10px 0', borderBottom: i < FB_FIELDS.length - 1 ? '1px solid var(--sand)' : 'none' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: sc.color, flexShrink: 0 }} />
+              <span style={{ flex: 1, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: expanded ? 700 : 400, color: 'var(--ink)', letterSpacing: -0.2 }}>{c.label}</span>
+              {!expanded && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)' }}>{c.type}</span>}
+              <Icon name="chevron" size={11} color="var(--ink-light)" />
+            </div>
+            {expanded && (
+              <div style={{ paddingLeft: 14, marginTop: 12 }}>
+                <div style={{ marginBottom: 12 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)' }}>Tipo: </span>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink)', textDecoration: 'underline', textDecorationColor: 'var(--sand-mid)' }}>{c.type}</span>
+                </div>
+                <div style={{ marginBottom: 12 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)' }}>Posicao: </span>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: sc.color, fontWeight: 600 }}>{c.slot}</span>
+                </div>
+                <div style={{ marginBottom: 12 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)' }}>Helper: </span>
+                  <span style={{ fontFamily: 'var(--font-serif)', fontSize: 12, fontStyle: 'italic', color: 'var(--ink-muted)' }}>Como se chama a receita?</span>
+                </div>
+                {c.options && (
+                  <div>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 8, color: 'var(--ink-light)' }}>Opcoes: </span>
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--ink)' }}>{c.options.join(' · ')}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <div style={{ marginTop: 12, textAlign: 'center' }}>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--ink-light)', borderBottom: '1px dashed var(--ink-light)', paddingBottom: 2, cursor: 'pointer' }}>+ novo campo</span>
+      </div>
+      <div style={{ marginTop: 16 }}>
+        <FBLabel>Preview</FBLabel>
+        <FBCardPreview fields={FB_FIELDS.map((f, i) => ({ ...f, primary: i === 0, card: i < 3 }))} sampleValues={{ Titulo: 'Bolo de cenoura', Dificuldade: 'facil', Link: 'receita.com/bolo' }} />
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ─── D8 Grid: Stickers freeform ─── */
+const FBD8Grid = () => (
+  <CSPhoneFrame label="D8 — Grid: Stickers freeform">
+    <FBHeader title="Definir Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '0 12px 14px' }}>
+      <FBLabel>Mural de campos</FBLabel>
+      <div style={{ position: 'relative', minHeight: 280 }}>
+        {[
+          { f: FB_FIELDS[0], x: 4, y: 0, w: '55%', h: 72, rot: -1.5 },
+          { f: FB_FIELDS[1], x: '56%', y: 8, w: '40%', h: 62, rot: 2 },
+          { f: FB_FIELDS[2], x: 10, y: 82, w: '44%', h: 62, rot: 0.8 },
+          { f: FB_FIELDS[3], x: '48%', y: 76, w: '48%', h: 90, rot: -1 },
+        ].map((item, i) => {
+          const sc = SLOT_COLORS[item.f.slot];
+          return (
+            <div key={i} style={{
+              position: 'absolute', left: item.x, top: item.y, width: item.w,
+              transform: `rotate(${item.rot}deg)`,
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: -5, position: 'relative', zIndex: 2 }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: sc.color, boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+              </div>
+              <div style={{ background: sc.bg, borderRadius: 4, padding: '12px 10px 8px', boxShadow: '2px 2px 6px rgba(0,0,0,0.05)', minHeight: item.h }}>
+                <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 700, color: 'var(--ink)', marginBottom: 3 }}>{item.f.label}</div>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 7, padding: '1px 4px', borderRadius: 3, background: 'rgba(255,255,255,0.6)', color: 'var(--ink-muted)' }}>{item.f.type}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ marginTop: 8 }}>
+        <FBAddFieldBtn label="Novo adesivo" />
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+/* ─── D8 Entry: Composer misto (label + helper) ─── */
+const EFD8 = () => (
+  <CSPhoneFrame label="D8 — Entry: Label + helper">
+    <CSRodaHeader emoji="🌱" title="Horta Comunitaria" tabs={['Conversas', 'Receitas']} activeTab="Receitas" />
+    <div style={{ flex: 1, overflow: 'auto', padding: '14px 16px' }}>
+      <div style={{ background: 'var(--white)', border: '1.5px solid var(--soil)', borderRadius: 14, padding: '14px 16px' }}>
+        {RECIPE_FIELDS.map((f, i) => (
+          <div key={i} style={{ marginBottom: i < RECIPE_FIELDS.length - 1 ? 16 : 10 }}>
+            {/* label mono + helper serif on same line */}
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 5 }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--ink-light)', letterSpacing: 0.8, flexShrink: 0 }}>{f.label.toUpperCase()}</span>
+              <span style={{ fontFamily: 'var(--font-serif)', fontSize: 11, fontStyle: 'italic', color: 'var(--ink-muted)' }}>{f.helper}</span>
+            </div>
+            {/* input */}
+            {f.type === 'select' ? (
+              <div style={{ display: 'flex', gap: 6 }}>
+                {f.options.map((o, j) => (
+                  <span key={o} style={{ fontFamily: 'var(--font-body)', fontSize: 12, padding: '5px 12px', borderRadius: 16, background: j === 0 ? 'var(--leaf-bg)' : 'var(--sand)', color: j === 0 ? 'var(--leaf)' : 'var(--ink-muted)', fontWeight: j === 0 ? 600 : 400 }}>{o}</span>
+                ))}
+              </div>
+            ) : f.type === 'url' ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingBottom: 6, borderBottom: '1px solid var(--sand)' }}>
+                <Icon name="link" size={13} color="var(--ink-light)" />
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-light)' }}>{f.value}</span>
+              </div>
+            ) : f.type === 'longtext' ? (
+              <div style={{ minHeight: 50, fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink-light)', lineHeight: 1.6, paddingBottom: 4, borderBottom: '1px solid var(--sand)' }}>{f.value}</div>
+            ) : (
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink)', fontWeight: 600, paddingBottom: 6, borderBottom: `2px solid var(--gold)` }}>{f.value}</div>
+            )}
+          </div>
+        ))}
+        {/* Reference pills */}
+        <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+          <span style={{ fontFamily: 'var(--font-body)', fontSize: 11, padding: '3px 10px', borderRadius: 8, background: 'var(--ref-bg)', color: 'var(--ref-fg)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icon name="calendar" size={10} color="var(--ref-fg)" /> Horta Comunitaria</span>
+        </div>
+        <EFComposerBottomRow />
+      </div>
+    </div>
+  </CSPhoneFrame>
+);
+
+
+/* ── Variation containers ── */
+function FormBuilderVariations() {
+  return (
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'center' }}>
+      <FBD1 />
+      <EFD1 />
+      <FBD2 />
+      <EFD2 />
+      <FBD3 />
+      <EFD3 />
+      <FBD4 />
+      <EFD4 />
+      <FBD5 />
+      <EFD5 />
+      <FBD6 />
+      <FBD6Grid />
+      <EFD6 />
+      <FBD7 />
+      <FBD7Grid />
+      <EFD7 />
+      <FBD8 />
+      <FBD8Grid />
+      <EFD8 />
+    </div>
+  );
+}
+
+const FB_VARIATION_NOTES = [
+  ['D1 — Accordion + Form empilhado', 'BUILDER: Diagrama slot no topo, campos em accordion expansivel. O classico — familiar, seguro, completo. FORM: Inputs empilhados verticalmente, labels mono em cima, pills pra select, textarea pra longtext. Padrao testado.'],
+  ['D2 — Tudo inline + Form em cards', 'BUILDER: Todos os campos sempre visiveis, sem accordion. Borda esquerda colorida pelo slot. Scanning rapido sem clicar. FORM: Cada campo e um card com borda colorida pelo slot.'],
+  ['D3 — Drawer de campo + Form drawer', 'BUILDER: Lista compacta de campos, tap abre drawer. Tela limpa, detalhe sob demanda. FORM: Formulario inteiro sobe como drawer por cima da lista de entries.'],
+  ['D4 — Tabela compacta + Form grid', 'BUILDER: Campos em grid tabular — denso, eficiente. FORM: Campos curtos em grid 2 colunas, campos longos full-width.'],
+  ['D5 — Conversa guiada + Form conversa', 'BUILDER: Cada campo como "pergunta" em bubble de chat. Amigavel, zero jargao. FORM: Prompts conversacionais, inputs como respostas.'],
+  ['D6 — Accordion organico + Sticker grid', 'BUILDER (accordion): Fundo suave por slot (rgba 0.05), bordas organicas (14px radius), dot colorido, tipo+slot como pills. Campo helper editavel (italic). BUILDER (grid): Stickers em 2x2 com pins, rotacao organica, sombra suave, cor por slot. ENTRY: Composer com labels discretos em mono uppercase — clean, tecnico, familiar. Sem "Todos veem".'],
+  ['D7 — Accordion terra + Sticker cortica', 'BUILDER (accordion): Fundos terrosos por slot, sem bordas duras, formas suaves. Tipo e posicao collapsed numa linha so. Helper como pergunta em serif italic. BUILDER (grid): Stickers sobre fundo de cortica quente (sandy). Alfinetes com sombra. ENTRY: Composer com perguntas helper em serif italic acima de cada campo — gentil, guiado. Sem "Todos veem".'],
+  ['D8 — Accordion minimal + Sticker freeform', 'BUILDER (accordion): Ultra-limpo. Legenda de dots no topo. Collapsed = dot + nome + tipo. Expandido = tipo/posicao como texto underlined, helper inline. Whitespace generoso. BUILDER (grid): Stickers de tamanhos variados espalhados livremente, sensacao de mural/collage. ENTRY: Composer misto — label mono uppercase E pergunta serif italic na mesma linha. Ambos opcionais por campo, mostra os dois pra comparar. Sem "Todos veem".'],
+];
+/* ── Original section refs (Pagina, Caixa, Drawer) ── */
+function CustomSectionVariations() {
+  return (
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'center' }}>
+      <CSPagina />
+      <CSCaixaLista />
+      <CSCaixaGrid />
+      <CSDrawer />
+    </div>
+  );
+}
+
+const CS_VARIATION_NOTES = [
+  ['Pagina — Blocos', 'Pagina editavel com blocos individuais: cabecalho (serif bold), paragrafo (body, leitura relaxada), lista (bullets organicos) e referencia inline (card com icone tipado + metadata em mono). Botao "Adicionar bloco" em dashed sutil no rodape. Cada bloco editavel no clique, auto-save no blur. Sensacao de wiki viva, nao de editor de texto.'],
+  ['Caixa — Lista', 'Secao "Receitas" com entries em cards verticais. Campo primary como titulo, select como badge colorido (leaf/gold/red por dificuldade), URL como link clicavel. Toggle lista/grid no topo com pill segmentada. Botao de adicionar em dashed-border verde. Click no card abre drawer com conteudo completo.'],
+  ['Caixa — Grid', 'Galeria de fotos em grid 2 colunas. Cada card com area de imagem (placeholder com tom aquarela) + legenda curta. FAB flutuante verde pra adicionar. O grid respira — border radius generoso, sombra sutil, cores da natureza. Ideal pra conteudo visual.'],
+  ['Drawer — Cifra', 'Slide-up com 82% da tela. Handle sutil no topo, titulo + artista + tom no header. Corpo em longtext pre: fonte mono, pre-wrap, fundo branco com borda sand — leitura imersiva de cifras, offline-first. Footer discreto com autor e data. Backdrop escurece a lista atras. O drawer e a experiencia central de leitura.'],
+];
+
 /* ── Main ── */
 
 export default function DesignShowcase() {
@@ -3264,6 +4656,44 @@ export default function DesignShowcase() {
         <div style={{ marginTop: 20 }}>
           <div className={css.subTitle}>Notas sobre cada versao</div>
           {RODAS_VARIATION_NOTES.map(([title, desc]) => (
+            <div key={title} style={{ marginBottom: 8 }}>
+              <span className={css.componentLabel} style={{ fontSize: 12 }}>{title}</span>
+              <p className={css.desc} style={{ marginTop: 2 }}>{desc}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* ── 15. Custom Sections — Tipos de secao ── */}
+      <Section title="Custom Sections — Tipos de secao" defaultOpen>
+        <p className={css.desc}>
+          4 tipos de secao custom: Pagina (blocos editaveis), Caixa em lista,
+          Caixa em grid (galeria), e Drawer (conteudo longo como cifras).
+        </p>
+        <CustomSectionVariations />
+        <div style={{ marginTop: 20 }}>
+          <div className={css.subTitle}>Notas sobre cada tipo</div>
+          {CS_VARIATION_NOTES.map(([title, desc]) => (
+            <div key={title} style={{ marginBottom: 8 }}>
+              <span className={css.componentLabel} style={{ fontSize: 12 }}>{title}</span>
+              <p className={css.desc} style={{ marginTop: 2 }}>{desc}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* ── 16. FormBuilder — Variacoes de design ── */}
+      <Section title="FormBuilder — Variacoes de design" defaultOpen>
+        <p className={css.desc}>
+          15 variacoes de design para o FormBuilder (definicao de campos) e Entry Form
+          (formulario de preenchimento). D1-D5 exploram paradigmas classicos. D6-D15
+          focam em <strong>Stickers/Sticky Notes</strong> e <strong>Accordion Organico</strong>,
+          todos com entry forms no estilo Composer (card branco, borda soil, botao circular).
+        </p>
+        <FormBuilderVariations />
+        <div style={{ marginTop: 20 }}>
+          <div className={css.subTitle}>Notas sobre cada variacao</div>
+          {FB_VARIATION_NOTES.map(([title, desc]) => (
             <div key={title} style={{ marginBottom: 8 }}>
               <span className={css.componentLabel} style={{ fontSize: 12 }}>{title}</span>
               <p className={css.desc} style={{ marginTop: 2 }}>{desc}</p>

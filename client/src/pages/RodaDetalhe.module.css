@@ -769,9 +769,9 @@
   align-items: center;
   gap: 5px;
   padding: 7px 12px;
-  background: var(--clay-light);
-  border-radius: 10px;
-  border: none;
+  background: var(--red-bg);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--red-border);
   cursor: pointer;
   font: inherit;
 }
@@ -787,7 +787,7 @@
 .infoNodeChipText {
   font-family: var(--font-body);
   font-size: 12px;
-  color: var(--clay);
+  color: var(--red);
   font-weight: 500;
 }
 

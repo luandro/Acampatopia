@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon.jsx';
+import { getReferenceTone } from './referenceTone.js';
 import s from './ReferenceChip.module.css';
 
 const TYPE_ICON = {
@@ -16,6 +17,7 @@ const TYPE_ROUTE = {
   person: (id) => `/gente/${id}`,
   node: (id) => `/rodas/${id}`,
   tag: (id) => `/topicos/${encodeURIComponent(id)}`,
+  space: (id) => `/espaco/${id}`,
 };
 
 function getLabel(item) {
@@ -29,12 +31,18 @@ export default function ReferenceChip({ item, removable, onRemove }) {
   const navigate = useNavigate();
   if (!item) return null;
 
-  const isTag = item.type === 'tag';
+  const tone = getReferenceTone(item.type);
   const icon = TYPE_ICON[item.type] || 'link';
   const label = getLabel(item) || t('postCard.missingRef');
   const routeFn = TYPE_ROUTE[item.type];
   const clickable = !!routeFn;
-  const iconColor = isTag ? 'var(--soil-mid)' : 'var(--ref-fg)';
+  const toneClassName = tone === 'space'
+    ? s.toneSpace
+    : tone === 'node'
+      ? s.toneNode
+      : tone === 'tag'
+        ? s.toneTag
+        : s.toneDefault;
 
   const handleClick = (e) => {
     e.stopPropagation();
@@ -43,10 +51,10 @@ export default function ReferenceChip({ item, removable, onRemove }) {
 
   return (
     <span
-      className={`${s.chip} ${isTag ? s.tag : ''} ${clickable ? s.clickable : ''}`}
+      className={`${s.chip} ${toneClassName} ${clickable ? s.clickable : ''}`}
       onClick={clickable ? handleClick : undefined}
     >
-      <Icon name={icon} size={10} color={iconColor} />
+      <Icon name={icon} size={10} color="currentColor" />
       <span className={s.label}>{label}</span>
       {removable && onRemove && (
         <button
@@ -55,7 +63,7 @@ export default function ReferenceChip({ item, removable, onRemove }) {
           onClick={(e) => { e.stopPropagation(); onRemove(item.id); }}
           aria-label={t('common.remove')}
         >
-          <Icon name="x" size={10} color={iconColor} />
+          <Icon name="x" size={10} color="currentColor" />
         </button>
       )}
     </span>

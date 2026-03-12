@@ -136,6 +136,7 @@ Itens cobertos: P12.
 Objetivo:
 - Priorizar caminho seguro para upload em rede local (MinIO/S3 compatível).
 - Deixar fila offline como evolução após estabilizar o MVP.
+- Especificação operacional detalhada em `docs/plano-etapa8-imagens.md`.
 
 Pré-requisitos:
 - Endpoint de upload no servidor.
