@@ -299,9 +299,6 @@ export default function Mapa() {
   const [tab, setTab] = useState('camp');
   const [tabWobbleKey, setTabWobbleKey] = useState(0);
   const [tabSlider, setTabSlider] = useState({ left: 0, width: 0, ready: false });
-  const [geoState, setGeoState] = useState(() => (
-    typeof navigator === 'undefined' || !navigator.geolocation ? 'unsupported' : 'locating'
-  ));
   const [geoPosition, setGeoPosition] = useState(null);
   const [tilesFailed, setTilesFailed] = useState(false);
   const tabsRef = useRef(null);
@@ -420,7 +417,7 @@ export default function Mapa() {
     map.getPane('campShapesPane').style.zIndex = '460';
     map.createPane('campStructuresPane');
     map.getPane('campStructuresPane').style.zIndex = '470';
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.zoom({ position: 'topright' }).addTo(map);
     map.attributionControl.setPrefix(false);
     map.on('resize zoomend moveend', () => syncViewportBounds(map));
 
@@ -577,17 +574,13 @@ export default function Mapa() {
     if (typeof navigator === 'undefined' || !navigator.geolocation) return undefined;
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
-        setGeoState('ready');
         setGeoPosition({
           lat: position.coords.latitude,
           lng: position.coords.longitude,
           accuracy: position.coords.accuracy,
         });
       },
-      (error) => {
-        if (error.code === 1) setGeoState('denied');
-        else setGeoState('error');
-      },
+      () => setGeoPosition(null),
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 }
     );
     return () => navigator.geolocation.clearWatch(watchId);
@@ -659,17 +652,6 @@ export default function Mapa() {
     mapRef.current.once('moveend', () => syncViewportBounds(mapRef.current));
   };
 
-  const geoMessage = useMemo(() => {
-    if (geoState === 'locating') return t('status.locating');
-    if (geoState === 'denied') return t('status.locationDenied');
-    if (geoState === 'unsupported') return t('status.locationUnsupported');
-    if (geoState === 'error') return t('status.locationError');
-    if (geoState === 'ready' && geoPosition?.accuracy) {
-      return t('status.locationReady', { accuracy: Math.round(geoPosition.accuracy) });
-    }
-    return null;
-  }, [geoPosition?.accuracy, geoState, t]);
-
   return (
     <div className={s.page}>
       <TopBar title={t('page.title')} />
@@ -702,26 +684,14 @@ export default function Mapa() {
       <div className={s.mapArea}>
         <div ref={mapContainerRef} className={s.mapCanvas} />
 
-        <div className={s.bannerStack}>
-          {geoMessage && (
-            <div className={`${s.banner} ${s.bannerInfo}`}>
-              <span className={s.bannerIcon}>📍</span>
-              <span className={s.bannerText}>{geoMessage}</span>
-            </div>
-          )}
-          {CAMP_MAP_CONFIG.calibration.startsWith('provisional') && tab === 'camp' && (
-            <div className={`${s.banner} ${s.bannerWarn}`}>
-              <span className={s.bannerIcon}>⚠️</span>
-              <span className={s.bannerText}>{t('status.provisional')}</span>
-            </div>
-          )}
-          {tilesFailed && (
+        {tilesFailed && (
+          <div className={s.bannerStack}>
             <div className={`${s.banner} ${s.bannerWarn}`}>
               <span className={s.bannerIcon}>📡</span>
               <span className={s.bannerText}>{t('status.worldOffline')}</span>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         <button
           type="button"
@@ -730,7 +700,7 @@ export default function Mapa() {
           disabled={!geoPosition}
           aria-label={t('actions.locateMe')}
         >
-          <Icon name="pin" size={18} color={geoPosition ? 'var(--leaf)' : 'var(--ink-light)'} />
+          <Icon name="locate" size={18} color={geoPosition ? 'var(--leaf)' : 'var(--ink-light)'} />
         </button>
       </div>
     </div>

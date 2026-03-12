@@ -7,17 +7,10 @@
     "world": "Mundo"
   },
   "status": {
-    "locating": "Buscando sua localização…",
-    "locationDenied": "Permissão de localização negada. O mapa continua funcionando sem GPS.",
-    "locationUnsupported": "Este dispositivo não oferece geolocalização no navegador.",
-    "locationError": "Não foi possível atualizar sua localização agora.",
-    "locationReady": "Sua localização está ativa. Precisão aproximada: {{accuracy}} m.",
-    "provisional": "Calibração provisória: o overlay ainda usa um único ponto de referência e pode ter desvio.",
     "worldOffline": "Os tiles locais do mapa não puderam ser carregados agora."
   },
   "actions": {
-    "locateMe": "Centralizar na minha posição",
-    "centerOnMe": "Ir para minha posição"
+    "locateMe": "Centralizar na minha posição"
   },
   "infoPoints": {
     "tendaQuintal": "Tenda Quintal",

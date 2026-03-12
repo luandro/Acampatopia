@@ -7,17 +7,10 @@
     "world": "World"
   },
   "status": {
-    "locating": "Looking for your location…",
-    "locationDenied": "Location permission was denied. The map still works without GPS.",
-    "locationUnsupported": "This device does not expose browser geolocation.",
-    "locationError": "Your location could not be refreshed right now.",
-    "locationReady": "Your location is active. Approximate accuracy: {{accuracy}} m.",
-    "provisional": "Provisional calibration: the overlay still relies on a single anchor point and may drift.",
     "worldOffline": "Local map tiles could not be loaded right now."
   },
   "actions": {
-    "locateMe": "Center on my position",
-    "centerOnMe": "Go to my position"
+    "locateMe": "Center on my position"
   },
   "infoPoints": {
     "tendaQuintal": "Quintal Tent",

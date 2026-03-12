@@ -135,11 +135,6 @@
   box-shadow: 0 6px 18px rgba(42, 37, 32, 0.08);
 }
 
-.bannerInfo {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(74, 144, 217, 0.2);
-}
-
 .bannerWarn {
   background: rgba(253, 248, 234, 0.94);
   border: 1px solid rgba(200, 155, 42, 0.18);
@@ -159,8 +154,8 @@
 
 .locateButton {
   position: absolute;
-  top: 16px;
   right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
   z-index: 520;
   width: 44px;
   height: 44px;
@@ -185,6 +180,7 @@
 }
 
 :global(.leaflet-control-zoom) {
+  margin: 0;
   border: none;
   box-shadow: 0 10px 24px rgba(42, 37, 32, 0.12);
 }
@@ -192,6 +188,23 @@
 :global(.leaflet-control-zoom a) {
   border: none;
   color: var(--soil);
+}
+
+:global(.leaflet-right) {
+  right: 16px;
+}
+
+:global(.leaflet-right .leaflet-control) {
+  margin-right: 0;
+}
+
+:global(.leaflet-top.leaflet-right) {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+:global(.leaflet-top.leaflet-right .leaflet-control) {
+  margin-top: 0;
 }
 
 :global(.leaflet-control-attribution) {
